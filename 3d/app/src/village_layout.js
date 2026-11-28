@@ -230,16 +230,45 @@ function resample(pts, step) {
   const last = pts[pts.length - 1], pl = out[out.length - 1]; if (Math.hypot(last[0] - pl[0], last[1] - pl[1]) > step * 0.3) out.push(last); else out[out.length - 1] = last;
   return out;
 }
-export function distToPolyline(x, z, pts) {
-  let best = Infinity, bt = 0, bi = 0;
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1e-9;
-    let t = ((x - ax) * dx + (z - az) * dz) / L2; t = Math.max(0, Math.min(1, t));
-    const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
-    if (d < best) { best = d; bt = t; bi = i; }
+// v1.36: the layout asks this ~10 million times while the page loads (every house corner against every road). The
+// segments are grouped CH at a time with a bounding box; a group whose box is farther than the best distance so far is
+// skipped. The answer is exactly the one the plain loop gives (same order, same strict comparison); the boxes are kept
+// per line (a line is never changed in place, only replaced). With `lim`, only a distance below it counts (otherwise
+// d is Infinity): a caller that only asks "nearer than …?" lets a far road be dismissed by its box alone.
+const CH = 8, _polyBoxes = new WeakMap();
+function polyBoxes(pts) {
+  let bb = _polyBoxes.get(pts); if (bb && bb.n === pts.length) return bb;
+  const nSeg = Math.max(0, pts.length - 1), nc = Math.ceil(nSeg / CH); bb = new Float64Array(nc * 4); bb.n = pts.length;
+  let X0 = Infinity, X1 = -Infinity, Z0 = Infinity, Z1 = -Infinity;
+  for (let k = 0; k < nc; k++) {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = k * CH, e = Math.min(nSeg, i + CH); i <= e; i++) { const p = pts[i]; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < z0) z0 = p[1]; if (p[1] > z1) z1 = p[1]; }
+    bb[k * 4] = x0; bb[k * 4 + 1] = x1; bb[k * 4 + 2] = z0; bb[k * 4 + 3] = z1;
+    if (x0 < X0) X0 = x0; if (x1 > X1) X1 = x1; if (z0 < Z0) Z0 = z0; if (z1 > Z1) Z1 = z1;
   }
-  return { d: best, i: bi, t: bt };
+  bb.x0 = X0; bb.x1 = X1; bb.z0 = Z0; bb.z1 = Z1;
+  _polyBoxes.set(pts, bb); return bb;
 }
+export function distToPolyline(x, z, pts, lim = Infinity) {
+  let best = lim, bt = 0, bi = 0;
+  const bb = polyBoxes(pts), nSeg = pts.length - 1;
+  if (lim !== Infinity) {   // the whole line first
+    const ex = x < bb.x0 ? bb.x0 - x : x > bb.x1 ? x - bb.x1 : 0, ez = z < bb.z0 ? bb.z0 - z : z > bb.z1 ? z - bb.z1 : 0;
+    if (ex * ex + ez * ez > lim * lim * (1 + 1e-9)) return FAR;
+  }
+  for (let k = 0, o = 0; o < bb.length; k++, o += 4) {
+    const ex = x < bb[o] ? bb[o] - x : x > bb[o + 1] ? x - bb[o + 1] : 0, ez = z < bb[o + 2] ? bb[o + 2] - z : z > bb[o + 3] ? z - bb[o + 3] : 0;
+    if (ex * ex + ez * ez > best * best * (1 + 1e-9)) continue;   // nothing in this group can be nearer
+    for (let i = k * CH, e = Math.min(nSeg, i + CH); i < e; i++) {
+      const ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1e-9;
+      let t = ((x - ax) * dx + (z - az) * dz) / L2; t = Math.max(0, Math.min(1, t));
+      const d = Math.hypot(x - (ax + dx * t), z - (az + dz * t));
+      if (d < best) { best = d; bt = t; bi = i; }
+    }
+  }
+  return best === lim && lim !== Infinity ? FAR : { d: best, i: bi, t: bt };
+}
+const FAR = Object.freeze({ d: Infinity, i: 0, t: 0 });
 export function rectCorners(b) {
   const c = Math.cos(b.yaw), s = Math.sin(b.yaw), hw = b.w / 2, hd = b.d / 2, out = [];
   for (const [lx, lz] of [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]]) out.push([b.x + lx * c + lz * s, b.z - lx * s + lz * c]);
@@ -268,10 +297,10 @@ export function buildVillageLayout(terrH, existingRoads = []) {
   const roads = ROADS.map(r => ({ ...r, line: smoothPolyline(r.pts, 3) }));
   const rnd = mulberry32(20261108);
   const slopeAt = (x, z) => { const e = 3, dx = terrH(x + e, z) - terrH(x - e, z), dz = terrH(x, z + e) - terrH(x, z - e); return Math.hypot(dx, dz) / (2 * e); };
-  const nearestRoad = (x, z) => { let bestR = null, best = { d: Infinity }; for (const r of roads) { const h = distToPolyline(x, z, r.line); if (h.d < best.d) { best = h; bestR = r; } } return { r: bestR, ...best }; };
+  const nearestRoad = (x, z) => { let bestR = null, best = { d: Infinity }; for (const r of roads) { const h = distToPolyline(x, z, r.line, best.d); if (h.d < best.d) { best = h; bestR = r; } } return { r: bestR, ...best }; };
   const roadClear = (b, margin) => {
     for (const c of rectCorners({ ...b, w: b.w + 2 * margin, d: b.d + 2 * margin })) {
-      for (const r of roads) if (distToPolyline(c[0], c[1], r.line).d < r.w / 2 + 0.4) return false;
+      for (const r of roads) if (distToPolyline(c[0], c[1], r.line, r.w / 2 + 0.4).d < r.w / 2 + 0.4) return false;
     }
     for (let k = 0; k < existingRoads.length; k += 4) { const dx = existingRoads[k] - b.x, dz = existingRoads[k + 1] - b.z; if (dx * dx + dz * dz < (existingRoads[k + 3] + Math.hypot(b.w, b.d) / 2 + margin) ** 2) return false; }
     return true;
@@ -287,7 +316,7 @@ export function buildVillageLayout(terrH, existingRoads = []) {
   // how far the footprint (plus a margin) reaches into the nearest road ribbon; 0 when clear
   const intrusion = (b, margin) => {
     let worst = 0;
-    for (const c of rectCorners({ ...b, w: b.w + 2 * margin, d: b.d + 2 * margin })) for (const r of roads) worst = Math.max(worst, r.w / 2 + 0.4 - distToPolyline(c[0], c[1], r.line).d);
+    for (const c of rectCorners({ ...b, w: b.w + 2 * margin, d: b.d + 2 * margin })) for (const r of roads) worst = Math.max(worst, r.w / 2 + 0.4 - distToPolyline(c[0], c[1], r.line, r.w / 2 + 0.4 - worst).d);
     return worst;
   };
   for (const b of buildings) {
@@ -391,7 +420,7 @@ export function buildVillageLayout(terrH, existingRoads = []) {
   }
   const onMask = (x, z) => { const ix = Math.round((x - MX0) * 2), iz = Math.round((z - MZ0) * 2); return ix >= 0 && iz >= 0 && ix < MW && iz < MH && mask[iz * MW + ix] === 1; };
   const intr = (b) => { for (const p of rectPts(b)) if (onMask(p[0], p[1])) return 1; return 0; };
-  const nearRoad = (x, z) => { let bestR = null, best = { d: Infinity }; for (const r of live) { const h = distToPolyline(x, z, r.line); if (h.d < best.d) { best = h; bestR = r; } } return { r: bestR, ...best }; };
+  const nearRoad = (x, z) => { let bestR = null, best = { d: Infinity }; for (const r of live) { const h = distToPolyline(x, z, r.line, best.d); if (h.d < best.d) { best = h; bestR = r; } } return { r: bestR, ...best }; };
   /** nearest position of rectangle b (from x0, z0) that is clear of roads and of `others`; null when there is none within 16 m */
   const clearSpot = (b, x0, z0, others, m = 0.5) => {
     for (let R = 0; R <= 16; R += 1) for (let k = 0; k < (R ? 16 : 1); k++) {
@@ -431,7 +460,7 @@ export function buildVillageLayout(terrH, existingRoads = []) {
   const cemeteries = (SITES.cemeteries || []).map(c => ({ ...c, open: SV_OPEN, ...(c.label === 'grave strip' ? { wallEdges: [] } : c.label === 'big cemetery' ? { wallEdges: [0] } : {}) }));
   const sites = { ...SITES, gardens, green1, pitch, cemeteries, stoneWalls, roseYard: ROSE_YARD, ownerPlot: OWNER_PLOT, sv: SV_SITES };
   // v1.16: settle the walls placed from photographs against each other (no two side by side)
-  registerPhotoWalls(wallBook((x, z, m = 0.3) => live.some(r => distToPolyline(x, z, r.line).d < r.w / 2 + m)), sites, true);
+  registerPhotoWalls(wallBook((x, z, m = 0.3) => live.some(r => distToPolyline(x, z, r.line, r.w / 2 + m).d < r.w / 2 + m)), sites, true);
   return { roads, buildings, extra, sites, rnd };
 }
 
@@ -446,7 +475,7 @@ function shiftRoadsToHouseFrame(roads) {
   const hard = (r) => !!r.orig || !!ROAD_FIX[r.id] || /^d260/.test(r.id);
   const own = (r) => (hard(r) || keep.has(r.id) ? 0 : 1);
   const live = roads.filter(r => !r.gone && r.pts.length > 1);
-  const touch = (p, q) => distToPolyline(p[0], p[1], q.line).d < 2.5 || (q.orig && q.orig.line.length > 1 && distToPolyline(p[0], p[1], q.orig.line).d < 2.5);
+  const touch = (p, q) => distToPolyline(p[0], p[1], q.line, 2.5).d < 2.5 || (q.orig && q.orig.line.length > 1 && distToPolyline(p[0], p[1], q.orig.line, 2.5).d < 2.5);
   const endW = (r, p) => {
     let anyHard = hard(r), anyMove = own(r) === 1;
     for (const q of live) { if (q === r || !touch(p, q)) continue; if (hard(q)) anyHard = true; else if (own(q) === 1) anyMove = true; }

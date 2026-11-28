@@ -403,8 +403,19 @@ export function createGame(ctx) {
   };
   const v3 = (a) => a && new THREE.Vector3(a[0], a[1], a[2]);
   const crowdGuns = {}; for (const k of BOT_GUNS) crowdGuns[k] = { geo: IM[k].geometry, mat: vcMat, scale: HOLD[k].scale, muzzle: MUZZLE[k], grip: v3(HOLD[k].grip), fore: v3(HOLD[k].fore), butt: v3(HOLD[k].butt), mag: v3(HOLD[k].mag) };
-  const crowd = createBotCrowd({ url: new URL('../model/character/bots.glb', import.meta.url).href, guns: crowdGuns, makeFlash: flashSprite, parent: group });
-  const attachChar = (b) => { if (crowd.ready && !b.char) { b.char = crowd.make(b.id, b.weapon); if (b.dead > 0) b.char.die(); } };
+  const crowd = createBotCrowd({ url: new URL('../model/character/bots.glb', import.meta.url).href, guns: crowdGuns, makeFlash: flashSprite, parent: group, prepare: ctx.prepare });
+  // v1.36: a person is asked for here and made in one of the next frames, a few milliseconds' worth a frame (all 8, or
+  // all 100 after "100 bot", used to be made in a single frame). Until then the box figure stands in, as while loading.
+  const charQueue = [];
+  const attachChar = (b) => { if (!b.char && !b.charWait) { b.charWait = true; charQueue.push(b); } };
+  function makeChars(ms) {
+    if (!crowd.ready || !charQueue.length) return;
+    const t0 = performance.now();
+    do {
+      const b = charQueue.shift(); b.charWait = false;
+      if (!b.char && G.bots.includes(b)) { b.char = crowd.make(b.id, b.weapon); if (b.dead > 0) b.char.die(); }
+    } while (charQueue.length && performance.now() - t0 < ms);
+  }
   // a soft dark patch under each person (the bots stay out of the static shadow map)
   const blobs = (() => {
     const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
@@ -1345,6 +1356,7 @@ export function createGame(ctx) {
   function update(dt, now) {
     if (!G.on) return;
     G.time += dt;
+    makeChars(3);
     if (!G.roundOver && !G.mp) { G.roundT -= dt; if (G.roundT <= 0) { G.roundOver = true; el('ghEndTxt').textContent = `${G.kills} vuruş · ${G.deaths} ölüm`; setScope(false); } }
     if (G.dead > 0) { G.dead -= dt; if (G.dead <= 0) respawnPlayer(true); }
     G.spawnSafe = Math.max(0, G.spawnSafe - dt);

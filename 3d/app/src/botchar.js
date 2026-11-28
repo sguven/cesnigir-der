@@ -84,7 +84,7 @@ function solveArm(upper, lower, end, target, pole) {
  * guns: { [weapon]: { geo, mat, scale, muzzle: Vector3, grip, fore, butt (Vector3 or null), mag } } in the game's weapon
  * frame (barrel along -Z; `scale` brings the view-model sized guns to their real size in a man's hands). makeFlash(size) gives the muzzle flash sprite.
  */
-export function createBotCrowd({ url, guns, makeFlash, parent }) {
+export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null }) {
   let gl = null, ready = false, loading = null, clips = null, wayTex = {};
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 
@@ -107,8 +107,10 @@ export function createBotCrowd({ url, guns, makeFlash, parent }) {
         hit: pick('Hit_Chest', false), death: pick('Death01', null),
       };
       gl.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; } });
-      ready = true;
-    });
+      // v1.36: the people's textures and shaders are handed to the graphics card over the next frames, before the first
+      // person is shown (they all arrived in the frame the file finished loading: the ~1 s stall early in a round)
+      return prepare ? prepare(gl.scene, Object.values(wayTex)) : null;
+    }).then(() => { ready = true; });
     return loading;
   }
 

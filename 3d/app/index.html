@@ -273,6 +273,14 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   .speedo b { font-size: 28px; }
   #minimap { top: calc(62px + var(--st)); }
 }
+/* v1.36: a phone held upright in the Game: the five mode buttons fill the top row, and the "Silah · Bot" button was
+   pushed off the right edge (cut in half, its text on three lines). It now sits under the top row on the left, in one
+   line, clear of the score (centre), the health bar (below it) and the minimap (right). */
+@media (orientation: portrait) and (max-width: 560px) {
+  body.is-touch[data-mode="game"] #gearBtn { position: fixed; left: calc(8px + var(--sl)); top: calc(58px + var(--st)); white-space: nowrap; padding: 8px 10px; }
+  body.is-touch[data-mode="game"] .modes { flex: 1 1 auto; min-width: 0; }
+  body.is-touch[data-mode="game"] .modes button { flex: 1 1 auto; padding: 9px 6px; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* v1.27: phones held sideways with the browser's bars showing (iPhone Safari has no full screen): only ~230-400 px of
    height. Everything gets smaller and is packed so that nothing overlaps: top row, then health / score, the thumb
@@ -323,7 +331,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.34</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.36</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -754,7 +762,7 @@ loadAll().then(gltf => {
   // v1.1: build the Game's bots, weapons and effects now and compile every shader of the scene while "Loading…" is
   // still up, so that nothing compiles in the middle of a round (the first look at a material, the first shot, the
   // first bot used to stall a frame for 20–200 ms). The loop draws nothing until the shaders are ready (8 s at most).
-  try { game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids }); } catch (e) { console.error(e); }
+  try { game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); } catch (e) { console.error(e); }
   try { atmo.patch(scene); } catch (e) { console.error(e); }
   car.visible = true; cabin.group.visible = true;   // v1.28: the loop hides a far Toros; its shaders are compiled with the rest
   warming = true;
@@ -839,14 +847,24 @@ function buildSolids() {
   // v1.28: on a phone, 4 ms a frame instead of 8 while the view moves (Walk, Game, Toros…): lighter frames for a little longer
   solids.build(window.__solidsSlice || (() => isTouch && mode !== 'orbit' ? 4 : 8)).then(s => console.log('[solids]', s.chunks, 'chunks in', Math.round(s.ms), 'ms'));
 }
+// v1.36: hands a newly loaded model (the walking villager, the Game's people) to the graphics card ahead of its first
+// appearance: one texture a frame, then its shaders, compiled without holding a frame up. Shown for the first time
+// without this, everything is uploaded and compiled inside that one frame: a stall of up to a second on a phone.
+async function prepareGpu(root, extraTextures = []) {
+  const texs = new Set(extraTextures);
+  root.traverse(o => { if (!o.material) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) if (m[k]) texs.add(m[k]); });
+  const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+  for (const t of texs) { try { if (t.image) renderer.initTexture(t); } catch (_) {} await nextFrame(); }
+  try { await Promise.race([renderer.compileAsync(root, camera, scene), new Promise(r => setTimeout(r, 6000))]); } catch (_) {}
+}
 function getAvatar() {
   if (!avatar) {
     const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
     avatar = createAvatar({ scene, camera, P, surfaceInto, pushOut, terrH, kd, touchIn, loader: ld, url: new URL('./model/character/villager.glb', import.meta.url).href, solids: () => solids });
     avatar.load().then(root => {
       if (!avatarAdded) { avatarAdded = true; carShadow.addActor(root, new THREE.Vector3(0, 0.9, 0), 1.2); sun.shadow.needsUpdate = true; }
-      // compile his shaders off the main thread before he first appears
-      const v = root.visible; root.visible = true; renderer.compileAsync(root, camera, scene).catch(() => {}).finally(() => { root.visible = v; syncAvatar(true); });
+      // compile his shaders off the main thread before he first appears (v1.36: his textures too, one a frame)
+      const v = root.visible; root.visible = true; prepareGpu(root).finally(() => { root.visible = v; syncAvatar(true); });
     }).catch(e => console.error('character failed to load', e));
   }
   return avatar;
@@ -1156,7 +1174,7 @@ function setMode(m) {
   applyGameView();
   if (m === 'walk' && thirdPerson) getAvatar();
   syncAvatar(m === 'walk');
-  if (m === 'game') { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids }); game.start();
+  if (m === 'game') { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); game.start();
     if (isTouch && innerHeight > innerWidth && !rotateTold) { rotateTold = true; toast('Daha iyi görmek için telefonu yan çevirin'); toastT = 3.5; } }
   else if (prev === 'game' && game) game.stop();
   // on foot the field of view is the player's setting; orbit and the Toros keep 55°
@@ -1336,10 +1354,13 @@ const mirrorViews = cabin.mirrors.map((m, i) => {
 const _me = new THREE.Vector3(), _mc = new THREE.Vector3(), _mn = new THREE.Vector3(), _mt = new THREE.Vector3();
 let mirrorTick = 0;
 // v1.31: a mirror is drawn into a texture, and three.js gives every material a second shader for that (no tone mapping,
-// linear colour), ~55 of them for the whole village. They used to be made all at once in the first frame of the
-// driver's seat view, which froze a phone for seconds when the KAMERA button was pressed. Now, from the moment the
-// Toros mode starts, they are made in the background a few at a time (each new one finished before the next frame),
-// and the mirrors stay plain glass until all are ready.
+// linear colour), ~85 of them for the whole village. They used to be made all at once in the first frame of the
+// driver's seat view, which froze a phone for seconds when the KAMERA button was pressed. Since v1.31 they are made
+// from the moment the Toros mode starts and the mirrors stay plain glass until all are ready.
+// v1.36: v1.31 finished one shader in every frame and waited for it (85 frames in a row held up by a compile: the
+// first seconds of every drive stuttered). Now a shader is only handed to the graphics driver, which compiles it on
+// its own thread, and is finished in a later frame, once the driver reports it done: no frame waits for a compile.
+// (A browser that cannot report that says "done" at once and behaves as before.)
 let mirrorWarm = null;   // null: not started; an object while warming; true when done
 function warmMirrorsStep() {
   if (mirrorWarm === true) return true;
@@ -1349,14 +1370,20 @@ function warmMirrorsStep() {
     scene.traverse(o => { if (o.isLight) lights.push(o); else if ((o.isMesh || o.isPoints || o.isLine || o.isSprite) && o.material) list.push(o); });
     const ls = new THREE.Scene(); ls.fog = scene.fog; ls.environment = scene.environment; ls.environmentRotation = scene.environmentRotation;
     ls.traverseVisible = fn => { for (const l of lights) if (l.visible) fn(l); };   // the scene's lights only, not its 1000s of meshes
-    mirrorWarm = { ls, list, i: 0 };
+    mirrorWarm = { ls, list, i: 0, known: renderer.info.programs.length, wait: [] };
   }
-  const w = mirrorWarm, progs = renderer.info.programs, n0 = progs.length, t0 = performance.now(), cam = mirrorViews[0].cam;
-  renderer.setRenderTarget(mirrorViews[0].rt);
-  while (w.i < w.list.length && progs.length === n0 && performance.now() - t0 < 4) renderer.compile(w.list[w.i++], cam, w.ls);
-  renderer.setRenderTarget(null);
-  for (let k = n0; k < progs.length; k++) { progs[k].getUniforms(); progs[k].getAttributes(); }   // finish it now, not mid-draw
-  if (w.i >= w.list.length) { mirrorWarm = true; console.log('[mirrors] shaders ready'); }
+  const w = mirrorWarm, progs = renderer.info.programs, t0 = performance.now(), cam = mirrorViews[0].cam;
+  // hand over new shaders: at most two a frame and never more than six in the driver's queue
+  if (w.i < w.list.length && w.wait.length < 6) {
+    const n0 = progs.length;
+    renderer.setRenderTarget(mirrorViews[0].rt);
+    while (w.i < w.list.length && progs.length < n0 + 2 && performance.now() - t0 < 3) renderer.compile(w.list[w.i++], cam, w.ls);
+    renderer.setRenderTarget(null);
+  }
+  for (let k = w.known; k < progs.length; k++) w.wait.push(progs[k]); w.known = progs.length;
+  // finish the ones the driver has compiled (reading their uniform tables now, not in the middle of a drawing)
+  for (let k = 0; k < w.wait.length && performance.now() - t0 < 5;) { const pr = w.wait[k]; if (pr.isReady && !pr.isReady()) { k++; continue; } pr.getUniforms(); pr.getAttributes(); w.wait.splice(k, 1); }
+  if (w.i >= w.list.length && !w.wait.length) { mirrorWarm = true; console.log('[mirrors] shaders ready'); }
   return mirrorWarm === true;
 }
 function renderMirrors() {

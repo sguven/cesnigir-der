@@ -16,7 +16,10 @@ import { splitMeshByCell, cellSizeFor } from './perf.js';
 export async function setupRealism(ctx) {
   const { renderer, model, quality } = ctx;
   const off = new Set((location.hash.slice(1) || '').split(',').filter(Boolean)); // debug: #no-water,no-rock,no-road,no-bld,no-terrain
-  const lib = new TexLib(renderer, new URL('../tex/', import.meta.url).href);
+  // v1.36: a phone (touch screen, short side up to 500 px) gets the half-size surface textures (see TexLib)
+  // (#tex-small / #tex-full force one or the other, for comparing them)
+  const smallTex = !off.has('tex-full') && (off.has('tex-small') || quality === 0 || (!!ctx.isTouch && Math.min(screen.width, screen.height) <= 500));
+  const lib = new TexLib(renderer, new URL('../tex/', import.meta.url).href, smallTex);
   await lib.init();
   ctx.lib = lib;
   const T0 = performance.now(); const log = (m) => console.log(`[realism] ${m} ${(performance.now() - T0).toFixed(0)} ms`);

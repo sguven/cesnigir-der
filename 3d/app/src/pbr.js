@@ -6,8 +6,11 @@ import * as THREE from 'three';
 
 // ---------------------------------------------------------------- texture library
 export class TexLib {
-  constructor(renderer, base = './tex/') {
-    this.base = base; this.loader = new THREE.TextureLoader(); this.cache = new Map();
+  // v1.36: `small` (phones): the 1024² surface textures are loaded from tex/m/ at 512² instead. A phone draws ~500
+  // pixels across, so a wall filling the screen still gets a texel per pixel; it is a third of the download (2.4 MB
+  // instead of 7.3 MB) and a quarter of the graphics memory (~60 MB instead of ~250 MB for the 45 of them).
+  constructor(renderer, base = './tex/', small = false) {
+    this.base = base; this.small = small; this.loader = new THREE.TextureLoader(); this.cache = new Map();
     this.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     this.manifest = null;
   }
@@ -16,7 +19,7 @@ export class TexLib {
   }
   tex(file, srgb = false) {
     if (this.cache.has(file)) return this.cache.get(file);
-    const t = this.loader.load(this.base + file);
+    const t = this.loader.load(this.base + (this.small && /_[cnr]\.jpg$/.test(file) && !/^water/.test(file) ? 'm/' : '') + file);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     this.cache.set(file, t); return t;
