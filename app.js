@@ -50,9 +50,12 @@
   // kartlar ve listeler: yalnız küçük kopya (dokununca büyük hâli açılır)
   function kSrc(src) { var k = kucuk(src); return k ? 'src="' + esc(k) + '" data-tam="' + esc(src) + '"' + KDON : 'src="' + esc(src) + '"'; }
   // sayfa genişliğindeki fotoğraflar: dar telefonda küçük kopya, geniş ve keskin ekranda büyük hâli
+  // (Telefonların çoğunda ekran 3 kat keskin: "100vw" denince tarayıcı 390 × 3 = 1170 piksel isteyip küçük kopyayı
+  // (800) atlıyor, hep büyük dosyayı indiriyordu. 600 pikselden dar ekranda genişlik yarım söylenir: 800'lük kopya
+  // iner, o da ekranın 2 katı keskinliğinde, fark görünmez. Tarihimiz sayfası telefonda 690 KB yerine 286 KB.)
   function kSet(src) {
     var k = kucuk(src);
-    return k ? 'src="' + esc(src) + '" srcset="' + esc(k) + ' 800w, ' + esc(src) + ' 1600w" sizes="(max-width:820px) 100vw, 760px" data-tam="' + esc(src) + '"' + KDON : 'src="' + esc(src) + '"';
+    return k ? 'src="' + esc(src) + '" srcset="' + esc(k) + ' 800w, ' + esc(src) + ' 1600w" sizes="(max-width:600px) 50vw, (max-width:820px) 100vw, 760px" data-tam="' + esc(src) + '"' + KDON : 'src="' + esc(src) + '"';
   }
   function load(name, fb) {
     if (E) return E.load(name, fb);
