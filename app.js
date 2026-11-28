@@ -1899,6 +1899,7 @@
     $('footContact').innerHTML = f;
     $('yil').textContent = new Date().getFullYear();
     ziyaretSayaci();
+    simdiSayaci();
   }
 
   /* Sayfanın altında "Toplam ziyaretçi: 1.234". Sayı GoatCounter'dan gelir, her açılışta güncellenir.
@@ -1912,7 +1913,7 @@
     if (!yer) return;
     function goster(n) {
       var el = $('ziyaret');
-      if (!el) { yer.insertAdjacentHTML('beforeend', '<span id="ziyaret" class="ziyaret"></span>'); el = $('ziyaret'); }
+      if (!el) { yer.insertAdjacentHTML('beforeend', '<span id="ziyaret" class="ziyaret"></span>'); el = $('ziyaret'); }   // "Şu an sitede…" satırının altında durur
       el.textContent = 'Toplam ziyaretçi: ' + n.toLocaleString('tr-TR');
     }
     var eski = 0;
@@ -1932,6 +1933,96 @@
     }
     if (document.readyState === 'complete') setTimeout(iste, 1500);
     else window.addEventListener('load', function () { setTimeout(iste, 1500); });
+  }
+
+  /* Sayfanın altında "Şu an sitede 3 kişi": o anda sitesi açık olan kişi sayısı.
+     Supabase Realtime'ın "presence" özelliğiyle sayılır: tablo, SQL ya da kayıt yoktur; hiçbir şey saklanmaz, kimse tanınmaz.
+     Her açık sayfa, o açılışa özel rastgele bir işaretle "buradayım" der; sayfa kapanınca işaret kendiliğinden düşer.
+     Hız için: bağlantı sayfa yüklendikten sonra kurulur, ayrı bir kütüphane indirilmez (aşağıdaki birkaç satır yeter),
+     sekme arka plana geçince ya da ekran kapanınca bağlantı kesilir (pil ve internet harcamaz), öne gelince yeniden kurulur.
+     Sitede yalnız bakan kişi varsa (sayı 1) satır hiç görünmez; 2 ve üstünde görünür. Panel (yonetim/) sayılmaz. */
+  var ssIstendi = false;
+  function simdiSayaci() {
+    if (ssIstendi || E || !window.WebSocket || !window.JSON) return;
+    ssIstendi = true;
+    var yer = document.querySelector('.footer-bottom');
+    if (!yer) return;
+    // Bilgisayarda denerken gerçek sayıya karışmasın diye ayrı oda
+    var KONU = 'realtime:' + (/(^|\.)cesnigirder\.org$/.test(location.hostname) ? 'sitede' : 'sitede-deneme');
+    var ADRES = C.MEYDAN.url.replace(/^http/, 'ws').replace('/rest/v1', '/realtime/v1/websocket') + '?apikey=' + C.MEYDAN.key + '&vsn=1.0.0';
+    var ben = Math.random().toString(36).slice(2, 12);   // yalnız bu açılış için; hiçbir yere yazılmaz
+    var ws = null, sira = 0, katil = '', nabiz = 0, tekrar = 0, deneme = 0, kisiler = {};
+
+    function goster() {
+      var n = Object.keys(kisiler).length, el = $('simdi');
+      if (n < 2) { if (el) el.hidden = true; return; }
+      if (!el) {
+        var z = $('ziyaret'), h = '<span id="simdi" class="simdi"></span>';
+        if (z) z.insertAdjacentHTML('beforebegin', h); else yer.insertAdjacentHTML('beforeend', h);
+        el = $('simdi');
+      }
+      el.hidden = false;
+      el.textContent = 'Şu an sitede ' + n.toLocaleString('tr-TR') + ' kişi';
+    }
+    function gonder(w, konu, olay, yuk) {
+      var ref = String(++sira);
+      try { w.send(JSON.stringify({ topic: konu, event: olay, payload: yuk, ref: ref, join_ref: konu === KONU ? katil || ref : null })); } catch (e) {}
+      return ref;
+    }
+    function ekle(liste) {
+      Object.keys(liste || {}).forEach(function (k) {
+        var r = kisiler[k] || (kisiler[k] = {});
+        ((liste[k] || {}).metas || []).forEach(function (m) { r[m.phx_ref] = 1; });
+      });
+    }
+    function cikar(liste) {
+      Object.keys(liste || {}).forEach(function (k) {
+        var r = kisiler[k];
+        if (!r) return;
+        ((liste[k] || {}).metas || []).forEach(function (m) { delete r[m.phx_ref]; });
+        if (!Object.keys(r).length) delete kisiler[k];
+      });
+    }
+    function kapat() {
+      clearTimeout(tekrar); clearInterval(nabiz);
+      var w = ws; ws = null;
+      if (w) { w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch (e) {} }
+    }
+    function bagla() {
+      if (ws || document.hidden) return;
+      var w;
+      try { w = new WebSocket(ADRES); } catch (e) { return; }
+      ws = w; kisiler = {}; katil = '';
+      w.onopen = function () {
+        katil = gonder(w, KONU, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: ben, enabled: true }, postgres_changes: [], private: false } });
+        nabiz = setInterval(function () { gonder(w, 'phoenix', 'heartbeat', {}); }, 25000);
+      };
+      w.onmessage = function (e) {
+        var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+        if (!m || m.topic !== KONU) return;
+        var y = m.payload || {};
+        if (m.event === 'phx_reply' && m.ref === katil) {
+          if (y.status === 'ok') { deneme = 0; gonder(w, KONU, 'presence', { type: 'presence', event: 'track', payload: {} }); }
+          else { deneme = 9; w.close(); }   // oda kabul etmedi: yeniden denemenin yararı yok
+        }
+        else if (m.event === 'presence_state') { kisiler = {}; ekle(y); goster(); }
+        else if (m.event === 'presence_diff') { ekle(y.joins); cikar(y.leaves); goster(); }
+        else if (m.event === 'phx_error' || m.event === 'phx_close') w.close();
+      };
+      w.onclose = function () {
+        if (ws !== w) return;
+        kapat(); kisiler = {}; goster();   // sayı bilinmiyorken eski rakam kalmasın
+        // Bağlantı koptuysa birkaç kez, aralığı açarak yeniden dene; olmuyorsa sayfa yeniden öne gelene kadar bırak
+        if (!document.hidden && deneme < 3) tekrar = setTimeout(bagla, [5000, 20000, 60000][deneme++]);
+      };
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) kapat(); else { deneme = 0; clearTimeout(tekrar); tekrar = setTimeout(bagla, 800); }
+    });
+    window.addEventListener('pagehide', kapat);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { deneme = 0; bagla(); } });
+    if (document.readyState === 'complete') tekrar = setTimeout(bagla, 2500);
+    else window.addEventListener('load', function () { tekrar = setTimeout(bagla, 2500); });
   }
 
   /* ---------- fotoğraf görüntüleyici ---------- */
