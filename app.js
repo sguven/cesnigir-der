@@ -491,7 +491,7 @@
 
     h += '<section class="section"><div class="container village"><img ' + kSet(B + 'images/koprukoy-gol.jpg') + ' alt="Göl kıyısından Köprüköy ve Çeşnigir Köprüsü." loading="lazy">' +
       '<div><div class="sec-head"><h2>Köyümüz Köprüköy</h2></div>' +
-      '<p>Köyümüz adını Kızılırmak üzerindeki tarihi Çeşnigir Köprüsü\'nden alır. Selçuklu döneminden kalan on iki gözlü bu taş köprü, yüzyıllarca Ankara ile Kırşehir arasındaki yolun geçiş noktası oldu.</p>' +
+      '<p>Köyümüz adını Kızılırmak üzerindeki tarihi Çeşnigir Köprüsü\'nden alır. Selçuklu döneminde yapıldığı düşünülen on iki gözlü bu taş köprü, yüzyıllarca Ankara ile Kırşehir arasındaki yolun geçiş noktası oldu.</p>' +
       '<p class="muted">Kapulukaya Baraj Gölü kıyısında, Keskin\'e 25 km, Kırıkkale\'ye 37 km uzaklıktayız.</p>' +
       '<div class="btn-row"><a class="btn btn-light" href="#/tarihimiz">Köyümüz ve tarihçe</a><a class="btn btn-light" href="#/gezilecek-yerler">Gezilecek yerler</a>' +
       '<a class="btn btn-light" href="' + B + '3d/">Köyü 3D gezin</a></div></div></div></section>';
@@ -1064,9 +1064,9 @@
   /* Tarihçe kaynakları: [ad, adres] bağlantılı, düz yazı bağlantısız (arşiv künyesi, basılı kitap) */
   var K = {
     pehl: ['Pehlivanlı, Yedi Kıta 2012', 'https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242'],
-    kosan: ['O. Zengin Koşan, "Antik Çağ\'da Kızılırmak", 2021', 'https://dergipark.org.tr/en/download/article-file/1673482'],
+    kosan: ['O. Zengin Koşan, "Antik Çağ\'da Kızılırmak", Gaziantep Üniversitesi Sosyal Bilimler Dergisi 20(3), 2021', 'https://dergipark.org.tr/en/download/article-file/1673482'],
     gg: 'J. Garstang ve O. R. Gurney, The Geography of the Hittite Empire, 1959',
-    vikiKoy: ['Vikipedi, Köprüköy (Keskin)', 'https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BC,_Keskin'],
+    vikiKoy: ['Vikipedi, Köprüköy (Keskin)', 'https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin'],
     kure: ['KÜRE Ansiklopedi, Çeşnigir Köprüsü', 'https://kureansiklopedi.com/tr/detay/cesnigir-koprusu-7f5c9'],
     kkTanitim: ['Kırıkkale Turizm ve Tanıtım Portalı', 'https://www.kirikkale.com.tr/mekan/cesnigir'],
     deprem: ['Yeni Ankara, 1938 depremi', 'https://www.yeniankara.com.tr/turkiye-haberleri/ankarada-binalari-catlatan-keskini-yikan-deprem-19-nisan-1938in-kayitlara-gecen-agir-bilancosu-188563'],
@@ -1075,14 +1075,14 @@
     ataAns: ['Atatürk Ansiklopedisi, Mustafa Kemal Paşa\'nın Ankara\'ya Gelişi', 'https://ataturkansiklopedisi.gov.tr/detay/385/Mustafa-Kemal-Pa%C5%9Fa%E2%80%99n%C4%B1n-Ankara%E2%80%99ya-Geli%C5%9Fi-(27-Aral%C4%B1k-1919)'],
     atam: ['G. Çaykıran, ATAM Dergisi', 'https://atamdergi.gov.tr/tam-metin/1101/tur'],
     vikiBala: ['Vikipedi, Balâ', 'https://tr.wikipedia.org/wiki/Bal%C3%A2'],
-    ozkan: ['A. Ateş Özkan, Hacettepe Türkiyat Araştırmaları Dergisi 44, 2026', 'https://dergipark.org.tr/tr/download/article-file/4744013'],
+    ozkan: ['A. Ateş Özkan, Hacettepe Üniversitesi Türkiyat Araştırmaları Dergisi 44, 2026', 'https://dergipark.org.tr/tr/download/article-file/4744013'],
     ozcelik: 'B. Özçelik, Kırıkkale Karakeçilileri\'nin Halkbilimi Derlemeleri, 1995',
     culpan: 'Cevdet Çulpan, Türk Taş Köprüleri, 2002',
     ahiEvran: ['Kırşehir Ahi Evran Üniversitesi, Büklükale kazısı', 'https://ahievran.edu.tr/en/archive-news/7205-kaeu-faculty-member-discovered-a-palace-built-in-the-buklukale-area-in-the-20th-century-bc'],
     hdn23: ['Hürriyet Daily News, 30 Haziran 2023', 'https://hurriyetdailynews.com/japanese-archaeologist-unearths-hittite-remains-184319'],
     hdnIsk: ['Hürriyet Daily News, Büklükale\'de İskender dönemi izleri', 'https://www.hurriyetdailynews.com/excavations-uncover-traces-of-alexander-the-great-era-site-223825'],
     sabah23: ['Daily Sabah, 19 Haziran 2023', 'https://www.dailysabah.com/arts/japanese-archaeologist-reveal-1st-settlement-of-cimmerians-in-anatolia/news'],
-    kardes: ['Sırrı Kardeş, Heyet-i Temsiliye ve Mustafa Kemal Kırşehir\'de (1950), aktaran Adnan Yılmaz', 'https://www.adnanyilmaz.com.tr/2020/01/28/100-yilinda-samsundan-kirsehire-gelen-mustafa-kemal-pasa/']
+    kardes: ['Mehmet Bektaş\'ın anıları, aktaran Adnan Yılmaz', 'https://www.adnanyilmaz.com.tr/2020/01/28/100-yilinda-samsundan-kirsehire-gelen-mustafa-kemal-pasa/']
   };
   function srcHtml(list) {
     if (!list || !list.length) return '';
@@ -1092,37 +1092,37 @@
   }
 
   var TARIH = [
-    ['MÖ 3000 civarı', 'Köprünün karşısındaki Büklükale tepesinde ilk yerleşim kurulur. Irmağın en dar yeri olan bu geçitte Osmanlı dönemine kadar aralıksız yaşanır.', [K.ahiEvran, K.sabah23]],
-    ['Rivayet: MÖ 6. yüzyıl', 'Herodot, Lidya Kralı Kroisos\'un Kızılırmak\'ı köprülerden geçtiğini yazar ama yer adı vermez. Bazı tarihçiler bu geçişin bugünkü köprünün yerindeki daha eski bir köprüden olabileceğini düşünür; bunu kesinleştiren bir belge yoktur.', [K.kosan, K.gg]],
-    ['13. yüzyıl', 'Köprü, Anadolu Selçukluları döneminde yanındaki bir hanla birlikte yapılır. Fügen İlter\'e göre daha eski bir köprünün temelleri üzerine kurulmuştur. Han bugün ayakta değildir.', [K.pehl, K.kure]],
+    ['MÖ 3000 civarı', 'Köprünün karşısındaki Büklükale tepesinde ilk yerleşim kurulur. Irmağın en dar yeri olan bu geçitte Osmanlı dönemine kadar yaşanır.', [K.ahiEvran, K.sabah23]],
+    ['Rivayet: MÖ 6. yüzyıl', 'Herodot\'a göre Lidya Kralı Kroisos Kızılırmak\'ı köprülerden geçmiştir; ancak Herodot yer adı vermez. Bu geçişin bugünkü köprünün yerindeki daha eski bir köprüden olabileceği öne sürülmüştür (O\'Grady, 2002); bunu kesinleştiren bir belge yoktur.', [K.kosan, K.gg]],
+    ['13. yüzyıl (tahmin)', 'Köprünün yapım tarihi kesin bilinmiyor; 13. yüzyılda, Selçuklu döneminde yanındaki bir hanla birlikte yapıldığı tahmin edilir. Fügen İlter\'e göre İslam öncesi döneme ait eski bir köprünün temelleri üzerine kurulmuştur. Han bugün ayakta değildir.', [K.pehl, K.kure]],
     ['1402', 'Rivayete göre Timur\'un ordusu Ankara Savaşı\'na giderken köprüden geçer.', [K.kure]],
-    ['16. yüzyıl', 'Rivayete göre Yavuz Sultan Selim\'in Mısır Seferi hazırlıkları sırasında köprüyü Mimar Sinan onarır.', [K.kure, K.kkTanitim]],
+    ['16. yüzyıl', 'Rivayete göre Yavuz Sultan Selim\'in Mısır Seferi sırasında köprüyü Mimar Sinan yeniden yapar. Bunu doğrulayan bir belge bilinmiyor.', [K.kure, K.kkTanitim]],
     ['1609', 'Sultan I. Ahmed iki ayrı emirle köprü çevresindeki eşkıyanın araştırılmasını ve temizlenmesini ister.', ['BOA, Mühimme Defteri 78/504 ve 78/1234']],
-    ['Osmanlı dönemi', 'Geçidi korumak için köprünün çevresine 50 kadar derbendci (geçit bekçisi) yerleştirilir. Bekçilerin aileleri zamanla köyümüzün çekirdeğini oluşturur.', [K.pehl]],
+    ['Osmanlı dönemi', 'Geçidi korumak için köprüye 50 kadar derbendci (geçit bekçisi) atanır. Zamanla köprünün çevresinde nüfus çoğalır.', [K.pehl]],
     ['1724', 'Sultan III. Ahmed\'in bir emrinde Ankara sancağının sınırı "Çaşnigir" olarak anılır ve yolların eşkıyaya karşı korunması istenir.', ['BOA, Mühimme Defteri 131/1456']],
-    ['1777', 'Köyümüz devlet kayıtlarında ilk kez "Çaşnigir Köprüsü karyesi" adıyla geçer. Köy halkı adına Köprülüzâde Osman Ağa, arazi ve bağlara zarar veren, mal gasbeden çevredeki bazı oymakları şikâyet eder.', ['BOA, Cevdet Adliye 38/2270']],
-    ['1807', 'Derbend muhafızı Hacı Mehmed ölünce görev, bölgenin nüfuzlu ailesinden Cabbarzâde Süleyman Bey\'e verilir.', [K.pehl, 'BOA, Ali Emiri III. Selim 313/18217']],
-    ['1815', 'Kayıtlarda köyün adı "Çaşnigir Derbendi" olarak geçer.', [K.pehl]],
+    ['1777', 'Köyümüzün adı, bilinen en eski kayıtta "Çaşnigir Köprüsü karyesi" olarak geçer. Köy halkı adına Köprülüzâde Osman Ağa, arazi ve bağlara zarar veren, mal gasbeden çevredeki bazı oymakları şikâyet eder.', ['BOA, Cevdet Adliye 38/2270', K.vikiKoy]],
+    ['1791', 'Derbend ağası Hacı Mehmed Ağa ölünce yerine oğlu Süleyman atanır. Ancak nüfuzlu Cabbarzâde ailesi araya girer ve derbend ağalığı onlara bırakılır.', [K.pehl]],
+    ['1815', 'Kayıtlarda köyün adı "Çaşnigir Derbendi" olarak geçer. Aynı yıl derbend ağalığıyla ilgili bir emir Kırşehir mutasarrıfına gönderilir.', [K.pehl, K.vikiKoy]],
+    ['1818', 'Bir belgeye göre derbendi korumakla görevli üç köyün halkından, vergiden muaf oldukları hâlde vergi istenir.', [K.pehl]],
     ['1822', 'Halka zulmeden derbend ağası Deli Battal yakalanır ve padişah emriyle cezalandırılır.', [K.pehl]],
-    ['1818', 'Derbendi korumakla görevli üç köyün halkı, vergiden muaf oldukları hâlde valilerin kendilerinden vergi istediğini İstanbul\'a şikâyet eder.', [K.pehl]],
-    ['1831', 'Derbendin vergi muafiyeti kaldırılır; geçidin bekçilik dönemi sona erer.', [K.pehl]],
+    ['1831', 'Derbendin vergi muafiyeti kaldırılır; köprünün korunması Gümüşkân madeni eminlerine verilir.', [K.pehl]],
     ['1836', 'Köydeki caminin hatibi vefat eder, yerine yenisi atanır. Bu kayıt, köyde o yıllarda bir cami olduğunu gösterir.', [K.pehl]],
-    ['1840–1845', 'Vergi defterlerine göre köyde 182 Müslüman ve 7 Rum hanesi vardır; nüfus 900\'ün üzerindedir.', [K.pehl, 'BOA, Nüfus Defteri 3543 ve 1845 Temettuat Defteri']],
-    ['1852', 'Harap olan köprü devlet tarafından onarılır. Yazışmalarda köprü "Sultan Murad Han\'ın yaptırdığı Çaşnigir Köprüsü" diye anılır.', [K.pehl]],
-    ['1892', 'Fransız gezgin Comte de Cholet, köprünün başında taştan bir aslan heykeli görür. Heykel bugün yerinde değildir.', [K.pehl, 'Cevdet Çulpan, Türk Taş Köprüleri']],
-    ['26 Aralık 1919', 'Mustafa Kemal Paşa ve Heyet-i Temsiliye, Sivas\'tan Ankara\'ya giderken Kaman\'dan sonra Keskinli süvarilerin korumasında İğdebeli–Köprüköy yolunu kullanır, Kızılırmak\'ı geçip Bala\'ya, geceyi geçirdikleri Beynam köyüne varır. Ertesi gün Ankara\'ya girerler.', [K.vikiBala, K.ataAns, K.kardes], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Paşa ve heyetin karşılanışı, arşiv fotoğrafı'], ['ataturk-yol-haritasi.jpg', 'Sivas–Ankara yolculuğunun haritası; Köprüköy 26 Aralık']]],
-    ['1936', 'Avusturyalı araştırmacı K. Ritter, köprünün bugünkü hâliyle Osmanlı yapısı olduğunu yazar.', [K.pehl]],
+    ['1840–1845', 'Vergi (temettuat) defterlerine göre köyde 182 Müslüman hanesi (1845) ve adlarından Rum oldukları anlaşılan 7 gayrimüslim hanesi (1840) vardır. Hane başına beş kişi hesabıyla nüfus 945 dolayındadır.', [K.pehl]],
+    ['1852', 'Harap olan köprünün onarılması için yazışmalar yapılır; işin açık eksiltmeyle verilmesi emredilir. Yazışmalarda köprü, Sultan Murad Han\'ın yaptırdığı köprü olarak anılır.', [K.pehl]],
+    ['1892', 'Köprüden geçen Fransız gezgin Comte de Cholet, ırmağın sol kıyısında taştan bir aslan heykeli görür. Heykel bugün yerinde değildir.', [K.pehl, 'Cevdet Çulpan, Türk Taş Köprüleri']],
+    ['26 Aralık 1919', 'Mustafa Kemal Paşa ve Heyet-i Temsiliye, Sivas\'tan Ankara\'ya giderken Kaman\'dan sonra Keskinlilerin koruma ve gözetiminde İğdebeli–Köprüköy yolundan Bala\'ya, oradan geceyi geçirdikleri Beynam köyüne varır. Ertesi gün Ankara\'ya girerler.', [K.vikiBala, K.ataAns, K.atam], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Paşa ve heyetin karşılanışı, arşiv fotoğrafı'], ['ataturk-yol-haritasi.jpg', 'Sivas–Ankara yolculuğunun haritası; Köprüköy 26 Aralık']]],
+    ['1936', 'Köprüyü iki kez gören Avusturyalı K. Ritter, yapının bugünkü hâliyle Osmanlı öncesi köprüler arasında sayılamayacağını yazar.', [K.pehl]],
     ['29 Şubat 1972', 'Köprüköy\'de belediye kurulur, köy belde olur.', [K.vikiKoy]],
-    ['Baraj yılları', 'Kapulukaya Barajı\'nın gölü köprünün ayaklarına kadar yükselir. Yakına yeni bir karayolu köprüsü yapılır, tarihi köprü araç trafiğine kapanır.', [K.pehl, K.kure]],
+    ['Baraj yılları', 'Köprü, Kapulukaya Baraj Gölü\'nün içinde kalır; ayaklarının bir bölümü su altındadır. Yakına yeni bir köprü yapılır, tarihi köprü araç trafiğine kapanır.', [K.pehl, K.kure]],
     ['2009', 'Japon arkeolog Kimiyoshi Matsumura başkanlığında Büklükale kazıları başlar; Hitit dönemine ait çivi yazılı tabletler bulunur.', [K.ahiEvran, K.hdn23]],
-    ['2010', 'Karayolları köprüyü onarır, döşemesi aslına uygun hâle getirilir. Köprü bugün yayalara açıktır.', [K.pehl, K.kure]],
+    ['2010', 'Köprü onarılır (Karayolları 4. Bölge Müdürlüğü); döşemesi aslına uygun hâle getirilir. Köprü bugün yayalara açıktır.', [K.pehl, K.kure]],
     ['2013', 'Nüfus 2.000\'in altına düşünce belediye kapanır, Köprüköy yeniden köy olur.', [K.vikiKoy]],
     ['2019–2020', 'Kırıkkale Valiliği, seyir terasları, yürüyüş yolları ve tekne turlarıyla Çeşnigir Kanyonu\'nu turizme açar.', [K.kure, K.tekne]],
     ['Aralık 2025', 'Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği kurulur.', ['Dernek kayıtları']],
     ['6 Eylül 2026', 'Dernek merkezi Köprüköy Çarşı Merkezi\'nde törenle açılır.', [K.acilis]]
   ];
 
-  var OLCU = rows([['Uzunluk', '113,25 m (Çulpan ve Özkan 110 m verir)'], ['Genişlik', 'Korkuluklar hariç 5,80 m'], ['Ana kemer', '18,60 m açıklık, 13,65 m yükseklik'],
+  var OLCU = rows([['Uzunluk', '113,25 m (Çulpan\'a ve resmî tanıtım kaynaklarına göre 110 m)'], ['Genişlik', 'Korkuluklar hariç 5,80 m'], ['Ana kemer', '18,60 m açıklık, 13,65 m yükseklik'],
     ['Kemer açıklıkları', 'Ankara yönünden: 3,75 · 4,00 · 4,13 · 6,28 · 18,60 · 5,90 m'], ['Boşaltma gözleri', 'Ana kemerin doğusunda bir, batısında beş'],
     ['Gizli gözler', 'Gövde içinde üç sivri kemerli hafifletme gözü'], ['Malzeme', 'Kesme taş']]) + srcHtml([K.pehl, K.ozkan]);
   /* Tarihimiz: hikâye sırasıyla bölümler. Kapak fotoğrafı, sonra
@@ -1140,10 +1140,10 @@
     return i < TB.length ? '<p class="t-sonraki"><a href="#' + TB[i][0] + '" data-git="' + TB[i][0] + '">Sonraki bölüm: ' + TB[i][1] + ' ↓</a></p>' : '';
   }
   function pageTarih() {
-    var stats = [['800 yıla yakın', 'köprünün tahmini yaşı'], ['1777', 'köyümüzün adının geçtiği ilk kayıt'], ['50 kadar', 'Osmanlı\'da geçit bekçisi'], ['113 m', 'köprünün boyu']];
+    var stats = [['13. yüzyıl', 'köprünün tahmini yapılış dönemi'], ['1777', 'köyümüzün adının geçtiği bilinen en eski kayıt'], ['50 kadar', 'Osmanlı\'da geçit bekçisi'], ['113 m', 'köprünün boyu']];
     return '<div class="t-kapak"><img ' + kSet(B + 'images/kanyon-kopru.jpg') + ' alt="Tarihi Çeşnigir Köprüsü, Kızılırmak\'ın yeşil suyundaki yansımasıyla (Köprüköy, Keskin, Kırıkkale)." fetchpriority="high">' +
       '<div class="t-kapak-yazi"><div class="container"><div class="crumb"><a href="#/">Ana Sayfa</a> › Tarihimiz</div>' +
-      '<h1>Tarihimiz</h1><p>Kızılırmak\'ın en dar yerinde, yedi yüzyılı aşkın bir köprü ve onun bekçilerinin kurduğu köy.</p></div></div>' +
+      '<h1>Tarihimiz</h1><p>Kızılırmak\'ın en dar yerinde yüzyıllardır duran bir köprü ve onun çevresinde büyüyen köy.</p></div></div>' +
       '<span class="t-kapak-kredi">' + credit(EG, 'Cesnigir_paradise3.jpg') + '</span></div>' +
       '<div class="container"><div class="stats t-stats">' + stats.map(function (s) { return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></div>' +
 
@@ -1153,16 +1153,16 @@
         '<div class="pair">' +
         figure('kopru-1972.jpg', 'Çeşnigir Köprüsü 1972\'de: baraj öncesi, kemerlerin altından akan turkuaz Kızılırmak.', '<b>1972:</b> baraj suları yükselmeden önce. ' + credit(VH, 'K%C3%B6pr%C3%BCk%C3%B6y_15_09_1972_historischen_%C3%87e%C5%9Fnigir-Br%C3%BCcke_%C3%BCber_den_K%C4%B1z%C4%B1l%C4%B1rmak.jpg')) +
         figure('kopru-bugun.jpg', 'Bugün Çeşnigir Köprüsü: kemerlerin yarısı baraj suyunda.', '<b>Bugün:</b> su kemerlerin yarısına ulaşıyor. ' + credit(EG, 'Cesnigir_paradise3_(cropped).jpg')) + '</div>' +
-        para('Köprü kesme taştandır; üzerinde ne kitabe ne süsleme vardır. Ayakları sağlam kayaya otursun diye kayaların çizgisini izleyerek hafifçe eğri kurulmuştur. Irmak ortadaki büyük sivri kemerin altından akar; yandaki küçük gözlerden ancak taşkında su geçer.') +
+        para('Köprü kesme taştandır; üzerinde ne kitabe ne süsleme vardır. Ayakları sağlam kayaya otursun diye kayaların çizgisini izleyerek eğri kurulmuştur. Irmak ortadaki büyük sivri kemerin altından akar; yandaki küçük gözlerden ancak taşkında su geçer.') +
         '<div class="pair"><div class="box box-pad"><h3>Köprünün ölçüleri</h3>' + OLCU + '</div>' +
         '<div class="box box-pad t-anlam"><h3>"Çeşnigir" ne demek?</h3>' +
         '<p>Farsça <i>çaşni</i> (tat) ve <i>gir</i> (alan) sözlerinden gelir. Selçuklu ve Osmanlı saraylarında padişahın yemeklerini önceden tadan, güvenliğinden sorumlu görevliye <b>çaşnigir</b> denirdi. Sarayın en itibarlı görevlerinden biriydi.</p>' +
-        '<p>Köprünün bu adı neden aldığı bilinmiyor. Belgelerde hem "Çaşnigir" hem "Çeşnigir" yazılışı geçer.</p></div></div>' +
+        '<p>Köprünün bu adı neden aldığı bilinmiyor. Belgelerde hem "Çaşnigir" hem "Çeşnigir" yazılışı geçer.</p>' + srcHtml([K.pehl, K.kure]) + '</div></div>' +
         '<h3 class="t-ara">Köprüyü kim yaptırdı?</h3>' +
-        para('Kitabesi olmadığı için kesin tarihi bilinmiyor. En yaygın görüşe göre köprü 13. yüzyılda, Anadolu Selçukluları döneminde, yanındaki bir hanla birlikte yapıldı. Sanat tarihçisi Fügen İlter\'e göre daha eski bir köprünün temelleri üzerine kuruldu ve Osmanlı döneminde yenilenince ilk biçimini yitirdi.') +
-        para('Başka bir görüşe göre köprü bugünkü hâliyle Osmanlı yapısıdır. 1936\'da köprüyü inceleyen Avusturyalı K. Ritter böyle düşünür; tarihçi Prof. Dr. Hamit Pehlivanlı\'nın arşivde bulduğu bir belge de bu görüşü destekler:') +
-        tAlinti('"Sultan Murad Han\'ın yaptırdığı Çaşnigir Köprüsü"', 'Osmanlı arşiv belgesi, 27 Temmuz 1852') +
-        para('Pehlivanlı, o yıllarda köprünün üzerinde bugün kayıp bir kitabe bulunmuş olabileceğini düşünür.') +
+        para('Kitabesi olmadığı için köprüyü kimin, ne zaman yaptırdığı kesin bilinmiyor; konu tarihçiler arasında tartışmalıdır. Resmî tanıtım kaynakları köprüyü 13. yüzyıl Selçuklu eseri sayar. Sanat tarihçisi Fügen İlter\'e göre de köprü Selçuklular devrinde, yanındaki bir hanla birlikte, İslam öncesi döneme ait eski bir köprünün temelleri üzerine yapıldı ve Osmanlı döneminde yenilenince ilk biçimini yitirdi.') +
+        para('Başka bir görüşe göre köprü bugünkü hâliyle Osmanlı yapısıdır. 1936\'da köprüyü iki kez gören Avusturyalı K. Ritter, yapının Osmanlı öncesi köprüler arasında sayılamayacağını yazar. Tarihçi Prof. Dr. Hamit Pehlivanlı\'nın arşivde bulduğu bir belge de bu görüşü destekler:') +
+        tAlinti('"Sultan Murad Han ... Hazretlerinin bina ve inşa buyurmuş oldukları Çaşnigir Köprüsü"', 'Osmanlı arşiv belgesi, 27 Temmuz 1852') +
+        para('Belge hangi Sultan Murad olduğunu belirtmez. Pehlivanlı, o yıllarda köprünün üzerinde bugün kayıp bir kitabe bulunmuş olabileceğini düşünür.') +
         srcHtml([K.pehl, K.kure]) +
         tSonraki(1)) +
 
@@ -1172,26 +1172,26 @@
       tBolum(1, 'Köprüden önce: 5.000 yıllık bir geçit',
         '<p class="t-giris">Köprümüz eski, ama geçit ondan da eski. Irmağın karşı kıyısındaki kayalık tepede insanlar beş bin yıldır yaşıyor.</p>' +
         figure('buklukale.jpg', 'Kızılırmak kıyısında Büklükale ören yerinin kayalık tepesi; sağda Çeşnigir Köprüsü.', 'Büklükale tepesi ve sağda Çeşnigir Köprüsü. ' + credit(IS, 'B%C3%BCkl%C3%BCkale_01.jpg')) +
-        para('Köprünün karşı kıyısındaki <b>Büklükale</b>, ırmağın en dar yerinde kurulmuş eski bir şehirdir. Kazı ekibine göre burada MÖ 3000 civarından Osmanlı dönemine kadar aralıksız yaşanmış; bu dar geçit her çağda önemli bir geçiş noktası olmuştur. Ekip, yakında bir Roma köprüsünün kalıntılarını da kaydetmiştir.') +
-        para('Kazılar 2009\'dan beri Japon arkeolog Kimiyoshi Matsumura başkanlığında sürüyor. Hitit\'ten Büyük İskender dönemine kadar pek çok çağın izleri çıktı. Bulunan Hitit tabletleri, bugüne kadar bulunanların en batıdakileri arasında.') +
+        para('Köprünün karşı kıyısındaki <b>Büklükale</b>, ırmağın en dar yerinde kurulmuş eski bir şehirdir. Kazı ekibine göre burada MÖ 3000 civarından Osmanlı dönemine kadar yaşanmış; bu dar geçit her çağda önemli bir geçiş noktası olmuştur. Ekip, yakında bir Roma köprüsünün kalıntılarını da kaydetmiştir.') +
+        para('Kazılar 2009\'dan beri Japon arkeolog Kimiyoshi Matsumura başkanlığında sürüyor. Hitit\'ten Büyük İskender dönemine kadar pek çok çağın izleri çıktı. Burada bulunan çivi yazılı Hitit tabletleri, bugüne kadar bulunanların en batıdakileridir.') +
         srcHtml([K.ahiEvran, K.hdn23, K.hdnIsk, K.sabah23]) +
         '<h3 class="t-ara">Kroisos bu geçitten mi geçti?</h3>' +
-        para('Herodot, Lidya Kralı Kroisos\'un MÖ 6. yüzyılda Kızılırmak\'ı köprülerden geçtiğini yazar ama yer adı vermez. Tarihçi Olcay Zengin Koşan, bu geçişin bugünkü köprünün yerindeki daha eski bir köprüden olabileceğini öne sürer. Garstang ve Gurney de köprünün altında daha eski köprülerden kalma taşlar gördüklerini yazar. Yine de bu bir ihtimal; kesinleştiren bir belge yok.') +
+        para('Herodot\'a göre Lidya Kralı Kroisos MÖ 6. yüzyılda Kızılırmak\'ı köprülerden geçti; ancak Herodot yer adı vermez. Arkeolog Olcay Zengin Koşan\'ın aktardığına göre, bu geçişin bugünkü köprünün yerindeki daha eski bir köprüden olabileceği öne sürülmüştür (O\'Grady, 2002). Bu görüşün dayanağı, Garstang ve Gurney\'in köprünün altında Roma dönemine ve daha eskiye ait köprü taşları görmüş olmasıdır. Yine de bu bir ihtimal; kesinleştiren bir belge yok.') +
         srcHtml([K.kosan, K.gg]) +
         tSonraki(2)) +
 
       /* 3. Köprüden doğan köy */
       tBolum(2, 'Köprüden doğan köy',
-        '<p class="t-giris">Köprüköy, bir güvenlik noktası olarak doğdu. Köprüyü koruyan bekçilerin aileleri burada kaldı, çoğaldı ve bir köy kurdu.</p>' +
+        '<p class="t-giris">Köprüköy, bir güvenlik noktasının çevresinde büyüdü. Köprüyü korumak için bekçiler görevlendirildi; zamanla köprünün çevresinde nüfus çoğaldı.</p>' +
         figure('koprukoy-gol.jpg', 'Kapulukaya Baraj Gölü kıyısında Köprüköy: kayalık yamaçta kırmızı çatılı evler, solda Çeşnigir Köprüsü.', 'Göl kıyısından Köprüköy ve Çeşnigir Köprüsü. ' + credit(IS, '%C3%87e%C5%9Fnigir_K%C3%B6pr%C3%BCs%C3%BC_02.jpg')) +
         para('Jandarmanın olmadığı dönemlerde Osmanlı devleti, eşkıyanın sık görüldüğü geçitleri çevre köylerin halkına korutur, karşılığında onları bazı vergilerden muaf tutardı. Bu düzene <b>derbend</b>, başındaki kişiye <b>derbend ağası</b> denirdi. Bekçiler yolcuların can ve malından sorumluydu; bir zarar olursa onu öderlerdi.') +
-        para('Çeşnigir Köprüsü\'nün çevresine 50 kadar derbendci yerleştirildi. Kayıtlarda köyün adı 1777\'de "Çaşnigir Köprüsü karyesi", 1815\'te "Çaşnigir Derbendi" olarak geçer. 1840\'larda köyde 182 Müslüman ve 7 Rum hanesi, bir han ve bir cami vardı.') +
+        para('Çeşnigir Köprüsü\'ne 50 kadar derbendci atandı. Kayıtlarda köyün adı 1777\'de "Çaşnigir Köprüsü karyesi", 1815\'te "Çaşnigir Derbendi" olarak geçer. 1840\'larda köyde 182 Müslüman ve 7 Rum hanesi, bir han ve bir cami vardı.') +
         tAlinti('Halka zulmeden derbend ağası Deli Battal, 1822\'de Sultan II. Mahmud\'un emriyle yakalanıp cezalandırıldı.', 'Osmanlı arşiv belgeleri') +
-        para('Zamanla düzen bozuldu; arşivlerde halktan fazla para isteyen ağalara dair şikâyetler geçer. 1831\'de derbendin muafiyeti kaldırıldı, yol güvenliği önce zaptiyeye, sonra jandarmaya geçti. O günlerden geriye bugün yalnızca köprü kaldı.') +
-        srcHtml([K.pehl, 'BOA, Cevdet Adliye 38/2270']) +
+        para('Zamanla düzen bozuldu; arşivlerde halktan fazla para isteyen ağalara dair şikâyetler geçer. 1831\'de derbendin muafiyeti kaldırıldı; Tanzimat\'tan sonra yol güvenliği önce zaptiyeye, sonra jandarmaya geçti. O günlerden geriye bugün yalnızca köprü kaldı.') +
+        srcHtml([K.pehl, 'BOA, Cevdet Adliye 38/2270', K.vikiKoy]) +
         '<div class="box box-pad t-koybilgi"><h3>Bugün Köprüköy</h3>' +
         rows([['Konum', 'Kırıkkale, Keskin; Kapulukaya Baraj Gölü\'nün doğu kıyısı'], ['Uzaklık', 'Keskin 25 km, Kırıkkale 37 km, Ankara yaklaşık 113 km'], ['Rakım', '803 m'], ['Nüfus', '662 (2025, TÜİK)'],
-          ['Geçim', 'Tarım (buğday, arpa, nohut, patates), hayvancılık ve balıkçılık']]) + '</div>' +
+          ['Geçim', 'Tarım (buğday, arpa, nohut, patates), hayvancılık ve balıkçılık']]) + srcHtml([K.vikiKoy, ['TÜİK ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], K.kure]) + '</div>' +
         tSonraki(3)) +
 
       /* 4. Atatürk */
@@ -1201,7 +1201,7 @@
         '<figcaption>Sivas\'tan Ankara\'ya yolculuk, 18–27 Aralık 1919. Konumlar yaklaşıktır. <a href="' + B + 'images/ataturk-yol-haritasi.jpg" target="_blank" rel="noopener">Haritayı büyüt</a></figcaption></figure>' +
         para('Heyet 18 Aralık\'ta Sivas\'tan yola çıktı ve Kayseri, Hacıbektaş ve Kırşehir üzerinden 25 Aralık\'ta Kaman\'a ulaştı. Orada Paşa\'yı Ali Çavuş ağırladı. Yeğeni Mehmet Bektaş\'ın anlattığına göre Paşa yolda nerede kalabileceğini sorunca Ali Çavuş şöyle dedi:') +
         tAlinti('"Köprü köyünde Hacı Ali Ağa\'nın odasında kalırsınız."', 'Kaman\'da Ali Çavuş, Aralık 1919') +
-        para('Ertesi gün heyet, Keskinli süvarilerin korumasında <b>İğdebeli–Köprüköy yolundan</b> Kızılırmak\'ı geçerek Bala\'ya ulaştı. Irmağın büyük ihtimalle Çeşnigir Köprüsü\'nden geçildiği düşünülür, ancak kaynaklar köprünün adını anmaz. Geceyi Beynam köyünde geçiren heyet, 27 Aralık 1919\'da Ankara\'ya girdi.') +
+        para('Ertesi gün heyet, Keskinlilerin koruma ve gözetiminde <b>İğdebeli–Köprüköy yolundan</b> Bala\'ya ulaştı. Irmağın büyük ihtimalle Çeşnigir Köprüsü\'nden geçildiği düşünülür, ancak kaynaklar köprünün adını anmaz. Geceyi Beynam köyünde geçiren heyet, 27 Aralık 1919\'da Ankara\'ya girdi.') +
         '<div class="pair">' +
         '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-1919.jpg') + ' alt="Kalpaklı ve paltolu kalabalık arasında yürüyen Mustafa Kemal Paşa ve heyet, eski bir arşiv fotoğrafı." loading="lazy" style="aspect-ratio:auto"><figcaption>Millî Mücadele yıllarından bir karşılama. Arşiv fotoğrafı.</figcaption></figure>' +
         '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-tablo.jpg') + ' alt="Davul zurna ve kalabalık bir halkın heyeti karşıladığı renkli bir tablo." loading="lazy" style="aspect-ratio:auto"><figcaption>Heyetin halk tarafından karşılanışını canlandıran bir tablo.</figcaption></figure></div>' +
@@ -1215,12 +1215,12 @@
       tBolum(4, 'Köprünün rivayetleri',
         '<p class="t-giris">Her eski köprü gibi bizimkinin de dilden dile anlatılan hikâyeleri var. Bunlar belgeye değil, kuşaktan kuşağa aktarılan anlatılara dayanır.</p>' +
         '<div class="pair" style="margin-bottom:0"><div class="box box-pad"><h3>Kan Taşı</h3>' +
-        '<p>Karakeçili\'den derlenen bir rivayete göre köprü sekiz kez yapılmış, sekizinde de yıkılmış. Ustabaşı rüyasında, çocuklarının kanına bulanmış iki taş konursa köprünün ayakta kalacağını görmüş. Bu taşlar büyük kemere konmuş ve bugün "Kan Taşı" diye gösterilir.</p>' +
+        '<p>Karakeçili\'den derlenen bir rivayete göre köprü sekiz kez yapılmaya çalışılmış, hiçbirinde başarılamamış. Ustabaşı rüyasında, çocuklarının kanına bulanmış iki taş konursa köprünün ayakta kalacağını görmüş. Bu taşlar büyük kemere konmuş ve bugün "Kan Taşı" diye gösterilir.</p>' +
         '<p>Rivayetin sonunda köprüyü yaptıran hükümdar bu olaya gücenir, köprüden geçmez ve ırmağı sığ bir yerden geçer.</p>' +
         srcHtml([K.ozcelik, K.ozkan]) + '</div>' +
         '<div class="box box-pad"><h3>Türküde Köprüköy</h3>' +
         '<p>"Nettin Kızılırmak Allı Gelini" türküsünde anlatılan olayın köyümüzde yaşandığı rivayet edilir. Anlatılana göre karşı köye giden gelin alayı köprüden geçerken köprü yıkılır, gelin ve alaydan pek çok kişi ırmağa kapılır. Ardından Kızılırmak\'a sitem eden ağıtlar yakılır.</p>' +
-        srcHtml([['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div>' +
+        srcHtml(['Z. Umucu, Kırşehir İli Kızılırmak Havzası Ağıtları, Süleyman Demirel Üniversitesi, 2013 (aktaran Vikipedi)', ['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div>' +
         tSonraki(5)) +
 
       /* 6. Tarihçe */
@@ -1240,23 +1240,23 @@
         }).join('') + '</ul>' +
         '<div class="pair" style="margin-top:28px"><div class="box box-pad"><h3>Nüfusun seyri</h3>' +
         rows([['1840\'lar', 'yaklaşık 945 (vergi defterlerinden tahmin)'], ['1985', '3.020'], ['1990', '2.914'], ['2000', '3.836'], ['2010', '1.638'], ['2013', '1.023'], ['2020', '604'], ['2024', '720'], ['2025', '662']]) +
-        '<p class="muted small" style="margin:10px 0 0">Kaynak: 1840\'lar için BOA nüfus ve temettuat defterleri; 1985–2000 için <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BC,_Keskin" target="_blank" rel="noopener">Vikipedi, Köprüköy (Keskin)</a>; 2007 sonrası <a href="https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu" target="_blank" rel="noopener">TÜİK Adrese Dayalı Nüfus Kayıt Sistemi</a> (31 Aralık 2025 sonuçları)</p></div>' +
+        '<p class="muted small" style="margin:10px 0 0">Kaynak: 1840\'lar için temettuat defterleri (Pehlivanlı); 1985–2010 için <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">Vikipedi, Köprüköy (Keskin)</a>; 2013 sonrası <a href="https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu" target="_blank" rel="noopener">TÜİK Adrese Dayalı Nüfus Kayıt Sistemi</a> (31 Aralık 2025 sonuçları)</p></div>' +
         '<div class="box box-pad"><h3>Belde dönemi belediye başkanları</h3>' +
         rows([['1972', 'Hacı Erbek (ilk başkan)'], ['1973', 'Mehmet Güven'], ['1977', 'M. Dede Köprülü'], ['1984', 'Şerafettin Güven'], ['1989', 'Şerafettin Güven'], ['1994', 'Muzaffer Büken'], ['1999', 'Selahattin Güven'], ['2004', 'Oğuzhan Köprülü'], ['2009', 'Hasan Taşpınar']]) +
-        '<p class="muted small" style="margin:10px 0 0">Kaynak: Vikipedi, Köprüköy (Keskin)</p></div></div>' +
+        '<p class="muted small" style="margin:10px 0 0">Kaynak: Vikipedi, Köprüköy (Keskin); ilk başkan için dernek bilgisi</p></div></div>' +
         '<p class="muted small" style="margin-top:20px">Başlıca kaynak: Prof. Dr. Hamit Pehlivanlı, <a href="https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242" target="_blank" rel="noopener">"Osmanlılarda Yol Emniyetinin Sağlanmasında Derbendlerin Yeri ve Çaşnigir Köprüsü Derbendi"</a> (Yedi Kıta, Aralık 2012; Osmanlı arşiv belgeleri, Cevdet Çulpan ve Fügen İlter\'in çalışmalarına dayanır). Diğer kaynaklar her bilginin yanında yazılıdır.</p>', 't-son');
   }
   /* Biliyor muydunuz? kutusu: Köprü ve Köprüden önce bölümleri arasında, tek kopya. Kaynaklar aşağıdaki bölümlerde ve Tarihçe'de yazılı. */
   function biliyorKutu() {
     return '<div class="container"><div class="box box-pad t-biliyor"><h3>Biliyor muydunuz?</h3><ul class="check-list">' +
-      ['Köyümüzün eski adları: 1777\'de devlet kayıtlarında "Çaşnigir Köprüsü karyesi", 1815\'te "Çaşnigir Derbendi". Halk arasında bugün de kısaca "Köprü" denir.',
+      ['Köyümüzün eski adları: 1777\'de kayıtlarda "Çaşnigir Köprüsü karyesi", 1815\'te "Çaşnigir Derbendi". Halk arasında bugün de kısaca "Köprü" denir.',
         'Rivayete göre 1402\'de Timur\'un ordusu Ankara Savaşı\'na giderken köprümüzden geçti.',
         '1609\'da Sultan I. Ahmed iki ayrı emirle köprü çevresindeki eşkıyanın temizlenmesini istedi.',
         '1724\'te Sultan III. Ahmed\'in bir emri, Ankara sancağının sınırını "Çaşnigir" diye anar ve yolların eşkıyaya karşı korunmasını ister.',
-        'Rivayete göre 16. yüzyılda Yavuz Sultan Selim\'in Mısır Seferi hazırlıkları sırasında köprü elden geçirildi; onarımın Mimar Sinan\'a ait olduğu söylenir.',
+        'Rivayete göre 16. yüzyılda Yavuz Sultan Selim\'in Mısır Seferi sırasında köprü yeniden yapıldı; işin Mimar Sinan\'a ait olduğu söylenir.',
         'Köprüyü koruyan derbendcilerin ağası Deli Battal, halka zulmettiği için 1822\'de Sultan II. Mahmud\'un emriyle cezalandırıldı.',
-        '1892\'de köprünün başında taştan bir aslan heykeli vardı.',
-        '1852\'deki onarım, açık eksiltmeyle en uygun fiyatı veren ustaya yaptırıldı.'
+        '1892\'de köprüden geçen Fransız gezgin Comte de Cholet, kıyıda taştan bir aslan heykeli gördüğünü yazar.',
+        '1852\'de köprünün onarımı için 5.900 kuruş gerektiği hesaplandı; işin açık eksiltmeyle verilmesi emredildi.'
       ].map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></div>';
   }
   // "Sonraki bölüm" ile gidilen başlık yapışkan üst menünün altında kalmasın diye başlık yüksekliği CSS'e verilir (--hdr)
@@ -1388,7 +1388,7 @@
       '<h1>Köprüköy ve Çeşnigir Kanyonu\'nda Gezilecek Yerler</h1>' +
       '<p>Kırıkkale\'nin Keskin ilçesinde, Ankara\'dan günübirlik gidilebilen tarihi köprü, kanyon ve göl kıyısı.</p></div></div>' +
       '<section class="section"><div class="container grid-main"><div>' +
-      para('Köprüköy, Kızılırmak üzerindeki Kapulukaya Baraj Gölü\'nün doğu kıyısında bir köydür. 13. yüzyıldan kalma <b>Çeşnigir Köprüsü</b>, onu çevreleyen <b>Çeşnigir Kanyonu mesire alanı</b>, cam zeminli seyir terası ve tekne turlarıyla Kırıkkale\'de ve Ankara çevresinde bir günde gezilebilecek yerlerden biridir.') +
+      para('Köprüköy, Kızılırmak üzerindeki Kapulukaya Baraj Gölü\'nün doğu kıyısında bir köydür. 13. yüzyılda yapıldığı tahmin edilen <b>Çeşnigir Köprüsü</b>, onu çevreleyen <b>Çeşnigir Kanyonu mesire alanı</b>, cam zeminli seyir terası ve tekne turlarıyla Kırıkkale\'de ve Ankara çevresinde bir günde gezilebilecek yerlerden biridir.') +
       '<div class="sec-head" style="margin-top:26px"><h2>Burada Neler Yapılır?</h2></div>' +
       '<ul class="check-list">' +
       '<li>Tarihi Çeşnigir Köprüsü\'nü yakından görmek</li>' +
@@ -1410,7 +1410,7 @@
       placesSection() +
       '<section class="section"><div class="container"><div class="sec-head"><h2>Sık Sorulan Sorular</h2></div><div class="box box-pad">' +
       sss('Çeşnigir Köprüsü nerede?', 'Kırıkkale\'nin Keskin ilçesine bağlı Köprüköy\'de, Kızılırmak üzerindedir. Keskin\'e 25 km, Kırıkkale\'ye 37 km, Ankara\'ya yaklaşık 113 km uzaklıktadır.').replace('margin:18px', 'margin:0') +
-      sss('Çeşnigir Köprüsü ne zaman yapıldı?', 'Köprü 13. yüzyılda, Anadolu Selçukluları döneminde yapılmıştır. Ayrıntılar için <a href="#/tarihimiz">köyün ve köprünün tarihçesine</a> bakabilirsiniz.') +
+      sss('Çeşnigir Köprüsü ne zaman yapıldı?', 'Köprünün kesin yapım tarihi bilinmiyor; 13. yüzyılda, Selçuklu döneminde yapıldığı tahmin edilir. Ayrıntılar için <a href="#/tarihimiz">köyün ve köprünün tarihçesine</a> bakabilirsiniz.') +
       sss('Ankara\'dan günübirlik gidilir mi?', 'Evet. Köprüköy Ankara\'ya yaklaşık 113 km uzaklıktadır; köprü, kanyon, seyir terası ve tekne turu bir günde gezilebilir.') +
       sss('En güzel fotoğraf ne zaman çekilir?', 'Gün batımında köprü sudaki yansımasıyla birlikte görünür. Sisli sabahlarda vadiyi kaplayan sis de görülmeye değerdir.') +
       sss('Yakında başka nereler gezilir?', 'Köprünün karşı kıyısındaki Büklükale ören yeri, Keskin\'deki Sulu Mağara ve yakınındaki Ceritkale Kanyonu.') +
@@ -1902,6 +1902,7 @@
     $('footContact').innerHTML = f;
     $('yil').textContent = new Date().getFullYear();
     ziyaretSayaci();
+    simdiSayaci();
   }
 
   /* Sayfanın altında "Toplam ziyaretçi: 1.234". Sayı GoatCounter'dan gelir, her açılışta güncellenir.
@@ -1915,7 +1916,7 @@
     if (!yer) return;
     function goster(n) {
       var el = $('ziyaret');
-      if (!el) { yer.insertAdjacentHTML('beforeend', '<span id="ziyaret" class="ziyaret"></span>'); el = $('ziyaret'); }
+      if (!el) { yer.insertAdjacentHTML('beforeend', '<span id="ziyaret" class="ziyaret"></span>'); el = $('ziyaret'); }   // "Şu an sitede…" satırının altında durur
       el.textContent = 'Toplam ziyaretçi: ' + n.toLocaleString('tr-TR');
     }
     var eski = 0;
@@ -1935,6 +1936,96 @@
     }
     if (document.readyState === 'complete') setTimeout(iste, 1500);
     else window.addEventListener('load', function () { setTimeout(iste, 1500); });
+  }
+
+  /* Sayfanın altında "Şu an sitede 3 kişi": o anda sitesi açık olan kişi sayısı.
+     Supabase Realtime'ın "presence" özelliğiyle sayılır: tablo, SQL ya da kayıt yoktur; hiçbir şey saklanmaz, kimse tanınmaz.
+     Her açık sayfa, o açılışa özel rastgele bir işaretle "buradayım" der; sayfa kapanınca işaret kendiliğinden düşer.
+     Hız için: bağlantı sayfa yüklendikten sonra kurulur, ayrı bir kütüphane indirilmez (aşağıdaki birkaç satır yeter),
+     sekme arka plana geçince ya da ekran kapanınca bağlantı kesilir (pil ve internet harcamaz), öne gelince yeniden kurulur.
+     Sitede yalnız bakan kişi varsa (sayı 1) satır hiç görünmez; 2 ve üstünde görünür. Panel (yonetim/) sayılmaz. */
+  var ssIstendi = false;
+  function simdiSayaci() {
+    if (ssIstendi || E || !window.WebSocket || !window.JSON) return;
+    ssIstendi = true;
+    var yer = document.querySelector('.footer-bottom');
+    if (!yer) return;
+    // Bilgisayarda denerken gerçek sayıya karışmasın diye ayrı oda
+    var KONU = 'realtime:' + (/(^|\.)cesnigirder\.org$/.test(location.hostname) ? 'sitede' : 'sitede-deneme');
+    var ADRES = C.MEYDAN.url.replace(/^http/, 'ws').replace('/rest/v1', '/realtime/v1/websocket') + '?apikey=' + C.MEYDAN.key + '&vsn=1.0.0';
+    var ben = Math.random().toString(36).slice(2, 12);   // yalnız bu açılış için; hiçbir yere yazılmaz
+    var ws = null, sira = 0, katil = '', nabiz = 0, tekrar = 0, deneme = 0, kisiler = {};
+
+    function goster() {
+      var n = Object.keys(kisiler).length, el = $('simdi');
+      if (n < 2) { if (el) el.hidden = true; return; }
+      if (!el) {
+        var z = $('ziyaret'), h = '<span id="simdi" class="simdi"></span>';
+        if (z) z.insertAdjacentHTML('beforebegin', h); else yer.insertAdjacentHTML('beforeend', h);
+        el = $('simdi');
+      }
+      el.hidden = false;
+      el.textContent = 'Şu an sitede ' + n.toLocaleString('tr-TR') + ' kişi';
+    }
+    function gonder(w, konu, olay, yuk) {
+      var ref = String(++sira);
+      try { w.send(JSON.stringify({ topic: konu, event: olay, payload: yuk, ref: ref, join_ref: konu === KONU ? katil || ref : null })); } catch (e) {}
+      return ref;
+    }
+    function ekle(liste) {
+      Object.keys(liste || {}).forEach(function (k) {
+        var r = kisiler[k] || (kisiler[k] = {});
+        ((liste[k] || {}).metas || []).forEach(function (m) { r[m.phx_ref] = 1; });
+      });
+    }
+    function cikar(liste) {
+      Object.keys(liste || {}).forEach(function (k) {
+        var r = kisiler[k];
+        if (!r) return;
+        ((liste[k] || {}).metas || []).forEach(function (m) { delete r[m.phx_ref]; });
+        if (!Object.keys(r).length) delete kisiler[k];
+      });
+    }
+    function kapat() {
+      clearTimeout(tekrar); clearInterval(nabiz);
+      var w = ws; ws = null;
+      if (w) { w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch (e) {} }
+    }
+    function bagla() {
+      if (ws || document.hidden) return;
+      var w;
+      try { w = new WebSocket(ADRES); } catch (e) { return; }
+      ws = w; kisiler = {}; katil = '';
+      w.onopen = function () {
+        katil = gonder(w, KONU, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: ben, enabled: true }, postgres_changes: [], private: false } });
+        nabiz = setInterval(function () { gonder(w, 'phoenix', 'heartbeat', {}); }, 25000);
+      };
+      w.onmessage = function (e) {
+        var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+        if (!m || m.topic !== KONU) return;
+        var y = m.payload || {};
+        if (m.event === 'phx_reply' && m.ref === katil) {
+          if (y.status === 'ok') { deneme = 0; gonder(w, KONU, 'presence', { type: 'presence', event: 'track', payload: {} }); }
+          else { deneme = 9; w.close(); }   // oda kabul etmedi: yeniden denemenin yararı yok
+        }
+        else if (m.event === 'presence_state') { kisiler = {}; ekle(y); goster(); }
+        else if (m.event === 'presence_diff') { ekle(y.joins); cikar(y.leaves); goster(); }
+        else if (m.event === 'phx_error' || m.event === 'phx_close') w.close();
+      };
+      w.onclose = function () {
+        if (ws !== w) return;
+        kapat(); kisiler = {}; goster();   // sayı bilinmiyorken eski rakam kalmasın
+        // Bağlantı koptuysa birkaç kez, aralığı açarak yeniden dene; olmuyorsa sayfa yeniden öne gelene kadar bırak
+        if (!document.hidden && deneme < 3) tekrar = setTimeout(bagla, [5000, 20000, 60000][deneme++]);
+      };
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) kapat(); else { deneme = 0; clearTimeout(tekrar); tekrar = setTimeout(bagla, 800); }
+    });
+    window.addEventListener('pagehide', kapat);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { deneme = 0; bagla(); } });
+    if (document.readyState === 'complete') tekrar = setTimeout(bagla, 2500);
+    else window.addEventListener('load', function () { tekrar = setTimeout(bagla, 2500); });
   }
 
   /* ---------- fotoğraf görüntüleyici ---------- */
