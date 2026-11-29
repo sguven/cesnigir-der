@@ -311,6 +311,8 @@ body.radyo-acik .to-top{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px
 .article-img{display:block;width:100%;border-radius:10px;margin:6px 0 18px;border:0;padding:0;background:none;cursor:zoom-in}
 .article-img img{display:block;width:100%;border-radius:10px}
 .article-text p{margin:0 0 14px;font-size:20px}
+.article-text ul{margin:0 0 14px;padding-left:24px}
+.article-text li{font-size:20px;margin:0 0 8px}
 .article .btn-row{margin-top:22px}
 
 /* etkinlik */

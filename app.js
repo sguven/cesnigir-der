@@ -521,6 +521,19 @@
     var p = data.duyurular.filter(function (x) { return pid(x) === id || x.eski_id === id; })[0];
     if (!p) return band('Duyuru bulunamadı') + '<section class="section"><div class="container"><p>Bu duyuru kaldırılmış olabilir.</p><a class="btn" href="#/duyurular">Tüm duyurular</a></div></section>';
     var src = img(p.foto), link = C.linkUrl(p.link);
+    // "• " ile başlayan satırlar maddeli liste olur; satırdaki ilk ":" öncesi (örnek: "• Bakış: ...") kalın yazılır
+    function metinHtml(ps) {
+      var h = '', acik = false;
+      ps.forEach(function (s) {
+        var m = /^[•\-]\s+(.*)$/.exec(s);
+        if (m) {
+          var k = /^([^:]{1,30}):\s*(.*)$/.exec(m[1]);
+          h += (acik ? '' : '<ul>') + '<li>' + (k ? '<b>' + esc(k[1]) + ':</b> ' + esc(k[2]) : esc(m[1])) + '</li>';
+          acik = true;
+        } else { h += (acik ? '</ul>' : '') + '<p>' + esc(s) + '</p>'; acik = false; }
+      });
+      return h + (acik ? '</ul>' : '');
+    }
     var paras = String(p.metin || '').split(/\n\s*\n|\n/).map(function (s) { return s.trim(); }).filter(Boolean);
     // ek fotoğraflar: "ust" işaretliler kapağın hemen altında, diğerleri yazının sonunda
     function ekFoto(ust) {
@@ -536,7 +549,7 @@
       '<h1>' + esc(p.baslik) + '</h1>' +
       (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(p.baslik) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(src) + '" alt="' + esc(p.foto_aciklama || p.baslik) + '"></button>' : '') +
       ekFoto(true) +
-      '<div class="article-text">' + paras.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '</div>' +
+      '<div class="article-text">' + metinHtml(paras) + '</div>' +
       ekFoto(false) +
       (p.kaynak ? '<p class="muted small">Kaynak: ' + esc(p.kaynak) + '</p>' : '') +
       // dugme_link + dugme_yazi: duyurunun anlattığı site bölümüne götüren düğme (örnek: "#/pazar", "Market'e gidin"); "3d/" Köprüköy 3D sayfasını açar
