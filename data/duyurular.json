@@ -1,6 +1,15 @@
 [
   {
     "tur": "Duyuru",
+    "tarih": "2026-11-29",
+    "baslik": "Köyümüzü 3 boyutlu gezin, birlikte oyun oynayın",
+    "metin": "Köprüköy'ün 3 boyutlu modeli sitemizde. Köyümüzün sokaklarını, evlerini ve tarihi Çeşnigir Köprüsü'nü telefonunuzdan gezebilirsiniz.\n\nEkranın üstündeki düğmelerden birini seçin:\nBakış: Köye yukarıdan bakın.\nYürü: Sokaklarda yürüyün.\nUç: Köyün üzerinde uçun.\nToros: Toros'la köyün yollarında dolaşın.\nOyun: Köyün içinde nişan oyunu oynayın.\n\nOyunu birlikte de oynayabilirsiniz. Oyun bölümünde \"Birlikte oyna\" düğmesine dokunun. Herkes kendi telefonundan girer. İki oda var:\nTakım: Hep birlikte botlara karşı oynarsınız.\nKapışma: Birbirinize karşı oynarsınız.\n\nAçmak için aşağıdaki \"Köyü 3D gezin\" düğmesine, sonra \"Başlat\"a dokunun. Model büyüktür, Wi-Fi'de açmanızı öneririz.",
+    "foto": "images/haber/koprukoy-3d.jpg",
+    "dugme_link": "3d/",
+    "dugme_yazi": "Köyü 3D gezin"
+  },
+  {
+    "tur": "Duyuru",
     "tarih": "2026-11-28",
     "baslik": "Kırıkkale'de zirai don uyarısı: sıcaklık eksi 2'ye iniyor",
     "metin": "Kırıkkale Valiliği, il genelinde havaların soğuyacağını ve sıcaklığın eksi 2 dereceye kadar düşeceğini duyurdu.\n\nKırıkkale İl Tarım ve Orman Müdürlüğü de aynı gün üreticileri zirai dona karşı uyardı ve gerekli tedbirlerin alınmasını istedi.\n\nKöylerimizde seralardaki ve bahçedeki ürünleri örtmek, hayvanların barınaklarını soğuğa karşı kapatmak ve dışarıdaki su borularını korumak iyi olur.",
