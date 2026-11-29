@@ -185,13 +185,18 @@ sayfası yazar; kaydın aramaya açık tam sayfası o gece üretilir.
 
 ## Instagram paylaşımı
 
-Derneğin Instagram hesabına sitedeki yeni kayıtlar (duyuru, haber, vefat ve düğün ilanı, etkinlik, pazar ilanı) otomatik paylaşılır:
-bir zamanlanmış görev Türkiye saatiyle 08.40, 12.40 ve 20.40'ta çalışır ve her seferinde **tek kaydı** akışa ve hikâyeye atar.
+Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır: zamanlanmış görevler Türkiye saatiyle günde üç kez çalışır
+(Pzt-Sal 08.40, 14.40, 18.40; Çar-Per 08.40, 11.40, 17.40; Cum-Cmt-Paz 09.40, 13.40, 20.40) ve her seferinde **tek kaydı** akışa ve hikâyeye atar.
+Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. Sıra (ilk dolu basamaktan seçilir):
 
-- Yalnızca yeni eklenenler paylaşılır: bir kayıt ilk görüldükten sonra 20 saat içinde sırası gelmezse bir daha paylaşılmaz.
-- Önce panelden girilenler, panel kaydı yoksa gece eklenen bölge haberlerinden rastgele biri. Örnek: 4 haber ve 1 panel kaydı olan günde
-  sabah panel kaydı, öğlen ve akşam birer haber paylaşılır; kalan 2 haber paylaşılmaz.
-- `node araclar/instagram.js bekleyen` o an paylaşılabilecekleri listeler; `hazirla` sıradaki kaydı seçip görsellerini (`images/instagram/`,
+1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
+2. Son 24 saatte gece eklenen bölge haberleri (rastgele biri).
+3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
+4. Bunlar yoksa günü doldurmak için sırayla: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı.
+
+"Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
+
+- `node araclar/instagram.js bekleyen` o an paylaşılabilecekleri öncelik sırasıyla listeler; `hazirla` sıradaki kaydı seçip görsellerini (`images/instagram/`,
   akış 1080x1350 ve hikâye 1080x1920) ve açıklamasını üretir; `isaretle <kimlik>…` paylaşılanı `data/instagram.json`'a yazar.
 - Bir kaydın paylaşılmasını istemiyorsanız kimliğini `isaretle` ile önceden işaretleyin. Başlığı ya da tarihi değişen kayıt yeni sayılır.
 - Paylaşım Windsor.ai bağlantısıyla yapılır (Instagram hesap kimliği `17841441974005717`).
