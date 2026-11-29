@@ -74,7 +74,7 @@ export function pruneRocks(model, layout) {
     // a boulder on a road, in a yard or between the houses is gone (the E / SE lanes in Street View 56–69 are
     // houses, rubble walls and gardens; the outcrops start beyond the last houses)
     let hit = false;
-    for (const rd of layout.roads) { if (distToPolyline(cx, cz, rd.line).d < rd.w / 2 + rad * 0.7 + 6.0) { hit = true; break; } }
+    for (const rd of layout.roads) { if (distToPolyline(cx, cz, rd.line, rd.w / 2 + rad * 0.7 + 6.0).d < rd.w / 2 + rad * 0.7 + 6.0) { hit = true; break; } }
     if (!hit) for (const b of layout.buildings) {
       if (b.gone) continue;
       if (Math.abs(b.x - cx) > 60 || Math.abs(b.z - cz) > 60) continue;
@@ -104,12 +104,12 @@ export function buildVillage(ctx, layout, M) {
   const smoke = [];                       // v1.21: chimney / stove-pipe tops [x, y, z, kind] for the smoke (src/atmosphere.js); no random draws
   const roads = layout.roads, centreOnly = !!layout.centreOnly;
   const yAt = (x, z) => terrH(x, z);
-  const roadDist = (x, z) => { let best = Infinity, bw = 0; for (const r of roads) { const h = distToPolyline(x, z, r.line); if (h.d < best) { best = h.d; bw = r.w; } } return { d: best, w: bw }; };
+  const roadDist = (x, z) => { let best = Infinity, bw = 0; for (const r of roads) { const h = distToPolyline(x, z, r.line, best); if (h.d < best) { best = h.d; bw = r.w; } } return { d: best, w: bw }; };
   // v1.11: a road moved onto its real line (ROAD_MOVE in village_layout.js) keeps the line it had as `orig`. Whatever
   // decides how many random draws are made (pole spacing, a house's garden wall) still reads the old line, so the
   // rest of the village keeps its colours, trees and details.
   const asWas = (r) => (r.orig ? { ...r, ...r.orig } : r);
-  const roadDistWas = (x, z) => { let best = Infinity, bw = 0; for (const r0 of roads) { const r = asWas(r0), h = distToPolyline(x, z, r.line); if (h.d < best) { best = h.d; bw = r.w; } } return { d: best, w: bw }; };
+  const roadDistWas = (x, z) => { let best = Infinity, bw = 0; for (const r0 of roads) { const r = asWas(r0), h = distToPolyline(x, z, r.line, best); if (h.d < best) { best = h.d; bw = r.w; } } return { d: best, w: bw }; };
   // v1.14 (owner: nothing on the roads, walls drawn sensibly). roadHit = inside any road's surface grown by `m`;
   // offRoad = the point moved sideways off the roads; wallOK = may a piece of wall or fence stand here: not on a
   // road, and not alongside a wall that belongs to something else (v1.16: see wallBook in village_layout.js).
@@ -153,7 +153,7 @@ export function buildVillage(ctx, layout, M) {
   const endJoin = (r, end) => {
     if (r.line.length < 2) return null;
     const p = r.line[end], q = r.line[end === 0 ? 1 : r.line.length - 2]; let best = null;
-    for (const o of roads) { if (o === r) continue; const h = distToPolyline(p[0], p[1], o.line); if (h.d < o.w / 2 + 2.5 && (!best || h.d < best.d)) best = { d: h.d, w: o.w }; }
+    for (const o of roads) { if (o === r) continue; const h = distToPolyline(p[0], p[1], o.line, o.w / 2 + 2.5); if (h.d < o.w / 2 + 2.5 && (!best || h.d < best.d)) best = { d: h.d, w: o.w }; }
     if (!best) return null;
     const dx = p[0] - q[0], dz = p[1] - q[1], L = Math.hypot(dx, dz) || 1, ext = best.w / 2 + 0.8;
     return [p[0] + dx / L * ext, p[1] + dz / L * ext];
@@ -193,7 +193,7 @@ export function buildVillage(ctx, layout, M) {
         const p = r.line[pi], q = r.line[Math.min(r.line.length - 1, pi + 1)], o = r.line[Math.max(0, pi - 1)];
         const tl = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1, kx = p[0] - (q[1] - o[1]) / tl * (hw + 0.9) * side, kz = p[1] + (q[0] - o[0]) / tl * (hw + 0.9) * side;   // where this kerb runs
         let near = false;
-        for (const o of roads) { if (o === r || o.gone) continue; if (distToPolyline(p[0], p[1], o.line).d < o.w / 2 + hw + 1.5) { near = true; break; } }
+        for (const o of roads) { if (o === r || o.gone) continue; if (distToPolyline(p[0], p[1], o.line, o.w / 2 + hw + 1.5).d < o.w / 2 + hw + 1.5) { near = true; break; } }
         // and keep clear of the mosque courtyard wall and the square
         if (near || (!r.kerbSide && inCarsi(layout.sites, kx, kz))) flush(); else run.push(p);
       }

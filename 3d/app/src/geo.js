@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mergeByCell, cellSizeFor, viewDistance } from './perf.js';
 
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3();
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+const NO_BLD = { id: 0, base: 0, top: 10, yaw: 0, cx: 0, cz: 0 };
 
 export class GeoBatch {
   constructor() { this.buckets = new Map(); }
@@ -14,11 +15,12 @@ export class GeoBatch {
    * `bld` = { id, base, top, yaw, cx, cz } tags the vertices for the building shaders.
    */
   add(key, geo, frame = null, bld = null, win = null) {
-    if (frame) { _p.set(frame.x, frame.y || 0, frame.z); _q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), frame.yaw || 0); _m.compose(_p, _q, _s); geo.applyMatrix4(_m); }
+    if (frame) { _p.set(frame.x, frame.y || 0, frame.z); _q.setFromAxisAngle(_up, frame.yaw || 0); _m.compose(_p, _q, _s); geo.applyMatrix4(_m); }
     const n = geo.attributes.position.count;
-    const b = bld || { id: 0, base: 0, top: 10, yaw: 0, cx: 0, cz: 0 };
+    const b = bld || NO_BLD;
     const a = new Float32Array(n * 4), c = new Float32Array(n * 2);
-    for (let i = 0; i < n; i++) { a.set([b.id, b.base, b.top, b.yaw], i * 4); c.set([b.cx, b.cz], i * 2); }
+    // v1.36: written straight into the arrays (a small array per vertex was made and thrown away here, ~1 M times a load)
+    for (let i = 0, j = 0, k = 0; i < n; i++) { a[j++] = b.id; a[j++] = b.base; a[j++] = b.top; a[j++] = b.yaw; c[k++] = b.cx; c[k++] = b.cz; }
     geo.setAttribute('aBld', new THREE.BufferAttribute(a, 4)); geo.setAttribute('aCtr', new THREE.BufferAttribute(c, 2));
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
     if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -26,7 +28,7 @@ export class GeoBatch {
     const wuv = new Float32Array(n * 2), wsz = new Float32Array(n * 2);
     if (win) { const uv = geo.attributes.uv; for (let i = 0; i < n; i++) { wuv[i * 2] = uv.getX(i); wuv[i * 2 + 1] = uv.getY(i); wsz[i * 2] = win[0]; wsz[i * 2 + 1] = win[1]; } }
     geo.setAttribute('aWuv', new THREE.BufferAttribute(wuv, 2)); geo.setAttribute('aWsz', new THREE.BufferAttribute(wsz, 2));
-    if (!geo.index) geo.setIndex([...Array(n).keys()]);
+    if (!geo.index) { const ix = new (n > 65535 ? Uint32Array : Uint16Array)(n); for (let i = 0; i < n; i++) ix[i] = i; geo.setIndex(new THREE.BufferAttribute(ix, 1)); }
     if (!this.buckets.has(key)) this.buckets.set(key, []);
     this.buckets.get(key).push(geo);
   }
