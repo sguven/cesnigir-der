@@ -1329,7 +1329,7 @@ export function createGame(ctx) {
   }
   /** Loading: show (then hide again) one of everything the game draws, so a frame rendered in between prepares it all. */
   function warm(on) {
-    group.visible = on; vm.visible = on; vmFlash.visible = on;
+    group.visible = on || G.on; vm.visible = on || G.on; vmFlash.visible = on;   // v1.37: never hides a Game that is being played
     if (on && holes.count === 0) { holes.setMatrixAt(0, _hm.makeScale(0, 0, 0)); holes.count = 1; holes.instanceMatrix.needsUpdate = true; } else if (!on && holes.count === 1 && holeI === 0) holes.count = 0;   // v1.34: the holes' shader too
     for (const k in models) models[k].visible = on || (G.on && k === G.weapon);
     for (const l of tracers) l.visible = on; for (const p of puffs) p.visible = on;
