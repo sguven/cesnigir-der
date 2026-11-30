@@ -786,9 +786,12 @@ button.cal-day:hover{filter:brightness(.93)}
 #mList{min-height:50vh}
 /* telefonda başlığın arkasındaki bulanıklaştırma kapalı: kaydırırken her karede yeniden hesaplanıyor, zayıf telefonlarda takılma yapıyordu */
 @media (max-width:900px){ .header{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.9)} }
-/* Fotoğraflar sekmeleri dar telefonda (360 px) ekrandan taşmasın: gerekirse iki satıra iner */
+/* Fotoğraflar sekmeleri telefonda: bölüm adı üstte, sayı altında; yazı düğmeden taşmaz */
 .f-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (max-width:420px){ .f-tab{white-space:normal;text-align:center;line-height:1.2;padding:4px 8px;flex-wrap:wrap} }
+@media (max-width:560px){
+  .f-tab{flex-direction:column;gap:1px;min-height:54px;padding:5px 6px;line-height:1.2;text-align:center;font-size:clamp(14px,4.4vw,17px)}
+  .f-tab small{font-size:14px}
+}
 @media (max-width:900px){ .m-son-head a{display:inline-flex;align-items:center;min-height:44px} }
 
 /* Esnaf Rehberi tür düğmeleri: sayıyla, telefonda biraz daha küçük */
@@ -798,6 +801,8 @@ button.cal-day:hover{filter:brightness(.93)}
 /* Videolar (Fotoğraflar sayfasında üçüncü sekme, ana sayfada "Videolardan"): telefonda alt alta tam genişlik, geniş ekranda iki sütun.
    YouTube videosunda önce yalnız küçük resim görünür; dokununca oynatıcı aynı yerde açılır. */
 .f-tabs.uc{grid-template-columns:repeat(3,minmax(0,1fr));max-width:620px}
+/* Telefonda üç sekme tek satırda: genişlik yazının uzunluğuna göre paylaşılır (uzun "Derneğimizden" daha çok yer alır), sayı alt satırda durur; yazı düğmeden taşmaz */
+@media (max-width:560px){ .f-tabs.uc{display:flex;gap:6px} .f-tabs.uc .f-tab{flex:1 1 auto;min-width:0} }
 .vids{display:grid;grid-template-columns:1fr;gap:16px}
 @media (min-width:760px){ .vids{grid-template-columns:1fr 1fr;gap:20px} }
 .vid{background:var(--white);border:1px solid var(--line);border-radius:10px;overflow:hidden}
