@@ -186,7 +186,16 @@ export function createGame(ctx) {
       for (const [dur, decay] of [[0.5, 1.8], [0.25, 2.2], [0.12, 3], [0.08, 4], [0.18, 2.5], [0.1, 3], [0.5, 2.5]]) noiseBuf(dur, decay);
     } catch (e) { /* no audio */ }
   };
+  // v1.38: other people's shots share a budget: at most 8 in any tenth of a second, and none past ~400 m. With 20+ bots
+  // and other players firing, each shot's 6–8 sound nodes piled up into hundreds a second: crackling, and on a phone
+  // the audio work slowed the frames too. Your own shots and the near ones always sound.
+  let sndT = 0, sndN = 0;
   const sound = (kind, dist = 0, weapon = 'ak47') => {
+    if (kind === 'shot' && dist > 0) {
+      if (dist > 400) return;
+      const now = performance.now(); if (now - sndT > 100) { sndT = now; sndN = 0; }
+      if (++sndN > 8 && dist > 25) return;
+    }
     try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === 'suspended') ac.resume();
@@ -1044,6 +1053,13 @@ export function createGame(ctx) {
     feed(`${esc(b.name)} oyuna katıldı`); drawPlayers();
     return b;
   }
+  // v1.38: another player (or a host's bot) changed guns: only the gun in the hands changes. The whole person was thrown
+  // away and made again (a stall of tens of ms, and the stand-in box figure flashed up meanwhile) at every swap.
+  function swapGun(b, w) {
+    const was = b.mesh; b.weapon = w; b.mesh = botMesh(w); b.mesh.position.copy(was.position); b.mesh.rotation.copy(was.rotation);
+    if (was.parent) { group.remove(was); group.add(b.mesh); }
+    if (b.char) b.char.setWeapon(w);
+  }
   function removeRemote(b, quiet) {
     remotes.delete(b.pid); G.bots = G.bots.filter(o => o !== b);
     group.remove(b.mesh); if (b.char) b.char.dispose(); b.label.remove();
@@ -1052,13 +1068,13 @@ export function createGame(ctx) {
   }
   function onRemoteState(m) {
     let b = remotes.get(m.i); if (!b) { b = addRemote(m); }
-    const dtm = Math.max(0.05, G.time - b.rxT); b.rxT = G.time; b.seenAt = G.time;
+    const dtm = Math.max(0.05, G.time - b.rxT); b.rxT = G.time; b.seenAt = G.time; b.heardAt = performance.now();
     b.tvx = (m.x - (b.lx ?? m.x)) / dtm; b.tvz = (m.z - (b.lz ?? m.z)) / dtm; b.lx = m.x; b.lz = m.z;
     if (Math.hypot(m.x - b.x, m.z - b.z) > 15) { b.x = m.x; b.z = m.z; b.y = m.y; b.tvx = b.tvz = 0; }   // respawned: no gliding across the map
     b.jt = Number.isFinite(m.jt) ? m.jt : Infinity;
     b.tx = m.x; b.ty = m.y; b.tz = m.z; b.tyaw = m.r; b.pitch = m.p || 0; b.firing = !!m.f; b.kills = m.k || 0; b.deaths = m.de || 0;
     const nm = cleanName(m.n); if (nm !== b.name) { b.name = nm; b.label.textContent = nm; }
-    if (WEAPONS[m.w]) { b.realW = m.w; const w = MP_GUN[m.w]; if (w !== b.weapon) { group.remove(b.mesh); if (b.char) { b.char.dispose(); b.char = null; } b.weapon = w; b.mesh = botMesh(w); group.add(b.mesh); attachChar(b); } }
+    if (WEAPONS[m.w]) { b.realW = m.w; const w = MP_GUN[m.w]; if (w !== b.weapon) swapGun(b, w); }
     if (m.d && !b.dead) { b.dead = 1; if (b.char) b.char.die(); }
     else if (!m.d && b.dead) { b.dead = 0; b.x = m.x; b.z = m.z; b.y = m.y; b.tvx = b.tvz = 0; snapReset(b); if (b.char) b.char.reset(); b.mesh.rotation.set(0, b.yaw, 0); }
     if (Number.isFinite(m.ts)) snapPush(b, nowS(), m.ts, m.x, m.y, m.z, m.r);   // v1.28: drawn a moment in the past, between real positions (src/mpsnap.js)
@@ -1149,7 +1165,7 @@ export function createGame(ctx) {
     // v1.28: 10 a second while two or three play (was 6), the same total budget beyond that
     const n = remotes.size + 1, every = Math.max(1 / 10, n * (n - 1) / 70);
     mpSendT -= dt; if (mpSendT <= 0) { mpSendT = every; sendState(); }
-    for (const b of [...remotes.values()]) if (G.time - b.seenAt > 8) removeRemote(b);   // closed the page without saying goodbye
+    for (const b of remotes.values()) if (G.time - b.seenAt > 8) { removeRemote(b); break; }   // closed the page without saying goodbye (one a frame)
     // names over their heads
     for (const b of remotes.values()) {
       const d = len2(b.x - P.x, b.z - P.z);
@@ -1157,7 +1173,7 @@ export function createGame(ctx) {
       const show = b.vis && d < 160 && _lp.z < 1;
       if (show !== b.lblOn) { b.lblOn = show; b.label.style.display = show ? 'block' : 'none'; }
       if (show) b.label.style.transform = `translate(${((_lp.x + 1) / 2 * innerWidth).toFixed(0)}px,${((1 - _lp.y) / 2 * innerHeight).toFixed(0)}px) translate(-50%,-100%)`;
-      b.label.classList.toggle('dead', b.dead > 0);
+      const dead = b.dead > 0; if (dead !== b.lblDead) { b.lblDead = dead; b.label.classList.toggle('dead', dead); }
     }
     teamTick(dt);
     mpListT -= dt; if (mpListT <= 0) { mpListT = 0.5; drawPlayers(); }
@@ -1171,7 +1187,10 @@ export function createGame(ctx) {
   function hostId() {
     if (!G.mp) return '';
     let best = G.mp.id, bt = G.joinT;
-    for (const r of remotes.values()) if (r.jt < bt || (r.jt === bt && r.pid < best)) { best = r.pid; bt = r.jt; }
+    // v1.38: a player not heard from for 2.5 s (the page went to the background, the phone was locked, the network
+    // dropped) does not run the bots: the next one takes them over where they stand. They froze for everyone for 8 s.
+    const now = performance.now();
+    for (const r of remotes.values()) if (now - (r.heardAt || 0) < 2500 && (r.jt < bt || (r.jt === bt && r.pid < best))) { best = r.pid; bt = r.jt; }
     return best;
   }
   function botStepTeam(b, dt) {
@@ -1202,7 +1221,7 @@ export function createGame(ctx) {
       const o = i * 7, x = a[o], y = a[o + 1], z = a[o + 2], r = a[o + 3], dead = a[o + 4], fi = a[o + 5], w = BOT_GUNS[a[o + 6]] || 'ak47';
       if (![x, y, z, r].every(Number.isFinite)) continue;
       let s = shadows[i]; if (!s) s = addShadow(i, w);
-      if (w !== s.weapon) { group.remove(s.mesh); if (s.char) { s.char.dispose(); s.char = null; } s.weapon = s.realW = w; s.mesh = botMesh(w); group.add(s.mesh); attachChar(s); }
+      if (w !== s.weapon) { swapGun(s, w); s.realW = w; }
       const dtm = Math.max(0.05, G.time - s.rxT); s.rxT = G.time;
       if (s.fresh || Math.hypot(x - s.x, z - s.z) > 15) { s.x = x; s.y = y; s.z = z; s.yaw = r; s.tvx = s.tvz = 0; s.fresh = false; snapReset(s); }
       else { s.tvx = (x - s.lx) / dtm; s.tvz = (z - s.lz) / dtm; }
@@ -1238,7 +1257,7 @@ export function createGame(ctx) {
       } else setAi(0);
     }
     if (G.isHost && remotes.size) sendBots(dt);
-    else if (!G.isHost && shadows.length && G.time - Math.max(...shadows.filter(Boolean).map(s => s.rxT), 0) > 8) clearShadows();
+    else if (!G.isHost && shadows.length) { let last = 0; for (const s of shadows) if (s && s.rxT > last) last = s.rxT; if (G.time - last > 8) clearShadows(); }
   }
 
   // ---- the button, the name box and the list of players
@@ -1289,6 +1308,14 @@ export function createGame(ctx) {
     G.roundT = 300; drawPlayers();
   }
   addEventListener('pagehide', () => { if (G.mp) try { G.mp.send({ t: 'bye' }); } catch (_) {} });
+  // v1.38: back from the background after a while: the others have taken the bots over meanwhile, so this page counts
+  // as the newest in the room (it would take the bots back to where it left them, and they would all jump)
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (G.mp && hiddenAt && Date.now() - hiddenAt > 2000 && remotes.size) { G.joinT = Date.now(); sendState(); }
+    hiddenAt = 0;
+  });
   let listHtml = '';
   function drawPlayers() {
     const on = !!G.mp;
