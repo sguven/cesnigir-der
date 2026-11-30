@@ -192,7 +192,7 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
 2. Son 24 saatte gece eklenen bölge haberleri (rastgele biri).
 3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
-4. Bunlar yoksa günü doldurmak için sırayla: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı.
+4. Bunlar yoksa günü doldurmak için sırayla: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı. Fotoğraflardan önce görüntü kalitesi en yüksek olan (en büyük çözünürlük) seçilir; kısa kenarı 800 pikselden küçük fotoğraflar paylaşılmaz.
 
 "Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
 

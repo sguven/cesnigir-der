@@ -15,6 +15,7 @@
 
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).
    Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir, tam ekran (Serhat, 30 Kasım 2026).
+   Fotoğraflardan görüntü kalitesi en yüksek olan seçilir: kısa kenarı 800 pikselden küçükler atlanır, kalanlar çözünürlüğe göre sıralanır.
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..');
@@ -55,6 +56,22 @@ function sizden() {
     return (Array.isArray(r) ? r : []).filter(function (x) { return x && x.id != null && x.baslik; });
   } catch (e) { return []; }
 }
+// Fotoğrafın en ve boyu (JPEG/PNG başlığından; okunamazsa 0x0, yani paylaşılmaz)
+var FOTO_MIN = 800;
+function boyut(fp) {
+  try {
+    var b = fs.readFileSync(fp);
+    if (b[0] === 0x89 && b[1] === 0x50) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    for (var i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xFF) { i++; continue; }
+      var m = b[i + 1];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  } catch (e) {}
+  return { w: 0, h: 0 };
+}
 // 4. basamak: günü doldurmak için, öncelik sırasıyla. Yaşa bakılmaz; yalnızca daha önce paylaşılmamış olanlar.
 function yedekler(s) {
   var out = [];
@@ -63,7 +80,12 @@ function yedekler(s) {
   }
   ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link; }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
   var f = read('galeri.json', []).filter(function (x) { return x && x.foto && fs.existsSync(path.join(root, x.foto)); });
-  for (var i = f.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = f[i]; f[i] = f[j]; f[j] = t; }   // fotoğraflar karışık sırayla
+  // Görüntü kalitesi en yüksek olan önce (Serhat, 30 Kasım 2026): kısa kenarı FOTO_MIN pikselden küçük fotoğraflar paylaşılmaz;
+  // kalanlar piksel sayısına, eşitse dosya boyutuna (daha çok ayrıntı) göre büyükten küçüğe sıralanır.
+  f = f.map(function (x) { var fp = path.join(root, x.foto), b = boyut(fp); return { x: x, w: b.w, h: b.h, kb: fs.statSync(fp).size }; })
+    .filter(function (o) { return Math.min(o.w, o.h) >= FOTO_MIN; })
+    .sort(function (a, b) { return (b.w * b.h - a.w * a.h) || (b.kb - a.kb); })
+    .map(function (o) { return o.x; });
   ekle('f', 'fotoğraf', f, function (x) { return path.basename(x.foto).replace(/\.[a-z0-9]+$/i, ''); });
   ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('i', x); });
   ekle('r', 'esnaf', read('rehber.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('r', x); });
