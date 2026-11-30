@@ -21,7 +21,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // stride per cycle (two steps) of the clips, from src/avatar.js (walk 1.05 m/s, jog 4.0, sprint 7.0)
 const GAIT = [
@@ -62,7 +62,10 @@ function rotateBoneWorld(bone, rot) {
   bone.getWorldQuaternion(_q4);
   _q4.premultiply(rot);                               // new world rotation
   bone.quaternion.copy(_q3.invert().multiply(_q4));   // back into the parent's frame
-  bone.updateMatrixWorld(true);
+  // v1.38: only this bone's own matrix. Its children are worked out when something asks where they are (getWorld…
+  // walks down from the root), and the whole figure once before drawing: updating the ~55 bones under the spine after
+  // each of the dozen turns a frame was a third of a person's cost.
+  bone.updateWorldMatrix(false, false);
 }
 /** Two-bone IK: turn upper and lower so that `end` reaches `target`, the middle joint bending towards `pole`. */
 function solveArm(upper, lower, end, target, pole) {
@@ -109,16 +112,89 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
       gl.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; } });
       // v1.36: the people's textures and shaders are handed to the graphics card over the next frames, before the first
       // person is shown (they all arrived in the frame the file finished loading: the ~1 s stall early in a round)
-      return prepare ? prepare(gl.scene, Object.values(wayTex)) : null;
+      // (the shaders are compiled for the meshes the bots really use: one of each part on a bare skeleton)
+      return prepParts().then(() => prepare ? prepare(sampleBody(), Object.values(wayTex)) : null);
     }).then(() => { ready = true; });
     return loading;
+  }
+
+  // v1.38 (speed): a bot was a clone of the whole kit (98 objects: every hairstyle, beard and outfit, most of them
+  // hidden), and every one of its ~11 visible parts had its own copy of the skeleton, so each frame the 65 bone matrices
+  // were worked out and sent to the graphics card ~11 times per bot (with 20 bots: 220 uploads a frame, the largest
+  // single cost of a Game frame on a phone). Now each bot is the bare skeleton plus one mesh per material (hair, eyes,
+  // skin, outfit: 4 draws instead of ~11) and those meshes share one skeleton. The kit's parts are quantized, each with
+  // its own scale and offset folded into its bone inverses; prepParts() bakes that into the vertices once, so every
+  // part fits the same bone inverses. A merged mesh is made once per combination of parts and shared by the bots.
+  let rig = null, refInv = null, boneNames = null, sphere = null;
+  const parts = [], merged = new Map();
+  async function prepParts() {
+    const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+    let t0 = performance.now();
+    const skinned = []; gl.scene.traverse(o => { if (o.isSkinnedMesh) skinned.push(o); });
+    const ref = skinned.find(m => /RegularMale/.test(m.name)) || skinned[0];
+    refInv = ref.skeleton.boneInverses; boneNames = ref.skeleton.bones.map(b => b.name);
+    const T = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+    for (const m of skinned) {
+      const src = m.geometry, A = src.attributes, n = A.position.count;
+      const map = m.skeleton.bones.map(b => Math.max(0, boneNames.indexOf(b.name)));
+      // the part's own scale / offset: the same for every bone it uses (checked on the kit, Nov 2026)
+      let bi = -1;
+      for (let i = 0; i < n && bi < 0; i++) for (let c = 0; c < 4; c++) if (A.skinWeight.getComponent(i, c) > 0) { bi = A.skinIndex.getComponent(i, c); break; }
+      if (bi < 0) bi = 0;
+      T.copy(refInv[map[bi]]).invert().multiply(m.skeleton.boneInverses[bi]); nm.getNormalMatrix(T);
+      const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) {
+        v.fromBufferAttribute(A.position, i).applyMatrix4(T); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
+        if (A.normal) { v.fromBufferAttribute(A.normal, i).applyMatrix3(nm).normalize(); nor[i * 3] = v.x; nor[i * 3 + 1] = v.y; nor[i * 3 + 2] = v.z; }
+        if (A.uv) { uv[i * 2] = A.uv.getX(i); uv[i * 2 + 1] = A.uv.getY(i); }
+        for (let c = 0; c < 4; c++) { si[i * 4 + c] = map[A.skinIndex.getComponent(i, c)] || 0; sw[i * 4 + c] = A.skinWeight.getComponent(i, c); }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+      const mats = Array.isArray(m.material) ? m.material : [m.material];
+      if (mats.some(x => x.vertexColors)) {
+        const col = new Float32Array(n * 4).fill(1);   // (always RGBA, so that every part of a material merges)
+        if (A.color) for (let i = 0; i < n; i++) { col[i * 4] = A.color.getX(i); col[i * 4 + 1] = A.color.getY(i); col[i * 4 + 2] = A.color.getZ(i); if (A.color.itemSize > 3) col[i * 4 + 3] = A.color.getW(i); }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+      }
+      if (src.index) g.setIndex(Array.from(src.index.array));
+      parts.push({ name: m.name, base: m.name.replace(/_\d+$/, ''), parent: m.parent ? m.parent.name : '', geo: g, mat: mats[0] });
+      if (performance.now() - t0 > 4) { await nextFrame(); t0 = performance.now(); }   // a few milliseconds a frame: no hitch
+    }
+    // the rig: the kit without any mesh (the bones, and the nodes they hang from)
+    rig = gl.scene.clone();
+    const drop = []; rig.traverse(o => { if (o.isMesh) drop.push(o); }); for (const o of drop) o.removeFromParent();
+    // the people are never culled (frustumCulled = false); the sphere only orders the transparent pass, and three.js
+    // would otherwise work it out from every skinned vertex the first time a bot comes into view (~40 ms a bot)
+    sphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.1);
+  }
+  function sampleBody() {
+    const model = rig.clone(), bone = {}; model.traverse(o => { if (o.isBone) bone[o.name] = o; });
+    const sk = new THREE.Skeleton(boneNames.map(n => bone[n]), refInv);
+    for (const p of parts) { const sm = new THREE.SkinnedMesh(p.geo, p.mat); sm.frustumCulled = false; sm.receiveShadow = true; sm.boundingSphere = sphere; model.add(sm); sm.bind(sk, new THREE.Matrix4()); }
+    return model;
+  }
+  /** The parts a bot wears, grouped by material: [{ mat, geo }] (each geo made once per combination). */
+  function partsFor(show) {
+    const kit = (p) => ALL_PARTS.includes(p.name) || ALL_PARTS.includes(p.base) || ALL_PARTS.includes(p.parent);
+    const on = parts.filter(p => !kit(p) || show.has(p.name) || show.has(p.base) || show.has(p.parent));
+    const byMat = new Map(); for (const p of on) { let L = byMat.get(p.mat); if (!L) byMat.set(p.mat, L = []); L.push(p); }
+    const out = [];
+    for (const [mat, L] of byMat) {
+      const key = mat.uuid + '|' + L.map(p => p.name).sort().join(',');
+      let geo = merged.get(key);
+      if (!geo) { geo = L.length === 1 ? L[0].geo : mergeGeometries(L.map(p => p.geo), false); merged.set(key, geo); }
+      out.push({ mat, geo });
+    }
+    return out;
   }
 
   /** One bot's body. `id` picks the looks, `weapon` the gun in the hands. */
   function make(id, weapon) {
     const rnd = seeded(id * 7919 + 17);
     const root = new THREE.Group(); root.name = 'BotChar_' + id;
-    const model = cloneSkinned(gl.scene); root.add(model);
+    const model = rig.clone(); root.add(model);
     // ---- looks
     const outfit = OUTFITS[Math.floor(rnd() * OUTFITS.length)];
     const show = new Set(outfit.parts);
@@ -140,14 +216,13 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
       else { c.color.copy(tint); if (way && wayTex[way]) c.map = wayTex[way]; }
       return c;
     };
-    model.traverse(o => {
-      if (!o.isMesh) return;
-      const name = o.name.replace(/_\d+$/, '');
-      const kitPart = ALL_PARTS.some(p => name === p || o.parent && o.parent.name === p);
-      if (kitPart && !show.has(name) && !(o.parent && show.has(o.parent.name))) { o.visible = false; return; }
-      o.material = Array.isArray(o.material) ? o.material.map(own) : own(o.material);
-    });
     const bone = {}; model.traverse(o => { if (o.isBone) bone[o.name] = o; });
+    const skeleton = new THREE.Skeleton(boneNames.map(n => bone[n]), refInv), bindI = new THREE.Matrix4();
+    for (const { mat, geo } of partsFor(show)) {
+      const sm = new THREE.SkinnedMesh(geo, own(mat)); sm.name = 'BotPart';
+      sm.frustumCulled = false; sm.castShadow = false; sm.receiveShadow = true; sm.boundingSphere = sphere;
+      model.add(sm); sm.bind(skeleton, bindI);
+    }
     // ---- animation
     const mixer = new THREE.AnimationMixer(model);
     const act = {}; for (const k in clips) if (clips[k]) { const a = act[k] = mixer.clipAction(clips[k]); a.play(); a.setEffectiveWeight(0); }

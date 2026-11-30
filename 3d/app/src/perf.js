@@ -166,7 +166,10 @@ export function createPerfMeter(renderer, el, base, size = () => [innerWidth, in
     set auto(v) { auto = v; if (!v) { scale = 1; slow = fast = 0; probe = null; apply(); } },
     get auto() { return auto; },
     /** Back to full resolution (after a mode change or a resize). */
-    reset() { scale = 1; slow = fast = 0; probe = null; hold = 0; lastPR = 0; apply(); },
+    // v1.38: and no judging for the first 3 s: right after a mode change the frames are slow for a moment (the Game's
+    // people are being prepared), and stepping the resolution down then, and back up a few seconds later, was itself
+    // two more hitches (each step reallocates the drawing buffer)
+    reset() { scale = 1; slow = fast = 0; probe = null; hold = performance.now() + 3000; lastPR = 0; apply(); },
     /** v1.26: apply the base pixel ratio again (it changed with the window size), keeping the automatic scale. */
     refresh() { apply(); },
     /** Call when the frame about to be drawn redraws the shadow map. */
