@@ -14,6 +14,7 @@
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).
+   Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir, tam ekran (Serhat, 30 Kasım 2026).
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..');
@@ -196,6 +197,15 @@ function kartHtml(k, hikaye) {
     '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip"></div></body></html>';
 }
 
+// Fotoğraf kayıtları şablonsuz paylaşılır: yalnızca fotoğrafın kendisi, kareyi tamamen dolduracak şekilde (yazı, logo, çerçeve yok).
+// Akışta 4:5, hikâyede 9:16 kırpılır (Serhat, 30 Kasım 2026).
+function fotoHtml(k) {
+  var fp = path.join(root, k.x.foto);
+  var foto = 'data:image/' + (/\.png$/i.test(fp) ? 'png' : /\.webp$/i.test(fp) ? 'webp' : 'jpeg') + ';base64,' + fs.readFileSync(fp).toString('base64');
+  return '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}' +
+    'img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}</style></head><body><img src="' + foto + '"></body></html>';
+}
+
 // kimlik verilirse sıradan bağımsız o kaydı hazırlar (elle yeniden paylaşım için, ör. Atatürk 1919 yazısı)
 async function hazirla(kimlik) {
   var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} })).filter(function (k) { return k.kimlik === kimlik; }) : sec();
@@ -205,7 +215,7 @@ async function hazirla(kimlik) {
   for (var k of list) {
     for (var hik of [false, true]) {
       var pg = await br.newPage({ viewport: { width: 1080, height: hik ? 1920 : 1350 } });
-      await pg.setContent(kartHtml(k, hik), { waitUntil: 'load' });
+      await pg.setContent(k.key === 'f' ? fotoHtml(k) : kartHtml(k, hik), { waitUntil: 'load' });
       await pg.waitForTimeout(250);
       var dosya = k.kimlik + (hik ? '-hikaye' : '-gonderi') + '.jpg';
       await pg.screenshot({ path: path.join(OUT, dosya), type: 'jpeg', quality: 88 });
