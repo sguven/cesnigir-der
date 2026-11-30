@@ -206,6 +206,17 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 Her gece bir zamanlanmış görev Köprüköy, Keskin, Kırıkkale ve Ankara'dan köylüyü ilgilendiren yeni haber ve duyuruları `data/duyurular.json`'a ekler
 (her birinde `kaynak` ve `link` alanı olur).
 
+**Başlık kuralı (Serhat, 30 Kasım 2026):** Google aramalarında haber sayfaları görünüyor ama tıklanmıyordu, Instagram açıklamasına da link konamıyor.
+Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimatındaki "mümkünse" ifadesine rağmen bu kural zorunludur):
+
+- Başlık MUTLAKA yer adını içerir, mümkünse yer adıyla başlar: Köprüköy, Keskin, Kırıkkale, Ankara ya da ilgili il
+  (ör. "Keskin'de su kesintisi: 2 Aralık Salı", "Kırıkkale'de çiftçiye mazot desteği ödeniyor").
+- Konu, insanların Google'a yazacağı sade kelimelerle söylenir ("su kesintisi", "destek ödemesi", "başvuru", "yol çalışması", "kar uyarısı");
+  varsa son gün ya da tarih başlıkta geçer ("son gün 5 Aralık").
+- En fazla ~60 karakter; "Son dakika", "Flaş", "Önemli", "Dikkat" gibi boş sözler, ünlem ve tamamen büyük harf yok. Başlık tek başına okunduğunda haber anlaşılır.
+- Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
+- Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
+
 **Haberin kendi fotoğrafı:** kayda `"foto_indir": true` yazılırsa (isteğe bağlı `"foto_url"` ile doğrudan fotoğraf adresi; yoksa haber sayfasındaki
 og:image alınır) GitHub Actions'taki **Haber fotoğrafları** iş akışı (`.github/workflows/haber-fotolari.yml`, `araclar/haber-foto-indir.py`)
 fotoğrafı indirir, küçültür (en fazla 1200 piksel, 250 KB altı), `images/haber/` klasörüne kaydeder, kaydın `foto` alanını ona çevirir,
