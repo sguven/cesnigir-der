@@ -197,7 +197,7 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 "Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
 
 - `node araclar/instagram.js bekleyen` o an paylaşılabilecekleri öncelik sırasıyla listeler; `hazirla` sıradaki kaydı seçip görsellerini (`images/instagram/`,
-  akış 1080x1350 ve hikâye 1080x1920) ve açıklamasını üretir; `isaretle <kimlik>…` paylaşılanı `data/instagram.json`'a yazar.
+  akış 1080x1350 ve hikâye 1080x1920) ve açıklamasını üretir (fotoğraf kayıtlarında şablon yoktur: yalnızca fotoğrafın kendisi, tam ekran); `isaretle <kimlik>…` paylaşılanı `data/instagram.json`'a yazar.
 - Bir kaydın paylaşılmasını istemiyorsanız kimliğini `isaretle` ile önceden işaretleyin. Başlığı ya da tarihi değişen kayıt yeni sayılır.
 - Paylaşım Windsor.ai bağlantısıyla yapılır (Instagram hesap kimliği `17841441974005717`).
 
