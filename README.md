@@ -197,7 +197,7 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 "Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
 
 - `node araclar/instagram.js bekleyen` o an paylaşılabilecekleri öncelik sırasıyla listeler; `hazirla` sıradaki kaydı seçip görsellerini (`images/instagram/`,
-  akış 1080x1350 ve hikâye 1080x1920) ve açıklamasını üretir (fotoğraf kayıtlarında şablon yoktur: yalnızca fotoğrafın kendisi, tam ekran); `isaretle <kimlik>…` paylaşılanı `data/instagram.json`'a yazar.
+  akış 1080x1350 ve hikâye 1080x1920) ve açıklamasını üretir (fotoğraf kayıtlarında şablon yoktur: yalnızca fotoğrafın kendisi; dikeyler tam ekran, yataylar kırpılmadan sığdırılır ve boşluk aynı fotoğrafın bulanık hâliyle dolar); `isaretle <kimlik>…` paylaşılanı `data/instagram.json`'a yazar.
 - **Fotoğraflar önceden onaylanır (Serhat, 30 Kasım 2026).** Fotoğraf basamağında yalnızca Serhat'ın onayladığı fotoğraflar paylaşılır
   (`data/instagram.json` içindeki `foto_onay`). Onaylı fotoğraf kalmadıysa fotoğraf atlanır ve sıradaki yedeğe (market, esnaf, Sizden Gelenler) geçilir;
   geç gelen onay bir sonraki çalışmada kullanılır. Duyuru, haber, video ve diğer yedekler onaysız paylaşılmaya devam eder.

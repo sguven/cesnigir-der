@@ -21,7 +21,8 @@
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).
-   Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir, tam ekran (Serhat, 30 Kasım 2026).
+   Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir (Serhat, 30 Kasım 2026). Dikeyler tam ekran;
+   yataylar kırpılmadan sığdırılır, boşluk fotoğrafın bulanık hâliyle dolar.
    Fotoğraflardan görüntü kalitesi en yüksek olan seçilir: kısa kenarı 800 pikselden küçükler atlanır, kalanlar çözünürlüğe göre sıralanır.
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
@@ -232,13 +233,16 @@ function kartHtml(k, hikaye) {
     '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip"></div></body></html>';
 }
 
-// Fotoğraf kayıtları şablonsuz paylaşılır: yalnızca fotoğrafın kendisi, kareyi tamamen dolduracak şekilde (yazı, logo, çerçeve yok).
-// Akışta 4:5, hikâyede 9:16 kırpılır (Serhat, 30 Kasım 2026).
+// Fotoğraf kayıtları şablonsuz paylaşılır: yalnızca fotoğrafın kendisi (yazı, logo, çerçeve yok) (Serhat, 30 Kasım 2026).
+// Dikey fotoğraflar kareyi tamamen doldurur. Yatay fotoğraflar kırpılmaz: tamamı ortada görünür, üstte ve altta kalan boşluk
+// aynı fotoğrafın bulanık hâliyle doldurulur (Serhat, 30 Kasım 2026).
 function fotoHtml(k) {
-  var fp = path.join(root, k.x.foto);
+  var fp = path.join(root, k.x.foto), b = boyut(fp), yatay = b.w > b.h;
   var foto = 'data:image/' + (/\.png$/i.test(fp) ? 'png' : /\.webp$/i.test(fp) ? 'webp' : 'jpeg') + ';base64,' + fs.readFileSync(fp).toString('base64');
-  return '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}' +
-    'img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}</style></head><body><img src="' + foto + '"></body></html>';
+  return '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;position:relative}' +
+    '.bg{position:absolute;inset:-60px;background:url(\'' + foto + '\') center/cover;filter:blur(40px) brightness(.7)}' +
+    'img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:' + (yatay ? 'contain' : 'cover') + ';object-position:center}</style></head><body>' +
+    (yatay ? '<div class="bg"></div>' : '') + '<img src="' + foto + '"></body></html>';
 }
 
 // kimlik verilirse sıradan bağımsız o kaydı hazırlar (elle yeniden paylaşım için, ör. Atatürk 1919 yazısı)
