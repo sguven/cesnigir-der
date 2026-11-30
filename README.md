@@ -192,12 +192,20 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
 2. Son 24 saatte gece eklenen bölge haberleri (rastgele biri).
 3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
-4. Bunlar yoksa günü doldurmak için sırayla: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı. Fotoğraflardan önce görüntü kalitesi en yüksek olan (en büyük çözünürlük) seçilir; kısa kenarı 800 pikselden küçük fotoğraflar paylaşılmaz.
+4. Bunlar yoksa günü doldurmak için sırayla: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı. Fotoğraflar yalnızca Serhat'ın önceden onayladıklarından seçilir (aşağıya bakın); bunlardan önce görüntü kalitesi en yüksek olan (en büyük çözünürlük) seçilir; kısa kenarı 800 pikselden küçük fotoğraflar paylaşılmaz.
 
 "Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
 
 - `node araclar/instagram.js bekleyen` o an paylaşılabilecekleri öncelik sırasıyla listeler; `hazirla` sıradaki kaydı seçip görsellerini (`images/instagram/`,
   akış 1080x1350 ve hikâye 1080x1920) ve açıklamasını üretir (fotoğraf kayıtlarında şablon yoktur: yalnızca fotoğrafın kendisi, tam ekran); `isaretle <kimlik>…` paylaşılanı `data/instagram.json`'a yazar.
+- **Fotoğraflar önceden onaylanır (Serhat, 30 Kasım 2026).** Fotoğraf basamağında yalnızca Serhat'ın onayladığı fotoğraflar paylaşılır
+  (`data/instagram.json` içindeki `foto_onay`). Onaylı fotoğraf kalmadıysa fotoğraf atlanır ve sıradaki yedeğe (market, esnaf, Sizden Gelenler) geçilir;
+  geç gelen onay bir sonraki çalışmada kullanılır. Duyuru, haber, video ve diğer yedekler onaysız paylaşılmaya devam eder.
+  - `node araclar/instagram.js foto-aday 5` onay bekleyen adayları (en kaliteli, paylaşılmamış, reddedilmemiş) linki ve çözünürlüğüyle listeler.
+  - `foto-onayla <kimlik>…` onaylı kuyruğa ekler, `foto-reddet <kimlik>…` bir daha sorulmamak üzere çıkarır; ardından `data/instagram.json` main'e gönderilir.
+  - Instagram görevi: onaylı ve henüz paylaşılmamış fotoğraf sayısı (`foto-aday` çıktısındaki `onayli_bekleyen`) 2'den azsa ve aday varsa,
+    günün **ilk** çalışmasında raporunda Serhat'a 3-5 adayı linkleriyle onaya sunar (aynı gün tekrar sormaz). Serhat'ın yanıtındaki onay ve retleri
+    `foto-onayla` / `foto-reddet` ile yazıp main'e gönderir. Onay beklemek için paylaşımı geciktirmez.
 - Bir kaydın paylaşılmasını istemiyorsanız kimliğini `isaretle` ile önceden işaretleyin. Başlığı ya da tarihi değişen kayıt yeni sayılır.
 - Paylaşım Windsor.ai bağlantısıyla yapılır (Instagram hesap kimliği `17841441974005717`).
 

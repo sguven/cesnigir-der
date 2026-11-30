@@ -4,6 +4,13 @@
      node araclar/instagram.js bekleyen            bu çalışmada paylaşılabilecek kayıtları listeler (JSON)
      node araclar/instagram.js hazirla [kimlik]    sıradaki TEK kaydı (ya da verilen kaydı) seçer, görsellerini üretir, açıklamayı yazar (JSON)
      node araclar/instagram.js isaretle <kimlik>…  kayıtları paylaşıldı diye işaretler (data/instagram.json)
+     node araclar/instagram.js foto-aday [sayı]    onay bekleyen fotoğraf adaylarını linkleri ve çözünürlükleriyle listeler (JSON)
+     node araclar/instagram.js foto-onayla <kimlik>…   fotoğrafları onaylı kuyruğa ekler
+     node araclar/instagram.js foto-reddet <kimlik>…   fotoğrafları bir daha sorulmayacak şekilde reddeder
+
+   Fotoğraf onayı (Serhat, 30 Kasım 2026): fotoğraflar yalnızca Serhat'ın önceden onayladıkları arasından paylaşılır
+   (data/instagram.json "foto_onay"). Onaylı fotoğraf yoksa fotoğraf basamağı atlanır, sıradaki yedeğe geçilir;
+   geç gelen onay bir sonraki çalışmada kullanılır.
 
    Kural (Serhat, 29 Kasım 2026): her çalışmada tek kayıt paylaşılır, hedef günde 3 paylaşım. Paylaşılmış kayıt bir daha paylaşılmaz.
    Sıra (ilk dolu basamaktan seçilir):
@@ -28,7 +35,7 @@ var STATE = path.join(root, 'data', 'instagram.json'), OUT = path.join(root, 'im
 var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 function read(f, d) { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')); } catch (e) { return d; } }
-function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; return s; }
+function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; s.foto_onay = s.foto_onay || {}; s.foto_red = s.foto_red || {}; return s; }
 function bugun() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); }
 function tarihYazi(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + AYLAR[+m[2] - 1] + ' ' + m[1] : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -72,21 +79,27 @@ function boyut(fp) {
   } catch (e) {}
   return { w: 0, h: 0 };
 }
+// Paylaşılabilecek kalitedeki fotoğraflar, en kalitelisi önce: kısa kenarı FOTO_MIN pikselden küçükler atlanır;
+// kalanlar piksel sayısına, eşitse dosya boyutuna (daha çok ayrıntı) göre büyükten küçüğe sıralanır (Serhat, 30 Kasım 2026).
+function fotoKimlik(x) { return 'f-' + path.basename(x.foto).replace(/\.[a-z0-9]+$/i, ''); }
+function kaliteliFotolar() {
+  return read('galeri.json', []).filter(function (x) { return x && x.foto && fs.existsSync(path.join(root, x.foto)); })
+    .map(function (x) { var fp = path.join(root, x.foto), b = boyut(fp); return { x: x, w: b.w, h: b.h, kb: fs.statSync(fp).size }; })
+    .filter(function (o) { return Math.min(o.w, o.h) >= FOTO_MIN; })
+    .sort(function (a, b) { return (b.w * b.h - a.w * a.h) || (b.kb - a.kb); });
+}
 // 4. basamak: günü doldurmak için, öncelik sırasıyla. Yaşa bakılmaz; yalnızca daha önce paylaşılmamış olanlar.
-function yedekler(s) {
+// tumFotolar: elle verilen kimlik için onay aranmaz (hazirla <kimlik>)
+function yedekler(s, tumFotolar) {
   var out = [];
   function ekle(key, yedek, liste, kimlik) {
     liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik]) out.push(k); });
   }
   ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link; }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
-  var f = read('galeri.json', []).filter(function (x) { return x && x.foto && fs.existsSync(path.join(root, x.foto)); });
-  // Görüntü kalitesi en yüksek olan önce (Serhat, 30 Kasım 2026): kısa kenarı FOTO_MIN pikselden küçük fotoğraflar paylaşılmaz;
-  // kalanlar piksel sayısına, eşitse dosya boyutuna (daha çok ayrıntı) göre büyükten küçüğe sıralanır.
-  f = f.map(function (x) { var fp = path.join(root, x.foto), b = boyut(fp); return { x: x, w: b.w, h: b.h, kb: fs.statSync(fp).size }; })
-    .filter(function (o) { return Math.min(o.w, o.h) >= FOTO_MIN; })
-    .sort(function (a, b) { return (b.w * b.h - a.w * a.h) || (b.kb - a.kb); })
-    .map(function (o) { return o.x; });
-  ekle('f', 'fotoğraf', f, function (x) { return path.basename(x.foto).replace(/\.[a-z0-9]+$/i, ''); });
+  // Fotoğraflar yalnızca Serhat'ın onayladıklarından (s.foto_onay); onaylı yoksa bu basamak boş kalır
+  var f = kaliteliFotolar().map(function (o) { return o.x; })
+    .filter(function (x) { return tumFotolar || (s.foto_onay || {})[fotoKimlik(x)]; });
+  ekle('f', 'fotoğraf', f, function (x) { return fotoKimlik(x).slice(2); });
   ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('i', x); });
   ekle('r', 'esnaf', read('rehber.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('r', x); });
   if (!out.length) ekle('s', 'sizden gelenler', sizden(), function (x) { return x.id; });
@@ -230,7 +243,7 @@ function fotoHtml(k) {
 
 // kimlik verilirse sıradan bağımsız o kaydı hazırlar (elle yeniden paylaşım için, ör. Atatürk 1919 yazısı)
 async function hazirla(kimlik) {
-  var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} })).filter(function (k) { return k.kimlik === kimlik; }) : sec();
+  var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} }, true)).filter(function (k) { return k.kimlik === kimlik; }) : sec();
   if (!list.length) { console.log(JSON.stringify({ kayitlar: [] })); return; }
   fs.mkdirSync(OUT, { recursive: true });
   var { chromium } = require('playwright'), br = await chromium.launch();
@@ -266,6 +279,26 @@ if (cmd === 'bekleyen') {
   if (s.gorulen) process.argv.slice(3).forEach(function (id) { delete s.gorulen[id]; });
   kaydet(s);
   console.log(Object.keys(s.paylasilan).length + ' kayıt işaretli');
+} else if (cmd === 'foto-aday') {
+  // Onaya sunulacak fotoğraflar: kaliteli, paylaşılmamış, onaylanmamış ve reddedilmemiş olanlar, en kalitelisi önce
+  var s = state(), n = +process.argv[3] || 5;
+  var adaylar = kaliteliFotolar().filter(function (o) { var id = fotoKimlik(o.x); return !s.paylasilan[id] && !s.foto_onay[id] && !s.foto_red[id]; });
+  var onayli = kaliteliFotolar().filter(function (o) { var id = fotoKimlik(o.x); return s.foto_onay[id] && !s.paylasilan[id]; }).length;
+  console.log(JSON.stringify({
+    onayli_bekleyen: onayli, aday_toplam: adaylar.length,
+    adaylar: adaylar.slice(0, n).map(function (o) {
+      return { kimlik: fotoKimlik(o.x), aciklama: o.x.aciklama || '', gonderen: o.x.gonderen || '', boyut: o.w + 'x' + o.h, link: SITE + o.x.foto };
+    })
+  }, null, 2));
+} else if (cmd === 'foto-onayla' || cmd === 'foto-reddet') {
+  var s = state(), now = new Date().toISOString(), hedef = cmd === 'foto-onayla' ? s.foto_onay : s.foto_red, diger = cmd === 'foto-onayla' ? s.foto_red : s.foto_onay;
+  var gecerli = kaliteliFotolar().map(function (o) { return fotoKimlik(o.x); });
+  process.argv.slice(3).forEach(function (id) {
+    if (gecerli.indexOf(id) < 0) { console.error('Bilinmeyen ya da düşük kaliteli fotoğraf: ' + id); return; }
+    hedef[id] = hedef[id] || now; delete diger[id];
+  });
+  kaydet(s);
+  console.log(Object.keys(s.foto_onay).length + ' onaylı, ' + Object.keys(s.foto_red).length + ' reddedilmiş fotoğraf');
 } else {
-  console.log('Kullanım: node araclar/instagram.js bekleyen | hazirla [kimlik] | isaretle <kimlik>…');
+  console.log('Kullanım: node araclar/instagram.js bekleyen | hazirla [kimlik] | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>…');
 }
