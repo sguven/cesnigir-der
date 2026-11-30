@@ -331,7 +331,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.36</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.37</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -762,7 +762,7 @@ loadAll().then(gltf => {
   // v1.1: build the Game's bots, weapons and effects now and compile every shader of the scene while "Loading…" is
   // still up, so that nothing compiles in the middle of a round (the first look at a material, the first shot, the
   // first bot used to stall a frame for 20–200 ms). The loop draws nothing until the shaders are ready (8 s at most).
-  try { game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); } catch (e) { console.error(e); }
+  try { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); } catch (e) { console.error(e); }
   try { atmo.patch(scene); } catch (e) { console.error(e); }
   car.visible = true; cabin.group.visible = true;   // v1.28: the loop hides a far Toros; its shaders are compiled with the rest
   warming = true;
@@ -771,6 +771,7 @@ loadAll().then(gltf => {
   warming = false;
   try { warmScene(); } catch (e) { console.error(e); }
   document.getElementById('loading').remove(); sceneReady = true;
+  if (wantGame) { wantGame = false; setMode('game'); }   // v1.37: Oyun was tapped while this was still loading
   if (thirdPerson) setTimeout(getAvatar, 1500);   // v1.18: fetch the walking character in the background
   setTimeout(buildSolids, 800);
 }).catch(err => { document.getElementById('loading').textContent = 'Model yüklenemedi. Lütfen sayfayı yenileyin.'; console.error(err); });
@@ -1142,8 +1143,13 @@ const HINTS = {
   game: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
 };
 document.getElementById('hint').textContent = HINTS.orbit;
+// v1.37: the Game starts only once loading has finished. The tabs can be tapped under "Model yükleniyor…", and a Game
+// started then was switched off again by the warm-up frame at the end of loading (warmScene): the whole Arena (bots,
+// other players, the gun in the hands, tracers) stayed hidden for that visit, while names and the minimap still showed.
+let wantGame = false;
 function setMode(m) {
   if (!D) return;
+  if (!sceneReady) { wantGame = m === 'game'; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
   const prev = mode, basePRwas = basePixelRatio(); mode = m;
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
