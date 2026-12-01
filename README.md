@@ -74,7 +74,9 @@ panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referr
 ## Sizden Gelenler (forum)
 
 Sitedeki **Sizden Gelenler** sayfasında (`#/meydan`, yazı sayfası `#/konu/12`) ziyaretçiler adını ve soyadını yazarak yazı paylaşır,
-birbirlerinin yazısına cevap yazar. Konular: Genel Sohbet, Hatıralar, Gurbettekiler, Soru-Cevap.
+birbirlerinin yazısına cevap yazar. Konular: Genel Sohbet, Hatıralar, Köyümüzün Büyükleri, Gurbettekiler, Soru-Cevap.
+"Köyümüzün Büyükleri" köyün yaşayan ve rahmetli büyüklerini, köye emeği geçenleri, bilinmesi gereken kişi ve olayları toplar (arşiv);
+`#/meydan/buyuklerimiz` yazı formunu bu konu seçili ve ne yazılacağını anlatan kısa bilgiyle açar.
 
 - **Her yazı ve cevap önce onaya düşer.** Yönetim panelinde Sizden Gelenler sayfasının en üstünde "Onay bekleyenler" kutusu çıkar
   (cevaplar ayrıca kendi yazısının sayfasında); menüde Sizden Gelenler'in yanında kırmızı sayı görünür. **Onayla, yayınla** ya da **Sil**.

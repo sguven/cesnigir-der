@@ -14,7 +14,7 @@ create extension if not exists pgcrypto with schema extensions;
 create table if not exists public.forum_konular (
   id bigint generated always as identity primary key,
   kategori text not null default 'Genel Sohbet'
-    check (kategori in ('Genel Sohbet', 'Hatıralar', 'Gurbettekiler', 'Soru-Cevap')),
+    check (kategori in ('Genel Sohbet', 'Hatıralar', 'Köyümüzün Büyükleri', 'Gurbettekiler', 'Soru-Cevap')),
   baslik text not null check (char_length(btrim(baslik)) between 3 and 120),
   metin text not null check (char_length(btrim(metin)) between 2 and 4000),
   ad text not null check (char_length(btrim(ad)) between 3 and 60),
@@ -24,6 +24,11 @@ create table if not exists public.forum_konular (
   son_hareket timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
+
+-- Konu listesi sonradan genişledi ("Köyümüzün Büyükleri", 1 Aralık 2026). Tablo önceden kurulduysa kuralı yenile.
+alter table public.forum_konular drop constraint if exists forum_konular_kategori_check;
+alter table public.forum_konular add constraint forum_konular_kategori_check
+  check (kategori in ('Genel Sohbet', 'Hatıralar', 'Köyümüzün Büyükleri', 'Gurbettekiler', 'Soru-Cevap'));
 
 create table if not exists public.forum_cevaplar (
   id bigint generated always as identity primary key,
