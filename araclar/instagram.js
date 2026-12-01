@@ -96,7 +96,8 @@ function yedekler(s, tumFotolar) {
   function ekle(key, yedek, liste, kimlik) {
     liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik]) out.push(k); });
   }
-  ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link; }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
+  // Videolar yalnız kendi kapak resmi varsa paylaşılır; kapak yoksa videoya alakasız görsel konmasın diye atlanır (1 Aralık 2026)
+  ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link && videoKapak(x); }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
   // Fotoğraflar yalnızca Serhat'ın onayladıklarından (s.foto_onay); onaylı yoksa bu basamak boş kalır
   var f = kaliteliFotolar().map(function (o) { return o.x; })
     .filter(function (x) { return tumFotolar || (s.foto_onay || {})[fotoKimlik(x)]; });
@@ -189,11 +190,17 @@ function aciklama(list) {
 }
 
 var LOGO = 'data:image/png;base64,' + fs.readFileSync(path.join(root, 'images', 'logo-160.png')).toString('base64');   // derneğin sarı logosu
-// Fotoğrafı sitede olmayan kayıtlar: videonun YouTube kapağı, Sizden Gelenler yazısının ilk fotoğrafı. İndirilemezse sitenin kapağı kullanılır.
+// Videonun kapak resmi: panelde fotoğraf verildiyse o, yoksa GitHub'ın indirdiği YouTube kapağı (images/video-kapak/, araclar/video-kapak.js).
+// Görev bulutta YouTube'a erişemez; kapak burada yoksa video paylaşılmaz.
+function videoKapak(x) {
+  if (x.foto && fs.existsSync(path.join(root, x.foto))) return path.join(root, x.foto);
+  var id = C.ytId(x.link), fp = id && path.join(root, 'images', 'video-kapak', id + '.jpg');
+  return fp && fs.existsSync(fp) ? fp : '';
+}
+// Fotoğrafı sitede olmayan Sizden Gelenler yazısı: ilk fotoğrafı indirilir. İndirilemezse sitenin kapağı kullanılır.
 function uzakFoto(k) {
   if (k.uzak !== undefined) return k.uzak;
   var u = '', x = k.x;
-  if (k.key === 'v' && C.ytId(x.link)) u = 'https://i.ytimg.com/vi/' + C.ytId(x.link) + '/hqdefault.jpg';
   if (k.key === 's') { var f = C.fotolar(x)[0]; if (f) u = C.fotoUrl(f); }
   k.uzak = '';
   if (u) try {
@@ -209,7 +216,8 @@ function kartHtml(k, hikaye) {
     : k.key === 'i' ? (x.fiyat ? x.fiyat + ' ₺' : '') : k.key === 'v' || k.key === 'f' ? (x.gonderen ? 'Gönderen: ' + x.gonderen : '')
     : k.key === 'r' ? [x.tur, x.kisi].filter(Boolean).join(' · ') : k.key === 's' ? (x.ad ? 'Yazan: ' + x.ad : '') : x.olay_tarihi ? x.olay_tarihi   // "Tarihten" yazıları: olayın tarihi
     : [tarihYazi(x.tarih), x.link ? x.kaynak : ''].filter(Boolean).join(' · ');
-  var fp = x.foto && fs.existsSync(path.join(root, x.foto)) ? path.join(root, x.foto) : uzakFoto(k) || path.join(root, 'images', 'kapak-paylasim.jpg');
+  var fp = k.key === 'v' ? videoKapak(x) : x.foto && fs.existsSync(path.join(root, x.foto)) ? path.join(root, x.foto) : '';
+  fp = fp || uzakFoto(k) || path.join(root, 'images', 'kapak-paylasim.jpg');
   var foto = 'data:image/' + (/\.png$/i.test(fp) ? 'png' : /\.webp$/i.test(fp) ? 'webp' : 'jpeg') + ';base64,' + fs.readFileSync(fp).toString('base64');
   var n = String(baslik || '').length, fs0 = hikaye ? (n > 90 ? 58 : n > 60 ? 66 : 76) : (n > 90 ? 50 : n > 60 ? 58 : 68);
   var H = hikaye ? 1920 : 1350, fotoH = hikaye ? 760 : 700, ust = hikaye ? 250 : 0;
