@@ -165,6 +165,7 @@ function metin(k) {
   } else if (k.key === 'f') {
     a.push(x.aciklama || 'Köprüköy\'den bir fotoğraf');
     if (x.gonderen) a.push('Gönderen: ' + x.gonderen);
+    if (x.kaynak) a.push('Fotoğraf: ' + x.kaynak);   // arşiv fotoğraflarında atıf zorunlu (CC BY-NC-ND)
     a.push(DETAY_FOTO);
   } else if (k.key === 'r') {
     a.push('ESNAF REHBERİ: ' + x.baslik);

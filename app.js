@@ -1791,6 +1791,7 @@
       '<button type="button" class="article-img" data-gal="' + gi + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(img(x.foto)) + '" alt="' + esc(fAlt(x)) + '" style="aspect-ratio:auto;object-fit:contain"></button>' +
       (cap ? '<h1 class="f-cap">' + esc(cap) + '</h1>' : '<h1 class="f-cap">' + FOTO_KAT[kat][0] + ' · ' + (i + 1) + ' / ' + n + '</h1>') +
       (x.gonderen ? '<p class="muted">Gönderen: ' + esc(x.gonderen) + '</p>' : '') +
+      (x.kaynak ? '<p class="muted small">Kaynak: ' + (x.kaynak_link ? '<a href="' + esc(x.kaynak_link) + '" target="_blank" rel="noopener">' + esc(x.kaynak) + '</a>' : esc(x.kaynak)) + '</p>' : '') +
       (n > 1 ? '<div class="btn-row"><a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(prev)) + '">‹ Önceki fotoğraf</a>' +
         '<a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(next)) + '">Sonraki fotoğraf ›</a></div>' : '') +
       yBox('foto', key, cap || 'Fotoğraf') +
@@ -2200,7 +2201,7 @@
         // bölüm sayfasında oklarla yalnız o bölümün fotoğrafları gezilir
         var gk = g.closest('[data-gk]'), gkat = gk ? gk.getAttribute('data-gk') : '', gi = +g.getAttribute('data-gal'), gl = [], at = 0;
         data.galeri.forEach(function (x, j) { if (!gkat || fKat(x) === gkat) { if (j === gi) at = gl.length; gl.push(x); } });
-        openV(gl.map(function (x) { return { src: img(x.foto), cap: x.aciklama, key: fKey(x) }; }), at); return;
+        openV(gl.map(function (x) { return { src: img(x.foto), cap: [x.aciklama, x.kaynak ? 'Kaynak: ' + x.kaynak : ''].filter(Boolean).join(' · '), key: fKey(x) }; }), at); return;
       }
       if (e.target.closest('#vCom')) { closeV(); return; }
       var ph = e.target.closest('[data-photo]');
