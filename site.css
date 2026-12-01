@@ -561,6 +561,11 @@ button.cal-day:hover{filter:brightness(.93)}
 .m-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .m-err{margin:0;padding:10px 14px;border-radius:8px;background:#FDECEA;color:#B42318;font-weight:700}
 .m-note{margin:0}
+.m-ipucu{background:var(--bordo-soft);border-left:4px solid var(--bordo);border-radius:8px;padding:12px 14px;font-size:17px;line-height:1.5}
+.m-ipucu[hidden]{display:none}
+.m-ipucu ul{margin:6px 0 8px;padding-left:20px}
+.m-ipucu li{margin:2px 0}
+.m-ipucu p{margin:0}
 .m-form .btn{width:100%;font-size:20px}
 .m-thanks b{display:block;font-size:21px;color:var(--green)}
 .m-thanks p{margin:6px 0 14px}

@@ -1499,6 +1499,15 @@
     });
   }
   document.addEventListener('change', function (e) {
+    var sec = e.target;
+    if (sec.name === 'kategori' && sec.closest('.m-form')) {
+      var bu = sec.value === C.MEYDAN.buyukler, ip = sec.form.querySelector('.m-ipucu'), bas = sec.form.querySelector('[name=baslik]');
+      if (ip) ip.hidden = !bu;
+      if (bas) bas.placeholder = bu ? MB_ORNEK : 'Örnek: Eski düğünlerimizden bir hatıra';
+      return;
+    }
+  });
+  document.addEventListener('change', function (e) {
     var inp = e.target;
     if (!inp.classList || !inp.classList.contains('m-file')) return;
     var f = inp.closest('form'), err = f.querySelector('.m-err'), a = f._fotos = f._fotos || [], lbl = f.querySelector('.m-foto-btn span');
@@ -1515,13 +1524,27 @@
       else if (fazla) { err.textContent = enCok === 1 ? 'Yalnız bir fotoğraf eklenebilir; ilki alındı.' : 'En fazla ' + enCok + ' fotoğraf eklenebilir; ilk ' + enCok + ' tanesi alındı.'; err.hidden = false; }
     });
   });
+  /* "Köyümüzün Büyükleri": köyün yaşayan ve rahmetli büyükleri, köye emeği geçenler, bilinmesi gereken kişi ve olaylar.
+     Amaç köyün kültürünü ve tarihini doğru biçimde yazıya geçirip saklamak (site bir arşiv). Bu konu seçilince formda
+     ne yazılacağını anlatan kısa bir yol gösterici çıkar. #/meydan/buyuklerimiz formu bu konu seçili açar (duyurudaki düğme). */
+  var mYeniKat = '', MB_ORNEK = 'Örnek: Köyümüzün ilk öğretmeni';
+  function mBuyukIpucu(goster) {
+    return '<div class="m-ipucu"' + (goster ? '' : ' hidden') + '><b>Ne yazabilirsiniz?</b><ul>' +
+      '<li>Kimi anlatıyorsunuz? Adı, lakabı, hangi aileden olduğu.</li>' +
+      '<li>Biliyorsanız doğum ve vefat yılı.</li>' +
+      '<li>Köyümüze ne kazandırdı, nelerle hatırlanır?</li>' +
+      '<li>Bu bilgiyi kimden duydunuz ya da nereden biliyorsunuz?</li>' +
+      '<li>Köyümüzde yaşanmış, unutulmaması gereken bir olayı da yazabilirsiniz.</li></ul>' +
+      '<p>Eski bir fotoğraf varsa ekleyin. Dernek yönetimi yazıyı okur, gerekirse sizinle konuşur, sonra yayınlar.</p></div>';
+  }
   function mForm(tur, konuId, yk) {
     var yeni = tur === 'konu', L = tur === 'yorum' ? YL[yk] || YL.yorum : null;
     return '<form class="m-form" data-m-form="' + tur + '"' + (konuId ? ' data-konu="' + konuId + '"' : '') + ' novalidate>' +
       (yeni ? '' : '<h3 class="m-form-h">' + (L ? L.h : 'Cevap yazın') + '</h3>') +
       '<label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value="' + esc(mAd()) + '"></label>' +
-      (yeni ? '<label class="m-l">Ne hakkında?<select name="kategori">' + C.MEYDAN.kategoriler.map(function (k) { return '<option>' + esc(k) + '</option>'; }).join('') + '</select></label>' +
-        '<label class="m-l">Başlık<input name="baslik" maxlength="120" placeholder="Örnek: Eski düğünlerimizden bir hatıra"></label>' : '') +
+      (yeni ? '<label class="m-l">Ne hakkında?<select name="kategori">' + C.MEYDAN.kategoriler.map(function (k) { return '<option' + (k === mYeniKat ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></label>' +
+        mBuyukIpucu(mYeniKat === C.MEYDAN.buyukler) +
+        '<label class="m-l">Başlık<input name="baslik" maxlength="120" placeholder="' + (mYeniKat === C.MEYDAN.buyukler ? MB_ORNEK : 'Örnek: Eski düğünlerimizden bir hatıra') + '"></label>' : '') +
       '<label class="m-l">' + (yeni ? 'Yazınız' : L ? L.l : 'Cevabınız') + '<textarea name="metin" rows="' + (yeni ? 6 : 4) + '" maxlength="' + (yeni ? 4000 : 2000) + '"></textarea></label>' +
       (L ? '' : mFotoAlan()) +
       '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' +
@@ -1582,8 +1605,11 @@
       '<div id="mSon" class="m-son-list" aria-live="polite">' + mSonIc() + '</div>' +
       '<a class="btn m-son-btn" href="#/meydan/yaz">' + icon('pen') + 'Siz de yazın</a></section>';
   }
+  // yaz: true = yazı formu açık gelir; 'buyuk' = form "Köyümüzün Büyükleri" seçili açık gelir, liste de o konuya süzülür
   function pageForum(yaz) {
     var seq = ++mSeq;
+    mYeniKat = yaz === 'buyuk' ? C.MEYDAN.buyukler : '';
+    if (yaz === 'buyuk') mKat = C.MEYDAN.buyukler;
     setTimeout(function () {
       mSel('/forum_konular?select=id,kategori,baslik,metin,ad,sabit,cevap_sayisi,son_hareket,created_at,fotolar&order=sabit.desc,son_hareket.desc&limit=300')
         .then(function (r) { mCache = C.arr(r); }, function () { if (!mCache) mCache = false; })
@@ -1844,7 +1870,7 @@
     else if (page === 'bize-ulasin') html = pageAbout();   // mesaj formu Hakkımızda'nın içinde; sayfa forma kayar
     else if (page === 'tarihimiz' || page === 'tarihce' || page === 'koyumuz') { page = 'tarihimiz'; html = pageTarih(); }
     else if (page === 'gezilecek-yerler' || page === 'gezi') { page = 'gezilecek-yerler'; html = pageGezi(); }
-    else if (page === 'meydan') html = pageForum(p[1] === 'yaz');
+    else if (page === 'meydan') html = pageForum(p[1] === 'buyuklerimiz' ? 'buyuk' : p[1] === 'yaz');
     else if (page === 'foto') html = pagePhoto(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'konu') html = pageTopic(decodeURIComponent(p.slice(1).join('/')));
     else { page = ''; loadWeather(); html = pageHome(); }

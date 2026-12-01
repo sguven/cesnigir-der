@@ -301,7 +301,8 @@
     depo: 'https://hdztvyindbhhpveukvox.supabase.co/storage/v1',   // yazı ve cevaplara eklenen fotoğraflar ("meydan" kovası)
     fotoEnCok: 4,
     key: 'sb_publishable_Ory-OQ3Xxt8Fzf8oq_P8BA_p3Loet-w',
-    kategoriler: ['Genel Sohbet', 'Hatıralar', 'Gurbettekiler', 'Soru-Cevap']
+    kategoriler: ['Genel Sohbet', 'Hatıralar', 'Köyümüzün Büyükleri', 'Gurbettekiler', 'Soru-Cevap'],
+    buyukler: 'Köyümüzün Büyükleri'   // köyün büyükleri, emeği geçenler, bilinmesi gereken kişi ve olaylar (arşiv); #/meydan/buyuklerimiz
   };
   // Supabase isteği: hata olursa { status, message } fırlatır
   function sb(path, opt) {
