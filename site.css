@@ -300,6 +300,11 @@ body.radyo-acik .to-top{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px
   .news-img img{max-height:220px;min-height:0}
   .news-img.noimg{display:none}
 }
+/* hazır ilan listede: kartın tamamı görünür, kırpılmaz */
+.news-img.ilan{align-items:flex-start;padding:10px}
+.ni-ilan{width:100%;max-width:200px;box-shadow:0 2px 8px rgba(60,40,20,.15)}
+.ni-ilan .ik{pointer-events:none}
+@media (max-width:640px){.news .news-img.ilan{aspect-ratio:auto;padding:12px 0 0;background:var(--white)}.ni-ilan{max-width:62%}}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .filters button{min-height:46px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--white);font-weight:700;font-size:17px;cursor:pointer;color:var(--ink)}
 .filters button[aria-pressed="true"]{background:var(--bordo);border-color:var(--bordo);color:#fff}
