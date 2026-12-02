@@ -1026,7 +1026,7 @@
     var ic;
     if (E) ic = '<div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
     else if (!uyeOturum()) ic = uyeGirisForm('');
-    else if (uyeVeri) ic = uyeSayfaHtml(uyeVeri);
+    else if (uyeVeri) { ic = uyeSayfaHtml(uyeVeri); setTimeout(uyeEkYukle, 0); }
     else { ic = '<p class="muted" style="font-size:19px">Yükleniyor…</p>'; uyeYukle(); }
     return band(E ? 'Üyeler' : 'Üye Girişi', E ? 'Üye hesapları ve üyelere özel duyurular' : 'Derneğimizin üyelerine özel bölüm') +
       '<section class="section"><div class="container uye-in"><div class="box box-pad" id="uyeKutu">' + ic + '</div></div></section>';
@@ -1045,7 +1045,8 @@
     var l = (v.icerik || []).map(function (i) {
       return '<article class="uye-ic"><p class="uye-ic-ust"><span class="uye-tur t-' + esc(i.tur) + '">' + esc(UYE_TUR[i.tur] || 'Duyuru') + '</span>' +
         '<span class="muted">' + esc(C.zaman ? C.zaman(i.created_at) : '') + '</span></p><h3>' + esc(i.baslik) + '</h3>' +
-        (i.metin ? String(i.metin).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()).replace(/\n/g, '<br>') + '</p>'; }).join('') : '') + '</article>';
+        (i.metin ? String(i.metin).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()).replace(/\n/g, '<br>') + '</p>'; }).join('') : '') +
+        uyeEkHtml(i.ekler) + '</article>';
     }).join('');
     return '<h2 class="uye-hos">Hoş geldiniz, ' + esc(v.ad) + '</h2>' +
       (l || '<p style="font-size:19px">Şu an üyelere özel yeni bir duyuru yok.</p>') +
@@ -1056,7 +1057,67 @@
       '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">Yeni şifreyi kaydet</button></form></details>' +
       '<button type="button" class="btn btn-light" data-uye-cikis>Çıkış yap</button></div>';
   }
-  function uyeKutu(html) { var k = $('uyeKutu'); if (k) k.innerHTML = html; }
+  /* Ekler: fotoğraflar küçük önizleme (dokununca büyür), belgeler büyük "Belgeyi aç" düğmesi.
+     Dosyalar gizli kovada; bağlantıları "uye-ek" fonksiyonu giriş koduna bakıp 1 saatlik verir (C.uyeEk). Sayfada adres saklanmaz. */
+  var UEK_UZ = { pdf: 'PDF', doc: 'Word', docx: 'Word', xls: 'Excel', xlsx: 'Excel' };
+  var uekUrl = {}, uekZaman = 0, uekYuk = null;
+  var UEK_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
+  function uyeEkHtml(ekler) {
+    ekler = Array.isArray(ekler) ? ekler : [];
+    if (!ekler.length) return '';
+    var f = ekler.filter(function (e) { return e.tur === 'foto'; }), b = ekler.filter(function (e) { return e.tur !== 'foto'; });
+    return (f.length ? '<div class="uek-fotos" data-uek-list="' + f.map(function (e) { return e.id; }).join(',') + '">' + f.map(function (e, n) {
+      return '<button type="button" class="uek-foto" data-uek-foto="' + n + '" data-uek="' + e.id + '" aria-label="Fotoğrafı büyüt (' + (n + 1) + ' / ' + f.length + ')">' +
+        '<img alt="' + esc(e.ad) + '" data-uek-img="' + e.id + '"' + (e.genislik && e.yukseklik ? ' width="' + (+e.genislik) + '" height="' + (+e.yukseklik) + '"' : '') + '></button>';
+    }).join('') + '</div>' : '') +
+      b.map(function (e) {
+        var uz = UEK_UZ[String(e.ad || '').split('.').pop().toLowerCase()] || 'Belge';
+        return '<div class="uek-belge"><a class="btn uek-ac" data-uek-ac="' + e.id + '" target="_blank" rel="noopener" aria-disabled="true">' + UEK_SVG +
+          '<span>Belgeyi aç<small>' + uz + ', ' + esc(C.boyutYaz(e.boyut)) + ' · ' + esc(e.ad) + '</small></span></a>' +
+          '<a class="btn btn-light uek-indir" data-uek-indir="' + e.id + '" aria-disabled="true">İndir</a></div>';
+      }).join('');
+  }
+  function uyeEkDoldur() {
+    var k = $('uyeKutu'); if (!k) return;
+    k.querySelectorAll('[data-uek-img]').forEach(function (im) { var u = uekUrl[im.getAttribute('data-uek-img')]; if (u) im.src = u.kucuk || u.url; });
+    k.querySelectorAll('[data-uek-ac]').forEach(function (a) { var u = uekUrl[a.getAttribute('data-uek-ac')]; if (u) { a.href = u.url; a.removeAttribute('aria-disabled'); } });
+    k.querySelectorAll('[data-uek-indir]').forEach(function (a) { var u = uekUrl[a.getAttribute('data-uek-indir')]; if (u) { a.href = u.indir || u.url; a.removeAttribute('aria-disabled'); } });
+  }
+  function uyeEkYukle(zorla) {
+    var o = uyeOturum(), k = $('uyeKutu');
+    if (E || !o || !k || !k.querySelector('[data-uek],[data-uek-ac]')) return Promise.resolve();
+    if (!zorla && Date.now() - uekZaman < 45 * 60000) { uyeEkDoldur(); return Promise.resolve(); }
+    if (uekYuk) return uekYuk;
+    uekYuk = C.uyeEk({ islem: 'ac', oturum: o.oturum }).then(function (r) {
+      uekYuk = null; uekUrl = (r && r.ekler) || {}; uekZaman = Date.now(); uyeEkDoldur();
+    }).catch(function (er) {
+      uekYuk = null;
+      if (er && er.status === 401) { uyeKaydet(null); uyeVeri = null; uyeKutu(uyeGirisForm('Oturumunuz kapanmış. Lütfen yeniden giriş yapın.')); return; }
+      var k = $('uyeKutu');
+      if (k && !k.querySelector('.uek-hata')) k.querySelector('.uye-hos').insertAdjacentHTML('afterend', '<p class="m-err uek-hata">Ekli dosyalar şu an açılamıyor. ' + (er && er.status === 'net' ? 'İnternet bağlantınızı kontrol edin.' : 'Lütfen biraz sonra sayfayı yenileyin.') + '</p>');
+    });
+    return uekYuk;
+  }
+  // bağlantılar 1 saat geçerli: uzun süre açık kalan sayfaya dönülünce yenilenir
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && uekZaman && Date.now() - uekZaman > 45 * 60000) uyeEkYukle(true); });
+  document.addEventListener('click', function (e) {
+    var f = e.target.closest('[data-uek-foto]');
+    if (f) {
+      var kutu = f.closest('[data-uek-list]'), ids = kutu.getAttribute('data-uek-list').split(',');
+      var list = ids.map(function (id) { var u = uekUrl[id], im = kutu.querySelector('[data-uek-img="' + id + '"]'); return u ? { src: u.url, cap: im ? im.alt : '' } : null; }).filter(Boolean);
+      if (list.length) openV(list, Math.min(+f.getAttribute('data-uek-foto'), list.length - 1));
+      return;
+    }
+    var a = e.target.closest('[data-uek-ac],[data-uek-indir]');
+    if (!a) return;
+    if (a.getAttribute('aria-disabled') === 'true') { e.preventDefault(); uyeEkYukle(true); return; }
+    if (Date.now() - uekZaman > 55 * 60000) {   // bağlantının süresi dolmak üzere: yenile, aynı sekmede aç
+      e.preventDefault();
+      var id = a.getAttribute('data-uek-ac') || a.getAttribute('data-uek-indir'), indir = a.hasAttribute('data-uek-indir');
+      uyeEkYukle(true).then(function () { var u = uekUrl[id]; if (u) location.href = indir ? (u.indir || u.url) : u.url; });
+    }
+  });
+  function uyeKutu(html) { var k = $('uyeKutu'); if (k) { k.innerHTML = html; uyeEkYukle(); } }
   function uyeHata(er) {
     if (er && er.status === 'net') return 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.';
     if (er && er.status === 404) return 'Üye girişi çok yakında açılacak.';

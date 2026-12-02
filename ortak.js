@@ -349,6 +349,36 @@
         });
       });
   }
+  // Üyelere özel duyuruların ekleri: gizli kovadan "uye-ek" Edge Function'ı imzalı (1 saatlik) bağlantı verir.
+  // body: { islem: 'ac' | 'yukle' | 'sil' | 'icerik_sil', oturum? , anahtar?, ... }. Hata olursa { status, hata } fırlatır.
+  var UYE_EK_URL = MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/uye-ek';
+  function uyeEk(body) {
+    return fetch(UYE_EK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MEYDAN.key }, body: JSON.stringify(body), cache: 'no-store' })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw { status: r.status, hata: j && j.hata };
+          return j;
+        });
+      });
+  }
+  // Panel: imzalı yükleme bağlantısına dosyayı gönderir
+  function uyeEkGonder(yol, token, blob, tip) {
+    return fetch(MEYDAN.depo + '/object/upload/sign/uye-ek/' + yol + '?token=' + encodeURIComponent(token), {
+      method: 'PUT', body: blob, headers: { apikey: MEYDAN.key, 'Content-Type': tip, 'x-upsert': 'false' } })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        if (r.ok) return yol;
+        return r.text().then(function (t) { throw { status: r.status, message: String(t || '').slice(0, 160) }; });
+      });
+  }
+  // "1,2 MB" / "340 KB"
+  function boyutYaz(n) {
+    n = +n || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+
   // Yazının zamanı: "Az önce", "25 dakika önce", "Bugün 14:05", "Dün 09:30", "3 gün önce", yoksa tarih
   function zaman(ts) {
     var d = new Date(ts);
@@ -511,7 +541,13 @@
     shortCode: shortCode, shortPath: shortPath, shortPage: shortPage,
     untilText: untilText, imgSrc: imgSrc, linkUrl: linkUrl, telHref: telHref, waHref: waHref, arr: arr,
     ytId: ytId, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare,
+<<<<<<< HEAD
     ILAN_ALANLARI: ILAN_ALANLARI, ilanVar: ilanVar, ilanMetin: ilanMetin, ilanKart: ilanKart, ILAN_CSS: ILAN_CSS,
     MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle
+=======
+    VAKITLER: VAKITLER, VEFAT_GIRIS: VEFAT_GIRIS, vefatMetin: vefatMetin, vefatIlan: vefatIlan, VEFAT_CSS: VEFAT_CSS,
+    MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle,
+    uyeEk: uyeEk, uyeEkGonder: uyeEkGonder, boyutYaz: boyutYaz
+>>>>>>> origin/main
   };
 })();
