@@ -194,7 +194,18 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
 2. Son 24 saatte gece eklenen bölge haberleri (rastgele biri).
 3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
-4. Bunlar yoksa günü doldurmak için sırayla: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı. Fotoğraflar yalnızca Serhat'ın önceden onayladıklarından seçilir (aşağıya bakın); bunlardan önce görüntü kalitesi en yüksek olan (en büyük çözünürlük) seçilir; kısa kenarı 800 pikselden küçük fotoğraflar paylaşılmaz.
+4. Bunlar yoksa günü doldurmak için **dengeli seçim** (Serhat, 2 Aralık 2026; eski sabit sıra "önce bütün videolar, sonra bütün fotoğraflar" kaldırıldı):
+   video, fotoğraf, market ilanı, esnaf rehberi ve Sizden Gelenler yazısı türlerinin her biri puanlanır, en yüksek puanlı türün sıradaki kaydı paylaşılır.
+   - Türün son paylaşımından beri geçen her gün +1 (en çok 30; hiç paylaşılmadıysa 30): uzun süredir görünmeyen türün sırası gelir.
+   - Bekleyen (paylaşılmamış) kayıt sayısı: +3 × log2(1 + sayı). Son 7 günde siteye eklenmiş bekleyen kayıt varsa +6. Sizden Gelenler +2.
+   - Son 7 günde bu türden yapılan her paylaşım −3; bugün bu türden paylaşım yapıldıysa −20.
+   - Instagram'daki en son paylaşım hangi türdense (duyuru/haber de sayılır) o tür bu sefer seçilmez: aynı tür üst üste gelmez (başka tür kalmadıysa gelir).
+   - Tür içinde: video ve market en yenisi; fotoğraf onaylılar arasından en kalitelisi (kısa kenarı 800 pikselden küçükler paylaşılmaz); esnaf fotoğraflı ve en yeni olan;
+     Sizden Gelenler fotoğraflı ve en yeni yazı.
+   - `bekleyen` çıktısında her kaydın `puan`ı ve `neden`i (ör. "son paylaşım 12 gün önce, 27 bekleyen") yazar.
+   - **Sizden Gelenler yazısı** sitedeki yazı sayfasının ekran görüntüsü gibi çizilir: yazanın adı, tarihi, konusu, başlık, metin, varsa fotoğrafı ve ilk cevap.
+     Bulut görevi Supabase'e erişemediği için yayındaki yazılar GitHub'daki **Sizden Gelenler özeti** görevinde (`araclar/sizden-ozet.js`, günde 4 kez)
+     `data/sizden.json`'a, fotoğrafları `images/sizden/`'e alınır. Onay bekleyen yazılar alınmaz; silinen yazı bir sonraki çalışmada dosyadan çıkar.
 
 "Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
 
