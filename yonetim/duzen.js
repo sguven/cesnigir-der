@@ -150,6 +150,7 @@
     key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
     pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3-1-6Z"/><path d="M12 14v7"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/>'
   };
   function icon(n) {
@@ -945,7 +946,9 @@
     form = { photo: { path: item.foto || '', b64: '', preview: '' } };
     var val = function (f) { var v = item[f.name]; if (v == null || v === '') v = isNew ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
     var mainF = c.fields.filter(function (f) { return !f.extra; }), extraF = c.fields.filter(function (f) { return f.extra; });
+    var linkKutu = isNew && col === 'duyurular';
     var root = openSheet(isNew ? c.addLabel : c.edit,
+      (linkKutu ? hzKutu() : '') +
       mainF.map(function (f) { return fieldHtml(f, val(f)); }).join('') +
       (extraF.length ? '<details class="ed-extra"' + ((item.kaynak || item.link || item.olay_tarihi) ? ' open' : '') + '><summary>Başka bir siteden haber ya da tarihten bir yazı mı? (isteğe bağlı)</summary>' +
         extraF.map(function (f) { return fieldHtml(f, val(f)); }).join('') + '</details>' : ''),
@@ -953,10 +956,63 @@
         var v = readForm(root, c.fields);
         if (!v) return;
         if (c.autoDate) v.tarih = isNew ? C.todayIso() : (item.tarih || C.todayIso());
+        // Linkten hazırlanan haber: fotoğraf seçilmediyse haberin kendi fotoğrafını GitHub Actions indirsin (araclar/haber-foto-indir.py)
+        if (linkKutu && form.hz && v.link && !form.photo.path && !form.photo.b64) { v.foto_indir = true; if (form.hz.foto_url) v.foto_url = form.hz.foto_url; }
         saveItem(col, v, orig);
       });
     bindForm(root, col);
     if (col === 'duyurular') applyExamples(root, val(c.fields[0]));
+    if (linkKutu) hzBagla(root);
+  }
+
+  /* ---------------- Linkten haber hazırla (Claude) ----------------
+     Yönetici haber linkini yapıştırır; Supabase Edge Function "haber-hazirla" sayfayı okur, Claude kısa bir taslak yazar,
+     buradaki form doldurulur. Hiçbir şey kendiliğinden yayınlanmaz: yönetici okuyup "Yayınla"ya basar.
+     Kod: supabase/functions/haber-hazirla/index.ts */
+  var HZ_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/haber-hazirla';
+  function hzKutu() {
+    return '<div class="ed-hz" id="edHz"><label class="ed-label" for="edHzLink">' + icon('link') + 'Haber linkinden hazırla</label>' +
+      '<span class="ed-help">Başka bir sitedeki haberin linkini buraya yapıştırın, düğmeye basın. Başlık ve kısa özet aşağıya kendiliğinden yazılır; siz okuyup Yayınla dersiniz.</span>' +
+      '<input id="edHzLink" type="url" inputmode="url" placeholder="https://…" autocomplete="off">' +
+      '<button type="button" class="btn ed-hz-btn" id="edHzBtn">Haberi hazırla</button>' +
+      '<div class="ed-hz-msg" id="edHzMsg" role="status" hidden></div></div>';
+  }
+  function hzMsg(text, kind) { var m = $('edHzMsg'); if (!m) return; m.textContent = text; m.className = 'ed-hz-msg' + (kind ? ' ' + kind : ''); m.hidden = !text; }
+  function hzBagla(root) {
+    var inp = $('edHzLink'), btn = $('edHzBtn');
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+    btn.onclick = function () {
+      var link = inp.value.trim();
+      if (!link) { hzMsg('Önce haberin linkini yapıştırın.', 'bad'); inp.focus(); return; }
+      btn.disabled = true; hzMsg('');
+      busy('Haber okunuyor, taslak hazırlanıyor… (yarım dakika sürebilir)');
+      fetch(HZ_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify({ link: link, anahtar: getKey() }) })
+        .catch(function () { throw { hata: 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.' }; })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok) throw { hata: j.hata || (r.status === 404 ? 'Bu özellik henüz açılmadı. Haberi şimdilik elle girin.' : 'Taslak hazırlanamadı. Bir kez daha deneyin; olmazsa haberi elle girin.') };
+            return j;
+          });
+        })
+        .then(function (t) {
+          busy(false); btn.disabled = false;
+          if (!t.baslik) { hzMsg(t.uyari || 'Bu sayfadan haber çıkarılamadı. Haberi elle girin.', 'bad'); return; }
+          form.hz = t;
+          var r = root.querySelector('input[name="tur"][value="' + t.tur + '"]'); if (r) { r.checked = true; applyExamples(root, t.tur); }
+          function koy(ad, v) { var x = root.querySelector('[name="' + ad + '"]'); if (x) x.value = v || ''; }
+          koy('baslik', t.baslik); koy('metin', t.metin); koy('kaynak', t.kaynak); koy('link', t.link); koy('tarih', t.tarih);
+          var det = root.querySelector('details.ed-extra'); if (det) det.open = true;
+          sheetDirty = true;
+          var not = 'Taslak hazır. Aşağıda okuyun, gerekirse düzeltin, sonra en alttaki Yayınla düğmesine basın.' +
+            (t.foto_url ? ' Fotoğraf seçmezseniz haberin kendi fotoğrafı birkaç dakika içinde eklenir.' : '');
+          if (!t.tarih) not = 'Haberin yayın tarihi sayfada bulunamadı. Tarih alanını kendiniz doldurun; haberin tarihinden emin değilseniz yayınlamayın. ' + not;
+          if (t.uyari) not = 'Dikkat: ' + t.uyari + ' ' + not;
+          hzMsg(not, (t.uyari || !t.tarih) ? 'warn' : 'ok');
+          var b = root.querySelector('[data-field="baslik"]'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          if (!t.tarih) { var d = root.querySelector('[name="tarih"]'); if (d) d.focus(); }
+        })
+        .catch(function (e) { busy(false); btn.disabled = false; hzMsg((e && e.hata) || 'Taslak hazırlanamadı. Haberi elle girin.', 'bad'); });
+    };
   }
 
   /* Paylaşım sayfalarını (p/…html ve kısa bağlantı d/…html) yazar; yazılamazsa kayıt yine yayınlanır. */
