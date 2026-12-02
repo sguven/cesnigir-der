@@ -205,3 +205,13 @@ details.ed-extra[open] summary{margin-bottom:12px}
   .ed-mode b{overflow:hidden;text-overflow:ellipsis}
   .ed-ribbon-in:has(.ed-pill:not([hidden])) .ed-ribbon-btns a,.ed-ribbon-in:has(.ed-pill:not([hidden])) .ed-ribbon-btns button{padding:0 8px}
 }
+/* Linkten haber hazırla (Claude) */
+.ed-hz{background:var(--bordo-soft);border:2px solid var(--bordo);border-radius:14px;padding:16px;margin:0 0 24px}
+.ed-hz .ed-label{display:flex;align-items:center;gap:8px;font-size:20px}
+.ed-hz input{width:100%;font-size:19px;padding:14px;border:2px solid var(--line);border-radius:10px;background:#fff;box-sizing:border-box}
+.ed-hz input:focus{border-color:var(--bordo);outline:none}
+.ed-hz-btn{width:100%;justify-content:center;margin-top:12px;min-height:56px;font-size:19px}
+.ed-hz-msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-size:17px;line-height:1.45;background:#fff}
+.ed-hz-msg.ok{border-left:5px solid #2E7D32}
+.ed-hz-msg.warn{border-left:5px solid #B7791F}
+.ed-hz-msg.bad{border-left:5px solid #B42318;color:#B42318}

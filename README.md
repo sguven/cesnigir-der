@@ -274,6 +274,19 @@ Elle çalıştırmak: GitHub → Actions → Haber fotoğrafları → Run workfl
 
 Görsel `images/gorsel-<ad>.jpg` olarak kaydedilir. Temalar ve renkleri dosyanın başında yazılı (yol, tarim, belge, ev, su, elektrik, saglik, egitim, kultur, hava, duyuru).
 
+## Linkten haber hazırla (Claude)
+
+Panelde **Yeni duyuru ekle** formunun en üstünde "Haber linkinden hazırla" kutusu vardır: yönetici başka bir sitedeki haberin linkini yapıştırıp
+**Haberi hazırla**'ya basar; başlık, kısa özet, yayın tarihi, kaynak ve link formu kendiliğinden doldurur. Hiçbir şey kendiliğinden yayınlanmaz:
+yönetici okur, gerekirse düzeltir, **Yayınla**'ya basar. Fotoğraf seçilmezse kayda `foto_indir` yazılır ve haberin kendi fotoğrafını
+**Haber fotoğrafları** iş akışı indirir. Sayfada açık bir yayın tarihi yoksa tarih alanı boş gelir (tarihi belli olmayan haber eklenmez kuralı).
+
+- Kod: `supabase/functions/haber-hazirla/index.ts` (Supabase Edge Function), panel tarafı `yonetim/duzen.js` (`hzKutu`, `hzBagla`).
+- Claude anahtarı yalnız Supabase'de durur: Dashboard → Edge Functions → Secrets → `ANTHROPIC_API_KEY`. Tarayıcıya ya da depoya konmaz.
+- Yalnız panel yöneticisi çağırabilir: fonksiyon panelin GitHub anahtarıyla bu depoya yazma izni olup olmadığını GitHub'a sorar.
+- Dağıtım `verify_jwt` kapalı yapılır (sitenin `sb_publishable_…` anahtarı JWT değildir; yetkiyi GitHub denetimi yapar).
+- Bazı siteler sayfalarını okutmaz; o zaman panel "Bu haber sitesi sayfasını okumamıza izin vermiyor…" der, haber elle girilir.
+
 ## Ziyaretçi istatistikleri
 
 Sayaç GoatCounter ile çalışır: https://cesnifirder.goatcounter.com (giriş Serhat'ın hesabıyla).
