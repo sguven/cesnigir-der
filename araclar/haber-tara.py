@@ -79,7 +79,7 @@ KAYNAKLAR = [
 ]
 
 ILGILI = re.compile(r"k[ıi]r[ıi]kkale|keskin|k[öo]pr[üu]k[öo]y|[çc]e[şs]nigir|kapulukaya", re.I)
-ELE = re.compile(r"vefat|nöbetçi eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralandı|hayatını kaybetti|"
+ELE = re.compile(r"vefat|eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralandı|hayatını kaybetti|"
                  r"cinayet|gözaltı|tutuklandı|operasyon|dolandırıc|yandı|alev|yangın|çarpış|devril|kaçtı|"
                  r"altın piyasası|altın fiyat|saatlik hava|günlük hava", re.I)
 BOLGE = re.compile(r"ankara|iç anadolu|kırşehir|yozgat|çorum|çankırı|kayseri|nevşehir|aksaray|niğde|"
@@ -191,7 +191,8 @@ def resmi_oku(ad, url, tur):
         list(ex.map(sayfa_ac, out[:25]))
     tarihli = []
     for a in out[:25]:
-        d = tarih_coz(a.get("sayfa_yayin") or a.pop("_sayfa_ilk_tarih", None) or "")
+        d = (tarih_coz(a["baslik"]) or tarih_coz(a.get("sayfa_yayin") or "")
+             or tarih_coz(a.pop("_sayfa_ilk_tarih", None) or ""))
         if d:
             a["yayin"] = d
             a["tarih_kaynagi"] = "kurum sayfası (haberin kendi sayfası)"
