@@ -129,10 +129,13 @@
   function ek(col, i) { return E && i >= 0 ? ' data-ek="' + col + '" data-ix="' + i + '"' : ''; }
   function ed(what) { return E ? ' data-ed="' + what + '"' : ''; }
   /* ---------- parçalar ---------- */
+  function ilanli(p) { return C.ilanVar(p.tur) && p.ilan && (p.ilan.ad || p.ilan.konu); }
   function newsCard(p) {
     var src = img(p.foto);
-    return '<a class="news' + (isTarih(p) ? ' tarih' : '') + '" href="#/duyuru/' + esc(pid(p)) + '" data-yc="duyuru:' + esc(pid(p)) + '"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' +
-      '<div class="news-img' + (src ? '' : ' noimg') + '">' + (src ? '<img ' + kSrc(src) + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>' +
+    // hazır ilan (vefat, toplantı, mevlit): listede de fotoğraf yerine ilanın kendisi (ortak.js ilanKart) küçük hâliyle görünür
+    var gorsel = ilanli(p) ? '<div class="news-img ilan"><div class="ni-ilan">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div></div>' :
+      '<div class="news-img' + (src ? '' : ' noimg') + '">' + (src ? '<img ' + kSrc(src) + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
+    return '<a class="news' + (isTarih(p) ? ' tarih' : '') + '" href="#/duyuru/' + esc(pid(p)) + '" data-yc="duyuru:' + esc(pid(p)) + '"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' + gorsel +
       '<div class="news-body"><div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') +
       dateSpan(p) + '</div>' +
       '<h3>' + esc(p.baslik) + '</h3>' + (p.metin ? '<p>' + esc(excerpt(p.metin, 150)) + '</p>' : '') +
@@ -538,7 +541,7 @@
     if (!p) return band('Duyuru bulunamadı') + '<section class="section"><div class="container"><p>Bu duyuru kaldırılmış olabilir.</p><a class="btn" href="#/duyurular">Tüm duyurular</a></div></section>';
     var src = img(p.foto), link = C.linkUrl(p.link);
     // hazır ilan (vefat, toplantı, mevlit): fotoğraf ve metin yerine ilanın kendisi (ortak.js ilanKart) gösterilir
-    var ilan = C.ilanVar(p.tur) && p.ilan && (p.ilan.ad || p.ilan.konu);
+    var ilan = ilanli(p);
     // "• " ile başlayan satırlar maddeli liste olur; satırdaki ilk ":" öncesi (örnek: "• Bakış: ...") kalın yazılır
     function metinHtml(ps) {
       var h = '', acik = false;
