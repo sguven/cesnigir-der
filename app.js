@@ -28,8 +28,8 @@
 (function () {
   'use strict';
   var C = window.CD, esc = C.esc;
-  // vefat ilanı kartının stili (ortak.js VEFAT_CSS): sitede ve panelin önizlemesinde aynı
-  (function () { var st = document.createElement('style'); st.textContent = C.VEFAT_CSS; document.head.appendChild(st); })();
+  // hazır ilan kartının stili (ortak.js ILAN_CSS): sitede ve panelin önizlemesinde aynı
+  (function () { var st = document.createElement('style'); st.textContent = C.ILAN_CSS; document.head.appendChild(st); })();
   // B: sitenin köküne giden yol. Ana adreste boş; arama motorları için üretilen sayfalarda (hakkimizda/, p/…html) '../'.
   var B = window.CD_BASE || '';
   var MAP = 'https://maps.app.goo.gl/WZUFDn7iB7aiHGTf8';
@@ -523,8 +523,8 @@
     var p = data.duyurular.filter(function (x) { return pid(x) === id || x.eski_id === id; })[0];
     if (!p) return band('Duyuru bulunamadı') + '<section class="section"><div class="container"><p>Bu duyuru kaldırılmış olabilir.</p><a class="btn" href="#/duyurular">Tüm duyurular</a></div></section>';
     var src = img(p.foto), link = C.linkUrl(p.link);
-    // hazır vefat ilanı: fotoğraf ve metin yerine ilanın kendisi (ortak.js vefatIlan) gösterilir
-    var vefat = p.tur === 'Vefat' && p.cenaze && p.cenaze.ad;
+    // hazır ilan (vefat, toplantı, mevlit): fotoğraf ve metin yerine ilanın kendisi (ortak.js ilanKart) gösterilir
+    var ilan = C.ilanVar(p.tur) && p.ilan && (p.ilan.ad || p.ilan.konu);
     // "• " ile başlayan satırlar maddeli liste olur; satırdaki ilk ":" öncesi (örnek: "• Bakış: ...") kalın yazılır
     function metinHtml(ps) {
       var h = '', acik = false;
@@ -551,7 +551,7 @@
       '<section class="section"><div class="container"><article class="article"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' +
       '<div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') + (isTarih(p) && p.olay_tarihi ? '<span class="olay">' + esc(p.olay_tarihi) + '</span>' : '<span>' + esc(C.longDate(p.tarih, true)) + '</span>') + '</div>' +
       '<h1>' + esc(p.baslik) + '</h1>' +
-      (vefat ? '<div class="vi-kart">' + C.vefatIlan(p.cenaze, B + 'images/logo.png') + '</div>' :
+      (ilan ? '<div class="ik-kart">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div>' :
       (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(p.baslik) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(src) + '" alt="' + esc(p.foto_aciklama || p.baslik) + '"></button>' : '') +
       ekFoto(true) +
       '<div class="article-text">' + metinHtml(paras) + '</div>') +
