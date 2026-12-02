@@ -91,10 +91,26 @@ function kaliteliFotolar() {
 }
 // 4. basamak: günü doldurmak için, öncelik sırasıyla. Yaşa bakılmaz; yalnızca daha önce paylaşılmamış olanlar.
 // tumFotolar: elle verilen kimlik için onay aranmaz (hazirla <kimlik>)
+// Paylaşılmış bir duyuru aynı içeriği anlatıyorsa (ör. "Sitemize ilk videomuz eklendi: Köprüköy - Hacı Erbek belgeseli"),
+// o içerik yedek olarak bir daha paylaşılmaz. 28 Kasım'da duyurusu paylaşılan Hacı Erbek belgeseli 2 Aralık'ta video olarak
+// yeniden paylaşılmıştı; kimlikleri farklı (d-… / v-…) olduğu için yakalanmamıştı (Serhat, 2 Aralık 2026).
+function sade(t) { return String(t || '').toLocaleLowerCase('tr').replace(/[^a-z0-9çğıöşü]+/g, ' ').trim(); }
+function duyurudaGecen(s) {
+  var metinler = kayitlar().filter(function (k) { return k.key === 'd' && s.paylasilan[k.kimlik]; })
+    .map(function (k) { var x = k.x; return { yazi: sade([x.baslik, x.metin].join(' ')), ham: [x.baslik, x.metin, x.link, x.foto, x.dugme_link].join(' ') }; });
+  return function (key, x) {
+    var ad = sade(key === 'f' ? x.aciklama : x.baslik), yt = key === 'v' && C.ytId(x.link);
+    return metinler.some(function (m) {
+      if (yt && m.ham.indexOf(yt) >= 0) return true;                       // videonun YouTube kimliği duyuruda
+      if (key === 'f' && x.foto && m.ham.indexOf(x.foto) >= 0) return true;  // fotoğraf duyurunun resmi
+      return ad.length >= 12 && (' ' + m.yazi + ' ').indexOf(' ' + ad + ' ') >= 0;   // adı duyuruda aynen geçiyor
+    });
+  };
+}
 function yedekler(s, tumFotolar) {
-  var out = [];
+  var out = [], gecti = duyurudaGecen(s);
   function ekle(key, yedek, liste, kimlik) {
-    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik]) out.push(k); });
+    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik] && !gecti(key, x)) out.push(k); });
   }
   // Videolar yalnız kendi kapak resmi varsa paylaşılır; kapak yoksa videoya alakasız görsel konmasın diye atlanır (1 Aralık 2026)
   ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link && videoKapak(x); }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
