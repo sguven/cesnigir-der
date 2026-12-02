@@ -824,12 +824,7 @@ button.cal-day:hover{filter:brightness(.93)}
 .vid-yazi h3{font-size:20px;margin:0 0 6px}
 .vid-yazi p{margin:0 0 6px}
 /* hazır ilan kartı (vefat, toplantı, mevlit; duyuru sayfası): çizim ve ölçüler ortak.js ILAN_CSS'te, em cinsinden */
-.ik-kart{max-width:600px;margin:6px auto 20px;font-size:clamp(12.5px,3.6vw,17px);box-shadow:0 4px 18px rgba(60,40,20,.12)}
-.ik-kart .ik{padding:2.4em 1.2em 2em;background-position:72% 38%}
-.ik-kart .ik .ik-bas{font-size:min(2.05em,6.3vw)}
-.ik-kart .ik .ik-iki{font-size:min(2.5em,8.4vw)}
-.ik-kart .ik .ik-uzun{font-size:min(1.75em,6vw)}
-.ik-kart .ik .ik-ayak{font-size:.82em}
+.ik-kart{max-width:600px;margin:6px auto 20px;box-shadow:0 4px 18px rgba(60,40,20,.12)}
 
 /* Üye girişi (#/uye): büyük yazı, sade form */
 .uye-in{max-width:640px}

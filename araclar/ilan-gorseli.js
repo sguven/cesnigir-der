@@ -14,18 +14,19 @@ var root = path.join(__dirname, '..');
 require(path.join(root, 'ortak.js'));
 var C = globalThis.CD;
 var DIR = 'images/ilan';
-function veri(f, tip) { return 'data:image/' + tip + ';base64,' + fs.readFileSync(path.join(root, 'images', f)).toString('base64'); }
-var LOGO = veri('logo.png', 'png'), ARKA = veri('ilan-arka.jpg', 'jpeg');
-var FONT = 'https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=block';
+function veri(f) { return 'data:image/jpeg;base64,' + fs.readFileSync(path.join(root, f)).toString('base64'); }
+var FONT = 'https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=block';
 
+// Şablon 3:4'tür (896x1200). Gönderide (4:5) yüksekliğe sığar, yanlar; hikâyede (9:16) genişliğe sığar, üstü ve altı
+// aynı görselin bulanık hâliyle dolar. Şablon kırpılmaz, çerçevesi bütün görünür.
 function sayfaHtml(tur, c, hikaye, taslak) {
-  var H = hikaye ? 1920 : 1350;
+  var H = hikaye ? 1920 : 1350, sablon = veri('images/ilan/sablon-' + C.slug(tur) + '.jpg');
+  var w = hikaye ? 1080 : Math.round(1350 * 896 / 1200);
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><link rel="stylesheet" href="' + FONT + '"><style>' +
-    '*{box-sizing:border-box}html,body{margin:0;width:1080px;height:' + H + 'px;overflow:hidden;background:#F6EFE4}' + C.ILAN_CSS +
-    // hikâyede ekranın üstü ve altı Instagram'ın yazılarıyla kaplanır: içerik ortada, kenarlarda boşluk
-    '.ik{width:1080px;height:' + H + 'px;font-size:' + (hikaye ? 35 : 32) + 'px' + (hikaye ? ';padding-top:5em;padding-bottom:5em' : '') + '}' +
-    (hikaye ? '.ik .ik-ayr{margin:1em 0 1.3em}.ik .ik-metin{margin-top:1.2em}.ik .ik-bilgi{margin-top:1.5em}.ik .ik-ayak{margin-top:2.2em}' : '') +
-    '</style></head><body>' + C.ilanKart(tur, c, { logo: LOGO, arka: ARKA, taslak: taslak }) + '</body></html>';
+    '*{box-sizing:border-box}html,body{margin:0;width:1080px;height:' + H + 'px;overflow:hidden;background:#EDE7DE;position:relative}' + C.ILAN_CSS +
+    '.bg{position:absolute;inset:-60px;background:url(\'' + sablon + '\') center/cover;filter:blur(30px) brightness(.97)}' +
+    '.ik{position:absolute;left:50%;top:50%;width:' + w + 'px;transform:translate(-50%,-50%);box-shadow:0 0 40px rgba(0,0,0,.18)}' +
+    '</style></head><body><div class="bg"></div>' + C.ilanKart(tur, c, { sablon: sablon, taslak: taslak }) + '</body></html>';
 }
 
 async function ciz(br, tur, c, dosya, hikaye, taslak) {

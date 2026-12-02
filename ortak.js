@@ -398,22 +398,21 @@
     return a.filter(function (x) { return x && typeof x === 'object'; });
   }
 
-  /* Hazır ilan şablonları: Vefat, Toplantı, Mevlit (Serhat, 2 Aralık 2026). Yönetici panelde duyuru türünü seçip kısa formu doldurur;
-     ilan hep aynı düzende çıkar: soluk gün batımı köprü fotoğrafı ve Türk bayrağı (images/ilan-arka.jpg), çift çerçeve,
-     derneğin madalyon logosu, gül ayracı, başlık, metin, bilgiler, derneğin tam adı. Aynı çizim üç yerde kullanılır:
-     duyuru sayfasındaki kart (app.js), paneldeki canlı önizleme (yonetim/duzen.js), Instagram/paylaşım görselleri (araclar/ilan-gorseli.js).
-     Bilgiler duyurunun "ilan" alanına yazılır. Ölçüler em cinsindendir: kartın yazı boyu değişince her şey birlikte ölçeklenir. */
+  /* Hazır ilan şablonları: Vefat, Toplantı, Mevlit (Serhat, 2 Aralık 2026). Tasarım Serhat'ın gönderdiği görsellerin kendisidir:
+     yer tutucu yazıları silinmiş, madalyonu gerçek logoyla değiştirilmiş hâlleri images/ilan/sablon-<tür>.jpg (896x1200).
+     Sabit yazılar (başlık, dua, "Cenaze Bilgileri:", derneğin adı) görselin içindedir; değişen yazılar (ad soyad, tarih, saat, yer…)
+     aynı yerlere, aynı tarzda (PT Serif) üstüne yazılır. Yönetici panelde duyuru türünü seçip kısa formu doldurur.
+     Aynı çizim üç yerde kullanılır: duyuru sayfasındaki kart (app.js), paneldeki canlı önizleme (yonetim/duzen.js),
+     Instagram/paylaşım görselleri (araclar/ilan-gorseli.js). Bilgiler duyurunun "ilan" alanına yazılır.
+     Ölçüler: 1em = kart genişliğinin 1/56'sı (896 piksellik görselde 16 piksel); yerler görselin yüksekliğine göre yüzde. */
   var VAKITLER = ['Sabah', 'Öğle', 'İkindi', 'Akşam', 'Yatsı', 'Cuma'];
   var VEFAT_GIRIS = ['Köyümüz sakinlerinden', 'Derneğimiz üyelerinden', 'Köyümüz hemşehrilerinden'];
-  var DERNEK_TAM = 'Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği';
-  var CINS = { key: 'cins', label: 'Vefat eden', type: 'choice', opts: ['Erkek', 'Kadın'], def: 'Erkek', help: 'Metin buna göre yazılır: Merhum ya da Merhume.' };
   // her şablonun panel formundaki alanları (sırasıyla)
   var ILAN_ALANLARI = {
     'Vefat': [
       { key: 'ad', label: 'Vefat edenin adı soyadı', type: 'text', required: true, placeholder: 'Örnek: Ahmet Yılmaz' },
-      CINS,
+      { key: 'cins', label: 'Vefat eden', type: 'choice', opts: ['Erkek', 'Kadın'], def: 'Erkek', help: 'Dua cümlesi buna göre yazılır: Merhuma ya da Merhumeye.' },
       { key: 'giris', label: 'Kimdir?', type: 'choice', opts: VEFAT_GIRIS, def: VEFAT_GIRIS[0] },
-      { key: 'yakin', label: 'Yakınları (isteğe bağlı)', type: 'text', placeholder: 'Örnek: Hasan Yılmaz\'ın eşi, Ali Yılmaz\'ın annesi' },
       { key: 'tarih', label: 'Cenaze günü', type: 'date' },
       { key: 'vakit', label: 'Hangi namazdan sonra?', type: 'choice', opts: VAKITLER },
       { key: 'yer', label: 'Cenaze namazı nerede kılınacak?', type: 'text', placeholder: 'Örnek: Köprüköy Camii' },
@@ -423,8 +422,7 @@
       { key: 'konu', label: 'Toplantının konusu', type: 'text', required: true, placeholder: 'Örnek: Olağan Genel Kurul' },
       { key: 'tarih', label: 'Toplantı günü', type: 'date' },
       { key: 'saat', label: 'Saat', type: 'text', placeholder: 'Örnek: 14:00' },
-      { key: 'yer', label: 'Yer', type: 'text', placeholder: 'Örnek: Dernek binası' },
-      { key: 'not', label: 'Ek bilgi (isteğe bağlı)', type: 'text', placeholder: 'Örnek: Gündem: yönetim seçimi ve bütçe' }
+      { key: 'yer', label: 'Yer', type: 'text', placeholder: 'Örnek: Dernek binası' }
     ],
     'Mevlit': [
       { key: 'ad', label: 'Kimin ruhuna okunacak? (ad soyad)', type: 'text', required: true, placeholder: 'Örnek: Hasan Kaya' },
@@ -436,14 +434,13 @@
   };
   function ilanVar(tur) { return !!ILAN_ALANLARI[tur]; }
   function ilanBilgi(tur, c, t) {
-    var ph = function (v, yer) { return v || (t ? '[ ' + yer + ' ]' : ''); };
-    var gun = c.tarih ? longDate(c.tarih, true) : '', b = [];
-    function ekle(k, v, yer) { if (v || t) b.push([k, ph(v, yer)]); }
-    ekle('Tarih', gun, 'Tarih');
+    var b = [], gun = c.tarih ? longDate(c.tarih, true) : '';
+    function ekle(k, v, yer) { if (v || t) b.push([k, v || '[' + yer + ']']); }
+    ekle('Tarih', gun, 'Tarih Ekle');
     if (tur === 'Vefat') {
-      if (c.vakit || t) b.push(['Vakit', (c.vakit || '[ Vakit ]') + ' namazını müteakip']);
-      ekle('Yer', c.yer, 'Cami / mezarlık'); ekle('Defin', c.defin, 'Defnedileceği yer');
-    } else { ekle('Saat', c.saat, 'Saat'); ekle('Yer', c.yer, tur === 'Mevlit' ? 'Cami / salon' : 'Toplantı yeri'); }
+      if (c.vakit || t) b.push(['Vakit', (c.vakit || '[Vakit Ekle]') + ' namazını müteakip']);
+      ekle('Yer', c.yer, 'Cami / Mezarlık Adı Ekle'); ekle('Defin', c.defin, 'Defnedileceği Yer Ekle');
+    } else { ekle('Saat', c.saat, 'Saat Ekle'); ekle('Yer', c.yer, tur === 'Mevlit' ? 'Cami / Salon Adı Ekle' : 'Toplantı Yeri Ekle'); }
     return b;
   }
   function merhum(c) { return c.cins === 'Kadın' || c.cins === 'Merhume' ? 'Merhume' : 'Merhum'; }
@@ -456,10 +453,10 @@
     var ad = String(c.ad || '').trim(), m = [], baslik = '';
     if (tur === 'Vefat') {
       baslik = ad + ' Hakk’ın rahmetine kavuşmuştur';
-      m.push((c.giris || VEFAT_GIRIS[0]) + ' ' + ad + (c.yakin ? ' (' + c.yakin + ')' : '') + ' Hakk’ın rahmetine kavuşmuştur.', vefatDua(c));
+      m.push((c.giris || VEFAT_GIRIS[0]) + ' ' + ad + ' Hakk’ın rahmetine kavuşmuştur.', vefatDua(c));
     } else if (tur === 'Toplantı') {
       baslik = 'Toplantı duyurusu: ' + String(c.konu || '').trim();
-      m.push(TOPLANTI_DAVET); if (c.not) m.push(c.not);
+      m.push(TOPLANTI_DAVET);
     } else {
       baslik = merhum(c) + ' ' + ad + ' için Mevlid-i Şerif';
       m.push(merhum(c) + ' ' + ad + ' ' + MEVLIT_DAVET);
@@ -467,70 +464,51 @@
     ilanBilgi(tur, c).forEach(function (s, i) { m.push('• ' + (tur === 'Vefat' && i === 0 ? 'Cenaze tarihi' : s[0]) + ': ' + s[1]); });
     return { baslik: baslik, metin: m.join('\n') };
   }
-  // ayraçtaki gül
-  var GUL = '<svg class="ik-gul" viewBox="0 0 96 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M6 34c14-2 30-6 46-12 4-1.5 8-3 11-5"/><path d="M22 31c-2-5 1-9 7-10 0 5-3 9-7 10z"/><path d="M23.5 30.5l4.5-8"/>' +
-    '<path d="M36 27.5c2-5 7-7 12-5-2 4-7 6-12 5z"/><path d="M37 27l10-4"/><path d="M28 30c-3 2-5 5-4.5 8 3-1 4.5-4.5 4.5-8z"/>' +
-    '<g transform="rotate(-25 74 15)"><path d="M64 14c0 7 4.5 11 10 11s10-4 10-11"/><path d="M64 14c2-1 4-1 5 1-1-4 2-7 5-7 3 0 6 3 5 7 1-2 3-2 5-1"/>' +
-    '<path d="M69 15c1 3 3 4.5 5 4.5s4-1.5 5-4.5"/><path d="M71 13c0-2 1.5-3 3-3s3 1 3 3c0 1.5-1.2 2.5-2.5 2.5"/><path d="M66 19c2 2 5 3 8 3"/>' +
-    '<path d="M82 19c-1 1.5-3 2.6-5 3"/><path d="M70 25c-2 1-4 1-6 0 1.5-1 3-1.5 5-1.5"/><path d="M78 25c2 1 4 1 6 0-1.5-1-3-1.5-5-1.5"/></g></svg>';
-  // tur: 'Vefat' | 'Toplantı' | 'Mevlit'; o.kok: sitenin köküne giden yol ('' ya da '../'); o.logo / o.arka: resimlerin adresi (görsel çizerken veri adresi)
+  // değişen yazıların yerleri (satırın dikey ortası, 1200 piksellik görselde) ve büyük ad satırının yazı boyu (em)
+  var ILAN_YER = {
+    'Vefat': { ad: [544, 3.3], bilgi: [894, 934.5, 975, 1016] },
+    'Toplantı': { ad: [545, 3.3], bilgi: [896, 937, 978] },
+    'Mevlit': { ad: [567, 4.4], bilgi: [894, 935, 977] }
+  };
+  function ilanFont() {
+    if (typeof document === 'undefined' || document.getElementById('ilanFont')) return;
+    var l = document.createElement('link'); l.id = 'ilanFont'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap';
+    document.head.appendChild(l);
+  }
+  // tur: 'Vefat' | 'Toplantı' | 'Mevlit'; o.kok: sitenin köküne giden yol ('' ya da '../'); o.sablon: görselin adresi (çizerken veri adresi)
   function ilanKart(tur, c, o) {
-    c = c || {}; o = o || {};
-    var t = !!o.taslak, kok = o.kok || '', logo = o.logo || kok + 'images/logo.png', arka = o.arka || kok + 'images/ilan-arka.jpg';
-    var ad = String(c.ad || '').trim(), bilgi = ilanBilgi(tur, c, t), g = '';
-    if (tur === 'Vefat') {
-      g = '<div class="ik-bas">BAŞIMIZ SAĞ OLSUN</div>' +
-        '<p class="ik-giris">' + esc(c.giris || VEFAT_GIRIS[0]) + '</p>' +
-        '<p class="ik-ad">' + esc(ad ? ad.toLocaleUpperCase('tr') : '[ VEFAT EDENİN ADI SOYADI ]') + '</p>' +
-        (c.yakin ? '<p class="ik-yakin">' + esc(c.yakin) + '</p>' : '') +
-        '<p class="ik-giris">Hakk’ın rahmetine kavuşmuştur.</p><p class="ik-metin">' + esc(vefatDua(c)) + '</p>';
-    } else if (tur === 'Toplantı') {
-      var konu = String(c.konu || '').trim();
-      g = '<div class="ik-bas ik-iki">TOPLANTI<br>DUYURUSU</div>' +
-        '<p class="ik-ad">' + esc(konu ? konu.toLocaleUpperCase('tr') : '[ TOPLANTI KONUSU / BAŞLIĞI ]') + '</p>' +
-        '<p class="ik-metin">' + esc(TOPLANTI_DAVET) + '</p>' + (c.not ? '<p class="ik-not">' + esc(c.not) + '</p>' : '');
-    } else {
-      g = '<div class="ik-bas ik-uzun">MEVLİD-İ ŞERİF DAVETİ</div>' +
-        '<p class="ik-giris ik-merhum">' + esc(c.cins ? merhum(c) : t ? 'Merhum / Merhume' : 'Merhum') + '</p>' +
-        '<p class="ik-ad ik-buyuk">' + esc(ad ? ad.toLocaleUpperCase('tr') : '[ AD SOYAD ]') + '</p>' +
-        '<p class="ik-metin">' + esc(MEVLIT_DAVET) + '</p>';
+    c = c || {}; o = o || {}; ilanFont();
+    var t = !!o.taslak, Y = ILAN_YER[tur], sablon = o.sablon || (o.kok || '') + 'images/ilan/sablon-' + slug(tur) + '.jpg';
+    function satir(y, html, cls, st) { return '<div class="ik-s' + (cls ? ' ' + cls : '') + '" style="top:' + (y / 12).toFixed(2) + '%' + (st || '') + '">' + html + '</div>'; }
+    // uzun ad küçülür; çok uzunsa iki satıra iner
+    function buyuk(yazi, bos) {
+      var s = String(yazi || '').trim(), u = s ? s.toLocaleUpperCase('tr') : bos, n = u.length, k = Y.ad[1];
+      var f = n <= 20 ? k : n <= 26 ? k * 0.9 : n <= 32 ? k * 0.78 : k * 0.64;
+      return satir(Y.ad[0], esc(u), 'ik-ad' + (n > 32 ? ' ik-iki' : ''), ';font-size:' + f.toFixed(2) + 'em');
     }
-    var bt = tur === 'Vefat' ? 'Cenaze Bilgileri' : tur === 'Toplantı' ? 'Toplantı Bilgileri' : 'Program Bilgileri';
-    return '<div class="ik' + (o.cls ? ' ' + o.cls : '') + '" style="background-image:url(\'' + esc(arka) + '\')">' +
-      '<span class="ik-ort"></span><span class="ik-c1"></span><span class="ik-c2"><i></i><i></i><i></i><i></i></span>' +
-      '<img class="ik-wm" src="' + esc(logo) + '" alt="">' +
-      '<div class="ik-ic"><img class="ik-logo" src="' + esc(logo) + '" alt="Çeşnigir-Der logosu">' +
-      '<div class="ik-ayr"><span></span>' + GUL + '<span></span></div>' + g +
-      (bilgi.length ? '<div class="ik-bilgi"><b>' + bt + ':</b>' + bilgi.map(function (s) { return '<span><em>' + esc(s[0]) + ':</em> ' + esc(s[1]) + '</span>'; }).join('') + '</div>' : '') +
-      '<div class="ik-ayak">' + esc(DERNEK_TAM.toLocaleUpperCase('tr')) + '<br>(ÇEŞNİGİR-DER)</div></div></div>';
+    var h = '';
+    if (tur === 'Vefat') {
+      h += satir(447, esc(c.giris || (t ? 'Derneğimiz üyelerinden / köyümüz sakinlerinden' : VEFAT_GIRIS[0])));
+      h += buyuk(c.ad, '[ VEFAT EDENİN ADI SOYADI ]');
+      h += satir(691, (merhum(c) === 'Merhume' ? 'Merhumeye' : c.cins || !t ? 'Merhuma' : 'Merhuma/Merhumeye') + ' Allah’tan rahmet;');
+    } else if (tur === 'Toplantı') {
+      h += buyuk(c.konu, '[ TOPLANTI KONUSU / BAŞLIĞI ]');
+    } else {
+      h += satir(462, c.cins ? merhum(c) : t ? 'Merhum / Merhume' : 'Merhum', 'ik-merhum');
+      h += buyuk(c.ad, '[ AD SOYAD ]');
+    }
+    ilanBilgi(tur, c, t).forEach(function (s, i) { if (Y.bilgi[i]) h += satir(Y.bilgi[i], esc(s[0]) + ': ' + esc(s[1])); });
+    return '<div class="ik' + (o.cls ? ' ' + o.cls : '') + '" style="background-image:url(\'' + esc(sablon) + '\')" role="img" aria-label="' +
+      esc(ilanMetin(tur, c).baslik) + '"><div class="ik-ic">' + h + '</div></div>';
   }
   var ILAN_CSS =
-    '.ik{position:relative;overflow:hidden;background:#F6EFE4 center 38%/cover no-repeat;color:#2A2623;text-align:center;font-family:"Source Sans 3",Arial,sans-serif;line-height:1.3;' +
-      'padding:2.6em 2.4em 2.2em;display:flex;flex-direction:column;justify-content:center}' +
-    '.ik p{margin:0}' +
-    // fotoğraf soluk kalsın, yazı okunur olsun: ortası daha açık bir perde
-    '.ik-ort{position:absolute;inset:0;background:linear-gradient(180deg,rgba(252,249,243,.58),rgba(252,249,243,.80) 22%,rgba(252,249,243,.82) 70%,rgba(252,249,243,.62))}' +
-    '.ik-c1,.ik-c2{position:absolute;pointer-events:none;border:solid #4A4440}' +
-    '.ik-c1{inset:.7em;border-width:.13em}.ik-c2{inset:1.05em;border-width:.045em}' +
-    '.ik-c2 i{position:absolute;width:.62em;height:.62em;background:#F7F2EA;border:.07em solid #4A4440;transform:rotate(45deg)}' +
-    '.ik-c2 i:nth-child(1){left:-.36em;top:-.36em}.ik-c2 i:nth-child(2){right:-.36em;top:-.36em}.ik-c2 i:nth-child(3){left:-.36em;bottom:-.36em}.ik-c2 i:nth-child(4){right:-.36em;bottom:-.36em}' +
-    '.ik-wm{position:absolute;left:50%;top:54%;width:86%;transform:translate(-50%,-50%);opacity:.08;filter:grayscale(.4);pointer-events:none}' +
-    '.ik-ic{position:relative;display:flex;flex-direction:column;align-items:center}' +
-    '.ik-logo{width:6.4em;height:6.4em;display:block;filter:drop-shadow(0 .15em .3em rgba(60,40,20,.4))}' +
-    '.ik-ayr{display:flex;align-items:center;width:88%;gap:.5em;margin:.5em 0 .7em;color:#3E3835}' +
-    '.ik-ayr span{flex:1;height:.07em;background:linear-gradient(90deg,transparent,#3E3835 35%)}.ik-ayr span:last-child{background:linear-gradient(270deg,transparent,#3E3835 35%)}' +
-    '.ik-gul{width:5.4em;height:2.25em;flex:none}' +
-    '.ik-bas{font-family:Merriweather,Georgia,serif;font-weight:900;font-size:2.05em;letter-spacing:.03em;color:#332E2B;line-height:1.15;margin-bottom:.5em;text-shadow:0 1px 0 rgba(255,255,255,.6)}' +
-    '.ik .ik-iki{font-size:2.5em;margin-bottom:.35em}.ik .ik-uzun{font-size:1.75em;margin-bottom:.7em}' +
-    '.ik-giris{font-size:1.15em}.ik .ik-merhum{font-family:Merriweather,Georgia,serif;font-size:1.3em}' +
-    '.ik .ik-ad{font-family:Merriweather,Georgia,serif;font-weight:900;font-size:1.6em;color:#1E1A17;margin:.35em 0 .3em;line-height:1.2;text-wrap:balance}' +
-    '.ik .ik-buyuk{font-size:2em;margin:.3em 0 .5em}' +
-    '.ik .ik-yakin{font-size:1em;color:#4A4440;font-style:italic;margin:-.1em 0 .3em}' +
-    '.ik .ik-metin{text-wrap:balance;font-size:1.1em;margin:.85em auto 0;max-width:25em}' +
-    '.ik .ik-not{font-size:1.05em;margin:.6em auto 0;max-width:25em;font-style:italic}' +
-    '.ik-bilgi{margin-top:1em;font-size:1.1em;display:flex;flex-direction:column;gap:.1em}.ik-bilgi b{font-family:Merriweather,Georgia,serif;font-weight:700}.ik-bilgi em{font-style:normal;font-weight:600}' +
-    '.ik-ayak{text-wrap:balance;margin-top:1.4em;font-weight:700;font-size:.74em;letter-spacing:.01em;line-height:1.35}';
+    '.ik{position:relative;width:100%;aspect-ratio:896/1200;background:#EDE7DE center/100% 100% no-repeat;container-type:inline-size;overflow:hidden}' +
+    // 1em = genişliğin 1/56'sı (eski tarayıcıda yaklaşık değer)
+    '.ik-ic{position:absolute;inset:0;font-size:min(10.7px,calc((100vw - 32px) * .01786));font-size:1.786cqw;color:#141110;font-family:"PT Serif",Georgia,"Times New Roman",serif}' +
+    '.ik-s{position:absolute;left:7%;right:7%;text-align:center;transform:translateY(-50%);font-size:2.12em;line-height:1.15;white-space:nowrap}' +
+    '.ik .ik-ad{font-weight:700;letter-spacing:-.01em;white-space:normal;text-wrap:balance;line-height:1.08}' +
+    '.ik .ik-merhum{font-size:2.8em}';
 
   (typeof window !== 'undefined' ? window : globalThis).CD = {
     AY: AY, AY_KISA: AY_KISA, GUN: GUN,
