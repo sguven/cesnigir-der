@@ -823,8 +823,6 @@ button.cal-day:hover{filter:brightness(.93)}
 .vid-yazi{padding:14px 16px 16px}
 .vid-yazi h3{font-size:20px;margin:0 0 6px}
 .vid-yazi p{margin:0 0 6px}
-<<<<<<< HEAD
-<<<<<<< HEAD
 /* hazır ilan kartı (vefat, toplantı, mevlit; duyuru sayfası): çizim ve ölçüler ortak.js ILAN_CSS'te, em cinsinden */
 .ik-kart{max-width:600px;margin:6px auto 20px;font-size:clamp(12.5px,3.6vw,17px);box-shadow:0 4px 18px rgba(60,40,20,.12)}
 .ik-kart .ik{padding:2.4em 1.2em 2em;background-position:72% 38%}
@@ -832,12 +830,6 @@ button.cal-day:hover{filter:brightness(.93)}
 .ik-kart .ik .ik-iki{font-size:min(2.5em,8.4vw)}
 .ik-kart .ik .ik-uzun{font-size:min(1.75em,6vw)}
 .ik-kart .ik .ik-ayak{font-size:.82em}
-=======
-/* vefat ilanı kartı (duyuru sayfası): çizim ve ölçüler ortak.js VEFAT_CSS'te, em cinsinden */
-.vi-kart{max-width:600px;margin:6px auto 20px;font-size:clamp(12.5px,3.6vw,17px);box-shadow:0 4px 18px rgba(60,40,20,.12)}
-.vi-kart .vi{padding:2.4em 1.2em 2em}
-.vi-kart .vi-bas{font-size:min(2.05em,6.3vw)}
-.vi-kart .vi-ayak{font-size:.82em}
 
 /* Üye girişi (#/uye): büyük yazı, sade form */
 .uye-in{max-width:640px}
@@ -878,4 +870,3 @@ button.cal-day:hover{filter:brightness(.93)}
 .uek-s>a{flex:1;min-width:0;overflow-wrap:anywhere}
 .uek-s img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--line)}
 .uek-s .ed-i{width:20px;height:20px;flex:none}
->>>>>>> origin/main

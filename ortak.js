@@ -541,13 +541,8 @@
     shortCode: shortCode, shortPath: shortPath, shortPage: shortPage,
     untilText: untilText, imgSrc: imgSrc, linkUrl: linkUrl, telHref: telHref, waHref: waHref, arr: arr,
     ytId: ytId, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare,
-<<<<<<< HEAD
     ILAN_ALANLARI: ILAN_ALANLARI, ilanVar: ilanVar, ilanMetin: ilanMetin, ilanKart: ilanKart, ILAN_CSS: ILAN_CSS,
-    MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle
-=======
-    VAKITLER: VAKITLER, VEFAT_GIRIS: VEFAT_GIRIS, vefatMetin: vefatMetin, vefatIlan: vefatIlan, VEFAT_CSS: VEFAT_CSS,
     MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle,
     uyeEk: uyeEk, uyeEkGonder: uyeEkGonder, boyutYaz: boyutYaz
->>>>>>> origin/main
   };
 })();
