@@ -139,8 +139,22 @@
       '<span class="read">Devamını oku ›</span></div></a>';
   }
 
+  /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları takvimde de görünür (Serhat, 2 Aralık 2026). Tek kaynak duyurudur:
+     takvime ayrıca kayıt yazılmaz; duyuru düzenlenince ya da silinince takvim de değişir. Satıra dokunan duyurunun sayfasına gider.
+     Vefat (cenaze) takvime girmez. */
+  var TAKVIME_ILAN = ['Toplantı', 'Mevlit'];
+  function ilanEtkinlikleri() {
+    var out = [];
+    data.duyurular.forEach(function (d, dx) {
+      var c = d.ilan, iso = c && C.normIso(c.tarih);
+      if (!iso || TAKVIME_ILAN.indexOf(d.tur) < 0) return;
+      var ad = d.tur === 'Toplantı' ? 'Toplantı: ' + (c.konu || '') : (c.cins === 'Merhume' ? 'Merhume ' : 'Merhum ') + (c.ad || '') + ' için mevlit';
+      out.push({ iso: iso, ad: ad, tur: d.tur, saat: c.saat, yer: c.yer, foto: d.foto, id: pid(d), duyuru: true, koy: true, dx: dx });
+    });
+    return out;
+  }
   function upcoming(days) {
-    var today = C.todayIso(), end = C.addDays(today, days), out = [];
+    var today = C.todayIso(), end = C.addDays(today, days), out = ilanEtkinlikleri().filter(function (e) { return e.iso >= today; });
     data.etkinlikler.forEach(function (e, ix) {
       var iso = C.normIso(e.tarih);
       if (iso && iso >= today) out.push({ iso: iso, ad: e.ad, tur: e.tur, saat: e.saat, yer: e.yer, foto: e.foto, id: eid(e), koy: true, ix: ix });
@@ -182,7 +196,7 @@
       icon('fb') + (big ? 'Facebook\'ta paylaş' : 'Facebook') + '</a>';
     return big ? wa + fb : '<div class="share"><span>Paylaş:</span>' + wa + fb + '</div>';
   }
-  function evShare(e, det) { return { key: 'e', id: e.id, tur: e.tur, title: e.ad, det: C.longDate(e.iso, true) + (det ? ' · ' + det : ''), photo: img(e.foto) }; }
+  function evShare(e, det) { return { key: e.duyuru ? 'd' : 'e', id: e.id, tur: e.tur, title: e.ad, det: C.longDate(e.iso, true) + (det ? ' · ' + det : ''), photo: img(e.foto) }; }
   // Köy etkinliğinin fotoğrafı ve paylaş düğmeleri (resmî günlerde yok)
   function evExtras(e, det) {
     if (!e.koy) return '';
@@ -195,10 +209,10 @@
   function evRowSade(e) { return evRow(e, 0, true); }
   function evRow(e, _i, sade) {
     var p = C.parts(e.iso), until = C.untilText(e.iso), det = [e.saat, e.yer].filter(Boolean).join(' · ');
-    return '<div class="ev' + (e.koy ? ' koy' : ' official') + '"' + (e.koy ? ek('etkinlikler', e.ix) + ' data-yc="etkinlik:' + esc(e.id) + '"' : '') + '><div class="ev-date" aria-hidden="true"><span>' + C.AY_KISA[p.m] + '</span><b>' + p.d +
+    return '<div class="ev' + (e.koy ? ' koy' : ' official') + '"' + (e.duyuru ? ek('duyurular', e.dx) : e.koy ? ek('etkinlikler', e.ix) + ' data-yc="etkinlik:' + esc(e.id) + '"' : '') + '><div class="ev-date" aria-hidden="true"><span>' + C.AY_KISA[p.m] + '</span><b>' + p.d +
       '</b><small>' + C.GUN[p.wd] + '</small></div><div class="ev-info">' + (until ? '<div class="ev-when">' + esc(until) + '</div>' : '') +
       (e.tur ? '<span class="' + C.badgeClass(e.tur) + '">' + esc(e.tur) + '</span> ' : '') +
-      (e.koy ? '<a class="ev-link" href="#/etkinlik/' + esc(e.id) + '"><b>' + esc(e.ad) + '</b></a>' : '<b>' + esc(e.ad) + '</b>') +
+      (e.koy ? '<a class="ev-link" href="#/' + (e.duyuru ? 'duyuru' : 'etkinlik') + '/' + esc(e.id) + '"><b>' + esc(e.ad) + '</b></a>' : '<b>' + esc(e.ad) + '</b>') +
       '<div class="muted">' + esc(C.longDate(e.iso, true)) + (det ? ' · ' + esc(det) : '') + '</div>' + (sade === true ? '' : evExtras(e, det)) + '</div></div>';
   }
 
@@ -397,7 +411,7 @@
 
   var calY = null, calM = null, calSel = '';
   function dayItems(iso) {
-    var p = C.parts(iso), out = [];
+    var p = C.parts(iso), out = ilanEtkinlikleri().filter(function (e) { return e.iso === iso; });
     data.etkinlikler.forEach(function (e, ix) {
       if (C.normIso(e.tarih) === iso) out.push({ iso: iso, ad: e.ad, tur: e.tur, saat: e.saat, yer: e.yer, foto: e.foto, id: eid(e), koy: true, ix: ix });
     });
