@@ -244,6 +244,8 @@ son 4 günün haberlerini **haber-adaylari** dalındaki `haber-adaylari.json` do
 4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` ve WebSearch sonuçlarında açıkça yazan bilgilerden yazılır.
    İki kaynak kuralı: `ayni_baslik_diger_kaynaklar` doluysa ya da listede aynı olayı anlatan başka siteden bir aday varsa ya da
    WebSearch'te başka bir site aynı bilgiyi veriyorsa sağlanmış sayılır; `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter.
+   `link` news.google.com ile başlıyorsa bu bir yönlendirmedir: haberin gerçek adresini başlığı tırnak içinde WebSearch'te arayarak bulur
+   ve sitedeki `link` alanına onu yazar (bulamazsa haberi eklemez).
 5. Listeden 2 haber çıkmazsa görev talimatındaki WebSearch aramalarıyla ve bölge genişletmeyle devam eder.
 6. Raporun sonuna tek satır ekler: "Aday listesi: X aday, Y kaynak çalıştı" (dosyadaki `kaynak_durumu`ndan).
 
