@@ -215,3 +215,9 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-hz-msg.ok{border-left:5px solid #2E7D32}
 .ed-hz-msg.warn{border-left:5px solid #B7791F}
 .ed-hz-msg.bad{border-left:5px solid #B42318;color:#B42318}
+/* Üyeler (#/uye) */
+#edAskText{white-space:pre-line}
+.ed-uye-et{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#EEE;font-size:14px;font-weight:700}
+.ed-uye-et.red{background:#FDECEA;color:#B42318}
+.uye-sat.kapali{opacity:.7}
+.uye-sat select{font:inherit;font-size:17px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;margin-left:6px}

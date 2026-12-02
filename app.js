@@ -1005,6 +1005,121 @@
     f.elements.metin.focus();
   });
 
+  /* Üye girişi (#/uye): kullanıcı adı + şifre. "Üye ol" yok; hesapları yönetici panelden açar.
+     Giriş, oturum ve deneme engeli veritabanında (araclar/supabase-uyeler.sql): 5 hatalı denemede hesap 10 dakika,
+     aynı adresten 15 dakikada 20 hatalı denemede o adres 15 dakika kilitlenir. Oturum kodu bu tarayıcıda saklanır (90 gün).
+     Üyelere özel içerik (duyuru, toplantı kararı, aidat) yalnız girişten sonra veritabanından gelir; sayfanın içinde durmaz. */
+  var UYE_K = 'cd-uye', uyeVeri = null, uyeYuk = false;
+  function uyeOturum() { try { var j = JSON.parse(localStorage.getItem(UYE_K) || 'null'); return j && j.oturum ? j : null; } catch (e) { return null; } }
+  function uyeKaydet(j) { try { if (j) localStorage.setItem(UYE_K, JSON.stringify(j)); else localStorage.removeItem(UYE_K); } catch (e) { /* yok say */ } uyeLink(); }
+  function uyeLink() {
+    var a = $('uyeLink'); if (!a) return;
+    var o = uyeOturum(); a.textContent = o ? 'Üye sayfam' : 'Üye girişi';
+  }
+  var UYE_TUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
+  function pageUye() {
+    var ic;
+    if (E) ic = '<div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
+    else if (!uyeOturum()) ic = uyeGirisForm('');
+    else if (uyeVeri) ic = uyeSayfaHtml(uyeVeri);
+    else { ic = '<p class="muted" style="font-size:19px">Yükleniyor…</p>'; uyeYukle(); }
+    return band(E ? 'Üyeler' : 'Üye Girişi', E ? 'Üye hesapları ve üyelere özel duyurular' : 'Derneğimizin üyelerine özel bölüm') +
+      '<section class="section"><div class="container uye-in"><div class="box box-pad" id="uyeKutu">' + ic + '</div></div></section>';
+  }
+  function uyeGirisForm(msg) {
+    return '<form class="m-form uye-form" data-uye-giris novalidate>' +
+      '<p style="margin:0;font-size:19px">Kullanıcı adınızı ve şifrenizi dernek yönetiminden alabilirsiniz.</p>' +
+      '<label class="m-l">Kullanıcı adı<input name="kullanici" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30"></label>' +
+      '<label class="m-l">Şifre<span class="uye-sifre"><input name="sifre" type="password" autocomplete="current-password" maxlength="72">' +
+      '<button type="button" class="btn btn-light" data-uye-goster>Göster</button></span></label>' +
+      '<p class="m-err" role="alert"' + (msg ? '' : ' hidden') + '>' + esc(msg) + '</p>' +
+      '<button type="submit" class="btn">Giriş Yap</button>' +
+      '<p class="muted small m-note">Şifrenizi unuttuysanız dernek yönetimine söyleyin, yenisini verirler.</p></form>';
+  }
+  function uyeSayfaHtml(v) {
+    var l = (v.icerik || []).map(function (i) {
+      return '<article class="uye-ic"><p class="uye-ic-ust"><span class="uye-tur t-' + esc(i.tur) + '">' + esc(UYE_TUR[i.tur] || 'Duyuru') + '</span>' +
+        '<span class="muted">' + esc(C.zaman ? C.zaman(i.created_at) : '') + '</span></p><h3>' + esc(i.baslik) + '</h3>' +
+        (i.metin ? String(i.metin).split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()).replace(/\n/g, '<br>') + '</p>'; }).join('') : '') + '</article>';
+    }).join('');
+    return '<h2 class="uye-hos">Hoş geldiniz, ' + esc(v.ad) + '</h2>' +
+      (l || '<p style="font-size:19px">Şu an üyelere özel yeni bir duyuru yok.</p>') +
+      '<div class="uye-alt"><details class="uye-sd"><summary class="btn btn-light">Şifremi değiştir</summary>' +
+      '<form class="m-form" data-uye-sifre novalidate style="margin-top:14px">' +
+      '<label class="m-l">Şu anki şifreniz<input name="eski" type="password" autocomplete="current-password" maxlength="72"></label>' +
+      '<label class="m-l">Yeni şifre (en az 6 harf ya da rakam)<input name="yeni" type="password" autocomplete="new-password" maxlength="72"></label>' +
+      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">Yeni şifreyi kaydet</button></form></details>' +
+      '<button type="button" class="btn btn-light" data-uye-cikis>Çıkış yap</button></div>';
+  }
+  function uyeKutu(html) { var k = $('uyeKutu'); if (k) k.innerHTML = html; }
+  function uyeHata(er) {
+    if (er && er.status === 'net') return 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.';
+    if (er && er.status === 404) return 'Üye girişi çok yakında açılacak.';
+    return 'Bir sorun çıktı. Lütfen biraz sonra tekrar deneyin.' + (er && er.status ? ' (Hata ' + er.status + ')' : '');
+  }
+  function uyeYukle() {
+    if (uyeYuk) return; uyeYuk = true;
+    var o = uyeOturum();
+    C.sb('/rpc/uye_sayfa', { method: 'POST', body: { oturum: o.oturum } }).then(function (v) {
+      uyeYuk = false;
+      if (!v) { uyeKaydet(null); uyeVeri = null; uyeKutu(uyeGirisForm('Oturumunuz kapanmış. Lütfen yeniden giriş yapın.')); return; }
+      uyeVeri = v; uyeKutu(uyeSayfaHtml(v));
+    }).catch(function (er) { uyeYuk = false; uyeKutu('<p class="m-err">' + esc(uyeHata(er)) + '</p>'); });
+  }
+  function uyeGirisMesaj(r) {
+    if (r.hata === 'kilit') return 'Çok fazla hatalı deneme yapıldı. Güvenliğiniz için bu hesap ' + r.dakika + ' dakika kilitlendi. Lütfen ' + r.dakika + ' dakika sonra tekrar deneyin.';
+    if (r.hata === 'engel') return 'Bu cihazdan çok fazla hatalı deneme yapıldı. Lütfen ' + r.dakika + ' dakika sonra tekrar deneyin.';
+    return 'Kullanıcı adı ya da şifre yanlış.' + (r.kalan && r.kalan <= 2 ? ' ' + r.kalan + ' deneme hakkınız kaldı, sonra hesap 10 dakika kilitlenir.' : ' Büyük-küçük harfe dikkat edin.');
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest && e.target.closest('form[data-uye-giris],form[data-uye-sifre]');
+    if (!f) return;
+    e.preventDefault();
+    var err = f.querySelector('.m-err'), btn = f.querySelector('button[type=submit]'), label = btn.innerHTML;
+    function hata(t, n) { err.textContent = t; err.hidden = false; if (n && f.elements[n]) f.elements[n].focus(); }
+    function bitti() { btn.disabled = false; btn.innerHTML = label; }
+    if (f.hasAttribute('data-uye-giris')) {
+      var k = f.elements.kullanici.value.trim(), s = f.elements.sifre.value;
+      if (!k) return hata('Lütfen kullanıcı adınızı yazın.', 'kullanici');
+      if (!s) return hata('Lütfen şifrenizi yazın.', 'sifre');
+      err.hidden = true; btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
+      C.sb('/rpc/uye_giris', { method: 'POST', body: { kullanici: k, sifre: s } }).then(function (r) {
+        bitti();
+        if (!r || !r.oturum) { f.elements.sifre.value = ''; return hata(uyeGirisMesaj(r || {}), 'sifre'); }
+        uyeKaydet({ oturum: r.oturum, ad: r.ad });
+        uyeVeri = null; uyeKutu('<p class="muted" style="font-size:19px">Yükleniyor…</p>'); uyeYukle();
+      }).catch(function (er) { bitti(); hata(uyeHata(er)); });
+      return;
+    }
+    var eski = f.elements.eski.value, yeni = f.elements.yeni.value;
+    if (!eski) return hata('Lütfen şu anki şifrenizi yazın.', 'eski');
+    if (yeni.length < 6) return hata('Yeni şifre en az 6 karakter olmalı.', 'yeni');
+    err.hidden = true; btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+    C.sb('/rpc/uye_sifre_degistir', { method: 'POST', body: { oturum: (uyeOturum() || {}).oturum, eski: eski, yeni: yeni } }).then(function (r) {
+      bitti();
+      if (r && r.tamam) { f.reset(); err.hidden = true; f.parentNode.open = false; alertUye('Şifreniz değişti. Bir dahaki girişte yeni şifrenizi kullanın.'); return; }
+      if (r && r.hata === 'oturum') { uyeKaydet(null); uyeKutu(uyeGirisForm('Oturumunuz kapanmış. Lütfen yeniden giriş yapın.')); return; }
+      hata(r && r.hata === 'kilit' ? uyeGirisMesaj(r) : r && r.hata === 'kisa' ? 'Yeni şifre en az 6 karakter olmalı.' : 'Şu anki şifreniz yanlış.', r && r.hata === 'kisa' ? 'yeni' : 'eski');
+    }).catch(function (er) { bitti(); hata(uyeHata(er)); });
+  });
+  function alertUye(t) {
+    var k = $('uyeKutu'); if (!k) return;
+    var p = document.createElement('p'); p.className = 'm-thanks'; p.setAttribute('role', 'status'); p.textContent = t;
+    k.insertBefore(p, k.firstChild);
+  }
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-uye-goster]');
+    if (g) {
+      var i = g.parentNode.querySelector('input'), acik = i.type === 'password';
+      i.type = acik ? 'text' : 'password'; g.textContent = acik ? 'Gizle' : 'Göster'; return;
+    }
+    if (e.target.closest('[data-uye-cikis]')) {
+      var o = uyeOturum();
+      if (o) C.sb('/rpc/uye_cikis', { method: 'POST', body: { oturum: o.oturum } }).catch(function () { /* yok say */ });
+      uyeKaydet(null); uyeVeri = null; uyeKutu(uyeGirisForm(''));
+    }
+  });
+
   /* Hakkımızda: yalnız dernekle ilgili bilgiler. Eski İletişim sayfasının içeriği (adres, harita) de burada; #/iletisim buraya açılır.
      Köyün ve köprünün tarihi Tarihimiz sayfasında (pageTarih). */
   function pageAbout() {
@@ -1852,7 +1967,8 @@
     fotograflar: 'Köprüköy ve Çeşnigir Köprüsü fotoğrafları ve videoları · Çeşnigir-Der',
     meydan: 'Sizden Gelenler: Köprüköylülerin yazıları, hatıraları ve selamları · Çeşnigir-Der',
     rehber: 'Esnaf Rehberi: Köprüköylülerin dükkân ve işletmeleri · Çeşnigir-Der',
-    'bize-ulasin': 'Bize Ulaşın: dernek yönetimine mesaj gönderin · Çeşnigir-Der'
+    'bize-ulasin': 'Bize Ulaşın: dernek yönetimine mesaj gönderin · Çeşnigir-Der',
+    uye: 'Üye Girişi · Çeşnigir-Der'
   };
   function route() {
     // adreste #/… yoksa üretilmiş sayfanın kendi içeriği (CD_ROUTE) açılır
@@ -1874,6 +1990,7 @@
     else if (page === 'meydan') html = pageForum(p[1] === 'buyuklerimiz' ? 'buyuk' : p[1] === 'yaz');
     else if (page === 'foto') html = pagePhoto(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'konu') html = pageTopic(decodeURIComponent(p.slice(1).join('/')));
+    else if (page === 'uye' || page === 'uyeler') { page = 'uye'; html = pageUye(); }
     else { page = ''; loadWeather(); html = pageHome(); }
     var hash = location.hash, back = !tapped && hash !== curHash && pos[hash] > 0;
     tapped = false; curHash = hash;
@@ -1941,6 +2058,14 @@
       '<li><a href="#/bize-ulasin">' + FI.mesaj + 'Bize yazın</a></li></ul>';
     $('footContact').innerHTML = f;
     $('yil').textContent = new Date().getFullYear();
+    // "Üye girişi" bağlantısı sayfanın en altında, "Yönetici girişi"nin yanında (panelde "Üyeler")
+    var fb2 = document.querySelector('.footer-bottom');
+    if (fb2 && !$('uyeLink')) {
+      var yl = fb2.querySelector('a'), ua = document.createElement('a');
+      ua.id = 'uyeLink'; ua.href = '#/uye';
+      if (yl) { fb2.insertBefore(ua, yl); fb2.insertBefore(document.createTextNode(' · '), yl); } else fb2.appendChild(ua);
+      if (E) ua.textContent = 'Üyeler'; else uyeLink();
+    }
     ziyaretSayaci();
     simdiSayaci();
   }
