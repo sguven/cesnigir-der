@@ -79,10 +79,15 @@ KAYNAKLAR = [
 ]
 
 ILGILI = re.compile(r"k[ıi]r[ıi]kkale|keskin|k[öo]pr[üu]k[öo]y|[çc]e[şs]nigir|kapulukaya", re.I)
-ELE = re.compile(r"vefat|nöbetçi eczane|namaz vakit|burç|kaza|yaralandı|hayatını kaybetti|"
-                 r"cinayet|gözaltı|tutuklandı|operasyon|dolandırıc", re.I)
+ELE = re.compile(r"vefat|nöbetçi eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralandı|hayatını kaybetti|"
+                 r"cinayet|gözaltı|tutuklandı|operasyon|dolandırıc|yandı|alev|yangın|çarpış|devril|kaçtı|"
+                 r"altın piyasası|altın fiyat|saatlik hava|günlük hava", re.I)
+BOLGE = re.compile(r"ankara|iç anadolu|kırşehir|yozgat|çorum|çankırı|kayseri|nevşehir|aksaray|niğde|"
+                   r"sivas|konya|karaman|eskişehir", re.I)
 AYLAR = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
-         "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
+         "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12,
+         "oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9,
+         "eki": 10, "kas": 11, "ara": 12}
 
 
 def fetch(url, limit=4_000_000, timeout=25):
@@ -127,7 +132,7 @@ def tarih_coz(s):
             return datetime(y, a, g, int(m[4] or 0), int(m[5] or 0), tzinfo=TR)
         except ValueError:
             return None
-    m = re.search(r"(\d{1,2})\s+(" + "|".join(AYLAR) + r")\s+(\d{4})", s.lower())
+    m = re.search(r"(\d{1,2})\s+(" + "|".join(sorted(AYLAR, key=len, reverse=True)) + r")\w*\s+(\d{4})", s.lower())
     if m:
         return datetime(int(m[3]), AYLAR[m[2]], int(m[1]), tzinfo=TR)
     return None
@@ -178,12 +183,20 @@ def resmi_oku(ad, url, tur):
         if not re.search(r"haber|duyuru|/\d{3,}|[a-z]+-[a-z]+-[a-z]+", link, re.I):
             continue
         gorulen.add(link)
-        cevre = temiz(metin[max(0, m.start() - 400):m.end() + 400])
-        d = tarih_coz(cevre)
-        out.append({"baslik": yazi, "link": link, "kaynak": ad, "yayin": d,
-                    "tarih_kaynagi": "kurum sayfası (bağlantının yanında)" if d else None,
+        out.append({"baslik": yazi, "link": link, "kaynak": ad, "yayin": None, "tarih_kaynagi": None,
                     "ozet": "", "bulundugu": ad, "tur": tur})
-    return out[:30]
+    # Menü bağlantılarını elemek ve tarihi almak için her haberin kendi sayfası açılır;
+    # sayfada yayın tarihi yazmayan bağlantı (ör. "İl Sağlık Müdürlüğü" menüsü) listeye girmez.
+    with cf.ThreadPoolExecutor(6) as ex:
+        list(ex.map(sayfa_ac, out[:25]))
+    tarihli = []
+    for a in out[:25]:
+        d = tarih_coz(a.get("sayfa_yayin") or a.pop("_sayfa_ilk_tarih", None) or "")
+        if d:
+            a["yayin"] = d
+            a["tarih_kaynagi"] = "kurum sayfası (haberin kendi sayfası)"
+            tarihli.append(a)
+    return tarihli
 
 
 META_TARIH = [
@@ -209,6 +222,11 @@ def sayfa_ac(a):
         if m and tarih_coz(m[1]):
             a["sayfa_yayin"] = iso(tarih_coz(m[1]))
             break
+    if "sayfa_yayin" not in a:
+        h1 = re.search(r"<h1\b", metin, re.I)
+        bas = temiz(metin[h1.start():h1.start() + 4000]) if h1 else ""
+        if tarih_coz(bas):
+            a["_sayfa_ilk_tarih"] = bas[:400]
     m = re.search(r'<meta[^>]+(?:property="og:description"|name="description")[^>]+content="([^"]*)"', metin, re.I)
     if m:
         a["sayfa_aciklama"] = temiz(m[1])[:400]
@@ -254,7 +272,7 @@ def main():
         if a["yayin"] and a["yayin"] < sinir:
             continue
         ilgili = bool(ILGILI.search(a["baslik"] + " " + a["ozet"])) or a["tur"] == "resmi" \
-            or a["bulundugu"].startswith("Google Haberler: Ankara") or "İç Anadolu" in a["bulundugu"]
+            or bool(BOLGE.search(a["baslik"]))
         if not ilgili:
             continue
         a["elenebilir"] = bool(ELE.search(a["baslik"]))
@@ -276,7 +294,9 @@ def main():
     with cf.ThreadPoolExecutor(8) as ex:
         list(ex.map(sayfa_ac, acilacak))
 
+    secilen = secilen[:250]
     for a in secilen:
+        a.pop("_sayfa_ilk_tarih", None)
         a["yayin"] = iso(a["yayin"])
         a["saat_once"] = (round((NOW - datetime.fromisoformat(a["yayin"])).total_seconds() / 3600, 1)
                           if a["yayin"] else None)
