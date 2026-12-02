@@ -355,6 +355,7 @@
     if (page === 'etkinlikler') pastEvents(main);
     mAdmin(page);
     msjAdmin(page);
+    uyeAdmin(page);
   }
 
   // Geçmiş etkinlikler sitede görünmez; düzenleme modunda sayfanın sonunda listelenir (düzeltmek ya da silmek için)
@@ -1315,12 +1316,152 @@
     });
   }
 
+  /* ---------------- Üyeler (#/uye) ----------------
+     Üye hesapları yalnız buradan açılır ("Üye ol" yok). Kullanıcı adı ve şifre üyeye elden / telefonla iletilir.
+     Şifre sıfırlama, kilit açma (5 hatalı denemede hesap 10 dakika kilitlenir), hesabı kapatma ve silme de burada.
+     Altta üyelere özel duyuru / toplantı kararı / aidat bilgisi eklenir; bunlar sitede yalnız giriş yapan üyeye görünür.
+     Veritabanı: araclar/supabase-uyeler.sql (yetki: forum_yetki, yani bu panelin giriş kodu). */
+  var UROL = { uye: 'Üye', kurul: 'Yönetim Kurulu', yonetici: 'Yönetici' };
+  var UTUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
+  var uyeV = null;
+  function uSifre() {
+    var w = ['kopru', 'cinar', 'ceviz', 'kiraz', 'badem', 'yayla', 'pinar', 'bugday', 'kekik', 'firat', 'harman', 'orman'];
+    var r = new Uint32Array(2); crypto.getRandomValues(r);
+    return w[r[0] % w.length] + String(1000 + r[1] % 9000);
+  }
+  function uKadi(ad) {
+    var t = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'i̇': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' };
+    return String(ad || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]|i̇/g, function (c) { return t[c] || c; })
+      .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 30);
+  }
+  function uRolSec(name, v, kurulsuz) {
+    return '<select name="' + name + '">' + Object.keys(UROL).filter(function (k) { return !kurulsuz || k !== 'yonetici'; }).map(function (k) {
+      return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + (kurulsuz ? (k === 'uye' ? 'Bütün üyeler' : 'Yalnız Yönetim Kurulu') : UROL[k]) + '</option>';
+    }).join('') + '</select>';
+  }
+  function uyeHtml(v) {
+    var u = v.uyeler.map(function (x) {
+      return '<div class="ed-m-item uye-sat' + (x.aktif ? '' : ' kapali') + '"><div class="ed-m-head"><b>' + esc(x.ad_soyad) + '</b>' +
+        (x.kilitli ? '<span class="ed-uye-et red">Kilitli</span>' : '') + (x.aktif ? '' : '<span class="ed-uye-et">Kapalı</span>') + '</div>' +
+        '<p class="small" style="margin:4px 0 8px">Kullanıcı adı: <b>' + esc(x.kullanici_adi) + '</b> · Son giriş: ' + (x.son_giris ? esc(C.zaman(x.son_giris)) : 'hiç girmedi') + '</p>' +
+        '<label class="small">Rolü: ' + uRolSec('rol', x.rol).replace('<select ', '<select data-uye-rol="' + x.id + '" ') + '</label>' +
+        '<div class="ed-bar"><button type="button" class="ed-btn" data-uye="sifre" data-id="' + x.id + '">' + icon('key') + 'Yeni şifre ver</button>' +
+        (x.kilitli ? '<button type="button" class="ed-btn green" data-uye="kilit_ac" data-id="' + x.id + '">' + icon('check') + 'Kilidi aç</button>' : '') +
+        (x.aktif ? '<button type="button" class="ed-btn" data-uye="kapat" data-id="' + x.id + '">' + icon('x') + 'Hesabı kapat</button>' :
+          '<button type="button" class="ed-btn green" data-uye="ac" data-id="' + x.id + '">' + icon('check') + 'Hesabı aç</button>') +
+        '<button type="button" class="ed-btn red" data-uye="sil" data-id="' + x.id + '">' + icon('trash') + 'Sil</button></div></div>';
+    }).join('');
+    var ic = v.icerik.map(function (i) {
+      return '<div class="ed-m-item"><div class="ed-m-head"><b>' + esc(UTUR[i.tur] || 'Duyuru') + ' · ' + esc(i.baslik) + '</b><span>' + esc(C.zaman(i.created_at)) + '</span></div>' +
+        '<p class="small muted" style="margin:2px 0 6px">' + (i.rol_en_az === 'uye' ? 'Bütün üyeler görür' : 'Yalnız Yönetim Kurulu görür') + '</p>' +
+        (i.metin ? '<div class="ed-m-text">' + esc(i.metin) + '</div>' : '') +
+        '<div class="ed-bar"><button type="button" class="ed-btn red" data-uye="icsil" data-id="' + i.id + '">' + icon('trash') + 'Sil</button></div></div>';
+    }).join('');
+    return '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
+      '<p class="small muted">"Üye ol" düğmesi yok: hesapları yalnız siz açarsınız. Kullanıcı adını ve şifreyi üyeye kendiniz iletin.</p>' +
+      '<form class="m-form" id="uyeEkle" novalidate>' +
+      '<label class="m-l">Adı soyadı<input name="ad" maxlength="80" autocomplete="off"></label>' +
+      '<label class="m-l">Kullanıcı adı<input name="kadi" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ornek: ahmet.yilmaz">' +
+      '<span class="i-yardim">Yalnız harf, rakam ve nokta. Türkçe harfler kendiliğinden düzeltilir (ş → s).</span></label>' +
+      '<label class="m-l">Rolü' + uRolSec('rol', 'uye') + '</label>' +
+      '<label class="m-l">Şifre<input name="sifre" maxlength="72" autocomplete="off" value="' + uSifre() + '">' +
+      '<span class="i-yardim">Hazır bir şifre yazıldı; isterseniz değiştirin (en az 6 karakter).</span></label>' +
+      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Üyeyi ekle</button></form></div>' +
+      '<div class="ed-m-pend" style="margin-top:22px"><h2>Üyeler (' + v.uyeler.length + ')</h2>' + (u || '<p>Henüz üye yok.</p>') + '</div>' +
+      '<div class="ed-m-pend" style="margin-top:22px"><h2>Üyelere özel duyurular</h2>' +
+      '<p class="small muted">Bunlar sitede yalnız giriş yapan üyelere görünür.</p>' +
+      '<form class="m-form" id="uyeIcerik" novalidate>' +
+      '<label class="m-l">Türü<select name="tur"><option value="duyuru">Duyuru</option><option value="karar">Toplantı kararı</option><option value="aidat">Aidat</option></select></label>' +
+      '<label class="m-l">Başlık<input name="baslik" maxlength="160"></label>' +
+      '<label class="m-l">Yazı<textarea name="metin" rows="5" maxlength="8000"></textarea></label>' +
+      '<label class="m-l">Kimler görsün' + uRolSec('rol', 'uye', true) + '</label>' +
+      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Duyuruyu ekle</button></form>' +
+      (ic ? '<div style="margin-top:18px">' + ic + '</div>' : '') + '</div>';
+  }
+  function uyeAdmin(page) {
+    if (page !== 'uye') return;
+    var host = $('uyeYonetim'); if (!host) return;
+    mRpc('uye_yonetim', {}).then(function (v) {
+      uyeV = v; var h = $('uyeYonetim'); if (h) h.innerHTML = uyeHtml(v);
+    }).catch(function (er) {
+      var h = $('uyeYonetim'); if (!h) return;
+      h.innerHTML = '<p class="m-err">' + esc(er && er.status === 404 ? 'Üyelik veritabanı henüz kurulmadı (araclar/supabase-uyeler.sql).' : errText(er)) + '</p>';
+    });
+  }
+  function uyeYenile() { uyeAdmin('uye'); }
+  function uyeHataYaz(er) { return er && er.message && /kullanıcı adı|şifre/.test(er.message) ? er.message.charAt(0).toUpperCase() + er.message.slice(1) + '.' : errText(er); }
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || (f.id !== 'uyeEkle' && f.id !== 'uyeIcerik') || !site) return;
+    e.preventDefault();
+    var err = f.querySelector('.m-err');
+    function hata(t, n) { err.textContent = t; err.hidden = false; if (n) f.elements[n].focus(); }
+    if (f.id === 'uyeEkle') {
+      var ad = f.elements.ad.value.trim(), k = uKadi(f.elements.kadi.value.trim() || ad), s = f.elements.sifre.value.trim(), rol = f.elements.rol.value;
+      if (ad.length < 2) return hata('Lütfen üyenin adını soyadını yazın.', 'ad');
+      if (k.length < 3) return hata('Kullanıcı adı en az 3 harf olmalı.', 'kadi');
+      if (s.length < 6) return hata('Şifre en az 6 karakter olmalı.', 'sifre');
+      err.hidden = true; busy('Üye ekleniyor…');
+      mRpc('uye_ekle', { kullanici_adi: k, ad_soyad: ad, rol: rol, sifre: s }).then(function () {
+        busy(false);
+        dialog('Üye eklendi', ad + ' için giriş bilgileri:\nKullanıcı adı: ' + k + '\nŞifre: ' + s + '\n\nBunu üyeye iletin. Şifre bir daha gösterilmez; unutulursa "Yeni şifre ver" ile yenisini verirsiniz.', 'Tamam', { single: true });
+        uyeYenile();
+      }).catch(function (er) { busy(false); hata(uyeHataYaz(er)); });
+      return;
+    }
+    var b = f.elements.baslik.value.trim();
+    if (b.length < 2) return hata('Lütfen bir başlık yazın.', 'baslik');
+    err.hidden = true; busy('Ekleniyor…');
+    mRpc('uye_icerik_ekle', { tur: f.elements.tur.value, baslik: b, metin: f.elements.metin.value.trim(), rol_en_az: f.elements.rol.value }).then(function () {
+      busy(false); toast('Duyuru eklendi', 'Yalnız giriş yapan üyeler görür'); uyeYenile();
+    }).catch(function (er) { busy(false); hata(errText(er)); });
+  }, true);
+  document.addEventListener('input', function (e) {
+    var f = e.target.form;
+    if (!f || f.id !== 'uyeEkle' || e.target.name !== 'ad') return;
+    var kd = f.elements.kadi;
+    if (!kd.dataset.el) kd.value = uKadi(e.target.value);
+  });
+  document.addEventListener('input', function (e) { if (e.target.name === 'kadi' && e.target.form && e.target.form.id === 'uyeEkle') e.target.dataset.el = '1'; });
+  document.addEventListener('change', function (e) {
+    var s = e.target.closest && e.target.closest('[data-uye-rol]');
+    if (!s || !site) return;
+    busy('Kaydediliyor…');
+    mRpc('uye_islem', { kayit: s.getAttribute('data-uye-rol'), islem: 'guncelle', rol: s.value }).then(function () {
+      busy(false); toast('Rol değişti', UROL[s.value]);
+    }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); uyeYenile(); });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-uye]');
+    if (!b || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    var islem = b.getAttribute('data-uye'), id = b.getAttribute('data-id');
+    var x = uyeV ? uyeV.uyeler.filter(function (u) { return u.id === id; })[0] : null, ad = x ? x.ad_soyad : '';
+    var yeni = islem === 'sifre' ? uSifre() : '';
+    var soru = islem === 'sil' ? dialog('Üye silinsin mi?', ad + ' adlı üyenin hesabı silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
+      islem === 'icsil' ? dialog('Duyuru silinsin mi?', 'Bu üye duyurusu silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
+      islem === 'kapat' ? dialog('Hesap kapatılsın mı?', ad + ' giriş yapamaz. Sonra "Hesabı aç" ile tekrar açabilirsiniz.', 'Evet, kapat', { danger: true }) :
+      islem === 'sifre' ? dialog('Yeni şifre verilsin mi?', ad + ' için yeni şifre: ' + yeni + '\nEski şifre çalışmaz olur, açık oturumları kapanır.', 'Evet, yeni şifreyi ver') :
+      Promise.resolve(true);
+    soru.then(function (ok) {
+      if (!ok) return;
+      busy('Kaydediliyor…');
+      var p = islem === 'icsil' ? mRpc('uye_icerik_sil', { kayit: +id }) : mRpc('uye_islem', { kayit: id, islem: islem, sifre: yeni || null });
+      p.then(function () {
+        busy(false);
+        if (islem === 'sifre') dialog('Yeni şifre verildi', ad + '\nKullanıcı adı: ' + (x ? x.kullanici_adi : '') + '\nYeni şifre: ' + yeni + '\n\nBunu üyeye iletin.', 'Tamam', { single: true });
+        else toast(islem === 'sil' || islem === 'icsil' ? 'Silindi' : islem === 'kilit_ac' ? 'Kilit açıldı' : 'Kaydedildi', '');
+        uyeYenile();
+      }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
+    });
+  }, true);
+
   /* ---------------- iskelet ---------------- */
   function chrome() {
     document.body.insertAdjacentHTML('afterbegin',
       '<div class="ed-ribbon"><div class="container ed-ribbon-in">' +
       '<span class="ed-mode">' + icon('edit') + '<b>Düzenleme modu' + (who() ? ' · ' + esc(who()) : '') + '</b><span class="ed-hint">Değiştirmek istediğiniz şeyin yanındaki düğmeye dokunun.</span></span>' +
-      '<span class="ed-ribbon-btns"><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
+      '<span class="ed-ribbon-btns"><a href="#/uye">' + icon('key') + 'Üyeler</a><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
       '<button type="button" id="edMenuBtn" aria-expanded="false">' + icon('key') + 'Giriş</button></span></div>' +
       '<div class="container ed-menu" id="edMenu" hidden>' +
       '<p class="small">Bu telefonda giriş açık. Bu sayfayı ana ekrana eklerseniz giriş kodu bir daha sorulmaz.</p>' +

@@ -218,3 +218,9 @@ details.ed-extra[open] summary{margin-bottom:12px}
 /* vefat ilanı önizlemesi (formun altında) */
 .ed-vefat-on{margin:4px 0 22px}
 .ed-vefat-kart{max-width:440px;margin:8px auto 0;font-size:clamp(10px,3vw,13px);border:1px solid #DDD3C4;border-radius:6px;overflow:hidden}
+/* Üyeler (#/uye) */
+#edAskText{white-space:pre-line}
+.ed-uye-et{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;background:#EEE;font-size:14px;font-weight:700}
+.ed-uye-et.red{background:#FDECEA;color:#B42318}
+.uye-sat.kapali{opacity:.7}
+.uye-sat select{font:inherit;font-size:17px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;margin-left:6px}
