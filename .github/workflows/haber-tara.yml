@@ -1,0 +1,52 @@
+# Gece haber görevi için haber adaylarını toplar (araclar/haber-tara.py).
+# Gece görevi bulutta çalışıyor ve haber sitelerine bağlanamıyor; GitHub'ın sunucuları bağlanabiliyor.
+# Sonuç "haber-adaylari" dalına haber-adaylari.json olarak yazılır; site (main dalı) DEĞİŞMEZ.
+name: Haber adayları
+
+on:
+  schedule:
+    - cron: "50 2 * * *"   # 05:50 İstanbul (GitHub bazen 10-30 dk gecikir; gece görevi 07:17'de)
+  workflow_dispatch:
+  push:   # GEÇİCİ deneme: sonucu yalnız bu dalın kendisine yazar; birleştirmeden önce silinir
+    branches: [claude/project-thread-h06e1t]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: haber-tara
+  cancel-in-progress: true
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Haberleri topla
+        run: python3 araclar/haber-tara.py /tmp/haber-adaylari.json
+
+      - name: Deneme sonucunu bu dala yaz (geçici)
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "Haber adayları (deneme)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp /tmp/haber-adaylari.json deneme-haber-adaylari.json
+          git add deneme-haber-adaylari.json
+          git commit -q -m "Deneme: haber adayları"
+          git push -q origin HEAD:${{ github.ref_name }}
+
+      - name: haber-adaylari dalına yaz
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "Haber adayları (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan haber-adaylari
+          git rm -rq --cached .
+          cp /tmp/haber-adaylari.json haber-adaylari.json
+          git add haber-adaylari.json
+          git commit -q -m "Haber adayları $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push -q -f origin HEAD:haber-adaylari

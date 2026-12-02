@@ -227,6 +227,28 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
 
+**Haber adayları listesi (2 Aralık 2026) — gece görevi ARAŞTIRMAYA BUNUNLA BAŞLAR:**
+Gece görevi bulutta çalıştığı için haber sitelerini açamıyor ve WebSearch çoğu zaman yayın tarihini göstermiyor.
+Bu yüzden GitHub Actions'taki **Haber adayları** iş akışı (`.github/workflows/haber-tara.yml`, `araclar/haber-tara.py`) her sabah
+05:50 civarı (İstanbul) Google Haberler ve Bing Haberler beslemelerini, yerel gazetelerin RSS'lerini ve resmî kurum sayfalarını okur ve
+son 4 günün haberlerini **haber-adaylari** dalındaki `haber-adaylari.json` dosyasına yazar (site değişmez). Gece görevi:
+
+1. Depoyu klonladıktan sonra listeyi alır:
+   `git fetch --depth=1 origin haber-adaylari && git show FETCH_HEAD:haber-adaylari.json > /tmp/haber-adaylari.json`
+   Dosyadaki `olusturuldu` 12 saatten eskiyse ya da dal yoksa listeyi kullanmaz, eskisi gibi yalnız WebSearch ile devam eder ve raporda tek satırla belirtir.
+2. Adayları `adaylar` listesinden seçer (en yeniler başta). Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum
+   sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin` (haber sayfasının meta etiketindeki yayın tarihi), `ozet`, `sayfa_aciklama`,
+   `sayfa_metni` (haber metninin başı), `ayni_baslik_diger_kaynaklar`, `elenebilir` (vefat, kaza, asayiş gibi; bunlar eklenmez).
+3. Görevin kuralları aynen geçerlidir. Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı**
+   sayılır (beslemenin/sayfanın kendi tarihi, tahmin değil). İkisi de boşsa tarih belli değildir, eklenmez. İkisi farklı günü gösteriyorsa eskisi esas alınır.
+4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` ve WebSearch sonuçlarında açıkça yazan bilgilerden yazılır.
+   İki kaynak kuralı: `ayni_baslik_diger_kaynaklar` doluysa ya da listede aynı olayı anlatan başka siteden bir aday varsa ya da
+   WebSearch'te başka bir site aynı bilgiyi veriyorsa sağlanmış sayılır; `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter.
+5. Listeden 2 haber çıkmazsa görev talimatındaki WebSearch aramalarıyla ve bölge genişletmeyle devam eder.
+6. Raporun sonuna tek satır ekler: "Aday listesi: X aday, Y kaynak çalıştı" (dosyadaki `kaynak_durumu`ndan).
+
+Elle çalıştırmak: GitHub → Actions → Haber adayları → Run workflow.
+
 **Haberin kendi fotoğrafı:** kayda `"foto_indir": true` yazılırsa (isteğe bağlı `"foto_url"` ile doğrudan fotoğraf adresi; yoksa haber sayfasındaki
 og:image alınır) GitHub Actions'taki **Haber fotoğrafları** iş akışı (`.github/workflows/haber-fotolari.yml`, `araclar/haber-foto-indir.py`)
 fotoğrafı indirir, küçültür (en fazla 1200 piksel, 250 KB altı), `images/haber/` klasörüne kaydeder, kaydın `foto` alanını ona çevirir,
