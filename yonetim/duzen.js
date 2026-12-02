@@ -1354,8 +1354,9 @@
     var ic = v.icerik.map(function (i) {
       return '<div class="ed-m-item"><div class="ed-m-head"><b>' + esc(UTUR[i.tur] || 'Duyuru') + ' · ' + esc(i.baslik) + '</b><span>' + esc(C.zaman(i.created_at)) + '</span></div>' +
         '<p class="small muted" style="margin:2px 0 6px">' + (i.rol_en_az === 'uye' ? 'Bütün üyeler görür' : 'Yalnız Yönetim Kurulu görür') + '</p>' +
-        (i.metin ? '<div class="ed-m-text">' + esc(i.metin) + '</div>' : '') +
-        '<div class="ed-bar"><button type="button" class="ed-btn red" data-uye="icsil" data-id="' + i.id + '">' + icon('trash') + 'Sil</button></div></div>';
+        (i.metin ? '<div class="ed-m-text">' + esc(i.metin) + '</div>' : '') + uekListe(i) +
+        '<div class="ed-bar">' + ((i.ekler || []).length < UEK_EN_COK ? '<label class="ed-btn uek-sec">' + icon('plus') + 'Belge / fotoğraf ekle<input type="file" multiple accept="' + UEK_ACCEPT + '" data-uek-ekle="' + i.id + '" hidden></label>' : '') +
+        '<button type="button" class="ed-btn red" data-uye="icsil" data-id="' + i.id + '">' + icon('trash') + 'Duyuruyu sil</button></div></div>';
     }).join('');
     return '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
       '<p class="small muted">"Üye ol" düğmesi yok: hesapları yalnız siz açarsınız. Kullanıcı adını ve şifreyi üyeye kendiniz iletin.</p>' +
@@ -1375,14 +1376,147 @@
       '<label class="m-l">Başlık<input name="baslik" maxlength="160"></label>' +
       '<label class="m-l">Yazı<textarea name="metin" rows="5" maxlength="8000"></textarea></label>' +
       '<label class="m-l">Kimler görsün' + uRolSec('rol', 'uye', true) + '</label>' +
+      '<div class="m-l">Belge ve fotoğraf (isteğe bağlı)<div class="uek-secilen" data-uek-secilen></div>' +
+      '<label class="btn btn-light uek-sec">' + icon('plus') + '<span>Dosya seç</span><input type="file" multiple accept="' + UEK_ACCEPT + '" data-uek-form hidden></label>' +
+      '<span class="i-yardim">Fotoğraf, PDF, Word ya da Excel. Dosya başına en çok 10 MB, bir duyuruya en çok ' + UEK_EN_COK + ' dosya. Fotoğraflar yüklenirken küçültülür. ' +
+      'Dosyaları yalnız bu duyuruyu görebilen, giriş yapmış üyeler açabilir; herkese açık bağlantısı yoktur.</span></div>' +
       '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Duyuruyu ekle</button></form>' +
       (ic ? '<div style="margin-top:18px">' + ic + '</div>' : '') + '</div>';
   }
+  /* Üye duyurularının ekleri (belge ve fotoğraf). Dosyalar gizli "uye-ek" kovasına gider; yükleme ve açma bağlantılarını
+     "uye-ek" Edge Function'ı verir (C.uyeEk). Kurulum: araclar/supabase-uye-ekler.sql + supabase/functions/uye-ek. */
+  var UEK_EN_COK = 10, UEK_MB = 10;
+  var UEK_TIP = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  var UEK_ACCEPT = 'image/*,.pdf,.doc,.docx,.xls,.xlsx,' + Object.keys(UEK_TIP).map(function (k) { return UEK_TIP[k]; }).join(',');
+  var uekSecilen = [], uekAdUrl = {};
+  function uekUz(ad) { return String(ad || '').split('.').pop().toLowerCase(); }
+  // dosyanın türü: 'foto' | belge tipi (mime) | null (desteklenmiyor)
+  function uekTur(f) {
+    if (/^image\//.test(f.type) || /^(jpe?g|png|webp|gif|heic|heif)$/.test(uekUz(f.name))) return 'foto';
+    var t = UEK_TIP[uekUz(f.name)];
+    return t || (Object.keys(UEK_TIP).some(function (k) { return UEK_TIP[k] === f.type; }) ? f.type : null);
+  }
+  function uekSecKontrol(files, varolan) {
+    var ok = [], red = [];
+    Array.prototype.forEach.call(files, function (f) {
+      var t = uekTur(f);
+      if (!t) red.push(f.name + ': bu tür dosya eklenemez (fotoğraf, PDF, Word ya da Excel olmalı).');
+      else if (t !== 'foto' && f.size > UEK_MB * 1048576) red.push(f.name + ': ' + UEK_MB + ' MB\'tan büyük (' + C.boyutYaz(f.size) + ').');
+      else if (varolan + ok.length >= UEK_EN_COK) red.push(f.name + ': bir duyuruya en çok ' + UEK_EN_COK + ' dosya eklenebilir.');
+      else ok.push(f);
+    });
+    if (red.length) dialog('Bazı dosyalar eklenmedi', red.join('\n'), 'Tamam', { single: true });
+    return ok;
+  }
+  function uekSecCiz(f) {
+    var k = f.querySelector('[data-uek-secilen]'); if (!k) return;
+    k.innerHTML = uekSecilen.map(function (x, n) {
+      return '<div class="uek-s"><span>' + (uekTur(x) === 'foto' ? icon('photo') : icon('news')) + esc(x.name) + ' <small>' + esc(C.boyutYaz(x.size)) + '</small></span>' +
+        '<button type="button" class="ed-btn" data-uek-cikar="' + n + '">' + icon('x') + 'Çıkar</button></div>';
+    }).join('');
+  }
+  // Fotoğraf: uzun kenar 1600 (büyük) ve 480 (önizleme), JPEG
+  function uekResim(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        function ciz(en, q) {
+          return new Promise(function (ok2, no2) {
+            var w = im.naturalWidth, h = im.naturalHeight, o = Math.min(1, en / Math.max(w, h)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * o)); c.height = Math.max(1, Math.round(h * o));
+            var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+            c.toBlob(function (b) { if (b) ok2({ blob: b, w: c.width, h: c.height }); else no2(); }, 'image/jpeg', q);
+          });
+        }
+        Promise.all([ciz(1600, 0.82), ciz(480, 0.72)]).then(function (r) { URL.revokeObjectURL(u); ok({ buyuk: r[0], kucuk: r[1] }); }, function () { URL.revokeObjectURL(u); no(); });
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); no(); };
+      im.src = u;
+    });
+  }
+  // Tek dosyayı yükleyip kaydeder
+  function uekYukle(icerik, file) {
+    var t = uekTur(file), ad = String(file.name || 'dosya').slice(0, 120);
+    var hazir = t === 'foto' ? uekResim(file).catch(function () { throw { hata: ad + ': fotoğraf açılamadı (bu biçim desteklenmiyor olabilir; JPEG ya da PNG deneyin).' }; })
+      : Promise.resolve(null);
+    return hazir.then(function (r) {
+      var blob = r ? r.buyuk.blob : file, tip = r ? 'image/jpeg' : t;
+      if (r) ad = ad.replace(/\.[a-z0-9]+$/i, '') + '.jpg';
+      return C.uyeEk({ islem: 'yukle', anahtar: getKey(), icerik: icerik, tip: tip, boyut: blob.size }).then(function (y) {
+        return C.uyeEkGonder(y.yol, y.token, blob, tip).then(function () {
+          return r ? C.uyeEkGonder(y.kucuk, y.kucuk_token, r.kucuk.blob, 'image/jpeg') : null;
+        }).then(function () {
+          return mRpc('uye_ek_ekle', { icerik: icerik, yol: y.yol, kucuk: r ? y.kucuk : null, ad: ad, tur: r ? 'foto' : 'belge', boyut: blob.size,
+            genislik: r ? r.buyuk.w : null, yukseklik: r ? r.buyuk.h : null });
+        });
+      });
+    }).catch(function (er) { throw { hata: er && er.hata && er.hata.indexOf(':') > 0 ? er.hata : ad + ': yüklenemedi' + (er && er.status === 'net' ? ' (internet bağlantısı yok).' : er && er.status === 404 ? ' (dosya ekleme henüz kurulmadı).' : '.') }; });
+  }
+  function uekHepsi(icerik, files) {
+    var hatalar = [], n = 0;
+    return files.reduce(function (p, f) {
+      return p.then(function () {
+        n++; busy('Dosya yükleniyor (' + n + ' / ' + files.length + ')…');
+        return uekYukle(icerik, f).catch(function (er) { hatalar.push(er.hata); });
+      });
+    }, Promise.resolve()).then(function () { return hatalar; });
+  }
+  function uekListe(i) {
+    var e = i.ekler || [];
+    if (!e.length) return '';
+    return '<div class="uek-panel">' + e.map(function (x) {
+      return '<div class="uek-s">' + (x.tur === 'foto' ? '<img data-uek-p="' + x.id + '" alt="">' : icon('news')) +
+        '<a data-uek-pa="' + x.id + '" target="_blank" rel="noopener">' + esc(x.ad) + '</a> <small>' + esc(C.boyutYaz(x.boyut)) + '</small>' +
+        '<button type="button" class="ed-btn red" data-uek-sil="' + x.id + '">' + icon('trash') + 'Sil</button></div>';
+    }).join('') + '</div>';
+  }
+  function uekPanelDoldur() {
+    var h = $('uyeYonetim'); if (!h || !h.querySelector('[data-uek-pa]')) return;
+    C.uyeEk({ islem: 'ac', anahtar: getKey() }).then(function (r) {
+      var u = (r && r.ekler) || {};
+      h.querySelectorAll('[data-uek-p]').forEach(function (im) { var x = u[im.getAttribute('data-uek-p')]; if (x) im.src = x.kucuk || x.url; });
+      h.querySelectorAll('[data-uek-pa]').forEach(function (a) { var x = u[a.getAttribute('data-uek-pa')]; if (x) a.href = x.url; });
+    }).catch(function () { /* önizleme olmadan da çalışır */ });
+  }
+  document.addEventListener('change', function (e) {
+    var inp = e.target;
+    if (!inp || inp.type !== 'file' || !site) return;
+    if (inp.hasAttribute('data-uek-form')) {
+      uekSecilen = uekSecilen.concat(uekSecKontrol(inp.files, uekSecilen.length)); inp.value = '';
+      uekSecCiz(inp.form); return;
+    }
+    if (inp.hasAttribute('data-uek-ekle')) {
+      var id = +inp.getAttribute('data-uek-ekle'), it = uyeV ? uyeV.icerik.filter(function (x) { return x.id === id; })[0] : null;
+      var files = uekSecKontrol(inp.files, it ? (it.ekler || []).length : 0); inp.value = '';
+      if (!files.length) return;
+      uekHepsi(id, files).then(function (hatalar) {
+        busy(false);
+        if (hatalar.length) dialog('Bazı dosyalar yüklenemedi', hatalar.join('\n'), 'Tamam', { single: true });
+        else toast('Eklendi', files.length + ' dosya');
+        uyeYenile();
+      });
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-uek-cikar]');
+    if (c && site) { uekSecilen.splice(+c.getAttribute('data-uek-cikar'), 1); uekSecCiz(c.closest('form')); return; }
+    var d = e.target.closest('[data-uek-sil]');
+    if (!d || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    dialog('Dosya silinsin mi?', 'Bu dosya duyurudan kaldırılacak ve silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }).then(function (ok) {
+      if (!ok) return;
+      busy('Siliniyor…');
+      C.uyeEk({ islem: 'sil', anahtar: getKey(), ek: +d.getAttribute('data-uek-sil') }).then(function () { busy(false); toast('Silindi', ''); uyeYenile(); })
+        .catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
+    });
+  }, true);
+
   function uyeAdmin(page) {
     if (page !== 'uye') return;
     var host = $('uyeYonetim'); if (!host) return;
     mRpc('uye_yonetim', {}).then(function (v) {
-      uyeV = v; var h = $('uyeYonetim'); if (h) h.innerHTML = uyeHtml(v);
+      uyeV = v; var h = $('uyeYonetim'); if (h) { h.innerHTML = uyeHtml(v); uekSecCiz($('uyeIcerik')); uekPanelDoldur(); }
     }).catch(function (er) {
       var h = $('uyeYonetim'); if (!h) return;
       h.innerHTML = '<p class="m-err">' + esc(er && er.status === 404 ? 'Üyelik veritabanı henüz kurulmadı (araclar/supabase-uyeler.sql).' : errText(er)) + '</p>';
@@ -1412,8 +1546,15 @@
     var b = f.elements.baslik.value.trim();
     if (b.length < 2) return hata('Lütfen bir başlık yazın.', 'baslik');
     err.hidden = true; busy('Ekleniyor…');
-    mRpc('uye_icerik_ekle', { tur: f.elements.tur.value, baslik: b, metin: f.elements.metin.value.trim(), rol_en_az: f.elements.rol.value }).then(function () {
-      busy(false); toast('Duyuru eklendi', 'Yalnız giriş yapan üyeler görür'); uyeYenile();
+    var dosyalar = uekSecilen.slice();
+    mRpc('uye_icerik_ekle', { tur: f.elements.tur.value, baslik: b, metin: f.elements.metin.value.trim(), rol_en_az: f.elements.rol.value }).then(function (id) {
+      uekSecilen = [];
+      return (dosyalar.length ? uekHepsi(+id, dosyalar) : Promise.resolve([])).then(function (hatalar) {
+        busy(false);
+        if (hatalar.length) dialog('Duyuru eklendi, bazı dosyalar yüklenemedi', hatalar.join('\n') + '\n\nDuyurunun altındaki "Belge / fotoğraf ekle" ile tekrar deneyebilirsiniz.', 'Tamam', { single: true });
+        else toast('Duyuru eklendi', dosyalar.length ? dosyalar.length + ' dosyayla, yalnız giriş yapan üyeler görür' : 'Yalnız giriş yapan üyeler görür');
+        uyeYenile();
+      });
     }).catch(function (er) { busy(false); hata(errText(er)); });
   }, true);
   document.addEventListener('input', function (e) {
@@ -1439,14 +1580,17 @@
     var x = uyeV ? uyeV.uyeler.filter(function (u) { return u.id === id; })[0] : null, ad = x ? x.ad_soyad : '';
     var yeni = islem === 'sifre' ? uSifre() : '';
     var soru = islem === 'sil' ? dialog('Üye silinsin mi?', ad + ' adlı üyenin hesabı silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
-      islem === 'icsil' ? dialog('Duyuru silinsin mi?', 'Bu üye duyurusu silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
+      islem === 'icsil' ? dialog('Duyuru silinsin mi?', 'Bu üye duyurusu ve ekli dosyaları silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
       islem === 'kapat' ? dialog('Hesap kapatılsın mı?', ad + ' giriş yapamaz. Sonra "Hesabı aç" ile tekrar açabilirsiniz.', 'Evet, kapat', { danger: true }) :
       islem === 'sifre' ? dialog('Yeni şifre verilsin mi?', ad + ' için yeni şifre: ' + yeni + '\nEski şifre çalışmaz olur, açık oturumları kapanır.', 'Evet, yeni şifreyi ver') :
       Promise.resolve(true);
     soru.then(function (ok) {
       if (!ok) return;
       busy('Kaydediliyor…');
-      var p = islem === 'icsil' ? mRpc('uye_icerik_sil', { kayit: +id }) : mRpc('uye_islem', { kayit: id, islem: islem, sifre: yeni || null });
+      var p = islem === 'icsil' ? C.uyeEk({ islem: 'icerik_sil', anahtar: getKey(), icerik: +id }).catch(function (er) {
+          if (er && er.status === 404) return mRpc('uye_icerik_sil', { kayit: +id });   // ek fonksiyonu kurulmadıysa
+          throw er;
+        }) : mRpc('uye_islem', { kayit: id, islem: islem, sifre: yeni || null });
       p.then(function () {
         busy(false);
         if (islem === 'sifre') dialog('Yeni şifre verildi', ad + '\nKullanıcı adı: ' + (x ? x.kullanici_adi : '') + '\nYeni şifre: ' + yeni + '\n\nBunu üyeye iletin.', 'Tamam', { single: true });
