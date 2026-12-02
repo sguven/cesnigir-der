@@ -1,5 +1,6 @@
 # Haber fotoğraflarını kaynak siteden indirip sitenin kendi klasörüne koyar.
 # data/duyurular.json'da "foto_indir": true olan kayıt varsa çalışır (araclar/haber-foto-indir.py);
+# "ilan_ciz": true olan vefat ilanlarının görsellerini de çizer (araclar/vefat-ilani.js);
 # yoksa birkaç saniyede biter. Ardından paylaşım/arama sayfalarını yeniden üretir ve yayınlar.
 name: Haber fotoğrafları
 
@@ -29,7 +30,7 @@ jobs:
       - name: İndirilecek fotoğraf var mı?
         id: kontrol
         run: |
-          n=$(python3 -c "import json;print(sum(1 for x in json.load(open('data/duyurular.json')) if isinstance(x,dict) and x.get('foto_indir')))")
+          n=$(python3 -c "import json;print(sum(1 for x in json.load(open('data/duyurular.json')) if isinstance(x,dict) and (x.get('foto_indir') or x.get('ilan_ciz'))))")
           echo "Bekleyen: $n"
           echo "n=$n" >> "$GITHUB_OUTPUT"
 
@@ -45,6 +46,8 @@ jobs:
         run: |
           npm install --no-save --silent playwright@1.48.2
           npx playwright install --with-deps chromium > /dev/null
+          node araclar/vefat-ilani.js
+          python3 araclar/kucuk-fotolar.py
           node araclar/site-sayfalari.js
 
       - name: Yayınla
@@ -52,7 +55,7 @@ jobs:
         run: |
           git config user.name "Haber fotoğrafları (otomatik)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in data/duyurular.json images/haber images/kucuk p d e i hakkimizda duyurular etkinlikler fotograflar iletisim gezilecek-yerler sitemap.xml; do
+          for p in data/duyurular.json images/haber images/vefat-ilan images/kucuk p d e i hakkimizda duyurular etkinlikler fotograflar iletisim gezilecek-yerler sitemap.xml; do
             [ -e "$p" ] && git add -A -- "$p"
           done
           if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi

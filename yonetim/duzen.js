@@ -43,6 +43,16 @@
         { name: 'baslik', label: 'Başlık', type: 'text', required: true },
         { name: 'metin', label: 'Açıklama', type: 'textarea' },
         { name: 'foto', label: 'Fotoğraf', type: 'photo', help: 'İsterseniz bir fotoğraf ekleyin.' },
+        // Vefat ilanı formu (Serhat, 2 Aralık 2026): "Vefat" seçilince başlık, açıklama ve fotoğraf yerine bunlar görünür;
+        // ilan hazır düzende çıkar (ortak.js vefatIlan). Bilgiler duyurunun "cenaze" alanına yazılır.
+        { name: 'v_ad', key: 'ad', vefat: true, label: 'Vefat edenin adı soyadı', type: 'text', required: true, placeholder: 'Örnek: Ahmet Yılmaz' },
+        { name: 'v_cins', key: 'cins', vefat: true, label: 'Vefat eden', type: 'choice', opts: ['Erkek', 'Kadın'], def: 'Erkek', help: 'Dua cümlesi buna göre yazılır: "Merhuma" ya da "Merhumeye".' },
+        { name: 'v_giris', key: 'giris', vefat: true, label: 'Kimdir?', type: 'choice', opts: C.VEFAT_GIRIS, def: C.VEFAT_GIRIS[0] },
+        { name: 'v_yakin', key: 'yakin', vefat: true, label: 'Yakınları (isteğe bağlı)', type: 'text', placeholder: 'Örnek: Hasan Yılmaz\'ın eşi, Ali Yılmaz\'ın annesi' },
+        { name: 'v_tarih', key: 'tarih', vefat: true, label: 'Cenaze günü', type: 'date' },
+        { name: 'v_vakit', key: 'vakit', vefat: true, label: 'Hangi namazdan sonra?', type: 'choice', opts: C.VAKITLER },
+        { name: 'v_yer', key: 'yer', vefat: true, label: 'Cenaze namazı nerede kılınacak?', type: 'text', placeholder: 'Örnek: Köprüköy Camii' },
+        { name: 'v_defin', key: 'defin', vefat: true, label: 'Nereye defnedilecek?', type: 'text', placeholder: 'Örnek: Köprüköy Mezarlığı' },
         { name: 'sabit', label: 'Listenin en üstünde sabit dursun mu?', type: 'choice', opts: ['Hayır', 'Evet'], def: 'Hayır' },
         { name: 'olay_tarihi', label: 'Olayın tarihi (Tarihten yazıları için)', type: 'text', extra: true, placeholder: 'Örnek: 26 Aralık 1919' },
         { name: 'kaynak', label: 'Haberin kaynağı', type: 'text', extra: true, placeholder: 'Örnek: Kırıkkale Haber' },
@@ -836,7 +846,7 @@
     var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : '';
     h += '<div class="ed-field" data-field="' + f.name + '">';
     if (f.type === 'choice') {
-      h += '<span class="ed-label" id="' + id + '-l">' + esc(f.label) + req + '</span><div class="ed-choices" role="radiogroup" aria-labelledby="' + id + '-l">' +
+      h += '<span class="ed-label" id="' + id + '-l">' + esc(f.label) + req + '</span>' + (f.help ? '<span class="ed-help">' + esc(f.help) + '</span>' : '') + '<div class="ed-choices" role="radiogroup" aria-labelledby="' + id + '-l">' +
         f.opts.map(function (o) {
           return '<label class="ed-choice"><input type="radio" name="' + f.name + '" value="' + esc(o) + '"' + (o === val ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
         }).join('') + '</div>';
@@ -870,7 +880,38 @@
     else return;
     redrawPhoto(root);
   }
+  // Vefat ilanı formu: yeni duyuruda ya da hazır ilanla girilmiş vefat duyurusunda açılır.
+  // (Eskiden elle yazılmış vefat duyuruları eski düzende, başlık ve açıklamayla düzenlenir.)
+  var VEFAT_GIZLI = ['baslik', 'metin', 'foto'];
+  function vefatModu(root, tur) {
+    var on = tur === 'Vefat' && !!form.vefatForm;
+    form.vefat = on;
+    root.querySelectorAll('[data-field]').forEach(function (b) {
+      var n = b.getAttribute('data-field');
+      if (/^v_/.test(n)) b.hidden = !on; else if (VEFAT_GIZLI.indexOf(n) >= 0) b.hidden = on;
+    });
+    var det = root.querySelector('details.ed-extra'); if (det) det.hidden = on;
+    var on2 = root.querySelector('#edVefatOn'); if (on2) on2.hidden = !on;
+    if (on) vefatOnizle(root);
+  }
+  function vefatOku(root) {
+    var c = {};
+    COLS.duyurular.fields.forEach(function (f) {
+      if (!f.vefat) return;
+      var v = '';
+      if (f.type === 'choice') { var x = root.querySelector('input[name="' + f.name + '"]:checked'); v = x ? x.value : ''; }
+      else { var y = root.querySelector('[name="' + f.name + '"]'); v = y ? y.value.trim() : ''; }
+      if (f.type === 'date') v = C.normIso(v);
+      if (v) c[f.key] = v;
+    });
+    return c;
+  }
+  function vefatOnizle(root) {
+    var b = root.querySelector('#edVefatOn .ed-vefat-kart'); if (!b) return;
+    b.innerHTML = C.vefatIlan(vefatOku(root), '../images/logo.png', { taslak: true });
+  }
   function applyExamples(root, tur) {
+    vefatModu(root, tur);
     applyVefatPhoto(root, tur);
     var ex = ORNEK[tur]; if (!ex) return;
     var b = root.querySelector('#ef-baslik'), m = root.querySelector('#ef-metin');
@@ -886,11 +927,12 @@
       box.classList.remove('bad');
       var er = box.querySelector('.ed-err'); if (er) er.hidden = true;
     }
-    root.addEventListener('input', function (e) { clearErr(e.target); });
+    root.addEventListener('input', function (e) { clearErr(e.target); if (form.vefat && /^v_/.test(e.target.name || '')) vefatOnizle(root); });
     root.addEventListener('change', function (e) {
       var t = e.target;
       clearErr(t);
       if (t.name === 'tur' && col === 'duyurular') applyExamples(root, t.value);
+      if (form.vefat && /^v_/.test(t.name || '')) vefatOnizle(root);
       if (t.matches('[data-photo-input]') && t.files && t.files[0]) {
         busy('Fotoğraf hazırlanıyor…');
         shrink(t.files[0]).then(function (r) {
@@ -943,18 +985,31 @@
     if (ix != null && !item) return;
     var isNew = !item, orig = item ? JSON.stringify(item) : null;
     item = item || {};
-    form = { photo: { path: item.foto || '', b64: '', preview: '' } };
-    var val = function (f) { var v = item[f.name]; if (v == null || v === '') v = isNew ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
+    form = { photo: { path: item.foto || '', b64: '', preview: '' }, vefatForm: col === 'duyurular' && (isNew || !!item.cenaze) };
+    var val = function (f) { var v = f.vefat ? (item.cenaze || {})[f.key] : item[f.name]; if (v == null || v === '') v = isNew ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
     var mainF = c.fields.filter(function (f) { return !f.extra; }), extraF = c.fields.filter(function (f) { return f.extra; });
     var linkKutu = isNew && col === 'duyurular';
     var root = openSheet(isNew ? c.addLabel : c.edit,
       (linkKutu ? hzKutu() : '') +
       mainF.map(function (f) { return fieldHtml(f, val(f)); }).join('') +
+      (col === 'duyurular' ? '<div class="ed-vefat-on" id="edVefatOn" hidden><span class="ed-label">İlan böyle görünecek</span>' +
+        '<span class="ed-help">Yukarıdaki bilgileri doldurdukça ilan kendiliğinden yazılır. Yayınlayınca sitede bu ilan, Instagram ve WhatsApp için de aynı görsel hazırlanır (birkaç dakika sürer).</span>' +
+        '<div class="ed-vefat-kart"></div></div>' : '') +
       (extraF.length ? '<details class="ed-extra"' + ((item.kaynak || item.link || item.olay_tarihi) ? ' open' : '') + '><summary>Başka bir siteden haber ya da tarihten bir yazı mı? (isteğe bağlı)</summary>' +
         extraF.map(function (f) { return fieldHtml(f, val(f)); }).join('') + '</details>' : ''),
       isNew ? 'Yayınla' : 'Kaydet', function () {
-        var v = readForm(root, c.fields);
+        var fl = c.fields.filter(function (f) { return form.vefat ? !(f.extra || VEFAT_GIZLI.indexOf(f.name) >= 0) : !f.vefat; });
+        var v = readForm(root, fl);
         if (!v) return;
+        Object.keys(v).forEach(function (k) { if (/^v_/.test(k)) delete v[k]; });
+        if (form.vefat) {
+          // başlık ve metin ilandan yazılır; görseli GitHub Actions çizer (araclar/vefat-ilani.js), o zamana kadar vefat.jpg görünür
+          var cz = vefatOku(root), m = C.vefatMetin(cz), ayni = JSON.stringify(cz) === JSON.stringify(item.cenaze || null);
+          v.baslik = m.baslik; v.metin = m.metin; v.cenaze = cz;
+          var eskiIlan = /^images\/vefat-ilan\//.test(item.foto || '') ? item.foto : '';
+          form.photo = { path: eskiIlan || VEFAT_FOTO, b64: '', preview: '' };
+          if (!ayni || !eskiIlan) v.ilan_ciz = true;
+        }
         if (c.autoDate) v.tarih = isNew ? C.todayIso() : (item.tarih || C.todayIso());
         // Linkten hazırlanan haber: fotoğraf seçilmediyse haberin kendi fotoğrafını GitHub Actions indirsin (araclar/haber-foto-indir.py)
         if (linkKutu && form.hz && v.link && !form.photo.path && !form.photo.b64) { v.foto_indir = true; if (form.hz.foto_url) v.foto_url = form.hz.foto_url; }

@@ -823,3 +823,8 @@ button.cal-day:hover{filter:brightness(.93)}
 .vid-yazi{padding:14px 16px 16px}
 .vid-yazi h3{font-size:20px;margin:0 0 6px}
 .vid-yazi p{margin:0 0 6px}
+/* vefat ilanı kartı (duyuru sayfası): çizim ve ölçüler ortak.js VEFAT_CSS'te, em cinsinden */
+.vi-kart{max-width:600px;margin:6px auto 20px;font-size:clamp(12.5px,3.6vw,17px);box-shadow:0 4px 18px rgba(60,40,20,.12)}
+.vi-kart .vi{padding:2.4em 1.2em 2em}
+.vi-kart .vi-bas{font-size:min(2.05em,6.3vw)}
+.vi-kart .vi-ayak{font-size:.82em}
