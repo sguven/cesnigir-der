@@ -21,6 +21,7 @@
         Sizden Gelenler yazısı türlerinden hangisinin sırası geldiyse (aşağıda "Dengeli seçim"). Sabit sıra yok.
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
+   Hazır vefat ilanları (panelde "Vefat" formuyla girilenler) şablona girmez: sitedeki ilanın kendisi paylaşılır (araclar/vefat-ilani.js).
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).
    Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir (Serhat, 30 Kasım 2026). Dikeyler tam ekran;
    yataylar kırpılmadan sığdırılır, boşluk fotoğrafın bulanık hâliyle dolar.
@@ -266,6 +267,11 @@ function metin(k) {
     if (x.metin) a.push(kisalt(x.metin, 520));
     if (x.ad) a.push('Yazan: ' + x.ad);
     a.push(DETAY_SIZDEN);
+  } else if (x.tur === 'Vefat' && x.cenaze && x.cenaze.ad) {
+    // hazır vefat ilanı: satırları korunur (başsağlığı mesajları Instagram'da paylaşılmaz)
+    a.push('BAŞIMIZ SAĞ OLSUN');
+    a.push(String(x.metin || '').replace(/^• /gm, ''));
+    a.push(DETAY);
   } else {
     a.push((tur ? tur + ': ' : '') + x.baslik);
     if (x.metin) a.push(kisalt(x.metin, 520));
@@ -403,12 +409,19 @@ async function hazirla(kimlik) {
   var { chromium } = require('playwright'), br = await chromium.launch();
   for (var k of list) {
     for (var hik of [false, true]) {
-      var pg = await br.newPage({ viewport: { width: 1080, height: hik ? 1920 : 1350 } });
-      await pg.setContent(k.key === 'f' ? fotoHtml(k) : k.key === 's' ? sizdenHtml(k, hik) : kartHtml(k, hik), { waitUntil: 'load' });
-      await pg.waitForTimeout(250);
       var dosya = k.kimlik + (hik ? '-hikaye' : '-gonderi') + '.jpg';
-      await pg.screenshot({ path: path.join(OUT, dosya), type: 'jpeg', quality: 88 });
-      await pg.close();
+      if (k.key === 'd' && k.x.tur === 'Vefat' && k.x.cenaze && k.x.cenaze.ad) {
+        // hazır vefat ilanı (Serhat, 2 Aralık 2026): sitedeki ilanın aynısı. GitHub'ın çizdiği görsel varsa o, yoksa burada çizilir.
+        var hazir = hik ? k.x.ilan_hikaye : k.x.foto;
+        if (!k.x.ilan_ciz && hazir && /^images\/vefat-ilan\//.test(hazir) && fs.existsSync(path.join(root, hazir))) fs.copyFileSync(path.join(root, hazir), path.join(OUT, dosya));
+        else await require('./vefat-ilani.js').ciz(br, k.x.cenaze, path.join(OUT, dosya), hik);
+      } else {
+        var pg = await br.newPage({ viewport: { width: 1080, height: hik ? 1920 : 1350 } });
+        await pg.setContent(k.key === 'f' ? fotoHtml(k) : k.key === 's' ? sizdenHtml(k, hik) : kartHtml(k, hik), { waitUntil: 'load' });
+        await pg.waitForTimeout(250);
+        await pg.screenshot({ path: path.join(OUT, dosya), type: 'jpeg', quality: 88 });
+        await pg.close();
+      }
       k[hik ? 'hikaye' : 'gonderi'] = HAM + 'images/instagram/' + dosya;
     }
   }
