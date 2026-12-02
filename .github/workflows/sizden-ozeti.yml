@@ -1,0 +1,48 @@
+# Sizden Gelenler'deki yayındaki yazıları data/sizden.json'a, fotoğraflarını images/sizden/ klasörüne alır (araclar/sizden-ozet.js).
+# Instagram görevi bulutta Supabase'e erişemediği için Sizden Gelenler paylaşımında bu dosyayı kullanır.
+# Günde dört kez (Instagram paylaşım saatlerinden önce) kendiliğinden çalışır; elle de çalıştırılabilir.
+name: Sizden Gelenler özeti
+
+on:
+  schedule:
+    - cron: '15 4,8,12,16 * * *'   # Türkiye saatiyle 07.15, 11.15, 15.15, 19.15
+  push:
+    branches: [main]
+    paths: [araclar/sizden-ozet.js, .github/workflows/sizden-ozeti.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sizden-ozeti
+  cancel-in-progress: false
+
+jobs:
+  al:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Yazıları al
+        run: node araclar/sizden-ozet.js
+
+      - name: Kaydet
+        run: |
+          git add -A -- data/sizden.json images/sizden
+          if git diff --cached --quiet; then echo "Değişiklik yok"; exit 0; fi
+          git config user.name "Sizden Gelenler özeti (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Sizden Gelenler özeti güncellendi"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
+            echo "Push denemesi $i başarısız, tekrar deneniyor"; sleep 5
+          done
+          exit 1

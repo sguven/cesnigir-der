@@ -17,7 +17,8 @@
      1) son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil), dosyadaki sırayla
      2) son 24 saatte otomatik eklenen bölge haberleri (rastgele biri)
      3) son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru)
-     4) bunlar yoksa günü doldurmak için: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı (bu sırayla)
+     4) bunlar yoksa günü doldurmak için DENGELİ SEÇİM (Serhat, 2 Aralık 2026): video, fotoğraf, market ilanı, esnaf rehberi,
+        Sizden Gelenler yazısı türlerinden hangisinin sırası geldiyse (aşağıda "Dengeli seçim"). Sabit sıra yok.
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).
@@ -56,9 +57,13 @@ function kayitlar() {
   out.forEach(function (k) { k.kimlik = k.key + '-' + C.shareId(k.key, k.x); });
   return out;
 }
-// Sizden Gelenler yazıları Supabase'de durur; ulaşılamazsa (ağ kapalıysa) bu basamak sessizce boş kalır.
+// Sizden Gelenler yazıları Supabase'de durur. Bulut görevi Supabase'e erişemediği için GitHub'daki "Sizden Gelenler özeti"
+// görevi yayındaki yazıları data/sizden.json'a yazar (araclar/sizden-ozet.js); önce o okunur. Dosya yoksa Supabase denenir,
+// ulaşılamazsa bu tür sessizce boş kalır.
 function curl(args) { return require('child_process').execFileSync('curl', ['-sS', '-f', '-m', '12'].concat(args), { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 3e7 }); }
 function sizden() {
+  var ozet = read('sizden.json', null);
+  if (Array.isArray(ozet)) return ozet.filter(function (x) { return x && x.id != null && x.baslik; });
   try {
     var r = JSON.parse(curl(['-H', 'apikey: ' + C.MEYDAN.key, C.MEYDAN.url + '/forum_konular?select=id,baslik,metin,ad,created_at,fotolar&order=created_at.desc&limit=40']).toString('utf8'));
     return (Array.isArray(r) ? r : []).filter(function (x) { return x && x.id != null && x.baslik; });
@@ -120,7 +125,75 @@ function yedekler(s, tumFotolar) {
   ekle('f', 'fotoğraf', f, function (x) { return fotoKimlik(x).slice(2); });
   ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('i', x); });
   ekle('r', 'esnaf', read('rehber.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('r', x); });
-  if (!out.length) ekle('s', 'sizden gelenler', sizden(), function (x) { return x.id; });
+  ekle('s', 'sizden gelenler', sizden(), function (x) { return x.id; });
+  return out;
+}
+
+/* Dengeli seçim (Serhat, 2 Aralık 2026). Eski sabit sıra (önce bütün videolar, sonra bütün fotoğraflar…) bir hafta yalnız video,
+   bir hafta yalnız fotoğraf paylaştırıyordu. Artık her çalışmada her tür için bir puan hesaplanır, en yüksek puanlı türün sıradaki kaydı seçilir:
+     + türün son paylaşımından beri geçen gün (en çok 30; hiç paylaşılmadıysa 30): uzun süredir görünmeyen türün sırası gelir
+     + bekleyen (paylaşılmamış) kayıt sayısı: 3 × log2(1 + sayı); birikmiş tür biraz öne çıkar ama tek başına baskın olmaz
+     + son 7 günde siteye eklenmiş paylaşılmamış kayıt varsa 6: yeni gelen içerik bayatlamadan paylaşılır
+     + Sizden Gelenler 2 (köylünün kendi yazısı, ilgi çeker)
+     − son 7 günde bu türden yapılan her paylaşım için 3: haftalık denge
+     − bugün bu türden paylaşım yapıldıysa 20: aynı gün aynı tür tekrar etmez (başka tür kalmadıysa yine seçilebilir)
+     Instagram'daki en son paylaşım bu türdense (duyuru/haber de sayılır) tür bu çalışmada seçilmez: aynı tür üst üste gelmez.
+     Bu kural yalnız başka tür yoksa çiğnenir.
+   Tür içinde sıra: video ve market en yenisi, fotoğraf en kalitelisi (onaylılardan), esnaf fotoğraflı olanlar ve en yenisi,
+   Sizden Gelenler en yeni yazı (fotoğraflı olan önce). */
+var TURLER = { v: 'video', f: 'fotoğraf', i: 'market', r: 'esnaf', s: 'sizden gelenler' };
+var TUR_ARTI = { s: 2 };
+function onek(kimlik) { return String(kimlik).split('-')[0]; }
+// kaydın siteye eklendiği gün (bilinmiyorsa '')
+function eklenme(k) {
+  var x = k.x, t = x.tarih || x.created_at || '';
+  if (!t && k.key === 'f') { var m = /(\d{4}-\d{2}-\d{2})/.exec(x.foto || ''); t = m ? m[1] : ''; }
+  return String(t).slice(0, 10);
+}
+function denge(s, adaylar, now) {
+  now = now || Date.now();
+  var gecmis = Object.keys(s.paylasilan).map(function (id) { return { tur: onek(id), t: Date.parse(s.paylasilan[id]) || 0 }; })
+    .sort(function (a, b) { return b.t - a.t; });
+  var sonTur = gecmis.length ? gecmis[0].tur : '', gun = bugun();
+  var hafta = new Date(now - 7 * 864e5).toISOString().slice(0, 10);
+  function gunu(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)); }
+  var turler = {};
+  adaylar.forEach(function (k) { (turler[k.key] = turler[k.key] || []).push(k); });
+  var puanlar = Object.keys(turler).map(function (key) {
+    var liste = turler[key], son = gecmis.filter(function (g) { return g.tur === key; });
+    var gunGecti = son.length ? Math.min(30, (now - son[0].t) / 864e5) : 30;
+    var haftaSay = son.filter(function (g) { return now - g.t < 7 * 864e5; }).length;
+    var bugunSay = son.filter(function (g) { return gunu(g.t) === gun; }).length;
+    var yeni = liste.some(function (k) { var e = eklenme(k); return e && e >= hafta; });
+    var p = gunGecti + 3 * Math.log2(1 + liste.length) + (yeni ? 6 : 0) + (TUR_ARTI[key] || 0) - 3 * haftaSay - (bugunSay ? 20 : 0);
+    return {
+      key: key, tur: TURLER[key], puan: Math.round(p * 10) / 10, ustuste: key === sonTur, bekleyen: liste.length,
+      neden: (son.length ? 'son paylaşım ' + Math.floor(gunGecti) + ' gün önce' : 'hiç paylaşılmadı') + ', ' + liste.length + ' bekleyen' +
+        (yeni ? ', yeni eklenen var' : '') + (haftaSay ? ', bu hafta ' + haftaSay + ' kez' : '') + (bugunSay ? ', bugün paylaşıldı' : '') +
+        (key === sonTur ? ', en son paylaşım bu türden (üst üste olmaz)' : '')
+    };
+  });
+  // üst üste gelecek tür sona; kalanlar puana göre (eşitse sabit tür sırası)
+  var sira = Object.keys(TURLER);
+  puanlar.sort(function (a, b) { return (a.ustuste - b.ustuste) || (b.puan - a.puan) || (sira.indexOf(a.key) - sira.indexOf(b.key)); });
+  return puanlar;
+}
+// tür içindeki sıra
+function turIciSira(key, liste) {
+  var l = liste.slice();
+  function yeniOnce(a, b) { return eklenme(b) < eklenme(a) ? -1 : eklenme(b) > eklenme(a) ? 1 : 0; }
+  if (key === 'v' || key === 'i') l.sort(yeniOnce);
+  else if (key === 'r') l.sort(function (a, b) { return (!!b.x.foto - !!a.x.foto) || yeniOnce(a, b); });
+  else if (key === 's') l.sort(function (a, b) { return (!!(b.x.foto || C.fotolar(b.x).length) - !!(a.x.foto || C.fotolar(a.x).length)) || yeniOnce(a, b); });
+  return l;   // fotoğraflar kaliteliFotolar() sırasında gelir
+}
+// yedekleri dengeli seçime göre sıralar: kazanan türün kayıtları önce
+function dengeliYedekler(s) {
+  var adaylar = yedekler(s), puanlar = denge(s, adaylar), out = [];
+  puanlar.forEach(function (p, i) {
+    turIciSira(p.key, adaylar.filter(function (k) { return k.key === p.key; }))
+      .forEach(function (k) { k.puan = p.puan; k.neden = p.neden; k.tur_sirasi = i + 1; out.push(k); });
+  });
   return out;
 }
 var YENI_SAAT = 24, TAZE_SAAT = 72;   // 24 saat: "bugünün" kaydı; 72 saate kadar sırası gelmeyenler de paylaşılabilir, sonrası eski sayılır
@@ -141,7 +214,7 @@ function bekleyen() {
     .concat(al(2, function (k) { return !k.panel && k.yas < YENI_SAAT; }))
     .concat(al(3, function (k) { return k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }))
     .concat(al(3, function (k) { return !k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }));
-  return out.length ? out : yedekler(s).map(function (k) { k.sira = 4; return k; });
+  return out.length ? out : dengeliYedekler(s).map(function (k) { k.sira = 4; return k; });
 }
 function sec() {
   var b = bekleyen();
@@ -270,6 +343,57 @@ function fotoHtml(k) {
     (yatay ? '<div class="bg"></div>' : '') + '<img src="' + foto + '"></body></html>';
 }
 
+// Sizden Gelenler yazısı sitedeki yazı sayfasının ekran görüntüsü gibi çizilir (Serhat, 2 Aralık 2026): sitenin başlığı,
+// yazanın adı ve tarihi, konu, başlık, yazının metni, varsa fotoğrafı ve ilk cevaplar. Yazı uzunsa kısaltılır.
+function sizdenHtml(k, hikaye) {
+  var x = k.x, H = hikaye ? 1920 : 1350;
+  var fp = x.foto && fs.existsSync(path.join(root, x.foto)) ? path.join(root, x.foto) : uzakFoto(k);
+  var foto = fp ? 'data:image/jpeg;base64,' + fs.readFileSync(fp).toString('base64') : '';
+  var bas = String(x.ad || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toLocaleUpperCase('tr');
+  var n = String(x.metin || '').length, uzun = foto ? (hikaye ? 520 : 300) : (hikaye ? 900 : 620);
+  var mfs = foto ? 34 : n > 400 ? 34 : 38;
+  var cev = (x.cevaplar || []).slice(0, foto ? 1 : 2);
+  var sayi = x.cevap_sayisi || (x.cevaplar || []).length;
+  function zaman(t) { return tarihYazi(t); }
+  return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>' +
+    '*{box-sizing:border-box;margin:0;padding:0}body{width:1080px;height:' + H + 'px;background:#FAF6EF;color:#231A14;font-family:"Source Sans 3","Poppins",Arial,sans-serif;overflow:hidden;position:relative}' +
+    '.bar{height:' + (hikaye ? 230 : 140) + 'px;background:#7A2E1C;color:#fff;display:flex;align-items:flex-end;padding:0 56px ' + (hikaye ? 34 : 26) + 'px;gap:20px}' +
+    '.bar img{width:84px;height:84px}.bar b{font-family:"Lora",Georgia,serif;font-size:40px;display:block}.bar span{font-size:28px;opacity:.85}' +
+    '.sayfa{padding:' + (hikaye ? 54 : 36) + 'px 48px 0}' +
+    '.kart{background:#fff;border:2px solid #E5DACB;border-radius:22px;padding:34px 38px;box-shadow:0 6px 24px rgba(60,30,10,.08)}' +
+    '.by{display:flex;align-items:center;gap:18px;margin-bottom:20px}.av{width:76px;height:76px;border-radius:50%;background:#7A2E1C;color:#fff;font-weight:700;font-size:30px;display:flex;align-items:center;justify-content:center;flex:none}' +
+    '.by b{font-size:34px;display:block}.by small{font-size:26px;color:#6B5D50}' +
+    '.kat{display:inline-block;background:#F3E3DC;color:#7A2E1C;font-weight:700;font-size:24px;padding:6px 18px;border-radius:999px;margin-bottom:16px}' +
+    'h1{font-family:"Lora",Georgia,serif;font-size:' + (String(x.baslik).length > 60 ? 46 : 54) + 'px;line-height:1.18;margin-bottom:18px}' +
+    '.metin{font-size:' + mfs + 'px;line-height:1.45;color:#3A2E25;white-space:pre-line}' +
+    '.foto{margin-top:22px;height:' + (hikaye ? 560 : 400) + 'px;border-radius:14px;overflow:hidden;background:#EFE6D6}.foto img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.say{margin-top:22px;font-size:28px;font-weight:700;color:#7A2E1C}' +
+    '.cev{margin-top:16px;background:#FAF6EF;border:2px solid #EDE3D5;border-radius:16px;padding:20px 26px;font-size:29px;line-height:1.4}.cev b{display:block;font-size:27px;margin-bottom:4px}' +
+    '.ayak{position:absolute;left:0;right:0;bottom:' + (hikaye ? 120 : 0) + 'px;height:96px;background:#7A2E1C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600}' +
+    (hikaye ? '.dip{position:absolute;left:0;right:0;bottom:0;height:120px;background:#5A1F12}' : '') +
+    '</style></head><body>' +
+    '<div class="bar"><img src="' + LOGO + '"><div><b>ÇEŞNİGİR-DER</b><span>Sizden Gelenler</span></div></div>' +
+    '<div class="sayfa"><div class="kart">' +
+    '<div class="by"><span class="av">' + esc(bas) + '</span><div><b>' + esc(x.ad || '') + '</b><small>' + esc(zaman(x.created_at)) + '</small></div></div>' +
+    (x.kategori ? '<span class="kat">' + esc(x.kategori) + '</span>' : '') +
+    '<h1>' + esc(x.baslik) + '</h1><div class="metin">' + esc(kisaltTam(x.metin, uzun)) + '</div>' +
+    (foto ? '<div class="foto"><img src="' + foto + '"></div>' : '') +
+    (sayi ? '<div class="say">💬 ' + sayi + ' cevap</div>' : '') +
+    cev.map(function (c) { return '<div class="cev"><b>' + esc(c.ad) + '</b>' + esc(kisaltTam(c.metin, 160)) + '</div>'; }).join('') +
+    '</div></div><div class="ayak">Devamı ve cevaplar: cesnigirder.org</div>' + (hikaye ? '<div class="dip"></div>' : '') +
+    // sığmazsa önce cevaplar, sonra metnin sonu kısaltılır (kart alttaki şeride değmesin)
+    '<script>(function(){var k=document.querySelector(".kart"),m=document.querySelector(".metin"),sinir=document.querySelector(".ayak").getBoundingClientRect().top-30;' +
+    'function tas(){return k.getBoundingClientRect().bottom>sinir}var c;while(tas()&&(c=document.querySelectorAll(".cev")).length)c[c.length-1].remove();' +
+    'var t=m.textContent.replace(/…$/,"");while(tas()&&t.length>40){t=t.slice(0,t.lastIndexOf(" ",t.length-8)).replace(/[\\s,.;:]+$/,"");m.textContent=t+"…"}})()</script></body></html>';
+}
+// paragrafları koruyarak kısaltır
+function kisaltTam(t, n) {
+  t = String(t || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim();
+  if (t.length <= n) return t;
+  var cut = t.slice(0, n);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), n * 0.6)).replace(/[\s,.;:]+$/, '') + '…';
+}
+
 // kimlik verilirse sıradan bağımsız o kaydı hazırlar (elle yeniden paylaşım için, ör. Atatürk 1919 yazısı)
 async function hazirla(kimlik) {
   var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} }, true)).filter(function (k) { return k.kimlik === kimlik; }) : sec();
@@ -279,7 +403,7 @@ async function hazirla(kimlik) {
   for (var k of list) {
     for (var hik of [false, true]) {
       var pg = await br.newPage({ viewport: { width: 1080, height: hik ? 1920 : 1350 } });
-      await pg.setContent(k.key === 'f' ? fotoHtml(k) : kartHtml(k, hik), { waitUntil: 'load' });
+      await pg.setContent(k.key === 'f' ? fotoHtml(k) : k.key === 's' ? sizdenHtml(k, hik) : kartHtml(k, hik), { waitUntil: 'load' });
       await pg.waitForTimeout(250);
       var dosya = k.kimlik + (hik ? '-hikaye' : '-gonderi') + '.jpg';
       await pg.screenshot({ path: path.join(OUT, dosya), type: 'jpeg', quality: 88 });
@@ -291,15 +415,16 @@ async function hazirla(kimlik) {
   console.log(JSON.stringify({
     aciklama: aciklama(list),
     kayitlar: list.map(function (k) {
-      return { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', sira: k.sira || 0, baslik: ad(k), gonderi: k.gonderi, hikaye: k.hikaye,
+      return { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', sira: k.sira || 0, neden: k.neden || '', baslik: ad(k), gonderi: k.gonderi, hikaye: k.hikaye,
         dosyalar: ['images/instagram/' + k.kimlik + '-gonderi.jpg', 'images/instagram/' + k.kimlik + '-hikaye.jpg'] };
     })
   }, null, 2));
 }
 
-var cmd = process.argv[2];
+module.exports = { denge: denge, yedekler: yedekler, turIciSira: turIciSira, state: state };
+var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'bekleyen') {
-  console.log(JSON.stringify(bekleyen().map(function (k) { return { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', baslik: ad(k), panel: k.panel, sira: k.sira }; }), null, 2));
+  console.log(JSON.stringify(bekleyen().map(function (k) { var o = { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', baslik: ad(k), panel: k.panel, sira: k.sira }; if (k.puan != null) { o.puan = k.puan; o.neden = k.neden; } return o; }), null, 2));
 } else if (cmd === 'hazirla') {
   hazirla(process.argv[3]).catch(function (e) { console.error(e); process.exit(1); });
 } else if (cmd === 'isaretle') {
@@ -328,6 +453,6 @@ if (cmd === 'bekleyen') {
   });
   kaydet(s);
   console.log(Object.keys(s.foto_onay).length + ' onaylı, ' + Object.keys(s.foto_red).length + ' reddedilmiş fotoğraf');
-} else {
+} else if (cmd !== null) {
   console.log('Kullanım: node araclar/instagram.js bekleyen | hazirla [kimlik] | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>…');
 }
