@@ -351,7 +351,7 @@ function sizdenHtml(k, hikaye) {
   var foto = fp ? 'data:image/jpeg;base64,' + fs.readFileSync(fp).toString('base64') : '';
   var bas = String(x.ad || '?').trim().split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toLocaleUpperCase('tr');
   var n = String(x.metin || '').length, uzun = foto ? (hikaye ? 520 : 300) : (hikaye ? 900 : 620);
-  var mfs = foto ? 34 : n > 400 ? 34 : 38;
+  var mfs = foto ? 34 : n > 400 ? 34 : n > 160 ? 38 : 46;
   var cev = (x.cevaplar || []).slice(0, foto ? 1 : 2);
   var sayi = x.cevap_sayisi || (x.cevaplar || []).length;
   function zaman(t) { return tarihYazi(t); }
@@ -359,7 +359,8 @@ function sizdenHtml(k, hikaye) {
     '*{box-sizing:border-box;margin:0;padding:0}body{width:1080px;height:' + H + 'px;background:#FAF6EF;color:#231A14;font-family:"Source Sans 3","Poppins",Arial,sans-serif;overflow:hidden;position:relative}' +
     '.bar{height:' + (hikaye ? 230 : 140) + 'px;background:#7A2E1C;color:#fff;display:flex;align-items:flex-end;padding:0 56px ' + (hikaye ? 34 : 26) + 'px;gap:20px}' +
     '.bar img{width:84px;height:84px}.bar b{font-family:"Lora",Georgia,serif;font-size:40px;display:block}.bar span{font-size:28px;opacity:.85}' +
-    '.sayfa{padding:' + (hikaye ? 54 : 36) + 'px 48px 0}' +
+    // kısa yazıda kart boşlukta tepede kalmasın: başlık şeridiyle alt şerit arasında ortalanır, yazı büyür
+    '.sayfa{position:absolute;left:0;right:0;top:' + (hikaye ? 230 : 140) + 'px;bottom:' + (hikaye ? 216 : 96) + 'px;padding:' + (hikaye ? 54 : 36) + 'px 48px;display:flex;flex-direction:column;justify-content:center}' +
     '.kart{background:#fff;border:2px solid #E5DACB;border-radius:22px;padding:34px 38px;box-shadow:0 6px 24px rgba(60,30,10,.08)}' +
     '.by{display:flex;align-items:center;gap:18px;margin-bottom:20px}.av{width:76px;height:76px;border-radius:50%;background:#7A2E1C;color:#fff;font-weight:700;font-size:30px;display:flex;align-items:center;justify-content:center;flex:none}' +
     '.by b{font-size:34px;display:block}.by small{font-size:26px;color:#6B5D50}' +
