@@ -200,8 +200,9 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
    - Bekleyen (paylaşılmamış) kayıt sayısı: +3 × log2(1 + sayı). Son 7 günde siteye eklenmiş bekleyen kayıt varsa +6. Sizden Gelenler +2.
    - Son 7 günde bu türden yapılan her paylaşım −3; bugün bu türden paylaşım yapıldıysa −20.
    - Instagram'daki en son paylaşım hangi türdense (duyuru/haber de sayılır) o tür bu sefer seçilmez: aynı tür üst üste gelmez (başka tür kalmadıysa gelir).
-   - Tür içinde: video ve market en yenisi; fotoğraf onaylılar arasından en kalitelisi (kısa kenarı 800 pikselden küçükler paylaşılmaz); esnaf fotoğraflı ve en yeni olan;
-     Sizden Gelenler fotoğraflı ve en yeni yazı.
+   - Tür içinde: video ve market en yenisi; fotoğraf onaylılar arasından en kalitelisi (kısa kenarı 800 pikselden küçükler paylaşılmaz); Sizden Gelenler paylaşılmamışlardan en uzun yazı;
+     esnaf kategoriye göre dağıtılır: son 30 günde en az çıkan kategori (en son paylaşılanın kategorisi üst üste gelmez), içinden rastgele bir esnaf.
+     Esnaf paylaşımlarında açıklamada ve görselde "ücretsiz paylaşım, derneğimiz reklam ücreti almaz" yazar.
    - `bekleyen` çıktısında her kaydın `puan`ı ve `neden`i (ör. "son paylaşım 12 gün önce, 27 bekleyen") yazar.
    - **Sizden Gelenler yazısı** sitedeki yazı sayfasının ekran görüntüsü gibi çizilir: yazanın adı, tarihi, konusu, başlık, metin, varsa fotoğrafı ve ilk cevap.
      Bulut görevi Supabase'e erişemediği için yayındaki yazılar GitHub'daki **Sizden Gelenler özeti** görevinde (`araclar/sizden-ozet.js`, günde 4 kez)

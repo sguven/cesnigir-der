@@ -140,8 +140,12 @@ function yedekler(s, tumFotolar) {
      − bugün bu türden paylaşım yapıldıysa 20: aynı gün aynı tür tekrar etmez (başka tür kalmadıysa yine seçilebilir)
      Instagram'daki en son paylaşım bu türdense (duyuru/haber de sayılır) tür bu çalışmada seçilmez: aynı tür üst üste gelmez.
      Bu kural yalnız başka tür yoksa çiğnenir.
-   Tür içinde sıra: video ve market en yenisi, fotoğraf en kalitelisi (onaylılardan), esnaf fotoğraflı olanlar ve en yenisi,
-   Sizden Gelenler en yeni yazı (fotoğraflı olan önce). */
+   Tür içinde sıra: video ve market en yenisi, fotoğraf en kalitelisi (onaylılardan).
+   Esnaf ve Sizden Gelenler "en yeni/sıradaki" ile seçilmez (Serhat, 3 Aralık 2026):
+     Sizden Gelenler: paylaşılmamışlar arasından en uzun (en çok yazılı) olan; eşitse fotoğraflı olan.
+     Esnaf: kategoriye göre dağıtılır. Son 30 günde Instagram'da en az çıkmış kategori seçilir (eşitse en uzun süredir çıkmayan,
+     o da eşitse rastgele); en son paylaşılan esnafın kategorisi, başka kategori varsa üst üste seçilmez. O kategoriden
+     paylaşılmamış bir esnaf rastgele seçilir. */
 var TURLER = { v: 'video', f: 'fotoğraf', i: 'market', r: 'esnaf', s: 'sizden gelenler' };
 var TUR_ARTI = { s: 2 };
 function onek(kimlik) { return String(kimlik).split('-')[0]; }
@@ -180,19 +184,46 @@ function denge(s, adaylar, now) {
   return puanlar;
 }
 // tür içindeki sıra
-function turIciSira(key, liste) {
+function karistir(l, rnd) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+function yaziUzunlugu(x) { return String(x.metin || '').replace(/\s+/g, ' ').trim().length; }
+// Esnaf kategorilerinin sırası: son 30 günde en az paylaşılan önce; en son paylaşılan esnafın kategorisi (başka varsa) sona.
+function esnafKategorileri(s, liste, now, rnd) {
+  now = now || Date.now(); rnd = rnd || Math.random;
+  var katOf = {};   // paylaşılmış esnafın kategorisi sitedeki kaydından bulunur
+  read('rehber.json', []).forEach(function (x) { if (x && x.baslik) katOf['r-' + C.shareId('r', x)] = C.rehberTur(x.tur); });
+  liste.forEach(function (k) { katOf[k.kimlik] = C.rehberTur(k.x.tur); });
+  var gecmis = Object.keys(s.paylasilan || {}).filter(function (id) { return onek(id) === 'r' && katOf[id]; })
+    .map(function (id) { return { kat: katOf[id], t: Date.parse(s.paylasilan[id]) || 0 }; }).sort(function (a, b) { return b.t - a.t; });
+  var sonKat = gecmis.length ? gecmis[0].kat : '';
+  var katlar = [];
+  liste.forEach(function (k) { var c = katOf[k.kimlik]; if (katlar.indexOf(c) < 0) katlar.push(c); });
+  var bilgi = karistir(katlar, rnd).map(function (c) {
+    var son = gecmis.filter(function (g) { return g.kat === c; });
+    return { kat: c, say: son.filter(function (g) { return now - g.t < 30 * 864e5; }).length, sonT: son.length ? son[0].t : 0, ustuste: c === sonKat };
+  });
+  // karıştırıldıktan sonra kararlı sıralama: tam eşitlikte rastgele kalır
+  bilgi.sort(function (a, b) { return (a.ustuste - b.ustuste) || (a.say - b.say) || (a.sonT - b.sonT); });
+  return { sira: bilgi, katOf: katOf };
+}
+function turIciSira(key, liste, s, now, rnd) {
   var l = liste.slice();
+  rnd = rnd || Math.random;
   function yeniOnce(a, b) { return eklenme(b) < eklenme(a) ? -1 : eklenme(b) > eklenme(a) ? 1 : 0; }
+  function fotolu(x) { return !!(x.foto || C.fotolar(x).length); }
   if (key === 'v' || key === 'i') l.sort(yeniOnce);
-  else if (key === 'r') l.sort(function (a, b) { return (!!b.x.foto - !!a.x.foto) || yeniOnce(a, b); });
-  else if (key === 's') l.sort(function (a, b) { return (!!(b.x.foto || C.fotolar(b.x).length) - !!(a.x.foto || C.fotolar(a.x).length)) || yeniOnce(a, b); });
+  else if (key === 'r') {
+    var e = esnafKategorileri(s || { paylasilan: {} }, l, now, rnd), out = [];
+    e.sira.forEach(function (b) { out = out.concat(karistir(l.filter(function (k) { return e.katOf[k.kimlik] === b.kat; }), rnd)); });
+    return out;
+  }
+  else if (key === 's') l.sort(function (a, b) { return (yaziUzunlugu(b.x) - yaziUzunlugu(a.x)) || (fotolu(b.x) - fotolu(a.x)) || yeniOnce(a, b); });
   return l;   // fotoğraflar kaliteliFotolar() sırasında gelir
 }
 // yedekleri dengeli seçime göre sıralar: kazanan türün kayıtları önce
 function dengeliYedekler(s) {
   var adaylar = yedekler(s), puanlar = denge(s, adaylar), out = [];
   puanlar.forEach(function (p, i) {
-    turIciSira(p.key, adaylar.filter(function (k) { return k.key === p.key; }))
+    turIciSira(p.key, adaylar.filter(function (k) { return k.key === p.key; }), s)
       .forEach(function (k) { k.puan = p.puan; k.neden = p.neden; k.tur_sirasi = i + 1; out.push(k); });
   });
   return out;
@@ -237,6 +268,9 @@ var DETAY_VIDEO = 'Videoyu izlemek için profildeki linkte 👉 cesnigirder.org 
 var DETAY_FOTO = 'Daha fazla fotoğraf profildeki linkte 👉 cesnigirder.org (Fotoğraf & Video)';
 var DETAY_SIZDEN = 'Yazının tamamı profildeki linkte 👉 cesnigirder.org (Sizden Gelenler)';
 var DETAY_HABER = 'Haberin tamamı profildeki linkte 👉 cesnigirder.org';   // duyuru, haber, vefat…
+// Esnaf paylaşımlarında açıkça yazılır (Serhat, 3 Aralık 2026): dernek esnaftan reklam ücreti almaz.
+var UCR_KART = 'Ücretsiz paylaşımdır · Derneğimiz köylülerimizi desteklemek için reklam ücreti almaz.';
+var UCRETSIZ = 'Bu paylaşım ücretsizdir. Derneğimiz köylülerimizi ve esnafımızı desteklemek amacıyla hiçbir reklam ücreti almaz.';
 function metin(k) {
   var x = k.x, tur = String(x.tur || (k.key === 'i' ? 'İlan' : '')).toLocaleUpperCase('tr'), a = [];
   if (k.key === 'e') {
@@ -262,6 +296,7 @@ function metin(k) {
     if (x.aciklama) a.push(kisalt(x.aciklama, 400));
     if (x.adres) a.push(x.adres);
     a.push('İletişim bilgileri profildeki linkte 👉 cesnigirder.org (Esnaf Rehberi)');
+    a.push(UCRETSIZ);
   } else if (k.key === 's') {
     a.push('SİZDEN GELENLER: ' + x.baslik);
     if (x.metin) a.push(kisalt(x.metin, 520));
@@ -327,14 +362,17 @@ function kartHtml(k, hikaye) {
     '.tur{display:inline-block;background:#7A2E1C;color:#fff;font-weight:700;font-size:30px;letter-spacing:.06em;padding:10px 26px;border-radius:999px}' +
     'h1{font-family:"Lora",Merriweather,Georgia,serif;font-weight:700;font-size:' + fs0 + 'px;line-height:1.18;margin-top:28px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}' +
     '.alt{margin-top:24px;font-size:34px;color:#5A4C40;font-weight:500}' +
+    '.ucr{margin-top:22px;font-size:28px;line-height:1.3;color:#7A2E1C;font-weight:600}' +
+    '.ucr-h{color:#fff;font-size:38px;line-height:1.35;font-weight:600;text-align:center;padding:70px 90px 0}' +
     '.ayak{position:absolute;left:0;right:0;bottom:' + (hikaye ? 350 : 0) + 'px;height:118px;background:#7A2E1C;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 64px;font-size:34px}' +
     '.ayak .ad{display:flex;align-items:center;gap:22px}.ayak img{width:92px;height:92px;display:block}' +
     '.ayak b{font-family:"Lora",Georgia,serif;font-size:42px;letter-spacing:.02em}' +
     '.dip{position:absolute;left:0;right:0;bottom:0;height:' + (hikaye ? 350 : 0) + 'px;background:#5A1F12}' +
     '</style></head><body><div class="ust"></div><div class="foto"><div class="bg" style="background-image:url(\'' + foto + '\')"></div>' +
     '<img src="' + foto + '" onload="if(this.naturalWidth/this.naturalHeight>1.25)this.className=\'dol\'"></div>' +
-    '<div class="govde"><span class="tur">' + esc(tur) + '</span><h1>' + esc(baslik) + '</h1>' + (alt ? '<div class="alt">' + esc(alt) + '</div>' : '') + '</div>' +
-    '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip"></div></body></html>';
+    '<div class="govde"><span class="tur">' + esc(tur) + '</span><h1' + (k.key === 'r' ? ' style="-webkit-line-clamp:3"' : '') + '>' + esc(baslik) + '</h1>' + (alt ? '<div class="alt">' + esc(alt) + '</div>' : '') +
+    (k.key === 'r' && !hikaye ? '<div class="ucr">' + UCR_KART + '</div>' : '') + '</div>' +
+    '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip">' + (k.key === 'r' && hikaye ? '<div class="ucr-h">' + UCR_KART + '</div>' : '') + '</div></body></html>';
 }
 
 // Fotoğraf kayıtları şablonsuz paylaşılır: yalnızca fotoğrafın kendisi (yazı, logo, çerçeve yok) (Serhat, 30 Kasım 2026).
@@ -435,7 +473,7 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { denge: denge, yedekler: yedekler, turIciSira: turIciSira, state: state };
+module.exports = { denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, metin: metin, state: state };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'bekleyen') {
   console.log(JSON.stringify(bekleyen().map(function (k) { var o = { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', baslik: ad(k), panel: k.panel, sira: k.sira }; if (k.puan != null) { o.puan = k.puan; o.neden = k.neden; } return o; }), null, 2));
