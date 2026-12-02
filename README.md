@@ -182,8 +182,8 @@ Bu dosyalar elle düzenlenmez; hepsini şu komut üretir (içerik, `index.html`,
 
     node araclar/site-sayfalari.js
 
-Gece çalışan bölge haberleri görevi komutu her gece çalıştırır. Yönetim paneli yeni bir kaydı yayınlarken yalnızca basit bir paylaşım
-sayfası yazar; kaydın aramaya açık tam sayfası o gece üretilir.
+Bölge haberleri görevi (her gün 14:00 İstanbul) komutu her gün çalıştırır. Yönetim paneli yeni bir kaydı yayınlarken yalnızca basit bir paylaşım
+sayfası yazar; kaydın aramaya açık tam sayfası haber görevi bir sonraki çalıştığında (14:00) üretilir.
 
 ## Instagram paylaşımı
 
@@ -192,7 +192,7 @@ Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır: zamanla
 Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. Sıra (ilk dolu basamaktan seçilir):
 
 1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
-2. Son 24 saatte gece eklenen bölge haberleri (rastgele biri).
+2. Son 24 saatte haber görevinin (14:00) eklediği bölge haberleri (rastgele biri).
 3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
 4. Bunlar yoksa günü doldurmak için **dengeli seçim** (Serhat, 2 Aralık 2026; eski sabit sıra "önce bütün videolar, sonra bütün fotoğraflar" kaldırıldı):
    video, fotoğraf, market ilanı, esnaf rehberi ve Sizden Gelenler yazısı türlerinin her biri puanlanır, en yüksek puanlı türün sıradaki kaydı paylaşılır.
@@ -224,7 +224,7 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 
 ## Bölge haberleri ve kapak görselleri
 
-Her gece bir zamanlanmış görev Köprüköy, Keskin, Kırıkkale ve Ankara'dan köylüyü ilgilendiren yeni haber ve duyuruları `data/duyurular.json`'a ekler
+Her gün öğlen 14:00'te (İstanbul; 2 Aralık 2026'ya kadar sabah 07:17'deydi) bir zamanlanmış görev Köprüköy, Keskin, Kırıkkale ve Ankara'dan köylüyü ilgilendiren yeni haber ve duyuruları `data/duyurular.json`'a ekler
 (her birinde `kaynak` ve `link` alanı olur).
 
 **Başlık kuralı (Serhat, 30 Kasım 2026):** Google aramalarında haber sayfaları görünüyor ama tıklanmıyordu, Instagram açıklamasına da link konamıyor.
@@ -240,8 +240,8 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 
 **Haber adayları listesi (2 Aralık 2026) — gece görevi ARAŞTIRMAYA BUNUNLA BAŞLAR:**
 Gece görevi bulutta çalıştığı için haber sitelerini açamıyor ve WebSearch çoğu zaman yayın tarihini göstermiyor.
-Bu yüzden GitHub Actions'taki **Haber adayları** iş akışı (`.github/workflows/haber-tara.yml`, `araclar/haber-tara.py`) her sabah
-05:50 civarı (İstanbul) Google Haberler ve Bing Haberler beslemelerini, yerel gazetelerin RSS'lerini ve resmî kurum sayfalarını okur ve
+Bu yüzden GitHub Actions'taki **Haber adayları** iş akışı (`.github/workflows/haber-tara.yml`, `araclar/haber-tara.py`) her gün
+12:50 civarı (İstanbul; haber görevi 14:00'te çalışır) Google Haberler ve Bing Haberler beslemelerini, yerel gazetelerin RSS'lerini ve resmî kurum sayfalarını okur ve
 son 4 günün haberlerini **haber-adaylari** dalındaki `haber-adaylari.json` dosyasına yazar (site değişmez). Gece görevi:
 
 1. Depoyu klonladıktan sonra listeyi alır:

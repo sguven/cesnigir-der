@@ -1,11 +1,11 @@
-# Gece haber görevi için haber adaylarını toplar (araclar/haber-tara.py).
-# Gece görevi bulutta çalışıyor ve haber sitelerine bağlanamıyor; GitHub'ın sunucuları bağlanabiliyor.
+# Haber görevi (her gün 14:00 İstanbul) için haber adaylarını toplar (araclar/haber-tara.py).
+# Haber görevi bulutta çalışıyor ve haber sitelerine bağlanamıyor; GitHub'ın sunucuları bağlanabiliyor.
 # Sonuç "haber-adaylari" dalına haber-adaylari.json olarak yazılır; site (main dalı) DEĞİŞMEZ.
 name: Haber adayları
 
 on:
   schedule:
-    - cron: "50 2 * * *"   # 05:50 İstanbul (GitHub bazen 10-30 dk gecikir; gece görevi 07:17'de)
+    - cron: "50 9 * * *"   # 12:50 İstanbul (GitHub bazen 10-30 dk gecikir; haber görevi 14:00'te)
   workflow_dispatch:
 
 permissions:
