@@ -212,9 +212,11 @@ function turIciSira(key, liste, s, now, rnd) {
   function fotolu(x) { return !!(x.foto || C.fotolar(x).length); }
   if (key === 'v' || key === 'i') l.sort(yeniOnce);
   else if (key === 'r') {
-    var e = esnafKategorileri(s || { paylasilan: {} }, l, now, rnd), out = [];
-    e.sira.forEach(function (b) { out = out.concat(karistir(l.filter(function (k) { return e.katOf[k.kimlik] === b.kat; }), rnd)); });
-    return out;
+    // data/instagram.json "sonra": Serhat'ın sona bıraktığı kayıtlar; ötekiler bitmeden seçilmez (3 Aralık 2026: müzik organizasyonu ilk çıkmasın)
+    var sonra = (s && s.sonra) || {}, once = l.filter(function (k) { return !sonra[k.kimlik]; }), geri = l.filter(function (k) { return sonra[k.kimlik]; });
+    var e = esnafKategorileri(s || { paylasilan: {} }, once, now, rnd), out = [];
+    e.sira.forEach(function (b) { out = out.concat(karistir(once.filter(function (k) { return e.katOf[k.kimlik] === b.kat; }), rnd)); });
+    return out.concat(karistir(geri, rnd));
   }
   else if (key === 's') l.sort(function (a, b) { return (yaziUzunlugu(b.x) - yaziUzunlugu(a.x)) || (fotolu(b.x) - fotolu(a.x)) || yeniOnce(a, b); });
   return l;   // fotoğraflar kaliteliFotolar() sırasında gelir
@@ -363,7 +365,7 @@ function kartHtml(k, hikaye) {
     'h1{font-family:"Lora",Merriweather,Georgia,serif;font-weight:700;font-size:' + fs0 + 'px;line-height:1.18;margin-top:28px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}' +
     '.alt{margin-top:24px;font-size:34px;color:#5A4C40;font-weight:500}' +
     '.ucr{margin-top:22px;font-size:28px;line-height:1.3;color:#7A2E1C;font-weight:600}' +
-    '.ucr-h{color:#fff;font-size:38px;line-height:1.35;font-weight:600;text-align:center;padding:70px 90px 0}' +
+    '.ucr-h{color:#fff;font-size:38px;line-height:1.35;font-weight:600;text-align:center;padding:48px 80px 0}.ucr-h b{display:block;font-size:40px;font-weight:700;color:#F3D9A4;margin-bottom:18px}' +
     '.ayak{position:absolute;left:0;right:0;bottom:' + (hikaye ? 350 : 0) + 'px;height:118px;background:#7A2E1C;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 64px;font-size:34px}' +
     '.ayak .ad{display:flex;align-items:center;gap:22px}.ayak img{width:92px;height:92px;display:block}' +
     '.ayak b{font-family:"Lora",Georgia,serif;font-size:42px;letter-spacing:.02em}' +
@@ -372,7 +374,7 @@ function kartHtml(k, hikaye) {
     '<img src="' + foto + '" onload="if(this.naturalWidth/this.naturalHeight>1.25)this.className=\'dol\'"></div>' +
     '<div class="govde"><span class="tur">' + esc(tur) + '</span><h1' + (k.key === 'r' ? ' style="-webkit-line-clamp:3"' : '') + '>' + esc(baslik) + '</h1>' + (alt ? '<div class="alt">' + esc(alt) + '</div>' : '') +
     (k.key === 'r' && !hikaye ? '<div class="ucr">' + UCR_KART + '</div>' : '') + '</div>' +
-    '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip">' + (k.key === 'r' && hikaye ? '<div class="ucr-h">' + UCR_KART + '</div>' : '') + '</div></body></html>';
+    '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip">' + (k.key === 'r' && hikaye ? '<div class="ucr-h"><b>İletişim ve ayrıntılar: cesnigirder.org › Esnaf Rehberi</b>' + UCR_KART + '</div>' : '') + '</div></body></html>';
 }
 
 // Fotoğraf kayıtları şablonsuz paylaşılır: yalnızca fotoğrafın kendisi (yazı, logo, çerçeve yok) (Serhat, 30 Kasım 2026).
