@@ -2074,6 +2074,243 @@
       '<p style="margin-top:24px"><a class="btn btn-light" href="#/fotograflar/' + kat + '">‹ ' + FOTO_KAT[kat][0] + '</a></p></article></div></section>';
   }
 
+  /* ---------- Sitede arama (#/ara/kelime) ----------
+     Yalnız sitede herkese açık duran içerik aranır: data/*.json (duyurular, yaklaşan etkinlikler, fotoğraflar, videolar, market, esnaf),
+     Sizden Gelenler'in yayındaki yazıları (data/sizden.json; onay bekleyenler veritabanı kuralı gereği oraya hiç gelmez)
+     ve Tarihimiz ile Gezilecek Yerler'in metni. Üyelere özel duyurular yalnız girişten sonra veritabanından gelir; aramada yoktur.
+     Arama telefonun içinde yapılır, sunucuya bir şey gitmez. Büyük-küçük harf ve "ı/i, ş/s, ğ/g, ç/c, ö/o, ü/u" farkı önemsizdir.
+     Yeni bir bölüm (ör. Ramazan Köşesi) eklenince araKayitlar() içine bir grup eklemek yeterli. */
+  var araSizden = null, araSizdenYuk = false, araHedef = '', araTimer = 0, araAcik = {}, araSonQ = null;
+  var ARA_ORNEK = ['Köprü', 'Vefat', 'Düğün', 'Atatürk', 'Kanyon', 'Elektrik', 'Bal'];
+  var ARA_GRUP = [
+    ['sayfa', 'Sayfalar'], ['duyuru', 'Duyurular ve Haberler'], ['etkinlik', 'Etkinlikler'], ['sizden', 'Sizden Gelenler'], ['rehber', 'Esnaf Rehberi'],
+    ['pazar', 'Market'], ['foto', 'Fotoğraflar'], ['video', 'Videolar'], ['tarih', 'Tarihimiz'], ['gezi', 'Gezilecek Yerler']
+  ];
+  // Sayfa kısayolları: "iletişim", "adres", "radyo" gibi yazanlar doğrudan sayfaya gider
+  var ARA_SAYFA = [
+    ['Hakkımızda', '#/hakkimizda', 'dernek yönetim kurulu başkan denetim kasa gelir gider adres iletişim harita konum dernek binası'],
+    ['Bize Ulaşın', '#/bize-ulasin', 'mesaj gönder iletişim yaz öneri şikayet istek'],
+    ['Üye Girişi', '#/uye', 'üye üyelik giriş şifre aidat toplantı kararı'],
+    ['Etkinlik takvimi', '#/etkinlikler', 'takvim düğün nişan mevlit toplantı bayram kandil özel gün etkinlik bildir'],
+    ['Fotoğraf & Video', '#/fotograflar', 'fotoğraf resim video galeri gönder'],
+    ['Market', '#/pazar', 'market ilan satılık bal yumurta pazar alışveriş'],
+    ['Esnaf Rehberi', '#/rehber', 'esnaf dükkan işletme usta rehber'],
+    ['Sizden Gelenler', '#/meydan', 'forum yazı hatıra selam gurbet soru cevap'],
+    ['Gezilecek Yerler', '#/gezilecek-yerler', 'gezi kanyon tekne turu seyir terası mesire piknik harita yol'],
+    ['Tarihimiz', '#/tarihimiz', 'tarih tarihçe köprü osmanlı selçuklu derbend'],
+    ['Köyü 3D gezin', B + '3d/', '3d üç boyutlu oyun model çeşnigir strike'],
+    ['Keskin FM radyo (ana sayfa)', '#/', 'radyo keskin fm canlı yayın müzik']
+  ];
+  // Karşılaştırma için sadeleştirme: küçük harf, ı→i, şapkalar ve noktalar (ş, ğ, ç, ö, ü, â, î) düşer, kesme işareti yok sayılır.
+  // m: sadeleşmiş metnin her harfinin asıl metindeki yeri (sonuçta eşleşen kısmı işaretlemek için)
+  function araSade(s, harita) {
+    s = String(s || '');
+    var n = '', m = harita ? [] : null;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i), x;
+      if (/['’`´]/.test(c)) continue;
+      x = c.toLowerCase().replace(/ı/g, 'i');
+      if (x.normalize) x = x.normalize('NFD').replace(/[̀-ͯ]/g, '');
+      if (/\s/.test(x)) x = ' ';
+      n += x;
+      if (m) for (var k = 0; k < x.length; k++) m.push(i);
+    }
+    return m ? { n: n, m: m } : n;
+  }
+  function araKelimeler(q) {
+    var w = araSade(q).replace(/[^\w\s]+/g, ' ').split(/\s+/).filter(function (x) { return x.length > 1 || /\d/.test(x); });
+    return w.filter(function (x, i) { return w.indexOf(x) === i; }).slice(0, 6);
+  }
+  function metin(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
+  function araKayitlar() {
+    var out = [], bugun = C.todayIso();
+    function ekle(g, t, b, h, o) { o = o || {}; o.g = g; o.t = metin(t); o.b = metin(b); o.h = h; out.push(o); }
+    ARA_SAYFA.forEach(function (s) { ekle('sayfa', s[0], '', s[1], { k: s[2] }); });
+    duyuruSirali().forEach(function (p) {
+      var ilan = p.ilan && typeof p.ilan === 'object' ? Object.keys(p.ilan).map(function (k) { return typeof p.ilan[k] === 'string' ? p.ilan[k] : ''; }).join(' ') : '';
+      ekle('duyuru', p.baslik, [p.metin, ilan].join(' '), '#/duyuru/' + pid(p), { k: [p.tur, p.foto_aciklama].join(' '), d: isTarih(p) && p.olay_tarihi ? p.olay_tarihi : C.longDate(p.tarih), iso: C.normIso(p.tarih), tur: p.tur, foto: ilanli(p) ? '' : p.foto });
+    });
+    data.etkinlikler.forEach(function (e) {
+      var iso = C.normIso(e.tarih); if (!iso || iso < bugun) return;   // geçmiş etkinlikler sitede görünmez
+      ekle('etkinlik', e.ad, [e.yer, e.saat].join(' · '), '#/etkinlik/' + eid(e), { k: e.tur, d: C.longDate(iso, true), iso: iso, tur: e.tur, foto: e.foto });
+    });
+    (araSizden || []).forEach(function (x) {
+      var cev = C.arr(x.cevaplar).map(function (c) { return [c.metin, c.ad].join(' '); }).join(' ');
+      ekle('sizden', x.baslik, x.metin, '#/konu/' + encodeURIComponent(x.id), { k: [x.ad, x.kategori, cev].join(' '), d: [x.ad, C.longDate(String(x.created_at || '').slice(0, 10))].filter(Boolean).join(' · '), iso: String(x.created_at || '').slice(0, 10), tur: x.kategori });
+    });
+    data.rehber.forEach(function (x) {
+      ekle('rehber', x.baslik, x.aciklama, '#/isletme/' + encodeURIComponent(rid(x)), { k: [x.tur, x.adres, x.kisi].join(' '), d: x.adres, tur: x.tur, foto: x.foto });
+    });
+    data.pazar.forEach(function (x) {
+      ekle('pazar', x.baslik, x.aciklama, '#/ilan/' + encodeURIComponent(iid(x)), { k: [x.tur, x.kisi].join(' '), d: C.longDate(x.tarih), iso: C.normIso(x.tarih), tur: x.tur, foto: x.foto });
+    });
+    data.galeri.forEach(function (x) {
+      ekle('foto', x.aciklama || 'Fotoğraf', '', '#/foto/' + encodeURIComponent(fKey(x)), { k: [x.gonderen, x.kaynak, FOTO_KAT[fKat(x)] ? FOTO_KAT[fKat(x)][0] : ''].join(' '), d: x.gonderen ? 'Gönderen: ' + x.gonderen : '', foto: x.foto });
+    });
+    data.videolar.forEach(function (x) {
+      ekle('video', x.baslik || 'Video', x.aciklama, '#/fotograflar/video', { k: x.gonderen, d: [x.tarih ? C.longDate(x.tarih) : '', x.gonderen ? 'Gönderen: ' + x.gonderen : ''].filter(Boolean).join(' · '), iso: C.normIso(x.tarih), foto: x.foto });
+    });
+    araTarih().forEach(function (x) { out.push(x); });
+    GEZI.forEach(function (g, i) { ekle('gezi', g[0], g[1], '#/gezilecek-yerler', { k: g[5], hedef: 'yer-' + (i + 1), foto: B + 'images/' + g[2] }); });
+    return out;
+  }
+  // Tarihimiz: sayfanın bölümleri (başlık + metin) ve Tarihçe'nin her satırı ayrı sonuç. Sayfa görünmeyen bir belgede okunur: fotoğraf inmez.
+  var araTarihK = null;
+  function araTarih() {
+    if (araTarihK) return araTarihK;
+    var out = [];
+    try {
+      var doc = document.implementation.createHTMLDocument(''); doc.body.innerHTML = pageTarih();
+      doc.querySelectorAll('.t-src, .t-sonraki, .kredi, figcaption, script, style').forEach(function (x) { x.remove(); });
+      doc.querySelectorAll('.t-bolum').forEach(function (s) {
+        if (s.id === 't-tarihce') return;
+        var h = s.querySelector('h2'), k = s.querySelector('.t-kicker');
+        var t = metin((k ? k.textContent.replace(/^Bölüm \d+ · /, '') + ': ' : '') + (h ? h.textContent : ''));
+        if (h) h.remove(); if (k) k.remove();
+        out.push({ g: 'tarih', t: t, b: metin(s.textContent), h: '#/tarihimiz', hedef: s.id });
+      });
+    } catch (e) { /* bölümler aranmaz, Tarihçe aranır */ }
+    TARIH.forEach(function (r) { out.push({ g: 'tarih', t: 'Tarihçe: ' + r[0], b: metin(r[1]), h: '#/tarihimiz', hedef: 't-tarihce' }); });
+    return (araTarihK = out);
+  }
+  // Puan: başlıkta geçen kelime içerikte geçenden, kelime başında geçen ortasında geçenden önde. Bütün kelimeler geçmeli.
+  // Türkçe ekler için: 5 harften uzun kelime bulunamazsa son 1-2 harfi atılmış hâli kelime başında aranır ("köprüden" → "köprü…").
+  function araBul(n, w) {
+    var i = n.indexOf(w);
+    if (i >= 0) return { i: i, w: w, bas: i === 0 || n.charAt(i - 1) === ' ' || /\W/.test(n.charAt(i - 1)) };
+    for (var k = 1; k <= 2 && w.length - k >= 4; k++) {
+      var kok = w.slice(0, w.length - k), j = (' ' + n).indexOf(' ' + kok);
+      if (j >= 0) return { i: j, w: kok, bas: true, ek: true };
+    }
+    return null;
+  }
+  function araPuan(r, kelimeler) {
+    if (!r.nt) { r.nt = araSade(r.t); r.nb = araSade(r.b); r.nk = araSade(r.k); }
+    var p = 0;
+    for (var i = 0; i < kelimeler.length; i++) {
+      var w = kelimeler[i], a = araBul(r.nt, w), b = a ? null : araBul(r.nb, w), c = a || b ? null : araBul(r.nk, w);
+      if (!a && !b && !c) return 0;
+      p += a ? (a.bas ? 10 : 6) : b ? (b.bas ? 3 : 1.5) : (c.bas ? 4 : 1);   // c: tür, ad, yer gibi ek bilgiler ("vefat" yazan vefat ilanlarını görsün)
+      if ((a || b || c).ek) p -= 0.5;
+    }
+    if (kelimeler.length > 1 && r.nt.indexOf(kelimeler.join(' ')) >= 0) p += 8;
+    return p;
+  }
+  // Eşleşen kelimeleri <mark> ile işaretler (asıl yazımıyla: "Köprü" aranınca "KÖPRÜ" de işaretlenir)
+  function araIsaret(s, kelimeler) {
+    s = String(s || '');
+    var sm = araSade(s, true), aral = [];
+    kelimeler.forEach(function (w) {
+      var a = araBul(sm.n, w); if (!a) return;
+      var x = a.w, i = sm.n.indexOf(x);
+      if (a.ek) i = (' ' + sm.n).indexOf(' ' + x);
+      while (i >= 0) { aral.push([sm.m[i], sm.m[i + x.length - 1] + 1]); i = sm.n.indexOf(x, i + x.length); }
+    });
+    if (!aral.length) return esc(s);
+    aral.sort(function (a, b) { return a[0] - b[0]; });
+    var h = '', at = 0;
+    aral.forEach(function (r) {
+      if (r[1] <= at) return;
+      var bas = Math.max(r[0], at);
+      h += esc(s.slice(at, bas)) + '<mark>' + esc(s.slice(bas, r[1])) + '</mark>'; at = r[1];
+    });
+    return h + esc(s.slice(at));
+  }
+  // İçerikten eşleşmenin çevresindeki kısa parça
+  function araParca(s, kelimeler, n) {
+    s = String(s || ''); if (!s) return '';
+    var sn = araSade(s), at = -1;
+    kelimeler.some(function (w) { var a = araBul(sn, w); if (a) { at = a.i; return true; } return false; });
+    if (at < 0 || s.length <= n) return araIsaret(excerpt(s, n), kelimeler);
+    var bas = Math.max(0, at - Math.round(n / 3)), son = Math.min(s.length, bas + n);
+    if (bas > 0) { var b = s.indexOf(' ', bas); if (b > 0 && b < at) bas = b + 1; }
+    if (son < s.length) { var e = s.lastIndexOf(' ', son); if (e > at) son = e; }
+    return (bas > 0 ? '… ' : '') + araIsaret(s.slice(bas, son), kelimeler) + (son < s.length ? ' …' : '');
+  }
+  function araSatir(r, kelimeler) {
+    var src = r.foto ? img(r.foto) : '';
+    var resim = src ? '<span class="ara-img"><img ' + kSrc(src) + ' alt="" loading="lazy"></span>' : '';
+    var parca = r.g === 'sayfa' ? '' : araParca(r.b, kelimeler, 150);
+    var alt = [r.tur && r.g !== 'foto' ? '<span class="' + C.badgeClass(r.tur) + '">' + esc(r.tur) + '</span>' : '', r.d ? '<span>' + esc(r.d) + '</span>' : ''].join('');
+    return '<a class="ara-s' + (resim ? ' resimli' : '') + '" href="' + esc(r.h) + '"' + (r.hedef ? ' data-ara-hedef="' + esc(r.hedef) + '"' : '') + '>' + resim +
+      '<span class="ara-y"><b>' + araIsaret(r.t, kelimeler) + '</b>' + (parca ? '<span class="ara-p">' + parca + '</span>' : '') +
+      (alt ? '<span class="ara-alt">' + alt + '</span>' : '') + '</span></a>';
+  }
+  var ARA_ILK = 5;
+  function araSonucHtml(q) {
+    var kelimeler = araKelimeler(q);
+    if (metin(q) !== araSonQ) { araAcik = {}; araSonQ = metin(q); }   // yeni aramada "daha göster" ile açılan gruplar kapanır
+    var ornek = '<div class="ara-ornek"><p>Örneğin:</p>' + ARA_ORNEK.map(function (o) { return '<a class="ara-chip" href="#/ara/' + encodeURIComponent(o) + '">' + esc(o) + '</a>'; }).join('') + '</div>';
+    if (!kelimeler.length) return (metin(q) ? '<p class="ara-bilgi">En az iki harf yazın.</p>' : '<p class="ara-bilgi">Duyuru, haber, esnaf, ilan, fotoğraf, köyün tarihi… Aradığınız kelimeyi yukarıya yazın.</p>') + ornek;
+    var gruplar = {}, toplam = 0;
+    araKayitlar().forEach(function (r) {
+      var p = araPuan(r, kelimeler); if (!p) return;
+      r.p = p; (gruplar[r.g] = gruplar[r.g] || []).push(r); toplam++;
+    });
+    if (!toplam) return '<div class="box empty ara-yok"><b>"' + esc(metin(q)) + '" için bir sonuç bulunamadı</b>Kelimeyi kısaltarak ya da başka bir kelimeyle deneyin.</div>' + ornek;
+    var sira = ARA_GRUP.filter(function (g) { return gruplar[g[0]]; }).map(function (g, i) {
+      var l = gruplar[g[0]].sort(function (a, b) { return b.p - a.p || String(b.iso || '').localeCompare(String(a.iso || '')); });
+      return { g: g, l: l, en: l[0].p, i: i };
+    });
+    // sayfa kısayolları her zaman en üstte; diğer gruplar en iyi sonucuna göre sıralanır
+    sira.sort(function (a, b) { return (b.g[0] === 'sayfa') - (a.g[0] === 'sayfa') || b.en - a.en || a.i - b.i; });
+    var h = '<p class="ara-bilgi" role="status"><b>' + toplam + '</b> sonuç bulundu.</p>';
+    sira.forEach(function (s) {
+      var key = s.g[0], acik = araAcik[key], l = acik ? s.l : s.l.slice(0, ARA_ILK);
+      if (key === 'sayfa') { h += '<div class="ara-sayfalar">' + s.l.map(function (r) { return '<a class="ara-chip sayfa" href="' + esc(r.h) + '">' + esc(r.t) + ' ›</a>'; }).join('') + '</div>'; return; }
+      h += '<section class="ara-grup" data-ara-grup="' + key + '"><h2>' + esc(s.g[1]) + ' <span class="ara-say">' + s.l.length + '</span></h2>' +
+        '<div class="box ara-liste">' + l.map(function (r) { return araSatir(r, kelimeler); }).join('') + '</div>' +
+        (s.l.length > l.length ? '<button type="button" class="btn btn-light ara-daha" data-ara-daha="' + key + '">' + s.g[1] + ': ' + (s.l.length - l.length) + ' sonuç daha göster</button>' : '') + '</section>';
+    });
+    return h;
+  }
+  function araHashQ() { var m = /^#\/ara\/?(.*)$/.exec(location.hash); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return m ? m[1] : ''; } }
+  function pageAra() {
+    var q = araHashQ();
+    if (!araSizden && !araSizdenYuk) {   // Sizden Gelenler yazıları yalnız arama açılınca bir kez iner
+      araSizdenYuk = true;
+      load('sizden', []).then(function (l) { araSizden = C.arr(l); araSizdenYuk = false; araCiz(); });
+    }
+    return band('Sitede Ara', 'Duyurular, haberler, esnaf, ilanlar, fotoğraflar ve köyümüzün tarihi.') +
+      '<section class="section ara-sec"><div class="container ara-in">' +
+      '<form class="ara-form" role="search" data-ara-form><label class="sr" for="araQ">Aranacak kelime</label>' +
+      '<div class="ara-kutu"><svg class="ara-ikon" aria-hidden="true"><use href="#i-ara"/></svg>' +
+      '<input id="araQ" type="search" name="q" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="Ne arıyorsunuz?" value="' + esc(q) + '">' +
+      '<button type="button" class="ara-sil" data-ara-sil aria-label="Yazıyı sil"' + (q ? '' : ' hidden') + '><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>' +
+      '<button type="submit" class="btn">Ara</button></form>' +
+      '<div id="araSonuc">' + araSonucHtml(q) + '</div></div></section>';
+  }
+  function araCiz() {
+    var k = $('araSonuc'), i = $('araQ'); if (!k || !i) return;
+    k.innerHTML = araSonucHtml(i.value); realLinks(k);
+  }
+  // yazdıkça sonuçlar yenilenir; adres de değişir (geri tuşuyla sonuçlara dönülür, bağlantı paylaşılabilir)
+  function araUygula() {
+    var i = $('araQ'); if (!i) return;
+    clearTimeout(araTimer);
+    var h = '#/ara' + (metin(i.value) ? '/' + encodeURIComponent(metin(i.value)) : '');
+    if (location.hash !== h) { history.replaceState(null, '', location.pathname + location.search + h); curHash = location.hash; }
+    araCiz();
+  }
+  function araYazildi() {
+    var i = $('araQ'); if (!i) return;
+    var sil = main.querySelector('[data-ara-sil]'); if (sil) sil.hidden = !i.value;
+    clearTimeout(araTimer); araTimer = setTimeout(araUygula, 180);
+  }
+  // Başlıktaki Ara düğmesi: sayfa aynı dokunuşta açılır ve kutuya odaklanır (iPhone'da klavye ancak böyle açılır)
+  function araAc() {
+    if (!/^#\/ara/.test(location.hash)) { history.pushState(null, '', location.pathname + location.search + '#/ara'); tapped = true; route(); }
+    var i = $('araQ'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) { /* yok say */ } }
+  }
+  function araBagla() {
+    main.addEventListener('input', function (e) { if (e.target.id === 'araQ') araYazildi(); });
+    main.addEventListener('submit', function (e) {
+      if (!e.target.closest('[data-ara-form]')) return;
+      e.preventDefault(); araUygula();
+      var i = $('araQ'); if (i) i.blur();   // klavye kapanır, sonuçlar görünür
+    });
+  }
+
   /* ---------- yönlendirme ---------- */
   /* Arama motorları için her sayfanın gerçek bir adresi vardır (hakkimizda/, duyurular/, p/d-…html; araclar/site-sayfalari.js üretir).
      Sayfadaki #/… bağlantıları bu adresleri gösterir (data-h asıl hedefi tutar); dokununca sayfa yenilenmeden geçilir. */
@@ -2105,7 +2342,8 @@
     'bize-ulasin': 'Bize Ulaşın: dernek yönetimine mesaj gönderin · Çeşnigir-Der',
     uye: 'Üye Girişi · Çeşnigir-Der',
     arsiv: 'Arşiv · Çeşnigir-Der Yönetim',
-    'telefona-ekle': 'Siteyi telefona ekle · Çeşnigir-Der'
+    'telefona-ekle': 'Siteyi telefona ekle · Çeşnigir-Der',
+    ara: 'Sitede Ara · Çeşnigir-Der'
   };
   function route() {
     // adreste #/… yoksa üretilmiş sayfanın kendi içeriği (CD_ROUTE) açılır
@@ -2132,6 +2370,7 @@
     else if (page === 'arsiv' && E) html = band('Dernek Arşivi', 'Kararlar, fişler ve resmî belgeler. Yalnız yöneticiler görür.') +
       '<section class="section ar-sec"><div class="container"><div id="arsivKutu"><p class="muted">Arşiv yükleniyor…</p></div></div></section>';
     else if (page === 'telefona-ekle') html = pageEkle();
+    else if (page === 'ara') html = pageAra();
     else { page = ''; loadWeather(); html = pageHome(); }
     var hash = location.hash, back = !tapped && hash !== curHash && pos[hash] > 0;
     tapped = false; curHash = hash;
@@ -2149,6 +2388,7 @@
     var y = back ? pos[hash] : (E && E.keep ? window.pageYOffset : 0);
     window.scrollTo(0, y);
     if (back) requestAnimationFrame(function () { window.scrollTo(0, y); });
+    if (araHedef) { var ah = back ? null : $(araHedef); araHedef = ''; if (ah) ah.scrollIntoView(); }   // aramadan gelindi: Tarihimiz'in ya da Gezilecek Yerler'in ilgili bölümü
     headerPhoto();
     var t = main.querySelector('h1'), ing = !!main.querySelector('.dil-sec [data-dil="en"][aria-pressed="true"]');
     document.documentElement.lang = ing ? 'en' : 'tr';
@@ -2622,6 +2862,7 @@
     // sayfadan çıkılırken büyük canlı görüntü açık kaldıysa kaydırma kilidini bırak
     window.addEventListener('hashchange', function () { if (!document.querySelector('.live-mini.big') && $('viewer').hidden) document.body.style.overflow = ''; });
     C.bindShare();
+    araBagla();
     document.addEventListener('fullscreenchange', liveFsChange); document.addEventListener('webkitfullscreenchange', liveFsChange);
     window.addEventListener('scroll', headerPhoto, { passive: true }); window.addEventListener('resize', headerPhoto);
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -2638,6 +2879,11 @@
     document.addEventListener('click', function (e) {
       // menü açıkken dışına dokunmak yalnızca menüyü kapatır
       if ($('nav').classList.contains('open') && !e.target.closest('.header')) { closeMenu(); e.preventDefault(); return; }
+      if (e.target.closest('#araBtn') && !e.button && !e.ctrlKey && !e.metaKey) { e.preventDefault(); closeMenu(); araAc(); return; }
+      var ah = e.target.closest('[data-ara-hedef]'); if (ah) araHedef = ah.getAttribute('data-ara-hedef');
+      if (e.target.closest('[data-ara-sil]')) { var aq = $('araQ'); aq.value = ''; aq.focus(); araUygula(); main.querySelector('[data-ara-sil]').hidden = true; return; }
+      var ad = e.target.closest('[data-ara-daha]');
+      if (ad) { var ak = ad.getAttribute('data-ara-daha'); araAcik[ak] = true; araCiz(); var ag = main.querySelectorAll('[data-ara-grup="' + ak + '"] .ara-s')[ARA_ILK]; if (ag) ag.focus({ preventScroll: true }); return; }
       if (e.target.closest('#liveOpen')) { liveBig(true); return; }
       if (e.target.closest('#radyoBtn')) { radyoToggle(); return; }
       if (e.target.closest('#radyoPill')) { radyoToggle(); return; }
