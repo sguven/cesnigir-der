@@ -7,6 +7,10 @@ on:
   schedule:
     - cron: "50 9 * * *"   # 12:50 İstanbul (GitHub bazen 10-30 dk gecikir; haber görevi 14:00'te)
   workflow_dispatch:
+  # Haber görevi çalışmaya başlarken bu dala boş bir commit gönderir; böylece liste görev anında taze üretilir
+  # (GitHub'ın zamanlanmış çalıştırması güvenilir değil: 3 Aralık'ta hiç çalışmadı).
+  push:
+    branches: [haber-tara-istek, claude/project-thread-h06e1t]   # ikincisi yalnız deneme için, birleştirmeden önce silinir
 
 permissions:
   contents: write
@@ -22,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Haberleri topla
