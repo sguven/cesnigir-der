@@ -882,3 +882,71 @@ button.cal-day:hover{filter:brightness(.93)}
 .dil-sec button{font:inherit;font-size:16px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#fff;cursor:pointer}
 .dil-sec button[aria-pressed="true"]{background:#fff;color:var(--bordo-dark)}
 .dil-sec button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Sitede arama (#/ara): başlıktaki Ara düğmesi, arama kutusu ve gruplu sonuçlar */
+.ara-btn{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:48px;min-width:48px;padding:0 10px;margin-left:4px;border-radius:8px;
+  color:var(--bordo);text-decoration:none;font-weight:700;font-size:17px;border:2px solid transparent}
+.ara-btn svg{width:24px;height:24px}
+.ara-btn span{display:none}
+.ara-btn:hover{background:var(--bordo-soft);color:var(--bordo-dark)}
+@media (max-width:1180px){
+  .ara-btn{margin-left:auto;min-height:50px;padding:0 12px;border-color:var(--bordo);background:var(--white);font-size:18px}
+  .ara-btn span{display:inline}
+  .header-in .menu-btn{margin-left:0}
+}
+@media (max-width:1180px){ .ara-btn{order:1} .header-in .menu-btn{order:2} }
+/* bilgisayarda Ara düğmesi üst satırda, derneğin adının sağında; menü alttaki satırda tek başına kalır */
+@media (min-width:1181px){
+  .logo{flex:1 1 0}
+  .ara-btn{order:1;min-height:44px;padding:0 14px;border-color:var(--bordo)}
+  .ara-btn span{display:inline}
+  .nav{order:2}
+}
+/* dar telefonda "Ara" yazısı büyütecin altında küçük durur: başlığa sığar, yine de ne olduğu okunur */
+@media (max-width:480px){
+  .header-in{gap:8px}
+  .ara-btn,.header-in .menu-btn{flex-direction:column;gap:0;min-width:56px;min-height:52px;padding:0 6px;font-size:14px;line-height:1.1}
+  .ara-btn svg,.header-in .menu-btn svg{width:24px;height:24px}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ara-in{max-width:820px}
+.ara-sec{padding-top:22px}
+.ara-form{display:flex;gap:10px;align-items:stretch;margin-bottom:18px}
+.ara-kutu{flex:1;min-width:0;position:relative;display:flex;align-items:center}
+.ara-kutu .ara-ikon{position:absolute;left:14px;width:24px;height:24px;color:var(--ink2);pointer-events:none}
+.ara-kutu input{width:100%;min-height:58px;padding:0 50px 0 48px;font:inherit;font-size:20px;color:var(--ink);background:var(--white);
+  border:2px solid var(--ink2);border-radius:10px;-webkit-appearance:none;appearance:none}
+.ara-kutu input:focus{outline:none;border-color:var(--bordo);box-shadow:0 0 0 3px rgba(122,46,28,.2)}
+.ara-kutu input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.ara-sil{position:absolute;right:4px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:0;background:none;color:var(--ink2);cursor:pointer;border-radius:8px}
+.ara-sil svg{width:22px;height:22px}
+.ara-form .btn{min-height:58px;font-size:19px;padding:0 22px}
+.ara-bilgi{font-size:18px;color:var(--ink2);margin:0 0 14px}
+.ara-bilgi b{color:var(--ink)}
+.ara-ornek{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.ara-ornek p{margin:0;width:100%;font-weight:700;color:var(--ink2)}
+.ara-chip{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--white);
+  font-weight:700;font-size:17px;color:var(--ink);text-decoration:none}
+.ara-chip:hover,.ara-chip:active{border-color:var(--bordo);color:var(--bordo)}
+.ara-chip.sayfa{border-color:var(--bordo);color:var(--bordo);background:var(--bordo-soft)}
+.ara-sayfalar{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.ara-grup{margin:0 0 26px}
+.ara-grup h2{font-size:21px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.ara-say{font-family:var(--sans);font-size:15px;font-weight:700;background:var(--bordo);color:#fff;border-radius:99px;padding:1px 10px}
+.ara-s{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;text-decoration:none;color:var(--ink);border-top:1px solid var(--line)}
+.ara-s:first-child{border-top:0}
+.ara-s:hover,.ara-s:active{background:var(--cream)}
+.ara-img{flex:none;width:72px;height:72px;border-radius:8px;overflow:hidden;background:var(--sand)}
+.ara-img img{width:100%;height:100%;object-fit:cover;display:block}
+.ara-y{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ara-y b{font-size:19px;line-height:1.3;color:var(--bordo-dark);overflow-wrap:anywhere}
+.ara-p{font-size:17px;line-height:1.45;color:var(--ink2);overflow-wrap:anywhere}
+.ara-alt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:15px;color:var(--ink2)}
+.ara-s mark{background:#FBE3A6;color:inherit;border-radius:3px;padding:0 1px}
+.ara-daha{width:100%;margin-top:10px}
+.ara-yok{margin-bottom:18px}
+@media (max-width:600px){
+  .ara-form .btn{padding:0 16px}
+  .ara-img{width:60px;height:60px}
+  .ara-s{padding:12px 14px;gap:12px}
+}
