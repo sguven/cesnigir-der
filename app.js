@@ -2861,14 +2861,16 @@
     if (Notification.permission === 'denied') return Promise.resolve('red');
     return bilAbonelik().then(function (s) { return s && Notification.permission === 'granted' ? 'acik' : 'kapali'; });
   }
+  // Android Chrome bazen yeni sitelerin bildirimini "olası spam" diye gizler (Chrome'un kendi uyarısı); kullanıcıya ne yapacağını söyler
+  var BIL_SPAM = '<p class="muted" style="margin:10px 0 0">Telefonunuz bir bildirimde <b>"olası spam"</b> uyarısı gösterirse korkmayın: bildirim derneğimizden gelir. Uyarıdaki <b>Bildirimi göster</b> seçeneğine dokunun, aboneliği iptal etmeyin.</p>';
   function bilKutu(d, kart) {
     if (d === 'acik') return '<div class="bil-durum bil-acik">' + ZIL_SVG + '<div><b>Bildirimler açık.</b> Yeni duyurular ve haberler telefonunuza gelir.' +
-      '<br><button type="button" class="ekle-kapat" data-bil-kapat>Bildirimleri kapat</button></div></div>';
+      '<br><button type="button" class="ekle-kapat" data-bil-kapat>Bildirimleri kapat</button></div></div>' + (kart ? '' : BIL_SPAM);
     if (d === 'red') return '<div class="bil-durum"><div><b>Bildirim izni kapalı.</b> Açmak için tarayıcının adres çubuğundaki kilit simgesine (ya da ayarlar &gt; Site ayarları &gt; Bildirimler) dokunup <b>cesnigirder.org</b> için <b>İzin ver</b>\'i seçin, sonra sayfayı yenileyin.</div></div>';
     if (d === 'ios') return '<div class="bil-durum"><div><b>iPhone\'da bildirim için</b> önce siteyi ana ekrana ekleyin (yukarıdaki tarif), sonra ana ekrandaki logodan açıp bu sayfadaki düğmeye dokunun.</div></div>';
     if (d === 'yok') return '<div class="bil-durum"><div>Bu tarayıcı bildirim desteklemiyor. Android\'de <b>Chrome</b> ile deneyin.</div></div>';
     return (kart ? '' : '<p class="muted" style="margin:0 0 10px">Derneğin duyuruları, vefat ve bölge haberleri gelir; gece gelmez. İstediğiniz zaman kapatabilirsiniz.</p>') +
-      '<button type="button" class="btn' + (kart ? '' : ' ekle-buyuk') + '" data-bil-ac>' + ZIL_SVG + (kart ? 'Evet, bildirim al' : 'Yeni duyurularda bildirim al') + '</button>';
+      '<button type="button" class="btn' + (kart ? '' : ' ekle-buyuk') + '" data-bil-ac>' + ZIL_SVG + (kart ? 'Evet, bildirim al' : 'Yeni duyurularda bildirim al') + '</button>' + (kart ? '' : BIL_SPAM);
   }
   function bilCiz() {
     var s = $('bilSayfa'), k = $('bilKart');
