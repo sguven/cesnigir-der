@@ -186,6 +186,17 @@ Bu dosyalar elle düzenlenmez; hepsini şu komut üretir (içerik, `index.html`,
 Bölge haberleri görevi (her gün 14:00 İstanbul) komutu her gün çalıştırır. Yönetim paneli yeni bir kaydı yayınlarken yalnızca basit bir paylaşım
 sayfası yazar; kaydın aramaya açık tam sayfası haber görevi bir sonraki çalıştığında (14:00) üretilir.
 
+## Tarihimizden Notlar (her pazar)
+
+Her pazar 08.30'da (İstanbul) `data/tarih-notlari.json` listesindeki sıradaki not "Tarihten" duyurusu olarak siteye eklenir
+(GitHub görevi "Tarihimizden Notlar", `araclar/tarih-notu.js`). Instagram görevi notu o pazarın ilk paylaşımı yapar (09.40; özel gün
+duyurusu varsa ondan sonra), akışa ve hikâyeye; bu paylaşım günlük haber/duyuru sınırına sayılmaz.
+
+- Notlar yalnız Tarihimiz sayfasında doğrulanmış, kaynaklı bilgilerden yazılır; rivayetler başlıkta "Rivayet" diye işaretlenir.
+- Liste sırayla gider; hepsi çıkınca en eski yayınlanandan başa dönülür (eski kopyası siteden kalkar, yeni tarihle en üste gelir).
+- Yeni not eklemek: listenin sonuna aynı biçimde bir kayıt (`id`, `baslik`, `olay_tarihi`, `metin`, `kaynak`, `link`, `foto`).
+- Önümüzdeki pazarları görmek: `node araclar/tarih-notu.js liste`. Kapatmak: dosyaya `"otomatik": false`.
+
 ## Instagram paylaşımı
 
 Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır: zamanlanmış görevler Türkiye saatiyle günde üç kez çalışır
