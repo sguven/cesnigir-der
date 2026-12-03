@@ -72,6 +72,13 @@ panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referr
 | `araclar/supabase-meydan.sql` | Sizden Gelenler, yorumlar, Market ve Esnaf Rehberi istekleri veritabanı (Supabase) kurulumu |
 | `araclar/supabase-video.sql` | Ziyaretçilerin video göndermesi (video_istekleri tablosu): bir kez SQL Editor'da çalıştırılır; kurulmadıkça "Video gönderin" düğmesi görünmez |
 
+## Sitede arama
+
+Başlıktaki **Ara** düğmesi `#/ara` sayfasını açar (`#/ara/köprü` gibi bağlantı da paylaşılabilir). Arama telefonun içinde yapılır, sunucu yoktur:
+duyurular, yaklaşan etkinlikler ve takvimdeki özel günler, fotoğraf ve video başlıkları, Market, Esnaf Rehberi (data/*.json), Hakkımızda (kurullardaki kişiler adı ve unvanıyla, telefon yok; tanıtım, adres), Sizden Gelenler'in yayındaki yazıları
+(data/sizden.json, yalnız arama açılınca iner), Tarihimiz ve Gezilecek Yerler metni (sık sorulan sorular dahil). Büyük-küçük harf ve ı/i, ş/s, ğ/g, ç/c, ö/o, ü/u farkı önemsizdir.
+Üyelere özel duyurular ve onay bekleyen gönderiler bu dosyalarda olmadığı için aramada hiç çıkmaz. Kod: app.js `araKayitlar` (yeni bölüm eklenince buraya bir grup eklenir).
+
 ## Sizden Gelenler (forum)
 
 Sitedeki **Sizden Gelenler** sayfasında (`#/meydan`, yazı sayfası `#/konu/12`) ziyaretçiler adını ve soyadını yazarak yazı paylaşır,
@@ -309,3 +316,24 @@ yönetici okur, gerekirse düzeltir, **Yayınla**'ya basar. Fotoğraf seçilmezs
 Sayaç GoatCounter ile çalışır: https://cesnifirder.goatcounter.com (giriş Serhat'ın hesabıyla).
 Kod `app.js` dosyasının başında; yalnız cesnigirder.org adresinde sayar, yönetim paneli sayılmaz.
 Kısa paylaşım bağlantısından gelenler "Paylaşılan bağlantı (WhatsApp/Facebook)" kaynağıyla görünür.
+
+## Siteyi telefona ekleme (ana ekran)
+
+Site, telefona uygulama gibi eklenebilir (PWA): `manifest.webmanifest` (ad, bordo tema rengi, sarı logodan simgeler `images/ikon-*.png`, `apple-touch-icon.png`) ve `sw.js`.
+Ana sayfada "Siteyi telefonunuza ekleyin" kartı çıkar: Android'de "Telefonuma ekle" düğmesi telefonun kendi ekleme penceresini açar; iPhone'da Safari tarifi gösterilir;
+Instagram/Facebook içinden açılmışsa önce tarayıcıda açma tarifi. Eklenmişse ya da uygulama gibi açılmışsa kart görünmez; "Şimdi değil" denirse 7 gün çıkmaz.
+Herkese gönderilebilecek tarif sayfası: `cesnigirder.org/#/telefona-ekle` (sayfanın altında "Siteyi telefona ekle").
+İnternet yokken sayfa yerine `cevrimdisi.html` gösterilir; sayfalar, data/*.json, app.js, site.css ve 3D (/3d/) hiç saklanmaz, her zaman güncel gelir.
+
+## Telefon bildirimleri
+
+"Yeni duyurularda bildirim al" düğmesi (ana sayfa kartı ve `#/telefona-ekle` sayfası). İzin yalnız bu düğmeye dokununca istenir.
+- Gönderen: Supabase Edge Function `bildirim` (`supabase/functions/bildirim/index.ts`), kurulum SQL'i `araclar/supabase-bildirim.sql`.
+  Abone listesi tarayıcıdan okunamaz (RLS açık, kural yok). VAPID anahtarlarını fonksiyon ilk çalışmada kendisi üretir.
+- Tetikleyen: `.github/workflows/bildirim.yml`: duyurular.json değişince ve 07.05-22.05 arası saat başı fonksiyona "bak" der.
+- Kurallar: vefat 07.00-23.00 arası hemen; diğer her kayıt (dernek duyurusu, tebrik, bölge haberleri: otomatik ve panelden)
+  girildiği anda tek tek, 08.00-22.00 arası (gece girilen sabah gider); vefat dışında günde en çok 5 bildirim.
+  2 günden eski kayıt için bildirim gitmez. Üyelere özel duyurular bildirimle gitmez.
+- iPhone'da bildirim yalnız ana ekrana eklenmiş siteden açılabilir (iOS 16.4+).
+- Deneme bildirimi (saat kuralına bakmaz, herkese gider): Supabase SQL Editor'da
+  `select extensions.http_post('https://hdztvyindbhhpveukvox.supabase.co/functions/v1/bildirim', json_build_object('islem','deneme','anahtar',(select deger from public.bildirim_ayar where ad='deneme_anahtar'),'metin','Deneme')::text, 'application/json');`
