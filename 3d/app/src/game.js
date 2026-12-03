@@ -1,4 +1,4 @@
-// Köprüköy Arena — a Counter-Strike 1.5-style deathmatch against bots, played in the real village with the walk
+// Çeşnigir Strike (v1.39; was "Köprüköy Arena") — a Counter-Strike 1.5-style deathmatch against bots, played in the real village with the walk
 // controls (v0.9.6 / v0.9.7). Low-poly on purpose: the point is the village as a map.
 //
 // Weapons (CS 1.5 numbers, roughly): AK-47, M4A1, MP5 Navy, AWP as the primary (chosen in Settings), Desert Eagle
@@ -10,14 +10,21 @@
 // fences, posts and tree trunks of the walk's collision grid (src/solids.js).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { createBotCrowd } from './botchar.js';
+import { createBotCrowd, botKind } from './botchar.js';
 import { viewGun, viewGrenade } from './gunmodels.js';
 import { createArmory } from './armory.js';
 import { joinRoom, ROOMS } from './multi.js';
 import { snapPush, snapSample, snapReset } from './mpsnap.js';
 
 const BOT_NAMES = ['Keskinli', 'Kırıkkaleli', 'Çeşnigir', 'Kapulukaya', 'Hırka', 'Köprübaşı', 'Kızılırmak', 'Bozkır', 'Karakeçili', 'Ceritler', 'Yeşilyurt', 'Göçeri'];
-const botName = (i) => BOT_NAMES[i % BOT_NAMES.length] + (i >= BOT_NAMES.length ? ' ' + (Math.floor(i / BOT_NAMES.length) + 1) : '');
+const botName = (i) => {
+  const n = BOT_NAMES[i % BOT_NAMES.length] + (i >= BOT_NAMES.length ? ' ' + (Math.floor(i / BOT_NAMES.length) + 1) : ''), k = botKind(i).key;
+  return k === 'dede' ? n + ' Dede' : k === 'gulyabani' ? n + ' Gulyabanisi' : n;   // v1.39: the dedes and the gulyabanis say so
+};
+// v1.39: how big a person is (src/botchar.js botKind: the bots are bigger, a gulyabani a head taller); hit spheres grow with it
+const botSize = (b) => b.size || (b.size = botKind(b.id).size);
+// v1.39 (Serhat): the player's health goes down more slowly: every hit on you does this share of its damage
+const TAKEN = 0.5;
 // dmg = body damage at close range, head = multiplier, rate = shots per second, spread in radians (standing),
 // kick = camera kick per shot (degrees), climb = how fast the spread grows while holding the trigger.
 // v1.33 (weapon polish): recover = seconds for the bloom to settle once the trigger rests, draw = seconds to bring the
@@ -446,7 +453,7 @@ export function createGame(ctx) {
       const b = G.bots[k], ch = b.char; if (!ch) continue;
       ch.visible = b.vis; if (!b.vis) { b.cacc = 0.2; continue; }
       const dist = len2(b.x - P.x, b.z - P.z);
-      _bs.set(b.dead > 0 ? 1.5 : 1.05, 1, b.dead > 0 ? 1.5 : 1.05); _bq.setFromAxisAngle(_v1.set(0, 1, 0), b.yaw);
+      _bs.set(b.dead > 0 ? 1.5 : 1.05, 1, b.dead > 0 ? 1.5 : 1.05).multiplyScalar(botSize(b)); _bq.setFromAxisAngle(_v1.set(0, 1, 0), b.yaw);
       _bp.set(b.x, b.y + 0.03, b.z); if (b.dead > 0) _bp.addScaledVector(_v1.set(-Math.sin(b.yaw), 0, -Math.cos(b.yaw)), 0.7);
       blobs.setMatrixAt(nb++, _bm.compose(_bp, _bq, _bs));
       b.cacc = (b.cacc || 0) + dt;
@@ -802,7 +809,7 @@ export function createGame(ctx) {
     for (let i = 0; i < G.bots.length; i++) {
       const b = G.bots[i]; if (b.dead > 0) continue;
       for (let part = 0; part < 2; part++) {
-        const cy = part ? 1.72 : 1.05, rad = part ? 0.22 : 0.4;
+        const k = botSize(b), cy = (part ? 1.72 : 1.05) * k, rad = (part ? 0.22 : 0.4) * k;
         const ox = b.x - o.x, oy = b.y + cy * b.mesh.scale.y - o.y, oz = b.z - o.z, t = ox * dir.x + oy * dir.y + oz * dir.z;
         if (t < 0 || t > W.range) continue;
         if (ox * ox + oy * oy + oz * oz - t * t < rad * rad && t < bestT) { bestT = t; bestB = b; bestHead = part === 1; }
@@ -836,12 +843,12 @@ export function createGame(ctx) {
       const b = G.bots[i]; if (b.dead > 0) continue;
       const dx = b.x - o.x, dz = b.z - o.z, d = Math.sqrt(dx * dx + dz * dz);
       if (d > W.range + 0.35 || d >= bestD) continue;
-      const dy = b.y + 1.2 - o.y; if (Math.abs(dy) > 1.6) continue;
+      const dy = b.y + 1.2 * botSize(b) - o.y; if (Math.abs(dy) > 1.6 * botSize(b)) continue;
       if (d > 0.5 && (dx * hx + dz * hz) / (d * hl) < 0.82) continue;
       best = b; bestD = d;
     }
     if (!best) return;
-    const cyH = best.y + 1.72 * best.mesh.scale.y, cyB = best.y + 1.05 * best.mesh.scale.y;
+    const cyH = best.y + 1.72 * botSize(best) * best.mesh.scale.y, cyB = best.y + 1.05 * botSize(best) * best.mesh.scale.y;
     if (trace(o.x, o.y, o.z, best.x, cyB, best.z, 0.3)) return;
     // where the blade goes: the view's pitch picks the head or the body
     const aimY = o.y + dir.y / hl * bestD, head = Math.abs(aimY - cyH) < Math.abs(aimY - cyB);
@@ -877,6 +884,7 @@ export function createGame(ctx) {
     if (botTarget) { if (G.mp) G.mp.send({ t: 'h', to: botTarget.pid, dmg, w: from.weapon, bn: from.name }); return; }   // v1.24: my bot shot a team mate
     if (G.dead > 0) return;
     if (G.shopOpen || G.spawnSafe > 0) return;   // v1.25: not while buying, nor in the first two seconds after a respawn
+    dmg = Math.max(1, Math.round(dmg * TAKEN));   // v1.39: you last about twice as long
     if (G.armor > 0) { const absorb = Math.min(G.armor, Math.round(dmg * 0.5)); G.armor -= absorb; dmg -= absorb; }   // steel vest: takes half
     if (G.god) dmg = Math.min(dmg, G.health - 1);   // benchmark run (src/bench.js): hit, never killed
     G.health -= dmg; G.hurt = 1;
@@ -1336,8 +1344,13 @@ export function createGame(ctx) {
   const wantMp = /birlikte/.test(location.hash);
 
   // ------------------------------------------------------------------ lifecycle
+  // v1.39: the Game's name, shown for a moment as it starts
+  const csTitle = document.createElement('div'); csTitle.id = 'csTitle'; csTitle.setAttribute('aria-hidden', 'true');
+  csTitle.innerHTML = '<b>ÇEŞNİGİR <i>STRIKE</i></b><span>Köprüköy\'de dedelere ve gulyabanilere karşı</span>'; document.body.appendChild(csTitle);
+  let csT = 0;
+  function showTitle() { clearTimeout(csT); csTitle.classList.add('show'); csT = setTimeout(() => csTitle.classList.remove('show'), 2600); }
   function start() {
-    G.on = true; group.visible = true; hud.style.display = 'block';
+    G.on = true; group.visible = true; hud.style.display = 'block'; showTitle();
     if (isTouch) for (const b of [reloadBtn, jumpBtn, heBtn, smokeBtn]) b.classList.add('show');   // v1.27: no FIRE button: a tap on the view fires
     vm.visible = true; warmAudio();
     if (!G.bots.length) for (let i = 0; i < G.botCount; i++) G.bots.push(spawnBot(i));
@@ -1352,6 +1365,7 @@ export function createGame(ctx) {
     for (const b of G.bots) if (!b.remote) respawnBot(b);
   }
   function stop() {
+    clearTimeout(csT); csTitle.classList.remove('show');
     mpLeave(); arm.stop(); look.assist = 1; G.on = false; group.visible = false; hud.style.display = 'none'; for (const b of touchBtns) b.classList.remove('show'); setScope(false); vm.visible = false; for (const l of tracers) l.visible = false; for (const p of puffs) p.visible = false; clearHoles(); G.firing = false; fireId = null; touchIn.jump = false; if (cross) { cross.classList.remove('off'); cross.style.removeProperty('--gap'); } hudCache.clear(); for (const k in hudNum) delete hudNum[k];
   }
   /** Loading: show (then hide again) one of everything the game draws, so a frame rendered in between prepares it all. */
@@ -1457,7 +1471,7 @@ export function createGame(ctx) {
       const near = (G.scoped ? 0.6 : 2.5) * Math.PI / 180, far = (G.scoped ? 1.5 : 6) * Math.PI / 180;
       for (let i = 0; i < G.bots.length; i++) {
         const b = G.bots[i]; if (b.dead > 0 || !b.vis || !b.hasLos) continue;
-        const vx = b.x - P.x, vy = b.y + 1.3 - ey, vz = b.z - P.z, d = Math.sqrt(vx * vx + vy * vy + vz * vz); if (d < 1 || d > 120) continue;
+        const vx = b.x - P.x, vy = b.y + 1.3 * botSize(b) - ey, vz = b.z - P.z, d = Math.sqrt(vx * vx + vy * vy + vz * vz); if (d < 1 || d > 120) continue;
         const c = (vx * dx0 + vy * dy0 + vz * dz0) / d; if (c <= 0) continue;
         const a = Math.acos(Math.min(1, c)), k = a <= near ? 0 : a >= far ? 1 : (a - near) / (far - near);
         best = Math.min(best, 0.55 + 0.45 * k);
