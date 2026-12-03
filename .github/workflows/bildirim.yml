@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths: [data/duyurular.json]
   schedule:
-    - cron: '5 4-19 * * *'   # Türkiye saatiyle 07.05-22.05 arası saat başı (gece bekleyenler ve 15.00 haber özeti için)
+    - cron: '5 4-19 * * *'   # Türkiye saatiyle 07.05-22.05 arası saat başı (gece girilip sabahı bekleyenler için)
   workflow_dispatch:
 
 concurrency:
