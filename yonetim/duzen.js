@@ -162,7 +162,9 @@
     pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3-1-6Z"/><path d="M12 14v7"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
-    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/>'
+    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/>',
+    box: '<path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/>',
+    left: '<path d="m15 5-7 7 7 7"/>'
   };
   function icon(n) {
     return '<svg class="ed-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
@@ -357,6 +359,9 @@
     mAdmin(page);
     msjAdmin(page);
     uyeAdmin(page);
+    if (window.CD_ARSIV) window.CD_ARSIV.after(page);   // Dernek Arşivi: yonetim/arsiv.js
+    var ab = $('edArsivBtn'); if (ab) ab.classList.toggle('on', page === 'arsiv');
+    document.documentElement.classList.toggle('ed-arsiv', page === 'arsiv');   // arşivde sitenin "Ekle" düğmesi görünmesin
   }
 
   // Geçmiş etkinlikler sitede görünmez; düzenleme modunda sayfanın sonunda listelenir (düzeltmek ya da silmek için)
@@ -1606,7 +1611,7 @@
     document.body.insertAdjacentHTML('afterbegin',
       '<div class="ed-ribbon"><div class="container ed-ribbon-in">' +
       '<span class="ed-mode">' + icon('edit') + '<b>Düzenleme modu' + (who() ? ' · ' + esc(who()) : '') + '</b><span class="ed-hint">Değiştirmek istediğiniz şeyin yanındaki düğmeye dokunun.</span></span>' +
-      '<span class="ed-ribbon-btns"><a href="#/uye">' + icon('key') + 'Üyeler</a><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
+      '<span class="ed-ribbon-btns"><a href="#/uye">' + icon('key') + 'Üyeler</a><a href="#/arsiv" id="edArsivBtn">' + icon('box') + 'Arşiv</a><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
       '<button type="button" id="edMenuBtn" aria-expanded="false">' + icon('key') + 'Giriş</button></span></div>' +
       '<div class="container ed-menu" id="edMenu" hidden>' +
       '<p class="small">Bu telefonda giriş açık. Bu sayfayı ana ekrana eklerseniz giriş kodu bir daha sorulmaz.</p>' +
@@ -1666,6 +1671,9 @@
       else if (act === 'dernek') openDernek(b.getAttribute('data-g'));
     }, true);
   }
+
+  // yonetim/arsiv.js (Dernek Arşivi) bu yardımcıları kullanır
+  window.CD_PANEL = { busy: busy, dialog: dialog, toast: toast, icon: icon, mRpc: mRpc, getKey: getKey, errText: errText };
 
   /* ---------------- başlangıç ---------------- */
   var E = window.CD_EDIT = {
