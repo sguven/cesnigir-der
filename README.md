@@ -320,7 +320,7 @@ Herkese gönderilebilecek tarif sayfası: `cesnigirder.org/#/telefona-ekle` (say
 - Gönderen: Supabase Edge Function `bildirim` (`supabase/functions/bildirim/index.ts`), kurulum SQL'i `araclar/supabase-bildirim.sql`.
   Abone listesi tarayıcıdan okunamaz (RLS açık, kural yok). VAPID anahtarlarını fonksiyon ilk çalışmada kendisi üretir.
 - Tetikleyen: `.github/workflows/bildirim.yml`: duyurular.json değişince ve 07.05-22.05 arası saat başı fonksiyona "bak" der.
-- Kurallar: vefat 07.00-23.00 arası hemen; derneğin kendi duyuruları (kaynak alanı yok) 08.00-22.00 arası tek tek;
-  otomatik bölge haberleri günde bir kez 15.00'ten sonra tek "Bölgeden N yeni haber" bildirimi; vefat dışında günde en çok 3 bildirim.
+- Kurallar: vefat 07.00-23.00 arası hemen; diğer her kayıt (dernek duyurusu, tebrik, bölge haberleri: otomatik ve panelden)
+  girildiği anda tek tek, 08.00-22.00 arası (gece girilen sabah gider); vefat dışında günde en çok 5 bildirim.
   2 günden eski kayıt için bildirim gitmez. Üyelere özel duyurular bildirimle gitmez.
 - iPhone'da bildirim yalnız ana ekrana eklenmiş siteden açılabilir (iOS 16.4+).
