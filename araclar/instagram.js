@@ -49,7 +49,10 @@ function bugun() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/I
 function tarihYazi(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + AYLAR[+m[2] - 1] + ' ' + m[1] : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function kisalt(s, n) {
-  s = String(s || '').split(/\n\s*\n/)[0].replace(/\s+/g, ' ').trim();
+  // ilk paragraf; "Değerli köylülerimiz," gibi kısa hitap satırı varsa atlanır, asıl metin alınır
+  var pp = String(s || '').split(/\n\s*\n/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  while (pp.length > 1 && pp[0].length < 90 && /,$/.test(pp[0])) pp.shift();
+  s = pp[0] || '';
   if (s.length <= n) return s;
   var cut = s.slice(0, n), i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
   return i > n * 0.5 ? cut.slice(0, i + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
