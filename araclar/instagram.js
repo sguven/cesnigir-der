@@ -25,6 +25,8 @@
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
    Özel gün duyuruları (bayram, kandil, anma günleri; araclar/ozel-gun.js sabah ekler) panel duyurusu sayılır, 1. basamaktan o günün ilk paylaşımı olur.
+   Tarihimizden Notlar (iki haftada bir pazar araclar/tarih-notu.js ekler): o günün ilk paylaşımıdır (özel gün duyurusu varsa ondan sonra),
+   günlük haber/duyuru sınırına sayılmaz ve sınır dolsa da paylaşılır (Serhat, 3 Aralık 2026).
    Hazır ilanlar (panelde Vefat, Toplantı, Mevlit, Özel Gün formuyla girilenler) şablona girmez: sitedeki ilanın kendisi paylaşılır (araclar/ilan-gorseli.js).
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).
    Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir (Serhat, 30 Kasım 2026). Dikeyler tam ekran;
@@ -239,11 +241,17 @@ function dengeliYedekler(s) {
 }
 var HABER_GUNLUK = 2;                 // bir günde en fazla bu kadar haber/duyuru (Serhat, 3 Aralık 2026)
 // bugün (İstanbul) paylaşılan haber/duyuru sayısı: d- (duyuru, haber, ilan) ve e- (etkinlik) kimlikleri
+// Tarihimizden Notlar (araclar/tarih-notu.js) bu sınıra sayılmaz (Serhat, 3 Aralık 2026)
+function tarihNotuKimlikleri() {
+  var o = {};
+  read('duyurular.json', []).forEach(function (x) { if (x && x.tarih_notu && x.baslik) o['d-' + C.shareId('d', x)] = 1; });
+  return o;
+}
 function bugunHaberSayisi(s, now) {
-  var gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(now));
+  var gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(now)), notlar = tarihNotuKimlikleri();
   return Object.keys(s.paylasilan).filter(function (id) {
     var t = Date.parse(s.paylasilan[id]);
-    return (onek(id) === 'd' || onek(id) === 'e') && t && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)) === gun;
+    return (onek(id) === 'd' || onek(id) === 'e') && !notlar[id] && t && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)) === gun;
   }).length;
 }
 var YENI_SAAT = 24, TAZE_SAAT = 72;   // 24 saat: "bugünün" kaydı; 72 saate kadar sırası gelmeyenler de paylaşılabilir, sonrası eski sayılır
@@ -265,7 +273,15 @@ function bekleyen(nowArg) {
     .concat(al(3, function (k) { return k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }))
     .concat(al(3, function (k) { return !k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }));
   var yedek = function () { return dengeliYedekler(s).map(function (k) { k.sira = 4; return k; }); };
-  if (out.length && bugunHaberSayisi(s, now) >= HABER_GUNLUK) {   // günlük haber/duyuru sınırı doldu: başka tür varsa o
+  // Önce gelenler (Serhat, 3 Aralık 2026): o günün özel gün duyurusu, sonra pazar günkü Tarihimizden Notlar.
+  // Not o günün (İstanbul) ilk paylaşımıdır (özel gün varsa ondan sonraki) ve günlük haber/duyuru sınırına bakılmadan paylaşılır.
+  var gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(now));
+  var ozel = out.filter(function (k) { return k.sira === 1 && k.x.tur === 'Özel Gün'; });
+  var notu = acik.filter(function (k) { return k.key === 'd' && k.x.tarih_notu && C.normIso(k.x.tarih) === gun; })
+    .map(function (k) { k.sira = 1; k.neden = 'Tarihimizden Notlar: pazarın ilk paylaşımı, günlük sınıra sayılmaz'; return k; });
+  var once = ozel.concat(notu);
+  if (once.length) out = once.concat(out.filter(function (k) { return once.indexOf(k) < 0; }));
+  if (out.length && out[0] !== notu[0] && out[0] !== ozel[0] && bugunHaberSayisi(s, now) >= HABER_GUNLUK) {   // günlük haber/duyuru sınırı doldu: başka tür varsa o
     var y = yedek();
     if (y.length) return y.map(function (k) { k.neden = 'bugün ' + bugunHaberSayisi(s, now) + ' haber/duyuru paylaşıldı (sınır ' + HABER_GUNLUK + '); ' + (k.neden || ''); return k; });
   }
