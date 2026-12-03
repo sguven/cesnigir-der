@@ -7,7 +7,7 @@
    Kapatmak gerekirse: bu dosyanın içeriğini yalnız şu satırla değiştirin (telefonlar bir sonraki girişte hafızayı siler):
      self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){return self.registration.unregister()}))});
 */
-var FOTO = 'cd-foto-1', FONT = 'cd-font-1', YEDEK = 'cd-yedek-1', EN_FAZLA = 200;
+var FOTO = 'cd-foto-2', FONT = 'cd-font-1', YEDEK = 'cd-yedek-2', EN_FAZLA = 200;
 var YEDEK_DOSYA = ['/cevrimdisi.html', '/images/logo-160.png'];
 
 self.addEventListener('install', function (e) {
