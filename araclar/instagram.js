@@ -212,8 +212,11 @@ function turIciSira(key, liste, s, now, rnd) {
   function fotolu(x) { return !!(x.foto || C.fotolar(x).length); }
   if (key === 'v' || key === 'i') l.sort(yeniOnce);
   else if (key === 'r') {
-    // data/instagram.json "sonra": Serhat'ın sona bıraktığı kayıtlar; ötekiler bitmeden seçilmez (3 Aralık 2026: müzik organizasyonu ilk çıkmasın)
-    var sonra = (s && s.sonra) || {}, once = l.filter(function (k) { return !sonra[k.kimlik]; }), geri = l.filter(function (k) { return sonra[k.kimlik]; });
+    // data/instagram.json "ilk_olmasin": bu kayıtlar İLK esnaf paylaşımı olmaz; bir esnaf paylaşıldıktan sonra öteki esnaflar gibi
+    // rastgele seçime girer (Serhat, 3 Aralık 2026: müzik organizasyonu ilk çıkan esnaf olmasın).
+    var ilkMi = !Object.keys((s && s.paylasilan) || {}).some(function (id) { return onek(id) === 'r'; });
+    var dis = ilkMi ? (s && s.ilk_olmasin) || {} : {};
+    var once = l.filter(function (k) { return !dis[k.kimlik]; }), geri = l.filter(function (k) { return dis[k.kimlik]; });
     var e = esnafKategorileri(s || { paylasilan: {} }, once, now, rnd), out = [];
     e.sira.forEach(function (b) { out = out.concat(karistir(once.filter(function (k) { return e.katOf[k.kimlik] === b.kat; }), rnd)); });
     return out.concat(karistir(geri, rnd));
