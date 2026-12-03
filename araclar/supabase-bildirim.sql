@@ -39,3 +39,7 @@ alter table public.bildirim_kayit     enable row level security;
 alter table public.bildirim_ayar      enable row level security;
 
 revoke all on public.bildirim_aboneleri, public.bildirim_durum, public.bildirim_kayit, public.bildirim_ayar from anon, authenticated;
+
+-- yalnız fonksiyon (service_role) okuyup yazabilir
+grant select, insert, update, delete on public.bildirim_aboneleri, public.bildirim_durum, public.bildirim_kayit, public.bildirim_ayar to service_role;
+grant usage, select on all sequences in schema public to service_role;
