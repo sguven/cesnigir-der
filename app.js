@@ -1230,7 +1230,7 @@
       '<li><span>Adres</span>' + esc(d.adres || 'Köprüköy, Keskin / Kırıkkale') + '</li>' +
       '<li><span>Konum</span><a href="' + MAP + '" target="_blank" rel="noopener">Haritada aç</a></li>' +
       '</ul></div>' + (kasa || (E ? '<div' + ed('dernek:kasa') + ' style="margin-top:20px"></div>' : '')) + '</aside></div></section>' +
-      boardsSection(d) + buSection() +
+      dernekFotoSection(d) + boardsSection(d) + buSection() +
       '<section class="section alt"><div class="container"><div class="sec-head"><h2>Dernek Binası ve Konum</h2></div>' +
       '<p style="margin:0 0 14px">' + esc(d.adres || 'Köprüköy, Keskin / Kırıkkale') + ' · <a href="' + MAP + '" target="_blank" rel="noopener">Haritada aç</a></p>' +
       '<div class="box"><iframe class="map" title="Çeşnigir-Der haritası" loading="lazy" ' +
@@ -1245,6 +1245,18 @@
 
   function rows(list) {
     return '<ul class="facts">' + list.map(function (r) { return '<li><span>' + r[0] + '</span>' + r[1] + '</li>'; }).join('') + '</ul>';
+  }
+
+  /* Hakkımızda: başkanın fotoğrafı ve derneğin toplu fotoğrafı (ikisi de Fotoğraf & Video > Derneğimizden'deki kareler).
+     Fotoğraflar kırpılmaz (16:9, tam hâli); toplu fotoğraf ve düğme Derneğimizden sekmesine götürür. */
+  function dernekFotoSection(d) {
+    var bf = B + 'images/galeri-26.jpg', tf = B + 'images/galeri-07.jpg', ad = d.baskan || 'Bekir BAŞKAYA';
+    return '<section class="section alt"><div class="container"><div class="sec-head"><h2>Derneğimiz</h2></div><div class="pair df-pair">' +
+      '<figure class="box df-kart"><img ' + kSet(bf) + ' alt="Dernek Başkanımız ' + esc(ad) + ', Çeşnigir-Der dernek odasında başkanlık masasında" width="1600" height="900" loading="lazy">' +
+      '<figcaption><span>Dernek Başkanımız</span><b>' + esc(ad) + '</b></figcaption></figure>' +
+      '<figure class="box df-kart"><a href="#/fotograflar/dernek"><img ' + kSet(tf) + ' alt="Çeşnigir-Der yönetimi ve üyeleri dernek odasında toplu hatıra fotoğrafında, Köprüköy" width="1600" height="900" loading="lazy"></a>' +
+      '<figcaption><span>Dernek odamızda toplu hatıra fotoğrafı</span><a class="btn" href="#/fotograflar/dernek">Derneğimizden fotoğraflar</a></figcaption></figure>' +
+      '</div></div></section>';
   }
 
   /* Kurullar: panelde her satıra bir isim yazılır; görev varsa isimden sonra tireyle ("Ad Soyad - Sayman") */
