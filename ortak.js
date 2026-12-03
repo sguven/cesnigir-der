@@ -7,7 +7,7 @@
   var GUN = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
   // Duyuru türleri: ad -> rozet sınıfı
-  var DUYURU_TURLERI = ['Vefat', 'Düğün', 'Nişan', 'Mevlit', 'Toplantı', 'Duyuru', 'Haber', 'Tarihten'];
+  var DUYURU_TURLERI = ['Vefat', 'Düğün', 'Nişan', 'Mevlit', 'Toplantı', 'Özel Gün', 'Duyuru', 'Haber', 'Tarihten'];
   var ETKINLIK_TURLERI = ['Düğün', 'Nişan', 'Mevlit', 'Toplantı', 'Etkinlik'];
   var PAZAR_TURLERI = ['Satılık', 'Aranıyor', 'Yardım isteği'];
   // Esnaf Rehberi (işletme kartları) türleri: işin ne olduğuna göre. Değişirse araclar/supabase-meydan.sql'deki liste de değişmeli.
@@ -349,6 +349,57 @@
         });
       });
   }
+  // Üyelere özel duyuruların ekleri: gizli kovadan "uye-ek" Edge Function'ı imzalı (1 saatlik) bağlantı verir.
+  // body: { islem: 'ac' | 'yukle' | 'sil' | 'icerik_sil', oturum? , anahtar?, ... }. Hata olursa { status, hata } fırlatır.
+  var UYE_EK_URL = MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/uye-ek';
+  function uyeEk(body) {
+    return fetch(UYE_EK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MEYDAN.key }, body: JSON.stringify(body), cache: 'no-store' })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw { status: r.status, hata: j && j.hata };
+          return j;
+        });
+      });
+  }
+  // Panel: imzalı yükleme bağlantısına dosyayı gönderir
+  function uyeEkGonder(yol, token, blob, tip) {
+    return fetch(MEYDAN.depo + '/object/upload/sign/uye-ek/' + yol + '?token=' + encodeURIComponent(token), {
+      method: 'PUT', body: blob, headers: { apikey: MEYDAN.key, 'Content-Type': tip, 'x-upsert': 'false' } })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        if (r.ok) return yol;
+        return r.text().then(function (t) { throw { status: r.status, message: String(t || '').slice(0, 160) }; });
+      });
+  }
+  // Dernek Arşivi (yalnız yönetim paneli): gizli "arsiv" kovası, "arsiv" Edge Function'ı. Hata olursa { status, hata } fırlatır.
+  var ARSIV_URL = MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/arsiv';
+  function arsiv(body) {
+    return fetch(ARSIV_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MEYDAN.key }, body: JSON.stringify(body), cache: 'no-store' })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw { status: r.status, hata: j && j.hata };
+          return j;
+        });
+      });
+  }
+  function arsivGonder(yol, token, blob, tip) {
+    return fetch(MEYDAN.depo + '/object/upload/sign/arsiv/' + yol + '?token=' + encodeURIComponent(token), {
+      method: 'PUT', body: blob, headers: { apikey: MEYDAN.key, 'Content-Type': tip, 'x-upsert': 'false' } })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        if (r.ok) return yol;
+        return r.text().then(function (t) { throw { status: r.status, message: String(t || '').slice(0, 160) }; });
+      });
+  }
+  // "1,2 MB" / "340 KB"
+  function boyutYaz(n) {
+    n = +n || 0;
+    if (n >= 1048576) return (n / 1048576).toFixed(1).replace('.', ',') + ' MB';
+    return Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+
   // Yazının zamanı: "Az önce", "25 dakika önce", "Bugün 14:05", "Dün 09:30", "3 gün önce", yoksa tarih
   function zaman(ts) {
     var d = new Date(ts);
@@ -368,6 +419,170 @@
     return a.filter(function (x) { return x && typeof x === 'object'; });
   }
 
+  /* Hazır ilan şablonları: Vefat, Toplantı, Mevlit (Serhat, 2 Aralık 2026). Tasarım Serhat'ın gönderdiği görsellerin kendisidir:
+     yer tutucu yazıları silinmiş, madalyonu gerçek logoyla değiştirilmiş hâlleri images/ilan/sablon-<tür>.jpg (896x1200).
+     Sabit yazılar (başlık, dua, "Cenaze Bilgileri:", derneğin adı) görselin içindedir; değişen yazılar (ad soyad, tarih, saat, yer…)
+     aynı yerlere, aynı tarzda (PT Serif) üstüne yazılır. Yönetici panelde duyuru türünü seçip kısa formu doldurur.
+     Aynı çizim üç yerde kullanılır: duyuru sayfasındaki kart (app.js), paneldeki canlı önizleme (yonetim/duzen.js),
+     Instagram/paylaşım görselleri (araclar/ilan-gorseli.js). Bilgiler duyurunun "ilan" alanına yazılır.
+     Ölçüler: 1em = kart genişliğinin 1/56'sı (896 piksellik görselde 16 piksel); yerler görselin yüksekliğine göre yüzde. */
+  var VAKITLER = ['Sabah', 'Öğle', 'İkindi', 'Akşam', 'Yatsı', 'Cuma'];
+  var VEFAT_GIRIS = ['Köyümüz sakinlerinden', 'Derneğimiz üyelerinden', 'Köyümüz hemşehrilerinden'];
+  // her şablonun panel formundaki alanları (sırasıyla)
+  var ILAN_ALANLARI = {
+    'Vefat': [
+      { key: 'ad', label: 'Vefat edenin adı soyadı', type: 'text', required: true, placeholder: 'Örnek: Ahmet Yılmaz' },
+      { key: 'cins', label: 'Vefat eden', type: 'choice', opts: ['Erkek', 'Kadın'], def: 'Erkek', help: 'Dua cümlesi buna göre yazılır: Merhuma ya da Merhumeye.' },
+      { key: 'giris', label: 'Kimdir?', type: 'choice', opts: VEFAT_GIRIS, def: VEFAT_GIRIS[0] },
+      { key: 'tarih', label: 'Cenaze günü', type: 'date' },
+      { key: 'vakit', label: 'Hangi namazdan sonra?', type: 'choice', opts: VAKITLER },
+      { key: 'yer', label: 'Cenaze namazı nerede kılınacak?', type: 'text', placeholder: 'Örnek: Köprüköy Camii' },
+      { key: 'defin', label: 'Nereye defnedilecek?', type: 'text', placeholder: 'Örnek: Köprüköy Mezarlığı' }
+    ],
+    'Toplantı': [
+      { key: 'konu', label: 'Toplantının konusu', type: 'text', required: true, placeholder: 'Örnek: Olağan Genel Kurul' },
+      { key: 'tarih', label: 'Toplantı günü', type: 'date' },
+      { key: 'saat', label: 'Saat', type: 'text', placeholder: 'Örnek: 14:00' },
+      { key: 'yer', label: 'Yer', type: 'text', placeholder: 'Örnek: Dernek binası' }
+    ],
+    'Mevlit': [
+      { key: 'ad', label: 'Kimin ruhuna okunacak? (ad soyad)', type: 'text', required: true, placeholder: 'Örnek: Hasan Kaya' },
+      { key: 'cins', label: 'Merhum mu, merhume mi?', type: 'choice', opts: ['Merhum', 'Merhume'], def: 'Merhum', help: 'Erkek için Merhum, kadın için Merhume.' },
+      { key: 'tarih', label: 'Mevlit günü', type: 'date' },
+      { key: 'saat', label: 'Saat', type: 'text', placeholder: 'Örnek: 14:00 ya da İkindi namazından sonra' },
+      { key: 'yer', label: 'Yer (cami / salon)', type: 'text', placeholder: 'Örnek: Köprüköy Camii' }
+    ],
+    // Özel gün kutlaması / anması (Serhat, 3 Aralık 2026). Takvimdeki özel günlerde GitHub kendiliğinden ekler (araclar/ozel-gun.js);
+    // yönetici panelden elle de girebilir. Mesaj boş bırakılırsa seçilen türe göre hazır cümle yazılır.
+    'Özel Gün': [
+      { key: 'ad', label: 'Günün adı', type: 'text', required: true, placeholder: 'Örnek: Cumhuriyet Bayramı' },
+      { key: 'tarih', label: 'Hangi gün?', type: 'date' },
+      { key: 'ton', label: 'Ne tür bir gün?', type: 'choice', opts: ['Kutlama', 'Dinî gün', 'Anma'], def: 'Kutlama', help: 'Anma günlerinde (10 Kasım, 18 Mart…) tebrik değil, anma cümlesi yazılır.' },
+      { key: 'mesaj', label: 'Mesaj', type: 'textarea', help: 'Boş bırakırsanız hazır mesaj yazılır. Kısa tutun: 3-4 satır.' },
+      { key: 'alt', label: 'Son cümle (kalın)', type: 'text', placeholder: 'Örnek: Bayramınız kutlu olsun!', help: 'Boş bırakırsanız türe göre yazılır.' }
+    ]
+  };
+  var OZEL_MESAJ = {
+    'Kutlama': ['Bu anlamlı günü kutlar, tüm köylülerimize ve hemşehrilerimize sağlıklı, huzurlu günler dileriz.', 'Nice mutlu yıllara!'],
+    'Dinî gün': ['Bu mübarek günün köyümüze, ülkemize ve tüm İslam âlemine hayırlar getirmesini dileriz.', 'Hayırlı ve mübarek olsun.'],
+    'Anma': ['Bu anlamlı günde aziz şehitlerimizi ve ebediyete intikal eden büyüklerimizi rahmet, saygı ve minnetle anıyoruz.', 'Ruhları şad olsun.']
+  };
+  function ozelMesaj(c) { var d = OZEL_MESAJ[c.ton] || OZEL_MESAJ['Kutlama']; return { mesaj: String(c.mesaj || '').trim() || d[0], alt: String(c.alt || '').trim() || d[1] }; }
+  function ilanVar(tur) { return !!ILAN_ALANLARI[tur]; }
+  function ilanBilgi(tur, c, t) {
+    var b = [], gun = c.tarih ? longDate(c.tarih, true) : '';
+    function ekle(k, v, yer) { if (v || t) b.push([k, v || '[' + yer + ']']); }
+    ekle('Tarih', gun, 'Tarih Ekle');
+    if (tur === 'Vefat') {
+      if (c.vakit || t) b.push(['Vakit', (c.vakit || '[Vakit Ekle]') + ' namazını müteakip']);
+      ekle('Yer', c.yer, 'Cami / Mezarlık Adı Ekle'); ekle('Defin', c.defin, 'Defnedileceği Yer Ekle');
+    } else { ekle('Saat', c.saat, 'Saat Ekle'); ekle('Yer', c.yer, tur === 'Mevlit' ? 'Cami / Salon Adı Ekle' : 'Toplantı Yeri Ekle'); }
+    return b;
+  }
+  function merhum(c) { return c.cins === 'Kadın' || c.cins === 'Merhume' ? 'Merhume' : 'Merhum'; }
+  function vefatDua(c) { return (merhum(c) === 'Merhume' ? 'Merhumeye' : 'Merhuma') + ' Allah’tan rahmet; kederli ailesine, yakınlarına ve tüm sevenlerine başsağlığı ve sabır dileriz.'; }
+  var TOPLANTI_DAVET = 'Derneğimizin düzenleyeceği toplantıya tüm üyelerimizin ve hemşehrilerimizin katılımı önemle rica olunur.';
+  var MEVLIT_DAVET = 'ruhuna ithafen okutulacak olan Mevlid-i Şerif programına tüm üyelerimiz, köylülerimiz ve dostlarımız davetlidir.';
+  // duyurunun başlığı ve metni (liste, arama sayfaları, Instagram açıklaması için)
+  function ilanMetin(tur, c) {
+    c = c || {};
+    var ad = String(c.ad || '').trim(), m = [], baslik = '';
+    if (tur === 'Özel Gün') {
+      var oz = ozelMesaj(c);
+      return { baslik: String(c.baslik || '').trim() || ad, metin: oz.mesaj + '\n' + oz.alt + '\nÇeşnigir-Der Yönetimi' };
+    }
+    if (tur === 'Vefat') {
+      baslik = ad + ' Hakk’ın rahmetine kavuşmuştur';
+      m.push((c.giris || VEFAT_GIRIS[0]) + ' ' + ad + ' Hakk’ın rahmetine kavuşmuştur.', vefatDua(c));
+    } else if (tur === 'Toplantı') {
+      baslik = 'Toplantı duyurusu: ' + String(c.konu || '').trim();
+      m.push(TOPLANTI_DAVET);
+    } else {
+      baslik = merhum(c) + ' ' + ad + ' için Mevlid-i Şerif';
+      m.push(merhum(c) + ' ' + ad + ' ' + MEVLIT_DAVET);
+    }
+    ilanBilgi(tur, c).forEach(function (s, i) { m.push('• ' + (tur === 'Vefat' && i === 0 ? 'Cenaze tarihi' : s[0]) + ': ' + s[1]); });
+    return { baslik: baslik, metin: m.join('\n') };
+  }
+  // değişen yazıların yerleri (satırın dikey ortası, 1200 piksellik görselde) ve büyük ad satırının yazı boyu (em)
+  var ILAN_YER = {
+    'Vefat': { ad: [544, 3.3], bilgi: [894, 934.5, 975, 1016] },
+    'Toplantı': { ad: [545, 3.3], bilgi: [896, 937, 978] },
+    'Mevlit': { ad: [567, 4.4], bilgi: [894, 935, 977] },
+    // özel gün: tarih (üstte), günün adı (büyük), mesaj (köprünün altında, birkaç satır), kapanış (kalın)
+    'Özel Gün': { ad: [405, 5.2], tarih: 300, mesaj: 735, alt: 862 }
+  };
+  function ilanFont() {
+    if (typeof document === 'undefined' || document.getElementById('ilanFont')) return;
+    var l = document.createElement('link'); l.id = 'ilanFont'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&display=swap';
+    document.head.appendChild(l);
+  }
+  // tur: 'Vefat' | 'Toplantı' | 'Mevlit'; o.kok: sitenin köküne giden yol ('' ya da '../'); o.sablon: görselin adresi (çizerken veri adresi)
+  function ilanKart(tur, c, o) {
+    c = c || {}; o = o || {}; ilanFont();
+    var t = !!o.taslak, Y = ILAN_YER[tur], sablon = o.sablon || (o.kok || '') + 'images/ilan/sablon-' + slug(tur) + '.jpg';
+    function satir(y, html, cls, st) { return '<div class="ik-s' + (cls ? ' ' + cls : '') + '" style="top:' + (y / 12).toFixed(2) + '%' + (st || '') + '">' + html + '</div>'; }
+    // uzun ad küçülür; çok uzunsa iki satıra iner
+    function buyuk(yazi, bos) {
+      var s = String(yazi || '').trim(), u = s ? s.toLocaleUpperCase('tr') : bos, n = u.length, k = Y.ad[1];
+      var f = n <= 20 ? k : n <= 26 ? k * 0.9 : n <= 32 ? k * 0.78 : k * 0.64;
+      return satir(Y.ad[0], esc(u), 'ik-ad' + (n > 32 ? ' ik-iki' : ''), ';font-size:' + f.toFixed(2) + 'em');
+    }
+    var h = '';
+    if (tur === 'Özel Gün') {
+      var oz = ozelMesaj(c), gun = c.tarih ? longDate(c.tarih) : t ? '[Tarih]' : '';
+      if (gun) h += satir(Y.tarih, esc(gun), 'ik-oz-tarih');
+      var u = String(c.ad || '').trim().toLocaleUpperCase('tr') || '[ GÜNÜN ADI ]', n = u.length;
+      h += satir(Y.ad[0], esc(u), 'ik-ad ik-oz-ad', ';font-size:' + (Y.ad[1] * (n <= 16 ? 1 : n <= 24 ? 0.82 : n <= 34 ? 0.7 : n <= 48 ? 0.6 : 0.5)).toFixed(2) + 'em');
+      h += satir(Y.mesaj, esc(oz.mesaj), 'ik-oz-mesaj', oz.mesaj.length > 150 ? ';font-size:1.75em' : '');
+      h += satir(Y.alt, esc(oz.alt), 'ik-oz-alt');
+      return '<div class="ik' + (o.cls ? ' ' + o.cls : '') + '" style="background-image:url(\'' + esc(sablon) + '\')" role="img" aria-label="' +
+        esc(ilanMetin(tur, c).baslik) + '"><div class="ik-ic">' + h + '</div></div>';
+    }
+    if (tur === 'Vefat') {
+      h += satir(447, esc(c.giris || (t ? 'Derneğimiz üyelerinden / köyümüz sakinlerinden' : VEFAT_GIRIS[0])));
+      h += buyuk(c.ad, '[ VEFAT EDENİN ADI SOYADI ]');
+      h += satir(691, (merhum(c) === 'Merhume' ? 'Merhumeye' : c.cins || !t ? 'Merhuma' : 'Merhuma/Merhumeye') + ' Allah’tan rahmet;');
+    } else if (tur === 'Toplantı') {
+      h += buyuk(c.konu, '[ TOPLANTI KONUSU / BAŞLIĞI ]');
+    } else {
+      h += satir(462, c.cins ? merhum(c) : t ? 'Merhum / Merhume' : 'Merhum', 'ik-merhum');
+      h += buyuk(c.ad, '[ AD SOYAD ]');
+    }
+    ilanBilgi(tur, c, t).forEach(function (s, i) { if (Y.bilgi[i]) h += satir(Y.bilgi[i], esc(s[0]) + ': ' + esc(s[1])); });
+    return '<div class="ik' + (o.cls ? ' ' + o.cls : '') + '" style="background-image:url(\'' + esc(sablon) + '\')" role="img" aria-label="' +
+      esc(ilanMetin(tur, c).baslik) + '"><div class="ik-ic">' + h + '</div></div>';
+  }
+  /* Resmî, millî ve dinî günler (data/resmi-gunler.json). Üç türlü yazılır:
+       sabit:   her yıl aynı gün (ay, gun)
+       pazar:   ayın kaçıncı pazarı (ay, sira): Anneler Günü mayısın 2., Babalar Günü haziranın 3. pazarı
+       tarihli: hareketli dinî günler, Diyanet takviminden yıl yıl (tarih)
+     Her kaydın "tebrik" alanı varsa o gün sitede ve Instagram'da hazır özel gün duyurusu çıkar (araclar/ozel-gun.js). */
+  function resmiYil(R, y) {
+    R = R || {}; var out = [];
+    (R.tarihli || []).forEach(function (e) { var iso = normIso(e.tarih); if (iso && +iso.slice(0, 4) === y) out.push(Object.assign({}, e, { iso: iso })); });
+    (R.sabit || []).forEach(function (e) { out.push(Object.assign({}, e, { iso: y + '-' + pad(+e.ay) + '-' + pad(+e.gun) })); });
+    (R.pazar || []).forEach(function (e) {
+      var ilk = new Date(y, +e.ay - 1, 1).getDay(), gun = 1 + (7 - ilk) % 7 + 7 * ((+e.sira || 1) - 1);
+      out.push(Object.assign({}, e, { iso: y + '-' + pad(+e.ay) + '-' + pad(gun) }));
+    });
+    return out;
+  }
+  function resmiGunu(R, iso) { iso = normIso(iso); return iso ? resmiYil(R, +iso.slice(0, 4)).filter(function (e) { return e.iso === iso; }) : []; }
+
+  var ILAN_CSS =
+    '.ik{position:relative;width:100%;aspect-ratio:896/1200;background:#EDE7DE center/100% 100% no-repeat;container-type:inline-size;overflow:hidden}' +
+    // 1em = genişliğin 1/56'sı (eski tarayıcıda yaklaşık değer)
+    '.ik-ic{position:absolute;inset:0;font-size:min(10.7px,calc((100vw - 32px) * .01786));font-size:1.786cqw;color:#141110;font-family:"PT Serif",Georgia,"Times New Roman",serif}' +
+    '.ik-s{position:absolute;left:7%;right:7%;text-align:center;transform:translateY(-50%);font-size:2.12em;line-height:1.15;white-space:nowrap}' +
+    '.ik .ik-ad{font-weight:700;letter-spacing:-.01em;white-space:normal;text-wrap:balance;line-height:1.08}' +
+    '.ik .ik-merhum{font-size:2.8em}' +
+    '.ik .ik-oz-tarih{font-size:2.2em;font-style:italic;color:#4A3A2E}' +
+    '.ik .ik-oz-ad{color:#2A2420;line-height:1.05;letter-spacing:0}' +
+    '.ik .ik-oz-mesaj{white-space:normal;text-wrap:balance;line-height:1.3;left:9%;right:9%}' +
+    '.ik .ik-oz-alt{font-weight:700;font-size:2.3em}';
+
   (typeof window !== 'undefined' ? window : globalThis).CD = {
     AY: AY, AY_KISA: AY_KISA, GUN: GUN,
     DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur,
@@ -377,6 +592,8 @@
     shortCode: shortCode, shortPath: shortPath, shortPage: shortPage,
     untilText: untilText, imgSrc: imgSrc, linkUrl: linkUrl, telHref: telHref, waHref: waHref, arr: arr,
     ytId: ytId, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare,
-    MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle
+    ILAN_ALANLARI: ILAN_ALANLARI, ilanVar: ilanVar, resmiYil: resmiYil, resmiGunu: resmiGunu, ilanMetin: ilanMetin, ilanKart: ilanKart, ILAN_CSS: ILAN_CSS,
+    MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle,
+    uyeEk: uyeEk, uyeEkGonder: uyeEkGonder, arsiv: arsiv, arsivGonder: arsivGonder, boyutYaz: boyutYaz
   };
 })();

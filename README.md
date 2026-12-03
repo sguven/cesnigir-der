@@ -58,6 +58,7 @@ panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referr
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html`, `site.css`, `app.js` | Site |
+| `en.js` | Tarihimiz ve Gezilecek Yerler'in İngilizce hâli (sayfa başındaki Türkçe/English düğmesi; yalnız English seçilince iner). Türkçe metin değişince buradaki karşılığı da güncellenmeli |
 | `style.css`, `ortak.js` | Site ve panelin ortak görünümü ve yardımcıları |
 | `yonetim/` | Yönetim paneli (sitenin düzenleme modu) |
 | `data/duyurular.json` | Duyurular, vefat/düğün ilanları, haberler ve "Tarihten" yazıları (sitede dosyadaki sırayla görünür: en son eklenen en üstte). Tarihten yazılarında `olay_tarihi` kartta yayın tarihinin yerine gösterilir; `fotolar` ek fotoğraflardır (`ust: true` olan kapağın altında çıkar) |
@@ -182,8 +183,8 @@ Bu dosyalar elle düzenlenmez; hepsini şu komut üretir (içerik, `index.html`,
 
     node araclar/site-sayfalari.js
 
-Gece çalışan bölge haberleri görevi komutu her gece çalıştırır. Yönetim paneli yeni bir kaydı yayınlarken yalnızca basit bir paylaşım
-sayfası yazar; kaydın aramaya açık tam sayfası o gece üretilir.
+Bölge haberleri görevi (her gün 14:00 İstanbul) komutu her gün çalıştırır. Yönetim paneli yeni bir kaydı yayınlarken yalnızca basit bir paylaşım
+sayfası yazar; kaydın aramaya açık tam sayfası haber görevi bir sonraki çalıştığında (14:00) üretilir.
 
 ## Instagram paylaşımı
 
@@ -192,9 +193,21 @@ Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır: zamanla
 Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. Sıra (ilk dolu basamaktan seçilir):
 
 1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
-2. Son 24 saatte gece eklenen bölge haberleri (rastgele biri).
+2. Son 24 saatte haber görevinin (14:00) eklediği bölge haberleri (rastgele biri).
 3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
-4. Bunlar yoksa günü doldurmak için sırayla: video, fotoğraf, market ilanı, esnaf rehberi, Sizden Gelenler yazısı. Fotoğraflar yalnızca Serhat'ın önceden onayladıklarından seçilir (aşağıya bakın); bunlardan önce görüntü kalitesi en yüksek olan (en büyük çözünürlük) seçilir; kısa kenarı 800 pikselden küçük fotoğraflar paylaşılmaz.
+4. Bunlar yoksa günü doldurmak için **dengeli seçim** (Serhat, 2 Aralık 2026; eski sabit sıra "önce bütün videolar, sonra bütün fotoğraflar" kaldırıldı):
+   video, fotoğraf, market ilanı, esnaf rehberi ve Sizden Gelenler yazısı türlerinin her biri puanlanır, en yüksek puanlı türün sıradaki kaydı paylaşılır.
+   - Türün son paylaşımından beri geçen her gün +1 (en çok 30; hiç paylaşılmadıysa 30): uzun süredir görünmeyen türün sırası gelir.
+   - Bekleyen (paylaşılmamış) kayıt sayısı: +3 × log2(1 + sayı). Son 7 günde siteye eklenmiş bekleyen kayıt varsa +6. Sizden Gelenler +2.
+   - Son 7 günde bu türden yapılan her paylaşım −3; bugün bu türden paylaşım yapıldıysa −20.
+   - Instagram'daki en son paylaşım hangi türdense (duyuru/haber de sayılır) o tür bu sefer seçilmez: aynı tür üst üste gelmez (başka tür kalmadıysa gelir).
+   - Tür içinde: video ve market en yenisi; fotoğraf onaylılar arasından en kalitelisi (kısa kenarı 800 pikselden küçükler paylaşılmaz); Sizden Gelenler paylaşılmamışlardan en uzun yazı;
+     esnaf kategoriye göre dağıtılır: son 30 günde en az çıkan kategori (en son paylaşılanın kategorisi üst üste gelmez), içinden rastgele bir esnaf.
+     Esnaf paylaşımlarında açıklamada ve görselde "ücretsiz paylaşım, derneğimiz reklam ücreti almaz" yazar.
+   - `bekleyen` çıktısında her kaydın `puan`ı ve `neden`i (ör. "son paylaşım 12 gün önce, 27 bekleyen") yazar.
+   - **Sizden Gelenler yazısı** sitedeki yazı sayfasının ekran görüntüsü gibi çizilir: yazanın adı, tarihi, konusu, başlık, metin, varsa fotoğrafı ve ilk cevap.
+     Bulut görevi Supabase'e erişemediği için yayındaki yazılar GitHub'daki **Sizden Gelenler özeti** görevinde (`araclar/sizden-ozet.js`, günde 4 kez)
+     `data/sizden.json`'a, fotoğrafları `images/sizden/`'e alınır. Onay bekleyen yazılar alınmaz; silinen yazı bir sonraki çalışmada dosyadan çıkar.
 
 "Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
 
@@ -213,7 +226,7 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. S�
 
 ## Bölge haberleri ve kapak görselleri
 
-Her gece bir zamanlanmış görev Köprüköy, Keskin, Kırıkkale ve Ankara'dan köylüyü ilgilendiren yeni haber ve duyuruları `data/duyurular.json`'a ekler
+Her gün öğlen 14:00'te (İstanbul; 2 Aralık 2026'ya kadar sabah 07:17'deydi) bir zamanlanmış görev Köprüköy, Keskin, Kırıkkale ve Ankara'dan köylüyü ilgilendiren yeni haber ve duyuruları `data/duyurular.json`'a ekler
 (her birinde `kaynak` ve `link` alanı olur).
 
 **Başlık kuralı (Serhat, 30 Kasım 2026):** Google aramalarında haber sayfaları görünüyor ama tıklanmıyordu, Instagram açıklamasına da link konamıyor.
@@ -227,6 +240,34 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
 
+**Haber adayları listesi (2 Aralık 2026) — gece görevi ARAŞTIRMAYA BUNUNLA BAŞLAR:**
+Gece görevi bulutta çalıştığı için haber sitelerini açamıyor ve WebSearch çoğu zaman yayın tarihini göstermiyor.
+Bu yüzden GitHub Actions'taki **Haber adayları** iş akışı (`.github/workflows/haber-tara.yml`, `araclar/haber-tara.py`) her gün
+12:50 civarı (İstanbul; haber görevi 14:00'te çalışır) Google Haberler ve Bing Haberler beslemelerini, yerel gazetelerin RSS'lerini ve resmî kurum sayfalarını okur ve
+son 4 günün haberlerini **haber-adaylari** dalındaki `haber-adaylari.json` dosyasına yazar (site değişmez). Gece görevi:
+
+1. Depoyu klonlar klonlamaz taramayı **kendisi başlatır** (GitHub'ın zamanlanmış çalıştırması güvenilir değil; 3 Aralık'ta hiç çalışmadı).
+   Depo klasöründe şunu çalıştırır (yalnız boş bir istek dalı gönderir, main'e dokunmaz):
+   `git checkout -q --orphan istek && git commit -q --allow-empty -m "Tarama isteği" && git push -q -f origin istek:haber-tara-istek; git checkout -q main; git branch -q -D istek`
+   Push reddedilirse bunu raporda tek satırla yazar ve devam eder. Tarama 1-2 dakika sürer; görev bu sırada README'yi ve data/duyurular.json'u okur.
+   Sonra listeyi alır, gerekirse hazır olana kadar bekler (en fazla 5 dakika; bekleme döngüsünü arka planda, `run_in_background` ile çalıştırır):
+   `for i in $(seq 1 30); do git fetch -q --depth=1 origin haber-adaylari && git show FETCH_HEAD:haber-adaylari.json > /tmp/haber-adaylari.json && python3 -c "import json,datetime as d;t=d.datetime.fromisoformat(json.load(open('/tmp/haber-adaylari.json'))['olusturuldu']);exit(0 if (d.datetime.now(d.timezone.utc)-t).total_seconds()<1200 else 1)" && echo HAZIR && break; sleep 10; done`
+   Dosyadaki `olusturuldu` 12 saatten eskiyse ya da dal yoksa listeyi kullanmaz, eskisi gibi yalnız WebSearch ile devam eder ve raporda tek satırla belirtir.
+2. Adayları `adaylar` listesinden seçer (en yeniler başta). Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum
+   sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin` (haber sayfasının meta etiketindeki yayın tarihi), `ozet`, `sayfa_aciklama`,
+   `sayfa_metni` (haber metninin başı), `ayni_baslik_diger_kaynaklar`, `elenebilir` (vefat, kaza, asayiş gibi; bunlar eklenmez).
+3. Görevin kuralları aynen geçerlidir. Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı**
+   sayılır (beslemenin/sayfanın kendi tarihi, tahmin değil). İkisi de boşsa tarih belli değildir, eklenmez. İkisi farklı günü gösteriyorsa eskisi esas alınır.
+4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` ve WebSearch sonuçlarında açıkça yazan bilgilerden yazılır.
+   İki kaynak kuralı: `ayni_baslik_diger_kaynaklar` doluysa ya da listede aynı olayı anlatan başka siteden bir aday varsa ya da
+   WebSearch'te başka bir site aynı bilgiyi veriyorsa sağlanmış sayılır; `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter.
+   `link` news.google.com ile başlıyorsa bu bir yönlendirmedir: haberin gerçek adresini başlığı tırnak içinde WebSearch'te arayarak bulur
+   ve sitedeki `link` alanına onu yazar (bulamazsa haberi eklemez).
+5. Listeden 2 haber çıkmazsa görev talimatındaki WebSearch aramalarıyla ve bölge genişletmeyle devam eder.
+6. Raporun sonuna tek satır ekler: "Aday listesi: X aday, Y kaynak çalıştı" (dosyadaki `kaynak_durumu`ndan).
+
+Elle çalıştırmak: GitHub → Actions → Haber adayları → Run workflow.
+
 **Haberin kendi fotoğrafı:** kayda `"foto_indir": true` yazılırsa (isteğe bağlı `"foto_url"` ile doğrudan fotoğraf adresi; yoksa haber sayfasındaki
 og:image alınır) GitHub Actions'taki **Haber fotoğrafları** iş akışı (`.github/workflows/haber-fotolari.yml`, `araclar/haber-foto-indir.py`)
 fotoğrafı indirir, küçültür (en fazla 1200 piksel, 250 KB altı), `images/haber/` klasörüne kaydeder, kaydın `foto` alanını ona çevirir,
@@ -238,6 +279,19 @@ Elle çalıştırmak: GitHub → Actions → Haber fotoğrafları → Run workfl
     python3 araclar/haber-gorseli.py <ad> <tema> "<ETİKET>" "<alt satır>"
 
 Görsel `images/gorsel-<ad>.jpg` olarak kaydedilir. Temalar ve renkleri dosyanın başında yazılı (yol, tarim, belge, ev, su, elektrik, saglik, egitim, kultur, hava, duyuru).
+
+## Linkten haber hazırla (Claude)
+
+Panelde **Yeni duyuru ekle** formunun en üstünde "Haber linkinden hazırla" kutusu vardır: yönetici başka bir sitedeki haberin linkini yapıştırıp
+**Haberi hazırla**'ya basar; başlık, kısa özet, yayın tarihi, kaynak ve link formu kendiliğinden doldurur. Hiçbir şey kendiliğinden yayınlanmaz:
+yönetici okur, gerekirse düzeltir, **Yayınla**'ya basar. Fotoğraf seçilmezse kayda `foto_indir` yazılır ve haberin kendi fotoğrafını
+**Haber fotoğrafları** iş akışı indirir. Sayfada açık bir yayın tarihi yoksa tarih alanı boş gelir (tarihi belli olmayan haber eklenmez kuralı).
+
+- Kod: `supabase/functions/haber-hazirla/index.ts` (Supabase Edge Function), panel tarafı `yonetim/duzen.js` (`hzKutu`, `hzBagla`).
+- Claude anahtarı yalnız Supabase'de durur: Dashboard → Edge Functions → Secrets → `ANTHROPIC_API_KEY`. Tarayıcıya ya da depoya konmaz.
+- Yalnız panel yöneticisi çağırabilir: fonksiyon panelin GitHub anahtarıyla bu depoya yazma izni olup olmadığını GitHub'a sorar.
+- Dağıtım `verify_jwt` kapalı yapılır (sitenin `sb_publishable_…` anahtarı JWT değildir; yetkiyi GitHub denetimi yapar).
+- Bazı siteler sayfalarını okutmaz; o zaman panel "Bu haber sitesi sayfasını okumamıza izin vermiyor…" der, haber elle girilir.
 
 ## Ziyaretçi istatistikleri
 

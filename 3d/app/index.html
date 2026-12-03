@@ -62,6 +62,13 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .modes { pointer-events: auto; display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 4px; gap: 4px; }
 .modes button { font: 600 15px/1 var(--display); letter-spacing: 0.03em; text-transform: uppercase; border: 0; background: transparent; color: var(--ink); padding: 9px 12px; border-radius: 7px; cursor: pointer; }
 .modes button.on { background: var(--ink); color: #fff; }
+/* v1.39: the Game is "Çeşnigir Strike"; on a narrow screen the tab says "Strike" (the full name shows as the Game starts) */
+@media (max-width: 760px) { .modes .csLong { display: none; } }
+#csTitle { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 40; pointer-events: none; text-align: center; color: #fff; opacity: 0; transition: opacity 0.5s; text-shadow: 0 3px 14px rgba(0,0,0,0.65), 0 1px 2px rgba(0,0,0,0.8); white-space: nowrap; }
+#csTitle.show { opacity: 1; }
+#csTitle b { display: block; font: 800 clamp(30px, 7vw, 64px)/1 var(--display); letter-spacing: 0.06em; }
+#csTitle b i { font-style: normal; color: #f2c14e; }
+#csTitle span { display: block; margin-top: 8px; font: 600 clamp(13px, 2.4vw, 18px)/1.2 var(--body, sans-serif); opacity: 0.92; }
 .modes button:disabled { opacity: 0.35; cursor: not-allowed; }
 .modes button:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .spacer { flex: 1; }
@@ -331,13 +338,13 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.38</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.39</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
     <button data-mode="fly" title="Köyün üstünde uçun">Uç</button>
     <button data-mode="car" title="Renault 12 Toros'u sürün">Toros</button>
-    <button data-mode="game" title="Köyde botlara karşı çatışma oyunu">Oyun</button>
+    <button data-mode="game" title="Çeşnigir Strike: köyde botlara karşı çatışma oyunu"><span class="csLong">Çeşnigir </span><span lang="en">Strike</span></button>
   </div>
   <div class="spacer"></div>
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1032,7 +1039,7 @@ function walkStep(dt, fly) {
   let f = (kd('KeyW', 'ArrowUp') ? 1 : 0) - (kd('KeyS', 'ArrowDown') ? 1 : 0) - touchIn.jy;
   let r = (kd('KeyD', 'ArrowRight') ? 1 : 0) - (kd('KeyA', 'ArrowLeft') ? 1 : 0) + touchIn.jx;
   const l = Math.sqrt(f * f + r * r); if (l > 1) { f /= l; r /= l; }
-  const sp = fly ? (run ? 120 : 40) : (run ? 8 : 3.2);
+  const sp = fly ? (run ? 120 : 40) : mode === 'game' ? (run ? 9.2 : 3.6) : (run ? 8 : 3.2);   // v1.39: a little quicker on your feet in the Game
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
   if (fly) {
     const cp = Math.cos(P.pitch), spn = Math.sin(P.pitch);
@@ -1140,7 +1147,7 @@ const HINTS = {
   walkTP: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Sağ tarafı sürükle: etrafa bak · ZIPLA: zıpla (duvarların üstünden de) · KAMERA: kendi gözünden bak' : 'Tıklayın, sonra fareyle etrafa bakın · WASD: yürü · Shift: koş · Ctrl+Shift: hızlı koş · Boşluk: zıpla · Tekerlek: yakınlaş · V: kendi gözünden bak · Esc: fareyi bırak',
   fly: 'Tıklayın, sonra fareyle bakın · WASD: uç · E/Q: yukarı/aşağı · Shift: hızlı',
   car: isTouch ? 'Sol başparmak: direksiyon (hafif iterseniz az döner) · GAZ / FREN (geri gitmek için FREN\'e basılı tutun) · Sağ tarafı sürükle: etrafa bak · KAMERA: bakışı değiştir' : '↑/W gaz · ↓/S fren/geri · ←/→ direksiyon · Boşluk el freni · C kamera · L farlar',
-  game: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
+  game: isTouch ? 'Çeşnigir Strike · Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Çeşnigir Strike · Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
 };
 document.getElementById('hint').textContent = HINTS.orbit;
 // v1.37: the Game starts only once loading has finished. The tabs can be tapped under "Model yükleniyor…", and a Game
@@ -1163,6 +1170,7 @@ function setMode(m) {
   document.body.dataset.mode = m;
   document.getElementById('cross').style.display = m === 'walk' || m === 'fly' || m === 'game' ? 'block' : 'none';
   document.getElementById('gameGroup').hidden = m !== 'game';
+  document.title = m === 'game' ? 'Çeşnigir Strike · Köprüköy 3D' : 'Köprüköy 3D';   // v1.39
   document.getElementById('viewGroup').hidden = m !== 'orbit';   // v1.21: viewpoints only where they apply (they switch to Orbit)
   const show = (ids, on) => ids.forEach(id => document.getElementById(id).classList.toggle('show', on && isTouch));
   show(['joyZone'], m === 'walk' || m === 'fly' || m === 'game' || m === 'car'); show(['tUp', 'tDn'], m === 'fly'); show(['tGas', 'tBrake', 'tCam'], m === 'car');

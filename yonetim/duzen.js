@@ -43,6 +43,8 @@
         { name: 'baslik', label: 'Başlık', type: 'text', required: true },
         { name: 'metin', label: 'Açıklama', type: 'textarea' },
         { name: 'foto', label: 'Fotoğraf', type: 'photo', help: 'İsterseniz bir fotoğraf ekleyin.' },
+        // Hazır ilan formları (Vefat, Toplantı, Mevlit; Serhat, 2 Aralık 2026): bu türler seçilince başlık, açıklama ve fotoğraf
+        // yerine o türün kısa formu görünür; alanlar ortak.js ILAN_ALANLARI'ndan gelir (aşağıda eklenir). Bilgiler duyurunun "ilan" alanına yazılır.
         { name: 'sabit', label: 'Listenin en üstünde sabit dursun mu?', type: 'choice', opts: ['Hayır', 'Evet'], def: 'Hayır' },
         { name: 'olay_tarihi', label: 'Olayın tarihi (Tarihten yazıları için)', type: 'text', extra: true, placeholder: 'Örnek: 26 Aralık 1919' },
         { name: 'kaynak', label: 'Haberin kaynağı', type: 'text', extra: true, placeholder: 'Örnek: Kırıkkale Haber' },
@@ -97,6 +99,15 @@
       ]
     }
   };
+  // hazır ilan alanları duyuru formuna eklenir (alan adı: i_<tür>_<anahtar>, ör. i_vefat_ad)
+  (function () {
+    var f = COLS.duyurular.fields, at = f.findIndex(function (x) { return x.name === 'sabit'; });
+    Object.keys(C.ILAN_ALANLARI).forEach(function (tur) {
+      C.ILAN_ALANLARI[tur].forEach(function (a) {
+        f.splice(at++, 0, Object.assign({}, a, { name: 'i_' + C.slug(tur) + '_' + a.key, ilan: tur }));
+      });
+    });
+  })();
 
   // Dernek bilgileri parça parça düzenlenir: sitede hangi kutunun yanındaki "Düzenle"ye dokunulduysa yalnız o kutunun bilgileri açılır
   var DERNEK = {
@@ -150,7 +161,10 @@
     key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>',
     pin: '<path d="M9 3h6l-1 6 4 3v2H6v-2l4-3-1-6Z"/><path d="M12 14v7"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
-    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/>'
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/>',
+    box: '<path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/>',
+    left: '<path d="m15 5-7 7 7 7"/>'
   };
   function icon(n) {
     return '<svg class="ed-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
@@ -344,6 +358,10 @@
     if (page === 'etkinlikler') pastEvents(main);
     mAdmin(page);
     msjAdmin(page);
+    uyeAdmin(page);
+    if (window.CD_ARSIV) window.CD_ARSIV.after(page);   // Dernek Arşivi: yonetim/arsiv.js
+    var ab = $('edArsivBtn'); if (ab) ab.classList.toggle('on', page === 'arsiv');
+    document.documentElement.classList.toggle('ed-arsiv', page === 'arsiv');   // arşivde sitenin "Ekle" düğmesi görünmesin
   }
 
   // Geçmiş etkinlikler sitede görünmez; düzenleme modunda sayfanın sonunda listelenir (düzeltmek ya da silmek için)
@@ -835,7 +853,7 @@
     var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : '';
     h += '<div class="ed-field" data-field="' + f.name + '">';
     if (f.type === 'choice') {
-      h += '<span class="ed-label" id="' + id + '-l">' + esc(f.label) + req + '</span><div class="ed-choices" role="radiogroup" aria-labelledby="' + id + '-l">' +
+      h += '<span class="ed-label" id="' + id + '-l">' + esc(f.label) + req + '</span>' + (f.help ? '<span class="ed-help">' + esc(f.help) + '</span>' : '') + '<div class="ed-choices" role="radiogroup" aria-labelledby="' + id + '-l">' +
         f.opts.map(function (o) {
           return '<label class="ed-choice"><input type="radio" name="' + f.name + '" value="' + esc(o) + '"' + (o === val ? ' checked' : '') + '><span>' + esc(o) + '</span></label>';
         }).join('') + '</div>';
@@ -869,7 +887,38 @@
     else return;
     redrawPhoto(root);
   }
+  // Hazır ilan formu: yeni duyuruda ya da hazır ilanla girilmiş duyuruda açılır.
+  // (Eskiden elle yazılmış vefat/toplantı/mevlit duyuruları eski düzende, başlık ve açıklamayla düzenlenir.)
+  var ILAN_GIZLI = ['baslik', 'metin', 'foto'];
+  function ilanModu(root, tur) {
+    var on = C.ilanVar(tur) && !!form.ilanForm ? tur : '';
+    form.ilan = on;
+    root.querySelectorAll('[data-field]').forEach(function (b) {
+      var n = b.getAttribute('data-field'), f = COLS.duyurular.fields.filter(function (x) { return x.name === n; })[0];
+      if (f && f.ilan) b.hidden = f.ilan !== on; else if (ILAN_GIZLI.indexOf(n) >= 0) b.hidden = !!on;
+    });
+    var det = root.querySelector('details.ed-extra'); if (det) det.hidden = !!on;
+    var on2 = root.querySelector('#edIlanOn'); if (on2) on2.hidden = !on;
+    if (on) ilanOnizle(root);
+  }
+  function ilanOku(root) {
+    var c = {};
+    COLS.duyurular.fields.forEach(function (f) {
+      if (f.ilan !== form.ilan) return;
+      var v = '';
+      if (f.type === 'choice') { var x = root.querySelector('input[name="' + f.name + '"]:checked'); v = x ? x.value : ''; }
+      else { var y = root.querySelector('[name="' + f.name + '"]'); v = y ? y.value.trim() : ''; }
+      if (f.type === 'date') v = C.normIso(v);
+      if (v) c[f.key] = v;
+    });
+    return c;
+  }
+  function ilanOnizle(root) {
+    var b = root.querySelector('#edIlanOn .ed-ilan-kart'); if (!b) return;
+    b.innerHTML = C.ilanKart(form.ilan, ilanOku(root), { kok: '../', taslak: true });
+  }
   function applyExamples(root, tur) {
+    ilanModu(root, tur);
     applyVefatPhoto(root, tur);
     var ex = ORNEK[tur]; if (!ex) return;
     var b = root.querySelector('#ef-baslik'), m = root.querySelector('#ef-metin');
@@ -885,11 +934,12 @@
       box.classList.remove('bad');
       var er = box.querySelector('.ed-err'); if (er) er.hidden = true;
     }
-    root.addEventListener('input', function (e) { clearErr(e.target); });
+    root.addEventListener('input', function (e) { clearErr(e.target); if (form.ilan && /^i_/.test(e.target.name || '')) ilanOnizle(root); });
     root.addEventListener('change', function (e) {
       var t = e.target;
       clearErr(t);
       if (t.name === 'tur' && col === 'duyurular') applyExamples(root, t.value);
+      if (form.ilan && /^i_/.test(t.name || '')) ilanOnizle(root);
       if (t.matches('[data-photo-input]') && t.files && t.files[0]) {
         busy('Fotoğraf hazırlanıyor…');
         shrink(t.files[0]).then(function (r) {
@@ -942,21 +992,172 @@
     if (ix != null && !item) return;
     var isNew = !item, orig = item ? JSON.stringify(item) : null;
     item = item || {};
-    form = { photo: { path: item.foto || '', b64: '', preview: '' } };
-    var val = function (f) { var v = item[f.name]; if (v == null || v === '') v = isNew ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
+    form = { photo: { path: item.foto || '', b64: '', preview: '' }, ilanForm: col === 'duyurular' && (isNew || !!item.ilan) };
+    var val = function (f) { var v = f.ilan ? (f.ilan === item.tur ? (item.ilan || {})[f.key] : '') : item[f.name]; if (v == null || v === '') v = (isNew || (f.ilan && f.ilan !== item.tur)) ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
     var mainF = c.fields.filter(function (f) { return !f.extra; }), extraF = c.fields.filter(function (f) { return f.extra; });
+    var linkKutu = isNew && col === 'duyurular', fotoKutu = isNew && !!FD_FORM[col];
     var root = openSheet(isNew ? c.addLabel : c.edit,
+      (linkKutu ? hzKutu() : '') + (fotoKutu ? fdKutu(col) : '') +
       mainF.map(function (f) { return fieldHtml(f, val(f)); }).join('') +
+      (col === 'duyurular' ? '<div class="ed-vefat-on" id="edIlanOn" hidden><span class="ed-label">İlan böyle görünecek</span>' +
+        '<span class="ed-help">Yukarıdaki bilgileri doldurdukça ilan kendiliğinden yazılır. Yayınlayınca sitede bu ilan, Instagram ve WhatsApp için de aynı görsel hazırlanır (birkaç dakika sürer).</span>' +
+        '<div class="ed-ilan-kart"></div></div>' : '') +
       (extraF.length ? '<details class="ed-extra"' + ((item.kaynak || item.link || item.olay_tarihi) ? ' open' : '') + '><summary>Başka bir siteden haber ya da tarihten bir yazı mı? (isteğe bağlı)</summary>' +
         extraF.map(function (f) { return fieldHtml(f, val(f)); }).join('') + '</details>' : ''),
       isNew ? 'Yayınla' : 'Kaydet', function () {
-        var v = readForm(root, c.fields);
+        var fl = c.fields.filter(function (f) { return form.ilan ? (f.ilan ? f.ilan === form.ilan : !(f.extra || ILAN_GIZLI.indexOf(f.name) >= 0)) : !f.ilan; });
+        var v = readForm(root, fl);
         if (!v) return;
+        Object.keys(v).forEach(function (k) { if (/^i_/.test(k)) delete v[k]; });
+        if (form.ilan) {
+          // başlık ve metin ilandan yazılır; görseli GitHub Actions çizer (araclar/ilan-gorseli.js), o zamana kadar vefatta vefat.jpg görünür
+          var cz = ilanOku(root), m = C.ilanMetin(form.ilan, cz), ayni = item.tur === form.ilan && JSON.stringify(cz) === JSON.stringify(item.ilan || null);
+          v.baslik = m.baslik; v.metin = m.metin; v.ilan = cz;
+          var eskiIlan = /^images\/ilan\//.test(item.foto || '') ? item.foto : '';
+          form.photo = { path: eskiIlan || (form.ilan === 'Vefat' ? VEFAT_FOTO : ''), b64: '', preview: '' };
+          if (!ayni || !eskiIlan) v.ilan_ciz = true;
+        }
         if (c.autoDate) v.tarih = isNew ? C.todayIso() : (item.tarih || C.todayIso());
+        // Linkten hazırlanan haber: fotoğraf seçilmediyse haberin kendi fotoğrafını GitHub Actions indirsin (araclar/haber-foto-indir.py)
+        if (linkKutu && form.hz && v.link && !form.photo.path && !form.photo.b64) { v.foto_indir = true; if (form.hz.foto_url) v.foto_url = form.hz.foto_url; }
         saveItem(col, v, orig);
       });
     bindForm(root, col);
     if (col === 'duyurular') applyExamples(root, val(c.fields[0]));
+    if (linkKutu) hzBagla(root);
+    if (fotoKutu) fdBagla(root, col);
+  }
+
+  /* ---------------- Fotoğraftan doldur (Claude) ----------------
+     Etkinlik, Esnaf Rehberi ve Market formlarında: yönetici davetiye, afiş, kartvizit, tabela ya da ilan fotoğrafı seçer;
+     Supabase Edge Function "foto-doldur" Claude ile fotoğraftaki yazıları okur, buradaki form doldurulur.
+     Seçilen fotoğraf formun fotoğrafı da olur. Hiçbir şey kendiliğinden yayınlanmaz.
+     Kod: supabase/functions/foto-doldur/index.ts */
+  var FD_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/foto-doldur';
+  var FD_FORM = {
+    etkinlikler: { form: 'etkinlik', ne: 'davetiye ya da afiş', ornek: 'Düğün davetiyesi, mevlit ya da toplantı afişi' },
+    rehber: { form: 'rehber', ne: 'kartvizit ya da tabela', ornek: 'Kartvizit, dükkân tabelası ya da reklam' },
+    pazar: { form: 'pazar', ne: 'ilan ya da ürün', ornek: 'İlan kâğıdı, ekran görüntüsü ya da ürünün fotoğrafı' }
+  };
+  function fdKutu(col) {
+    var d = FD_FORM[col];
+    return '<div class="ed-hz" id="edFd"><span class="ed-label">' + icon('camera') + 'Fotoğraftan doldur</span>' +
+      '<span class="ed-help">' + esc(d.ornek) + ' varsa fotoğrafını seçin. Yazılar okunur, aşağıdaki bilgiler kendiliğinden yazılır; siz kontrol edip kaydedersiniz. Fotoğraf da forma eklenir.</span>' +
+      '<label class="btn ed-hz-btn ed-pick">' + icon('camera') + 'Fotoğraf seç ve doldur' +
+      '<input type="file" accept="image/*" id="edFdFile" aria-label="Fotoğraftan doldur"></label>' +
+      '<div class="ed-hz-msg" id="edFdMsg" role="status" hidden></div></div>';
+  }
+  function fdMsg(text, kind) { var m = $('edFdMsg'); if (!m) return; m.textContent = text; m.className = 'ed-hz-msg' + (kind ? ' ' + kind : ''); m.hidden = !text; }
+  // Claude'a gidecek kopya: uzun kenar en çok 1568 piksel (Claude bundan büyüğünü zaten küçültür), yazılar okunaklı kalsın diye kalite 0,85
+  function fdKucult(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1568 / Math.max(w, h)), cv = document.createElement('canvas');
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject({ status: 'photo' }); };
+      im.src = url;
+    });
+  }
+  function fdBagla(root, col) {
+    var inp = $('edFdFile'), d = FD_FORM[col];
+    inp.addEventListener('change', function () {
+      var file = inp.files && inp.files[0];
+      inp.value = '';
+      if (!file) return;
+      fdMsg('');
+      busy('Fotoğraf hazırlanıyor…');
+      var ai;
+      Promise.all([shrink(file), fdKucult(file)]).then(function (r) {
+        // seçilen fotoğraf formun fotoğrafı olur (aşağıdan kaldırılabilir)
+        form.photo = { path: '', b64: r[0].b64, preview: r[0].preview }; ai = r[1];
+        redrawPhoto(root); sheetDirty = true;
+      }, function () { throw { hata: 'Bu fotoğraf açılamadı. Başka bir fotoğraf seçin.' }; }).then(function () {
+        busy('Fotoğraftaki yazılar okunuyor… (yarım dakika sürebilir)');
+        return fetch(FD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify({ form: d.form, foto: ai, anahtar: getKey() }) })
+          .catch(function () { throw { hata: 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.' }; })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) {
+              if (!r.ok) throw { hata: j.hata || (r.status === 404 ? 'Bu özellik henüz açılmadı. Formu şimdilik elle doldurun.' : 'Fotoğraf okunamadı. Bir kez daha deneyin; olmazsa formu elle doldurun.') };
+              return j;
+            });
+          });
+      }).then(function (t) {
+        busy(false);
+        var a = t.alanlar || {}, dolan = 0;
+        Object.keys(a).forEach(function (ad) {
+          var v = a[ad];
+          if (ad === 'tur') { var r = v && root.querySelector('input[name="tur"][value="' + v.replace(/"/g, '') + '"]'); if (r) { r.checked = true; dolan++; } return; }
+          var x = root.querySelector('[name="' + ad + '"]'); if (!x) return;
+          if (v) { x.value = v; dolan++; }
+          else if (ad === 'tarih') x.value = '';   // bugünün tarihi kalıp yanlışlıkla kaydedilmesin
+        });
+        root.querySelectorAll('.ed-field.bad').forEach(function (b) { b.classList.remove('bad'); var e = b.querySelector('.ed-err'); if (e) e.hidden = true; });
+        if (!dolan) { fdMsg(t.uyari || ('Bu fotoğraftan bilgi okunamadı. Formu elle doldurun. (Fotoğraf yine de forma eklendi.)'), 'bad'); return; }
+        var not = 'Bilgiler yazıldı. Aşağıda kontrol edin, eksikleri tamamlayın, sonra en alttaki Yayınla düğmesine basın.';
+        var eksik = col === 'etkinlikler' && !a.tarih;
+        if (eksik) not = 'Tarih fotoğrafta okunamadı; "Hangi gün?" alanını kendiniz seçin. ' + not;
+        if (t.uyari) not = 'Dikkat: ' + t.uyari + ' ' + not;
+        fdMsg(not, (t.uyari || eksik) ? 'warn' : 'ok');
+        var hedef = root.querySelector(eksik ? '[data-field="tarih"]' : '[data-field="tur"]');
+        if (hedef) hedef.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (eksik) { var di = root.querySelector('[name="tarih"]'); if (di) di.focus(); }
+      }).catch(function (e) { busy(false); fdMsg((e && e.hata) || 'Fotoğraf okunamadı. Formu elle doldurun.', 'bad'); });
+    });
+  }
+
+  /* ---------------- Linkten haber hazırla (Claude) ----------------
+     Yönetici haber linkini yapıştırır; Supabase Edge Function "haber-hazirla" sayfayı okur, Claude kısa bir taslak yazar,
+     buradaki form doldurulur. Hiçbir şey kendiliğinden yayınlanmaz: yönetici okuyup "Yayınla"ya basar.
+     Kod: supabase/functions/haber-hazirla/index.ts */
+  var HZ_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/haber-hazirla';
+  function hzKutu() {
+    return '<div class="ed-hz" id="edHz"><label class="ed-label" for="edHzLink">' + icon('link') + 'Haber linkinden hazırla</label>' +
+      '<span class="ed-help">Başka bir sitedeki haberin linkini buraya yapıştırın, düğmeye basın. Başlık ve kısa özet aşağıya kendiliğinden yazılır; siz okuyup Yayınla dersiniz.</span>' +
+      '<input id="edHzLink" type="url" inputmode="url" placeholder="https://…" autocomplete="off">' +
+      '<button type="button" class="btn ed-hz-btn" id="edHzBtn">Haberi hazırla</button>' +
+      '<div class="ed-hz-msg" id="edHzMsg" role="status" hidden></div></div>';
+  }
+  function hzMsg(text, kind) { var m = $('edHzMsg'); if (!m) return; m.textContent = text; m.className = 'ed-hz-msg' + (kind ? ' ' + kind : ''); m.hidden = !text; }
+  function hzBagla(root) {
+    var inp = $('edHzLink'), btn = $('edHzBtn');
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); btn.click(); } });
+    btn.onclick = function () {
+      var link = inp.value.trim();
+      if (!link) { hzMsg('Önce haberin linkini yapıştırın.', 'bad'); inp.focus(); return; }
+      btn.disabled = true; hzMsg('');
+      busy('Haber okunuyor, taslak hazırlanıyor… (yarım dakika sürebilir)');
+      fetch(HZ_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify({ link: link, anahtar: getKey() }) })
+        .catch(function () { throw { hata: 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.' }; })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (!r.ok) throw { hata: j.hata || (r.status === 404 ? 'Bu özellik henüz açılmadı. Haberi şimdilik elle girin.' : 'Taslak hazırlanamadı. Bir kez daha deneyin; olmazsa haberi elle girin.') };
+            return j;
+          });
+        })
+        .then(function (t) {
+          busy(false); btn.disabled = false;
+          if (!t.baslik) { hzMsg(t.uyari || 'Bu sayfadan haber çıkarılamadı. Haberi elle girin.', 'bad'); return; }
+          form.hz = t;
+          var r = root.querySelector('input[name="tur"][value="' + t.tur + '"]'); if (r) { r.checked = true; applyExamples(root, t.tur); }
+          function koy(ad, v) { var x = root.querySelector('[name="' + ad + '"]'); if (x) x.value = v || ''; }
+          koy('baslik', t.baslik); koy('metin', t.metin); koy('kaynak', t.kaynak); koy('link', t.link); koy('tarih', t.tarih);
+          var det = root.querySelector('details.ed-extra'); if (det) det.open = true;
+          sheetDirty = true;
+          var not = 'Taslak hazır. Aşağıda okuyun, gerekirse düzeltin, sonra en alttaki Yayınla düğmesine basın.' +
+            (t.foto_url ? ' Fotoğraf seçmezseniz haberin kendi fotoğrafı birkaç dakika içinde eklenir.' : '');
+          if (!t.tarih) not = 'Haberin yayın tarihi sayfada bulunamadı. Tarih alanını kendiniz doldurun; haberin tarihinden emin değilseniz yayınlamayın. ' + not;
+          if (t.uyari) not = 'Dikkat: ' + t.uyari + ' ' + not;
+          hzMsg(not, (t.uyari || !t.tarih) ? 'warn' : 'ok');
+          var b = root.querySelector('[data-field="baslik"]'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          if (!t.tarih) { var d = root.querySelector('[name="tarih"]'); if (d) d.focus(); }
+        })
+        .catch(function (e) { busy(false); btn.disabled = false; hzMsg((e && e.hata) || 'Taslak hazırlanamadı. Haberi elle girin.', 'bad'); });
+    };
   }
 
   /* Paylaşım sayfalarını (p/…html ve kısa bağlantı d/…html) yazar; yazılamazsa kayıt yine yayınlanır. */
@@ -1204,12 +1405,296 @@
     });
   }
 
+  /* ---------------- Üyeler (#/uye) ----------------
+     Üye hesapları yalnız buradan açılır ("Üye ol" yok). Kullanıcı adı ve şifre üyeye elden / telefonla iletilir.
+     Şifre sıfırlama, kilit açma (5 hatalı denemede hesap 10 dakika kilitlenir), hesabı kapatma ve silme de burada.
+     Altta üyelere özel duyuru / toplantı kararı / aidat bilgisi eklenir; bunlar sitede yalnız giriş yapan üyeye görünür.
+     Veritabanı: araclar/supabase-uyeler.sql (yetki: forum_yetki, yani bu panelin giriş kodu). */
+  var UROL = { uye: 'Üye', kurul: 'Yönetim Kurulu', yonetici: 'Yönetici' };
+  var UTUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
+  var uyeV = null;
+  function uSifre() {
+    var w = ['kopru', 'cinar', 'ceviz', 'kiraz', 'badem', 'yayla', 'pinar', 'bugday', 'kekik', 'firat', 'harman', 'orman'];
+    var r = new Uint32Array(2); crypto.getRandomValues(r);
+    return w[r[0] % w.length] + String(1000 + r[1] % 9000);
+  }
+  function uKadi(ad) {
+    var t = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'i̇': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u' };
+    return String(ad || '').toLocaleLowerCase('tr-TR').replace(/[çğıöşü]|i̇/g, function (c) { return t[c] || c; })
+      .replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 30);
+  }
+  function uRolSec(name, v, kurulsuz) {
+    return '<select name="' + name + '">' + Object.keys(UROL).filter(function (k) { return !kurulsuz || k !== 'yonetici'; }).map(function (k) {
+      return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + (kurulsuz ? (k === 'uye' ? 'Bütün üyeler' : 'Yalnız Yönetim Kurulu') : UROL[k]) + '</option>';
+    }).join('') + '</select>';
+  }
+  function uyeHtml(v) {
+    var u = v.uyeler.map(function (x) {
+      return '<div class="ed-m-item uye-sat' + (x.aktif ? '' : ' kapali') + '"><div class="ed-m-head"><b>' + esc(x.ad_soyad) + '</b>' +
+        (x.kilitli ? '<span class="ed-uye-et red">Kilitli</span>' : '') + (x.aktif ? '' : '<span class="ed-uye-et">Kapalı</span>') + '</div>' +
+        '<p class="small" style="margin:4px 0 8px">Kullanıcı adı: <b>' + esc(x.kullanici_adi) + '</b> · Son giriş: ' + (x.son_giris ? esc(C.zaman(x.son_giris)) : 'hiç girmedi') + '</p>' +
+        '<label class="small">Rolü: ' + uRolSec('rol', x.rol).replace('<select ', '<select data-uye-rol="' + x.id + '" ') + '</label>' +
+        '<div class="ed-bar"><button type="button" class="ed-btn" data-uye="sifre" data-id="' + x.id + '">' + icon('key') + 'Yeni şifre ver</button>' +
+        (x.kilitli ? '<button type="button" class="ed-btn green" data-uye="kilit_ac" data-id="' + x.id + '">' + icon('check') + 'Kilidi aç</button>' : '') +
+        (x.aktif ? '<button type="button" class="ed-btn" data-uye="kapat" data-id="' + x.id + '">' + icon('x') + 'Hesabı kapat</button>' :
+          '<button type="button" class="ed-btn green" data-uye="ac" data-id="' + x.id + '">' + icon('check') + 'Hesabı aç</button>') +
+        '<button type="button" class="ed-btn red" data-uye="sil" data-id="' + x.id + '">' + icon('trash') + 'Sil</button></div></div>';
+    }).join('');
+    var ic = v.icerik.map(function (i) {
+      return '<div class="ed-m-item"><div class="ed-m-head"><b>' + esc(UTUR[i.tur] || 'Duyuru') + ' · ' + esc(i.baslik) + '</b><span>' + esc(C.zaman(i.created_at)) + '</span></div>' +
+        '<p class="small muted" style="margin:2px 0 6px">' + (i.rol_en_az === 'uye' ? 'Bütün üyeler görür' : 'Yalnız Yönetim Kurulu görür') + '</p>' +
+        (i.metin ? '<div class="ed-m-text">' + esc(i.metin) + '</div>' : '') + uekListe(i) +
+        '<div class="ed-bar">' + ((i.ekler || []).length < UEK_EN_COK ? '<label class="ed-btn uek-sec">' + icon('plus') + 'Belge / fotoğraf ekle<input type="file" multiple accept="' + UEK_ACCEPT + '" data-uek-ekle="' + i.id + '" hidden></label>' : '') +
+        '<button type="button" class="ed-btn red" data-uye="icsil" data-id="' + i.id + '">' + icon('trash') + 'Duyuruyu sil</button></div></div>';
+    }).join('');
+    return '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
+      '<p class="small muted">"Üye ol" düğmesi yok: hesapları yalnız siz açarsınız. Kullanıcı adını ve şifreyi üyeye kendiniz iletin.</p>' +
+      '<form class="m-form" id="uyeEkle" novalidate>' +
+      '<label class="m-l">Adı soyadı<input name="ad" maxlength="80" autocomplete="off"></label>' +
+      '<label class="m-l">Kullanıcı adı<input name="kadi" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ornek: ahmet.yilmaz">' +
+      '<span class="i-yardim">Yalnız harf, rakam ve nokta. Türkçe harfler kendiliğinden düzeltilir (ş → s).</span></label>' +
+      '<label class="m-l">Rolü' + uRolSec('rol', 'uye') + '</label>' +
+      '<label class="m-l">Şifre<input name="sifre" maxlength="72" autocomplete="off" value="' + uSifre() + '">' +
+      '<span class="i-yardim">Hazır bir şifre yazıldı; isterseniz değiştirin (en az 6 karakter).</span></label>' +
+      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Üyeyi ekle</button></form></div>' +
+      '<div class="ed-m-pend" style="margin-top:22px"><h2>Üyeler (' + v.uyeler.length + ')</h2>' + (u || '<p>Henüz üye yok.</p>') + '</div>' +
+      '<div class="ed-m-pend" style="margin-top:22px"><h2>Üyelere özel duyurular</h2>' +
+      '<p class="small muted">Bunlar sitede yalnız giriş yapan üyelere görünür.</p>' +
+      '<form class="m-form" id="uyeIcerik" novalidate>' +
+      '<label class="m-l">Türü<select name="tur"><option value="duyuru">Duyuru</option><option value="karar">Toplantı kararı</option><option value="aidat">Aidat</option></select></label>' +
+      '<label class="m-l">Başlık<input name="baslik" maxlength="160"></label>' +
+      '<label class="m-l">Yazı<textarea name="metin" rows="5" maxlength="8000"></textarea></label>' +
+      '<label class="m-l">Kimler görsün' + uRolSec('rol', 'uye', true) + '</label>' +
+      '<div class="m-l">Belge ve fotoğraf (isteğe bağlı)<div class="uek-secilen" data-uek-secilen></div>' +
+      '<label class="btn btn-light uek-sec">' + icon('plus') + '<span>Dosya seç</span><input type="file" multiple accept="' + UEK_ACCEPT + '" data-uek-form hidden></label>' +
+      '<span class="i-yardim">Fotoğraf, PDF, Word ya da Excel. Dosya başına en çok 10 MB, bir duyuruya en çok ' + UEK_EN_COK + ' dosya. Fotoğraflar yüklenirken küçültülür. ' +
+      'Dosyaları yalnız bu duyuruyu görebilen, giriş yapmış üyeler açabilir; herkese açık bağlantısı yoktur.</span></div>' +
+      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Duyuruyu ekle</button></form>' +
+      (ic ? '<div style="margin-top:18px">' + ic + '</div>' : '') + '</div>';
+  }
+  /* Üye duyurularının ekleri (belge ve fotoğraf). Dosyalar gizli "uye-ek" kovasına gider; yükleme ve açma bağlantılarını
+     "uye-ek" Edge Function'ı verir (C.uyeEk). Kurulum: araclar/supabase-uye-ekler.sql + supabase/functions/uye-ek. */
+  var UEK_EN_COK = 10, UEK_MB = 10;
+  var UEK_TIP = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' };
+  var UEK_ACCEPT = 'image/*,.pdf,.doc,.docx,.xls,.xlsx,' + Object.keys(UEK_TIP).map(function (k) { return UEK_TIP[k]; }).join(',');
+  var uekSecilen = [], uekAdUrl = {};
+  function uekUz(ad) { return String(ad || '').split('.').pop().toLowerCase(); }
+  // dosyanın türü: 'foto' | belge tipi (mime) | null (desteklenmiyor)
+  function uekTur(f) {
+    if (/^image\//.test(f.type) || /^(jpe?g|png|webp|gif|heic|heif)$/.test(uekUz(f.name))) return 'foto';
+    var t = UEK_TIP[uekUz(f.name)];
+    return t || (Object.keys(UEK_TIP).some(function (k) { return UEK_TIP[k] === f.type; }) ? f.type : null);
+  }
+  function uekSecKontrol(files, varolan) {
+    var ok = [], red = [];
+    Array.prototype.forEach.call(files, function (f) {
+      var t = uekTur(f);
+      if (!t) red.push(f.name + ': bu tür dosya eklenemez (fotoğraf, PDF, Word ya da Excel olmalı).');
+      else if (t !== 'foto' && f.size > UEK_MB * 1048576) red.push(f.name + ': ' + UEK_MB + ' MB\'tan büyük (' + C.boyutYaz(f.size) + ').');
+      else if (varolan + ok.length >= UEK_EN_COK) red.push(f.name + ': bir duyuruya en çok ' + UEK_EN_COK + ' dosya eklenebilir.');
+      else ok.push(f);
+    });
+    if (red.length) dialog('Bazı dosyalar eklenmedi', red.join('\n'), 'Tamam', { single: true });
+    return ok;
+  }
+  function uekSecCiz(f) {
+    var k = f.querySelector('[data-uek-secilen]'); if (!k) return;
+    k.innerHTML = uekSecilen.map(function (x, n) {
+      return '<div class="uek-s"><span>' + (uekTur(x) === 'foto' ? icon('photo') : icon('news')) + esc(x.name) + ' <small>' + esc(C.boyutYaz(x.size)) + '</small></span>' +
+        '<button type="button" class="ed-btn" data-uek-cikar="' + n + '">' + icon('x') + 'Çıkar</button></div>';
+    }).join('');
+  }
+  // Fotoğraf: uzun kenar 1600 (büyük) ve 480 (önizleme), JPEG
+  function uekResim(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        function ciz(en, q) {
+          return new Promise(function (ok2, no2) {
+            var w = im.naturalWidth, h = im.naturalHeight, o = Math.min(1, en / Math.max(w, h)), c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(w * o)); c.height = Math.max(1, Math.round(h * o));
+            var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+            c.toBlob(function (b) { if (b) ok2({ blob: b, w: c.width, h: c.height }); else no2(); }, 'image/jpeg', q);
+          });
+        }
+        Promise.all([ciz(1600, 0.82), ciz(480, 0.72)]).then(function (r) { URL.revokeObjectURL(u); ok({ buyuk: r[0], kucuk: r[1] }); }, function () { URL.revokeObjectURL(u); no(); });
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); no(); };
+      im.src = u;
+    });
+  }
+  // Tek dosyayı yükleyip kaydeder
+  function uekYukle(icerik, file) {
+    var t = uekTur(file), ad = String(file.name || 'dosya').slice(0, 120);
+    var hazir = t === 'foto' ? uekResim(file).catch(function () { throw { hata: ad + ': fotoğraf açılamadı (bu biçim desteklenmiyor olabilir; JPEG ya da PNG deneyin).' }; })
+      : Promise.resolve(null);
+    return hazir.then(function (r) {
+      var blob = r ? r.buyuk.blob : file, tip = r ? 'image/jpeg' : t;
+      if (r) ad = ad.replace(/\.[a-z0-9]+$/i, '') + '.jpg';
+      return C.uyeEk({ islem: 'yukle', anahtar: getKey(), icerik: icerik, tip: tip, boyut: blob.size }).then(function (y) {
+        return C.uyeEkGonder(y.yol, y.token, blob, tip).then(function () {
+          return r ? C.uyeEkGonder(y.kucuk, y.kucuk_token, r.kucuk.blob, 'image/jpeg') : null;
+        }).then(function () {
+          return mRpc('uye_ek_ekle', { icerik: icerik, yol: y.yol, kucuk: r ? y.kucuk : null, ad: ad, tur: r ? 'foto' : 'belge', boyut: blob.size,
+            genislik: r ? r.buyuk.w : null, yukseklik: r ? r.buyuk.h : null });
+        });
+      });
+    }).catch(function (er) { throw { hata: er && er.hata && er.hata.indexOf(':') > 0 ? er.hata : ad + ': yüklenemedi' + (er && er.status === 'net' ? ' (internet bağlantısı yok).' : er && er.status === 404 ? ' (dosya ekleme henüz kurulmadı).' : '.') }; });
+  }
+  function uekHepsi(icerik, files) {
+    var hatalar = [], n = 0;
+    return files.reduce(function (p, f) {
+      return p.then(function () {
+        n++; busy('Dosya yükleniyor (' + n + ' / ' + files.length + ')…');
+        return uekYukle(icerik, f).catch(function (er) { hatalar.push(er.hata); });
+      });
+    }, Promise.resolve()).then(function () { return hatalar; });
+  }
+  function uekListe(i) {
+    var e = i.ekler || [];
+    if (!e.length) return '';
+    return '<div class="uek-panel">' + e.map(function (x) {
+      return '<div class="uek-s">' + (x.tur === 'foto' ? '<img data-uek-p="' + x.id + '" alt="">' : icon('news')) +
+        '<a data-uek-pa="' + x.id + '" target="_blank" rel="noopener">' + esc(x.ad) + '</a> <small>' + esc(C.boyutYaz(x.boyut)) + '</small>' +
+        '<button type="button" class="ed-btn red" data-uek-sil="' + x.id + '">' + icon('trash') + 'Sil</button></div>';
+    }).join('') + '</div>';
+  }
+  function uekPanelDoldur() {
+    var h = $('uyeYonetim'); if (!h || !h.querySelector('[data-uek-pa]')) return;
+    C.uyeEk({ islem: 'ac', anahtar: getKey() }).then(function (r) {
+      var u = (r && r.ekler) || {};
+      h.querySelectorAll('[data-uek-p]').forEach(function (im) { var x = u[im.getAttribute('data-uek-p')]; if (x) im.src = x.kucuk || x.url; });
+      h.querySelectorAll('[data-uek-pa]').forEach(function (a) { var x = u[a.getAttribute('data-uek-pa')]; if (x) a.href = x.url; });
+    }).catch(function () { /* önizleme olmadan da çalışır */ });
+  }
+  document.addEventListener('change', function (e) {
+    var inp = e.target;
+    if (!inp || inp.type !== 'file' || !site) return;
+    if (inp.hasAttribute('data-uek-form')) {
+      uekSecilen = uekSecilen.concat(uekSecKontrol(inp.files, uekSecilen.length)); inp.value = '';
+      uekSecCiz(inp.form); return;
+    }
+    if (inp.hasAttribute('data-uek-ekle')) {
+      var id = +inp.getAttribute('data-uek-ekle'), it = uyeV ? uyeV.icerik.filter(function (x) { return x.id === id; })[0] : null;
+      var files = uekSecKontrol(inp.files, it ? (it.ekler || []).length : 0); inp.value = '';
+      if (!files.length) return;
+      uekHepsi(id, files).then(function (hatalar) {
+        busy(false);
+        if (hatalar.length) dialog('Bazı dosyalar yüklenemedi', hatalar.join('\n'), 'Tamam', { single: true });
+        else toast('Eklendi', files.length + ' dosya');
+        uyeYenile();
+      });
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-uek-cikar]');
+    if (c && site) { uekSecilen.splice(+c.getAttribute('data-uek-cikar'), 1); uekSecCiz(c.closest('form')); return; }
+    var d = e.target.closest('[data-uek-sil]');
+    if (!d || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    dialog('Dosya silinsin mi?', 'Bu dosya duyurudan kaldırılacak ve silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }).then(function (ok) {
+      if (!ok) return;
+      busy('Siliniyor…');
+      C.uyeEk({ islem: 'sil', anahtar: getKey(), ek: +d.getAttribute('data-uek-sil') }).then(function () { busy(false); toast('Silindi', ''); uyeYenile(); })
+        .catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
+    });
+  }, true);
+
+  function uyeAdmin(page) {
+    if (page !== 'uye') return;
+    var host = $('uyeYonetim'); if (!host) return;
+    mRpc('uye_yonetim', {}).then(function (v) {
+      uyeV = v; var h = $('uyeYonetim'); if (h) { h.innerHTML = uyeHtml(v); uekSecCiz($('uyeIcerik')); uekPanelDoldur(); }
+    }).catch(function (er) {
+      var h = $('uyeYonetim'); if (!h) return;
+      h.innerHTML = '<p class="m-err">' + esc(er && er.status === 404 ? 'Üyelik veritabanı henüz kurulmadı (araclar/supabase-uyeler.sql).' : errText(er)) + '</p>';
+    });
+  }
+  function uyeYenile() { uyeAdmin('uye'); }
+  function uyeHataYaz(er) { return er && er.message && /kullanıcı adı|şifre/.test(er.message) ? er.message.charAt(0).toUpperCase() + er.message.slice(1) + '.' : errText(er); }
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || (f.id !== 'uyeEkle' && f.id !== 'uyeIcerik') || !site) return;
+    e.preventDefault();
+    var err = f.querySelector('.m-err');
+    function hata(t, n) { err.textContent = t; err.hidden = false; if (n) f.elements[n].focus(); }
+    if (f.id === 'uyeEkle') {
+      var ad = f.elements.ad.value.trim(), k = uKadi(f.elements.kadi.value.trim() || ad), s = f.elements.sifre.value.trim(), rol = f.elements.rol.value;
+      if (ad.length < 2) return hata('Lütfen üyenin adını soyadını yazın.', 'ad');
+      if (k.length < 3) return hata('Kullanıcı adı en az 3 harf olmalı.', 'kadi');
+      if (s.length < 6) return hata('Şifre en az 6 karakter olmalı.', 'sifre');
+      err.hidden = true; busy('Üye ekleniyor…');
+      mRpc('uye_ekle', { kullanici_adi: k, ad_soyad: ad, rol: rol, sifre: s }).then(function () {
+        busy(false);
+        dialog('Üye eklendi', ad + ' için giriş bilgileri:\nKullanıcı adı: ' + k + '\nŞifre: ' + s + '\n\nBunu üyeye iletin. Şifre bir daha gösterilmez; unutulursa "Yeni şifre ver" ile yenisini verirsiniz.', 'Tamam', { single: true });
+        uyeYenile();
+      }).catch(function (er) { busy(false); hata(uyeHataYaz(er)); });
+      return;
+    }
+    var b = f.elements.baslik.value.trim();
+    if (b.length < 2) return hata('Lütfen bir başlık yazın.', 'baslik');
+    err.hidden = true; busy('Ekleniyor…');
+    var dosyalar = uekSecilen.slice();
+    mRpc('uye_icerik_ekle', { tur: f.elements.tur.value, baslik: b, metin: f.elements.metin.value.trim(), rol_en_az: f.elements.rol.value }).then(function (id) {
+      uekSecilen = [];
+      return (dosyalar.length ? uekHepsi(+id, dosyalar) : Promise.resolve([])).then(function (hatalar) {
+        busy(false);
+        if (hatalar.length) dialog('Duyuru eklendi, bazı dosyalar yüklenemedi', hatalar.join('\n') + '\n\nDuyurunun altındaki "Belge / fotoğraf ekle" ile tekrar deneyebilirsiniz.', 'Tamam', { single: true });
+        else toast('Duyuru eklendi', dosyalar.length ? dosyalar.length + ' dosyayla, yalnız giriş yapan üyeler görür' : 'Yalnız giriş yapan üyeler görür');
+        uyeYenile();
+      });
+    }).catch(function (er) { busy(false); hata(errText(er)); });
+  }, true);
+  document.addEventListener('input', function (e) {
+    var f = e.target.form;
+    if (!f || f.id !== 'uyeEkle' || e.target.name !== 'ad') return;
+    var kd = f.elements.kadi;
+    if (!kd.dataset.el) kd.value = uKadi(e.target.value);
+  });
+  document.addEventListener('input', function (e) { if (e.target.name === 'kadi' && e.target.form && e.target.form.id === 'uyeEkle') e.target.dataset.el = '1'; });
+  document.addEventListener('change', function (e) {
+    var s = e.target.closest && e.target.closest('[data-uye-rol]');
+    if (!s || !site) return;
+    busy('Kaydediliyor…');
+    mRpc('uye_islem', { kayit: s.getAttribute('data-uye-rol'), islem: 'guncelle', rol: s.value }).then(function () {
+      busy(false); toast('Rol değişti', UROL[s.value]);
+    }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); uyeYenile(); });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-uye]');
+    if (!b || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    var islem = b.getAttribute('data-uye'), id = b.getAttribute('data-id');
+    var x = uyeV ? uyeV.uyeler.filter(function (u) { return u.id === id; })[0] : null, ad = x ? x.ad_soyad : '';
+    var yeni = islem === 'sifre' ? uSifre() : '';
+    var soru = islem === 'sil' ? dialog('Üye silinsin mi?', ad + ' adlı üyenin hesabı silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
+      islem === 'icsil' ? dialog('Duyuru silinsin mi?', 'Bu üye duyurusu ve ekli dosyaları silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
+      islem === 'kapat' ? dialog('Hesap kapatılsın mı?', ad + ' giriş yapamaz. Sonra "Hesabı aç" ile tekrar açabilirsiniz.', 'Evet, kapat', { danger: true }) :
+      islem === 'sifre' ? dialog('Yeni şifre verilsin mi?', ad + ' için yeni şifre: ' + yeni + '\nEski şifre çalışmaz olur, açık oturumları kapanır.', 'Evet, yeni şifreyi ver') :
+      Promise.resolve(true);
+    soru.then(function (ok) {
+      if (!ok) return;
+      busy('Kaydediliyor…');
+      var p = islem === 'icsil' ? C.uyeEk({ islem: 'icerik_sil', anahtar: getKey(), icerik: +id }).catch(function (er) {
+          if (er && er.status === 404) return mRpc('uye_icerik_sil', { kayit: +id });   // ek fonksiyonu kurulmadıysa
+          throw er;
+        }) : mRpc('uye_islem', { kayit: id, islem: islem, sifre: yeni || null });
+      p.then(function () {
+        busy(false);
+        if (islem === 'sifre') dialog('Yeni şifre verildi', ad + '\nKullanıcı adı: ' + (x ? x.kullanici_adi : '') + '\nYeni şifre: ' + yeni + '\n\nBunu üyeye iletin.', 'Tamam', { single: true });
+        else toast(islem === 'sil' || islem === 'icsil' ? 'Silindi' : islem === 'kilit_ac' ? 'Kilit açıldı' : 'Kaydedildi', '');
+        uyeYenile();
+      }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
+    });
+  }, true);
+
   /* ---------------- iskelet ---------------- */
   function chrome() {
     document.body.insertAdjacentHTML('afterbegin',
       '<div class="ed-ribbon"><div class="container ed-ribbon-in">' +
       '<span class="ed-mode">' + icon('edit') + '<b>Düzenleme modu' + (who() ? ' · ' + esc(who()) : '') + '</b><span class="ed-hint">Değiştirmek istediğiniz şeyin yanındaki düğmeye dokunun.</span></span>' +
-      '<span class="ed-ribbon-btns"><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
+      '<span class="ed-ribbon-btns"><a href="#/uye">' + icon('key') + 'Üyeler</a><a href="#/arsiv" id="edArsivBtn">' + icon('box') + 'Arşiv</a><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
       '<button type="button" id="edMenuBtn" aria-expanded="false">' + icon('key') + 'Giriş</button></span></div>' +
       '<div class="container ed-menu" id="edMenu" hidden>' +
       '<p class="small">Bu telefonda giriş açık. Bu sayfayı ana ekrana eklerseniz giriş kodu bir daha sorulmaz.</p>' +
@@ -1269,6 +1754,9 @@
       else if (act === 'dernek') openDernek(b.getAttribute('data-g'));
     }, true);
   }
+
+  // yonetim/arsiv.js (Dernek Arşivi) bu yardımcıları kullanır
+  window.CD_PANEL = { busy: busy, dialog: dialog, toast: toast, icon: icon, mRpc: mRpc, getKey: getKey, errText: errText };
 
   /* ---------------- başlangıç ---------------- */
   var E = window.CD_EDIT = {

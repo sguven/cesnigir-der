@@ -1,5 +1,6 @@
 [
   {
+<<<<<<< HEAD
     "tur": "Tarihten",
     "tarih": "2026-12-06",
     "baslik": "Tarihimizden Notlar: Köprümüzün 1852 onarımı",
@@ -9,6 +10,60 @@
     "olay_tarihi": "Temmuz 1852",
     "kaynak": "Osmanlı Arşivi (BOA) belgeleri, 6 ve 27 Temmuz 1852; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
     "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242"
+=======
+    "tur": "Haber",
+    "tarih": "2026-12-03",
+    "baslik": "Yahşihan'da yağış sonrası istinat duvarı yıkıldı, yol çöktü",
+    "metin": "Kırıkkale'nin Yahşihan ilçesinde yağışın ardından 10 katlı bir apartmanın istinat duvarı yola yıkıldı ve yolun bir bölümü çöktü.\n\nBölgeden geçecek olanların dikkatli olması ve yetkililerin uyarılarına uyması iyi olur.",
+    "foto": "images/gorsel-istinat-duvari-yahsihan.jpg",
+    "kaynak": "Sabah",
+    "link": "https://www.sabah.com.tr/kirikkale/2026/12/03/yahsihanda-yagmurun-ardindan-korkutan-cokus-istinat-duvari-yola-yikildi"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-02",
+    "baslik": "Kırıkkale'de kar nedeniyle kapanan köy yolları açılıyor",
+    "metin": "Kırıkkale'de kar yağışı nedeniyle bazı köy yolları ulaşıma kapandı; İl Özel İdaresi ekipleri bu yollarda karla mücadele çalışması yürütüyor.\n\nKöyüne gidecek olanların yola çıkmadan önce yolun açık olup olmadığını öğrenmesi ve kış lastiği ile zincir bulundurması iyi olur.",
+    "foto": "images/gorsel-kar-koy-yollari-kirikkale.jpg",
+    "kaynak": "Sabah",
+    "link": "https://www.sabah.com.tr/kirikkale/2026/12/02/kirikkalede-kar-yagisi-nedeniyle-kapanan-koy-yollarinda-karla-mucadele-calismasi-yurutuluyor"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-03",
+    "baslik": "Dünya Engelliler Günü",
+    "metin": "3 Aralık Dünya Engelliler Günü\nEngel olma, destek ol! Farkında ol, yanında ol!\nSevgi, saygı ve anlayışla engelsiz bir dünya dileğiyle. ❤️",
+    "foto": "images/yuklenen/2026-12-03-120009-1ce0q.jpg"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-02",
+    "baslik": "Kırıkkale Çelebi'de 3 Aralık'ta okullara kar tatili",
+    "metin": "Kırıkkale'nin Çelebi ilçesinde kar yağışı nedeniyle 3 Aralık 2026 günü okullarda eğitime bir gün ara verildi.\n\nÇelebi Kaymakamlığının açıklamasına göre ilçede kar yağışı etkili oldu ve yağışın ertesi gün öğle saatlerine kadar sürmesi bekleniyor. Yağıştan sonra oluşabilecek buzlanma nedeniyle ilçedeki resmi okullar ile Halk Eğitim Merkezi kurslarında bir gün ders yapılmayacak. Kamu kurumlarında çalışan hamile ve engelli personel de idari izinli sayılacak.\n\nKar yağışı nedeniyle Konya, Karaman, Aksaray, Çanakkale, Kırklareli ve Ordu'nun bazı ilçelerinde de eğitime ara verildi.\n\nBölgede yol kullanacak hemşehrilerimizin buzlanmaya karşı dikkatli olmaları faydalı olur.",
+    "foto": "images/yuklenen/2026-12-02-163724-10pdg.jpg",
+    "kaynak": "TRT Haber",
+    "link": "https://www.trthaber.com/haber/turkiye/bazi-il-ve-ilcelerde-egitime-kar-tatili-965242.html"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-02",
+    "baslik": "Ankara'da asgari ücret komisyonu 9 Aralık'ta toplanıyor",
+    "metin": "Ankara'da konuşan Çalışma ve Sosyal Güvenlik Bakanı Vedat Işıkhan, 2027 yılında geçerli olacak asgari ücreti belirleyecek komisyonun 9 Aralık'ta toplanacağını açıkladı.\n\nBakan Işıkhan, bu açıklamayı TİSK'in ATO Congresium'da düzenlediği Ortak Yarınlar Ödül Töreni'nde yaptı. Süreçte işçi ve işveren tarafları arasında diyalog ve uzlaşmanın esas alınacağını söyledi. Çalışanların refahının, işverenlerin üretim ve istihdam gücünün ve ülke ekonomisinin dengelerinin birlikte gözetileceğini belirtti.\n\nTörende yapay zeka, dijital dönüşüm, gençler, kadınlar ve sosyal uyum gibi alanlarda öne çıkan kurum ve şirketlere ödülleri verildi.\n\nYeni asgari ücretin ne kadar olacağı henüz belli değil; komisyon çalışmaları 9 Aralık'ta başlayacak.",
+    "foto": "images/haber/ankara-da-asgari-ucret-komisyonu-9-aralik-ta-topla.jpg",
+    "kaynak": "Anadolu Ajansı",
+    "link": "https://www.aa.com.tr/tr/ekonomi/bakan-isikhan-asgari-ucrette-ortak-akli-esas-alacagiz/4145918",
+    "foto_aciklama": "Fotoğraf: Anadolu Ajansı"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-02",
+    "baslik": "Kırıkkale'de kar yağışı: kent beyaza büründü",
+    "metin": "Kırıkkale'de 2 Aralık'ta kar yağışı etkili oldu ve kent beyaza büründü. Karla kaplanan kentte kartpostallık kış manzaraları oluştu.\n\nKar yağışının ardından karla mücadele ekipleri yollarda çalışmaya başladı.\n\nKöyümüzden Keskin'e ve Kırıkkale'ye yola çıkacak hemşehrilerimizin buzlanmaya karşı dikkatli olması, aracını kışa hazırlaması faydalı olur.",
+    "foto": "images/haber/kirikkale-kar-2-aralik.jpg",
+    "kaynak": "Kale Haber",
+    "link": "https://www.kalehaber.net/kirikkale-beyaza-burundu-kartpostallik-kis-manzaralari",
+    "foto_aciklama": "Fotoğraf: Kale Haber"
+>>>>>>> origin/main
   },
   {
     "tur": "Duyuru",

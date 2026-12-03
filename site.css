@@ -270,6 +270,10 @@ body.radyo-acik .to-top{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px
 .b-araniyor{background:#E7F0FD;color:#0E4A9C}
 .b-yardim{background:#FEF3C7;color:#78350F}
 .b-etkinlik{background:var(--bordo-soft);color:var(--bordo-dark)}
+/* takvimdeki resmî/dinî günlerin etiketi ve Özel Gün duyuruları */
+.b-din-gun{background:#E6F4EA;color:#14532D}
+.b-mill-gun,.b-resm-gun{background:#FDE8E8;color:#9B1C1C}
+.b-ozel-gun{background:#EFE7F8;color:#5B2A86}
 
 /* duyuru listesi */
 .news-list{display:flex;flex-direction:column;gap:16px}
@@ -300,6 +304,11 @@ body.radyo-acik .to-top{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px
   .news-img img{max-height:220px;min-height:0}
   .news-img.noimg{display:none}
 }
+/* hazır ilan listede: kartın tamamı görünür, kırpılmaz */
+.news-img.ilan{align-items:flex-start;padding:10px}
+.ni-ilan{width:100%;max-width:200px;box-shadow:0 2px 8px rgba(60,40,20,.15)}
+.ni-ilan .ik{pointer-events:none}
+@media (max-width:640px){.news .news-img.ilan{aspect-ratio:auto;padding:12px 0 0;background:var(--white)}.ni-ilan{max-width:62%}}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .filters button{min-height:46px;padding:0 16px;border-radius:99px;border:2px solid var(--line);background:var(--white);font-weight:700;font-size:17px;cursor:pointer;color:var(--ink)}
 .filters button[aria-pressed="true"]{background:var(--bordo);border-color:var(--bordo);color:#fff}
@@ -823,3 +832,53 @@ button.cal-day:hover{filter:brightness(.93)}
 .vid-yazi{padding:14px 16px 16px}
 .vid-yazi h3{font-size:20px;margin:0 0 6px}
 .vid-yazi p{margin:0 0 6px}
+/* hazır ilan kartı (vefat, toplantı, mevlit; duyuru sayfası): çizim ve ölçüler ortak.js ILAN_CSS'te, em cinsinden */
+.ik-kart{max-width:600px;margin:6px auto 20px;box-shadow:0 4px 18px rgba(60,40,20,.12)}
+
+/* Üye girişi (#/uye): büyük yazı, sade form */
+.uye-in{max-width:640px}
+.uye-form .m-l input{font-size:21px;min-height:58px}
+.uye-sifre{display:flex;gap:8px}
+.uye-sifre input{flex:1;min-width:0}
+.uye-sifre .btn{width:auto;flex:none;font-size:17px;padding:0 16px}
+.uye-hos{font-size:24px;margin:0 0 18px}
+.uye-ic{border-top:2px solid var(--line);padding:16px 0 4px}
+.uye-ic h3{font-size:21px;margin:6px 0 8px}
+.uye-ic p{font-size:19px;line-height:1.55;margin:0 0 10px}
+.uye-ic-ust{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0!important;font-size:16px!important}
+.uye-tur{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--bordo-soft);color:var(--bordo-dark);font-weight:700;font-size:15px}
+.uye-tur.t-karar{background:#E8F1FB;color:#1D4E89}
+.uye-tur.t-aidat{background:#EAF6EC;color:#1E6B34}
+.uye-alt{display:flex;flex-direction:column;gap:12px;margin-top:22px;border-top:2px solid var(--line);padding-top:18px}
+.uye-sd summary{list-style:none;cursor:pointer;width:100%;text-align:center}
+.uye-sd summary::-webkit-details-marker{display:none}
+.uye-alt>.btn{width:100%}
+/* Üye duyurularının ekleri: fotoğraf önizlemeleri ve büyük belge düğmeleri */
+.uek-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 12px}
+.uek-foto{padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--line);aspect-ratio:1/1;cursor:zoom-in;display:block}
+.uek-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.uek-belge{display:flex;gap:8px;margin:0 0 10px;align-items:stretch}
+.uek-belge .uek-ac{flex:1;min-width:0;display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;min-height:64px;font-size:19px;padding:10px 16px}
+.uek-belge .uek-ac svg{width:30px;height:30px;flex:none}
+.uek-belge .uek-ac span{display:flex;flex-direction:column;min-width:0}
+.uek-belge .uek-ac small{font-size:15px;font-weight:400;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uek-belge .uek-indir{width:auto;flex:none;display:flex;align-items:center;font-size:17px;padding:0 16px}
+.uek-belge [aria-disabled=true]{opacity:.55}
+.uek-hata{margin:0 0 12px}
+/* panel */
+.uek-sec{cursor:pointer;display:inline-flex;align-items:center;gap:6px;width:auto}
+.uek-secilen:empty{display:none}
+.uek-secilen,.uek-panel{display:flex;flex-direction:column;gap:6px;margin:6px 0 8px}
+.uek-s{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.uek-s>span{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.uek-s>a{flex:1;min-width:0;overflow-wrap:anywhere}
+.uek-s img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--line)}
+.uek-s .ed-i{width:20px;height:20px;flex:none}
+
+/* Tarihimiz ve Gezilecek Yerler: Türkçe | English seçimi (koyu bant ya da kapak fotoğrafının üstünde) */
+.crumb-satir{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:6px}
+.crumb-satir .crumb{margin-bottom:0}
+.dil-sec{display:inline-flex;flex:none;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:2px;background:rgba(0,0,0,.18)}
+.dil-sec button{font:inherit;font-size:16px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#fff;cursor:pointer}
+.dil-sec button[aria-pressed="true"]{background:#fff;color:var(--bordo-dark)}
+.dil-sec button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
