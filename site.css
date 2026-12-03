@@ -891,6 +891,40 @@ button.cal-day:hover{filter:brightness(.93)}
 .dil-sec button[aria-pressed="true"]{background:#fff;color:var(--bordo-dark)}
 .dil-sec button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
+/* Siteyi telefona ekle: ana sayfadaki kart ve #/telefona-ekle sayfası */
+.ekle-yer{padding:14px 0 0}
+.ekle-kart{display:flex;align-items:flex-start;gap:14px 16px;flex-wrap:wrap;background:var(--white);border:2px solid var(--gold);border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px rgba(35,26,20,.07)}
+.ekle-kart>img{width:64px;height:64px;flex:none}
+@media (max-width:600px){.ekle-kart>img{width:52px;height:52px}.ekle-yazi{flex-basis:0}.ekle-ios .ek-adim{margin-left:-66px}}
+.ekle-yazi{flex:1 1 220px;min-width:0}
+.ekle-yazi>b{display:block;font-family:var(--serif);font-size:21px;line-height:1.3;color:var(--bordo)}
+.ekle-yazi>span{display:block;color:var(--ink2)}
+.ekle-yazi p{margin:8px 0 0}
+.ekle-dugmeler{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;flex:1 1 100%}
+.ekle-dugmeler .btn{flex:1 1 220px;font-size:20px}
+.ekle-kapat{background:none;border:0;color:var(--ink2);text-decoration:underline;padding:10px 6px;min-height:44px;cursor:pointer;font-size:17px}
+.ekle-ios{margin-top:8px}
+.ekle-ios summary{cursor:pointer;font-weight:700;color:var(--bordo);min-height:44px;display:flex;align-items:center}
+.ek-adim{margin:6px 0 0;padding-left:24px}
+.ek-adim li{margin:6px 0}
+.ek-ikon{width:22px;height:22px;vertical-align:-4px;color:#0A64D6}
+.ekle-sayfa{max-width:720px;display:grid;gap:16px}
+.ekle-sayfa h2{font-size:22px;margin-bottom:4px}
+.ekle-buyuk{width:100%;font-size:21px;min-height:60px}
+.ekle-ok{border-color:var(--green)}
+.ekle-ok b{color:var(--green)}
+@media (min-width:901px){.ekle-dugmeler{flex:0 0 auto}.ekle-dugmeler .btn{flex:0 0 auto}}
+/* Telefon bildirimleri (ana sayfa kartı ve #/telefona-ekle "Bildirimler" kutusu) */
+.bil-zil{flex:none;width:52px;height:52px;border-radius:50%;background:var(--bordo-soft);color:var(--bordo);display:flex;align-items:center;justify-content:center}
+.bil-zil svg{width:28px;height:28px}
+.bil-kart .ekle-dugmeler .btn{min-height:56px}
+.bil-durum{display:flex;gap:12px;align-items:flex-start}
+.bil-durum>svg{width:28px;height:28px;flex:none;margin-top:2px}
+.bil-acik{color:var(--green)}
+.bil-acik b{color:var(--green)}
+.bil-acik>div{color:var(--ink)}
+.bil-hata{color:var(--bordo);font-weight:700;margin:10px 0 0}
+
 /* Sitede arama (#/ara): başlıktaki Ara düğmesi, arama kutusu ve gruplu sonuçlar */
 .ara-btn{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;min-height:48px;min-width:48px;padding:0 10px;margin-left:4px;border-radius:8px;
   color:var(--bordo);text-decoration:none;font-weight:700;font-size:17px;border:2px solid transparent}
