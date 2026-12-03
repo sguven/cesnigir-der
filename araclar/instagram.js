@@ -373,7 +373,7 @@ function kartHtml(k, hikaye) {
   fp = fp || uzakFoto(k) || path.join(root, 'images', 'kapak-paylasim.jpg');
   var foto = 'data:image/' + (/\.png$/i.test(fp) ? 'png' : /\.webp$/i.test(fp) ? 'webp' : 'jpeg') + ';base64,' + fs.readFileSync(fp).toString('base64');
   var n = String(baslik || '').length, fs0 = hikaye ? (n > 90 ? 58 : n > 60 ? 66 : 76) : (n > 90 ? 50 : n > 60 ? 58 : 68);
-  var H = hikaye ? 1920 : 1350, fotoH = hikaye ? 760 : 700, ust = hikaye ? 250 : 0;
+  var H = hikaye ? 1920 : 1350, fotoH = hikaye ? 690 : 700, ust = hikaye ? 250 : 0;
   return '<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>' +
     '*{box-sizing:border-box;margin:0;padding:0}body{width:1080px;height:' + H + 'px;background:#FAF6EF;color:#231A14;font-family:"Poppins","Source Sans 3",Arial,sans-serif;overflow:hidden;position:relative}' +
     '.ust{height:' + ust + 'px;background:#7A2E1C}' +
