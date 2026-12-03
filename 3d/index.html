@@ -147,8 +147,33 @@
     alan.innerHTML = '';
     alan.appendChild(f);
     bar.classList.add('acik');
-    f.addEventListener('load', function () { try { f.focus(); } catch (e) {} });
+    f.addEventListener('load', function () { try { f.focus(); } catch (e) {} kenarGonder(); });
   }
+  // Çentik (notch) ve ev çubuğu payı: model bir iframe içinde açılıyor ve tarayıcılar iframe'in içine
+  // env(safe-area-inset-*) değerini 0 verir. Tam ekranda (Android) ya da ana ekrandan açılınca (iPhone) model ekranın
+  // en üstüne kadar uzandığından menü çentiğin arkasında kalıyordu. Bu sayfa kendi payını ölçer, iframe'in ekrandaki
+  // yerine göre düşer ve modele bildirir; model menüyü, düğmeleri ve paneli bu payın içine yerleştirir.
+  var olcu = document.createElement('div');
+  olcu.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+    'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(olcu);
+  function kenarGonder() {
+    var f = alan.querySelector('iframe'); if (!f || !f.contentWindow) return;
+    var cs = getComputedStyle(olcu), r = f.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    var p = function (v) { return parseFloat(v) || 0; };
+    var k = {
+      t: Math.max(0, p(cs.paddingTop) - r.top), r: Math.max(0, p(cs.paddingRight) - (W - r.right)),
+      b: Math.max(0, p(cs.paddingBottom) - (H - r.bottom)), l: Math.max(0, p(cs.paddingLeft) - r.left)
+    };
+    try { f.contentWindow.postMessage({ kk: 'kenar', t: k.t, r: k.r, b: k.b, l: k.l }, location.origin); } catch (e) {}
+  }
+  function kenarSonra() { kenarGonder(); setTimeout(kenarGonder, 150); setTimeout(kenarGonder, 600); }
+  window.addEventListener('resize', kenarSonra);
+  window.addEventListener('orientationchange', kenarSonra);
+  document.addEventListener('fullscreenchange', kenarSonra);
+  document.addEventListener('webkitfullscreenchange', kenarSonra);
+  // model hazır olunca kendisi de ister
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.kk === 'kenarIste') kenarGonder(); });
   document.getElementById('basla').addEventListener('click', ac);
   if (/[?&]bas(la)?\b/.test(location.search)) ac();   // ?basla ile doğrudan açılır
 

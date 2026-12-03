@@ -75,7 +75,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .gear.on { background: #2b2620; color: #f8f4ec; }
 .gear { pointer-events: auto; font: 600 14px var(--body); border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 10px 12px; cursor: pointer; color: var(--ink); }
 
-.panel { position: fixed; z-index: 45; top: 74px; left: 12px; width: 300px; max-height: calc(100% - 90px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 24px rgba(40, 30, 20, 0.12); }
+.panel { position: fixed; z-index: 45; top: calc(74px + var(--st)); left: calc(12px + var(--sl)); width: 300px; max-height: calc(100% - 90px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 24px rgba(40, 30, 20, 0.12); }
 .panel.hidden { display: none; }
 .panel [hidden] { display: none !important; }
 .adv summary { font: 600 13px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); cursor: pointer; list-style: none; }
@@ -91,7 +91,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .note { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; margin: 0; }
 .note strong { color: var(--ink); }
 
-.hud { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: none; align-items: flex-end; gap: 14px; pointer-events: none; }
+.hud { position: fixed; left: 50%; bottom: calc(16px + var(--sb)); transform: translateX(-50%); display: none; align-items: flex-end; gap: 14px; pointer-events: none; }
 .hud.show { display: flex; }
 .hud.show.cockpit { display: none; }   /* the Toros's own speedometer is in view */
 .speedo { background: rgba(30, 27, 23, 0.82); color: #fff; border-radius: 12px; padding: 8px 16px 10px; text-align: center; min-width: 120px; }
@@ -99,7 +99,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .speedo span { font: 600 12px var(--body); opacity: 0.8; letter-spacing: 0.06em; }
 .hint { position: fixed; right: 16px; bottom: 16px; font-size: 12px; background: var(--paper); border: 1px solid var(--line); padding: 7px 11px; border-radius: 8px; max-width: 320px; }
 .toast { position: fixed; z-index: 35; top: 40%; left: 50%; transform: translate(-50%, -50%); max-width: 86vw; text-align: center; background: rgba(30, 27, 23, 0.86); color: #fff; font: 700 22px var(--display); padding: 12px 20px; border-radius: 10px; display: none; letter-spacing: 0.03em; }
-#minimap { position: fixed; right: 16px; top: 74px; width: 170px; height: 170px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: none; }
+#minimap { position: fixed; right: calc(16px + var(--sr)); top: calc(74px + var(--st)); width: 170px; height: 170px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: none; }
 #minimap.show { display: block; }
 /* v1.12: the map is moved and turned by the compositor (a CSS transform every frame) instead of being redrawn into a canvas 30 times a second */
 #minimap .mmClip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: #d6c8aa; }
@@ -272,7 +272,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   .modes button { flex: 1; padding: 9px 4px; font-size: 14px; }
   .spacer { display: none; }
   .gear { padding: 9px 9px; font-size: 13px; }
-  .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 14px 14px 0 0; }
+  .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 14px 14px 0 0; padding: 14px calc(16px + var(--sr)) calc(14px + var(--sb)) calc(16px + var(--sl)); }
   #minimap { width: 120px; height: 120px; right: calc(12px + var(--sr)); }
   .hint { display: none; }
   .hud { bottom: auto; top: calc(66px + var(--st)); left: calc(12px + var(--sl)); transform: none; }
@@ -321,6 +321,19 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   body.is-touch #gameHud .gh-slots span { font-size: 11px; padding: 7px 7px; }
 }
 </style>
+<script>
+// v1.40: inside the site's iframe env(safe-area-inset-*) is always 0, so on a notched phone in full screen (or opened
+// from the home screen) the top bar sat behind the notch. The site page measures its own insets and sends them here.
+if (window.parent !== window) {
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.origin !== location.origin || !d || d.kk !== 'kenar') return;
+    var rs = document.documentElement.style, px = function (v) { return Math.max(0, Math.round(+v || 0)) + 'px'; };
+    rs.setProperty('--st', px(d.t)); rs.setProperty('--sr', px(d.r)); rs.setProperty('--sb', px(d.b)); rs.setProperty('--sl', px(d.l));
+  });
+  try { window.parent.postMessage({ kk: 'kenarIste' }, location.origin); } catch (e) {}
+}
+</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -338,7 +351,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.39</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.40</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
