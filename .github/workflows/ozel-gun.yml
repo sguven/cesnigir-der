@@ -1,0 +1,50 @@
+# Özel gün duyurusu (Serhat, 3 Aralık 2026): her sabah 07.00'de (İstanbul) bugün takvimde tebrik/anma günü varsa
+# hazır "Özel Gün" duyurusunu data/duyurular.json'a ekler (araclar/ozel-gun.js). Görseli "Haber fotoğrafları" görevi çizer:
+# bu görevin push'u onu kendiliğinden başlatmadığı için elle (workflow_dispatch) çalıştırılır.
+# Instagram görevi duyuruyu o günün ilk paylaşımı yapar. Kapatmak: data/resmi-gunler.json "otomatik_tebrik": false
+name: Özel gün duyurusu
+
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: haber-fotolari-ozel
+  cancel-in-progress: false
+
+jobs:
+  ekle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Bugün özel gün mü?
+        id: ozel
+        run: node araclar/ozel-gun.js
+
+      - name: Yayınla
+        if: steps.ozel.outputs.eklendi == '1'
+        run: |
+          git config user.name "Özel gün duyurusu (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/duyurular.json data/ozel-gun-ekli.json
+          git commit -q -m "Özel gün duyurusu eklendi"
+          for i in 1 2 3; do
+            git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0
+            echo "Push denemesi $i başarısız, tekrar deneniyor"; sleep 5
+          done
+          exit 1
+
+      - name: Görselini çizdir
+        if: steps.ozel.outputs.eklendi == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run haber-fotolari.yml --ref main

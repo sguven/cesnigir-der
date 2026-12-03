@@ -156,22 +156,19 @@
     });
     return out;
   }
+  // Resmî, millî, dinî ve özel günler (data/resmi-gunler.json; açılımı ortak.js resmiYil). Köy etkinliklerinden ayrı görünür:
+  // gri satır, türünü söyleyen küçük etiket (Dinî gün, Millî gün…), fotoğraf ve paylaş düğmesi yok.
+  var RESMI_ETIKET = { dini: 'Dinî gün', milli: 'Millî gün', resmi: 'Resmî gün', ozel: 'Özel gün' };
+  function resmiSatir(e) { return { iso: e.iso, ad: e.ad, tur: RESMI_ETIKET[e.tur] || '', koy: false }; }
   function upcoming(days) {
     var today = C.todayIso(), end = C.addDays(today, days), out = ilanEtkinlikleri().filter(function (e) { return e.iso >= today; });
     data.etkinlikler.forEach(function (e, ix) {
       var iso = C.normIso(e.tarih);
       if (iso && iso >= today) out.push({ iso: iso, ad: e.ad, tur: e.tur, saat: e.saat, yer: e.yer, foto: e.foto, id: eid(e), koy: true, ix: ix });
     });
-    (data.resmi.tarihli || []).forEach(function (e) {
-      var iso = C.normIso(e.tarih);
-      if (iso && iso >= today && iso <= end) out.push({ iso: iso, ad: e.ad, koy: false });
-    });
     var y0 = +today.slice(0, 4);
     [y0, y0 + 1].forEach(function (y) {
-      (data.resmi.sabit || []).forEach(function (e) {
-        var iso = y + '-' + C.pad(+e.ay) + '-' + C.pad(+e.gun);
-        if (iso >= today && iso <= end) out.push({ iso: iso, ad: e.ad, koy: false });
-      });
+      C.resmiYil(data.resmi, y).forEach(function (e) { if (e.iso >= today && e.iso <= end) out.push(resmiSatir(e)); });
     });
     return out.sort(function (a, b) { return a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : (a.koy ? -1 : 1); });
   }
@@ -418,8 +415,7 @@
     data.etkinlikler.forEach(function (e, ix) {
       if (C.normIso(e.tarih) === iso) out.push({ iso: iso, ad: e.ad, tur: e.tur, saat: e.saat, yer: e.yer, foto: e.foto, id: eid(e), koy: true, ix: ix });
     });
-    (data.resmi.tarihli || []).forEach(function (e) { if (C.normIso(e.tarih) === iso) out.push({ iso: iso, ad: e.ad, koy: false }); });
-    (data.resmi.sabit || []).forEach(function (e) { if (+e.ay === p.m + 1 && +e.gun === p.d) out.push({ iso: iso, ad: e.ad, koy: false }); });
+    C.resmiGunu(data.resmi, iso).forEach(function (e) { out.push(resmiSatir(e)); });
     return out;
   }
   function calendar() {
@@ -439,7 +435,7 @@
       h += '<button type="button" class="' + cls + '" data-cal-day="' + iso + '" aria-pressed="' + (iso === calSel) + '" aria-label="' +
         esc(C.longDate(iso, true) + ': ' + it.map(function (x) { return x.ad; }).join(', ')) + '">' + d + '</button>';
     }
-    h += '</div><div class="cal-legend"><span><i class="koy"></i>Köy etkinliği</span><span><i class="resmi"></i>Resmî, dinî gün</span></div>';
+    h += '</div><div class="cal-legend"><span><i class="koy"></i>Köy etkinliği</span><span><i class="resmi"></i>Resmî, dinî, özel gün</span></div>';
     var sel = calSel ? dayItems(calSel) : [];
     h += '<div class="cal-detail" aria-live="polite">' + (sel.length ? '<h3>' + esc(C.longDate(calSel, true)) + '</h3>' + sel.map(function (x) { return evRow(x); }).join('')
       : '<p class="muted">Renkli bir güne dokunun, o günün ayrıntısı burada açılır.</p>') + '</div></div>';
@@ -599,7 +595,7 @@
     });
     if (cur) h += '</div>';
     if (!E) setTimeout(function () { iHazirla('etkinlik'); }, 0);
-    return band('Etkinlikler', 'Düğün, nişan, mevlit, toplantılar ve resmî günler.') +
+    return band('Etkinlikler', 'Düğün, nişan, mevlit, toplantılar; resmî, dinî ve özel günler.') +
       '<section class="section"><div class="container" style="max-width:860px"' + ed('ekle:etkinlikler') + '>' + (E ? '' : '<div id="eYeni" hidden></div>') + chips +
       (h || '<div class="box empty"><b>Yaklaşan bir gün yok</b><span id="eBos"></span></div>') + '</div></section>';
   }

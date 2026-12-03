@@ -24,7 +24,8 @@
    haber/duyuru 72 saat içinde ertesi günün ilk paylaşımlarına kalır. Paylaşılacak başka tür hiç yoksa haber/duyuru yine paylaşılır.
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
-   Hazır ilanlar (panelde Vefat, Toplantı, Mevlit formuyla girilenler) şablona girmez: sitedeki ilanın kendisi paylaşılır (araclar/ilan-gorseli.js).
+   Özel gün duyuruları (bayram, kandil, anma günleri; araclar/ozel-gun.js sabah ekler) panel duyurusu sayılır, 1. basamaktan o günün ilk paylaşımı olur.
+   Hazır ilanlar (panelde Vefat, Toplantı, Mevlit, Özel Gün formuyla girilenler) şablona girmez: sitedeki ilanın kendisi paylaşılır (araclar/ilan-gorseli.js).
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).
    Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir (Serhat, 30 Kasım 2026). Dikeyler tam ekran;
    yataylar kırpılmadan sığdırılır, boşluk fotoğrafın bulanık hâliyle dolar.
@@ -280,7 +281,7 @@ function sec() {
 
 function etiketler(k) {
   var x = k.x, t = String(x.tur || '').toLocaleLowerCase('tr'), e = ['#Köprüköy', '#Keskin', '#Kırıkkale', '#ÇeşnigirDer'];
-  e.push(k.key === 'e' ? '#köyetkinlikleri' : k.key === 'i' ? '#köypazarı' : k.key === 'v' ? '#köyvideoları' : k.key === 'f' ? '#köyfotoğrafları' : k.key === 'r' ? '#esnafrehberi' : k.key === 's' ? '#sizdengelenler' : t === 'vefat' ? '#vefat' : t === 'tarihten' ? '#tarih' : '#köyhaberleri');
+  e.push(k.key === 'e' ? '#köyetkinlikleri' : k.key === 'i' ? '#köypazarı' : k.key === 'v' ? '#köyvideoları' : k.key === 'f' ? '#köyfotoğrafları' : k.key === 'r' ? '#esnafrehberi' : k.key === 's' ? '#sizdengelenler' : t === 'vefat' ? '#vefat' : t === 'özel gün' ? '#özelgünler' : t === 'tarihten' ? '#tarih' : '#köyhaberleri');
   return e.join(' ');
 }
 // Instagram açıklamasında bağlantıya dokunulamaz: okuyanı profildeki (biyografideki) bağlantıya yönlendiririz,
@@ -326,6 +327,11 @@ function metin(k) {
     a.push(DETAY_SIZDEN);
   } else if (C.ilanVar(x.tur) && x.ilan) {
     // hazır ilan (vefat, toplantı, mevlit): satırları korunur (başsağlığı mesajları Instagram'da paylaşılmaz)
+    if (x.tur === 'Özel Gün') {   // özel gün tebriği/anması (araclar/ozel-gun.js): görseldeki metnin aynısı, "ayrıntılar" satırı yok
+      a.push(String(x.ilan.ad || x.baslik).toLocaleUpperCase('tr'));
+      a.push(String(x.metin || ''));
+      return a.join('\n\n');
+    }
     a.push(x.tur === 'Vefat' ? 'BAŞIMIZ SAĞ OLSUN' : x.tur === 'Toplantı' ? 'TOPLANTI DUYURUSU' + (x.ilan.konu ? ': ' + x.ilan.konu : '') : 'MEVLİD-İ ŞERİF DAVETİ');
     a.push(String(x.metin || '').replace(/^• /gm, ''));
     a.push(DETAY);

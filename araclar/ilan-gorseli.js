@@ -1,4 +1,4 @@
-/* Hazır ilan şablonlarının (Vefat, Toplantı, Mevlit) görsellerini üretir (Serhat, 2 Aralık 2026).
+/* Hazır ilan şablonlarının (Vefat, Toplantı, Mevlit, Özel Gün) görsellerini üretir (Serhat, 2 Aralık 2026).
 
      node araclar/ilan-gorseli.js                 "ilan_ciz": true işaretli duyuruların görsellerini çizer
      node araclar/ilan-gorseli.js ornek <klasör>  üç şablonun boş (yer tutuculu) ve örnek dolu hâllerini çizer
@@ -72,9 +72,10 @@ async function ornek(klasor) {
   var dolu = {
     'Vefat': { ad: 'Ahmet Yılmaz', cins: 'Erkek', giris: 'Köyümüz sakinlerinden', tarih: yarin, vakit: 'Öğle', yer: 'Köprüköy Camii', defin: 'Köprüköy Mezarlığı' },
     'Toplantı': { konu: 'Olağan Genel Kurul', tarih: yarin, saat: '14:00', yer: 'Dernek binası' },
-    'Mevlit': { ad: 'Hasan Kaya', cins: 'Merhum', tarih: yarin, saat: 'İkindi namazından sonra', yer: 'Köprüköy Camii' }
+    'Mevlit': { ad: 'Hasan Kaya', cins: 'Merhum', tarih: yarin, saat: 'İkindi namazından sonra', yer: 'Köprüköy Camii' },
+    'Özel Gün': require('./ozel-gun.js').gununTebrigi(require('../data/resmi-gunler.json'), '2027-10-29').ilan
   };
-  for (var tur of ['Vefat', 'Toplantı', 'Mevlit']) {
+  for (var tur of ['Vefat', 'Toplantı', 'Mevlit', 'Özel Gün']) {
     var s = C.slug(tur);
     await ciz(br, tur, {}, path.join(klasor, s + '-bos-gonderi.jpg'), false, true);
     await ciz(br, tur, {}, path.join(klasor, s + '-bos-hikaye.jpg'), true, true);
