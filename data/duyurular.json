@@ -1,6 +1,5 @@
 [
   {
-<<<<<<< HEAD
     "tur": "Tarihten",
     "tarih": "2026-12-06",
     "baslik": "Tarihimizden Notlar: Köprümüzün 1852 onarımı",
@@ -10,7 +9,8 @@
     "olay_tarihi": "Temmuz 1852",
     "kaynak": "Osmanlı Arşivi (BOA) belgeleri, 6 ve 27 Temmuz 1852; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
     "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242"
-=======
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-03",
     "baslik": "Yahşihan'da yağış sonrası istinat duvarı yıkıldı, yol çöktü",
@@ -63,7 +63,6 @@
     "kaynak": "Kale Haber",
     "link": "https://www.kalehaber.net/kirikkale-beyaza-burundu-kartpostallik-kis-manzaralari",
     "foto_aciklama": "Fotoğraf: Kale Haber"
->>>>>>> origin/main
   },
   {
     "tur": "Duyuru",
