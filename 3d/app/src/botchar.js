@@ -48,6 +48,21 @@ const HAIR_COL = [0x2a211c, 0x3b2c22, 0x1b1714, 0x4a3a30, 0x6d665f, 0x8f8a84, 0x
 const SKIN = [0xffffff, 0xf4e6dc, 0xe8d2c0, 0xfff2e8, 0xdcc0a8];
 const ALL_PARTS = ['Male_Ranger_Head_Hood', 'Male_Ranger_Body_Belt_2', ...new Set([...HAIR, ...BEARD.filter(Boolean), ...OUTFITS.flatMap(o => o.parts)])];
 
+// v1.39 Çeşnigir Strike: three kinds of bot, by number (so every phone in a room sees the same one): a villager, a
+// dede (white beard, takke or kasket, a walking stick across the back, a little stooped) and a gulyabani (a head
+// taller, shaggy black hair down to the shoulders, a fur mantle, yellow glowing eyes, stooped: spooky, not gory).
+// All bots are bigger than before; the other players (numbers from 1000) keep a person's size. The extra pieces are
+// made here from plain shapes (no outside models), shared by all bots, and hang from the head and chest bones.
+const KINDS = {
+  oyuncu:    { key: 'oyuncu',    size: 1,    hunch: 0 },
+  koylu:     { key: 'koylu',     size: 1.12, hunch: 0 },
+  dede:      { key: 'dede',      size: 1.12, hunch: 0.2 },
+  gulyabani: { key: 'gulyabani', size: 1.38, hunch: 0.26 },
+};
+const KIND_ORDER = [KINDS.koylu, KINDS.dede, KINDS.gulyabani];
+/** What a bot (or another player, id >= 1000) is: { key, size (scale of the figure), hunch (radians) }. */
+export function botKind(id) { return id >= 1000 ? KINDS.oyuncu : KIND_ORDER[id % 3]; }
+
 // a tiny seeded generator (mulberry32)
 const seeded = (s) => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
@@ -168,11 +183,117 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
     // the people are never culled (frustumCulled = false); the sphere only orders the transparent pass, and three.js
     // would otherwise work it out from every skinned vertex the first time a bot comes into view (~40 ms a bot)
     sphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.1);
+    buildExtras();
+  }
+
+  // ---- v1.39: the dede's and the gulyabani's extra pieces. They are drawn in the kit's bind space (where the parts'
+  // vertices are, see prepParts) and hung from a bone with the bone's inverse bind matrix as their own matrix, so they
+  // follow the bone exactly as the skin does. Sizes come from the kit's own head (width, height) and body height.
+  const extras = { dedeHead: [], dedeBack: null, gulHead: null, gulEyes: null, gulBack: null };
+  let extraMat = null, eyeMat = null;
+  function buildExtras() {
+    const box = (pred) => { const b = new THREE.Box3(); for (const p of parts) if (pred(p)) { p.geo.computeBoundingBox(); b.union(p.geo.boundingBox); } return b; };
+    // (the parts' bind space has its own units, so everything is measured on the kit's vertices: the skin weighted to a bone)
+    const byBone = (name, pred) => {
+      const bi = boneNames.indexOf(name), b = new THREE.Box3(), v = new THREE.Vector3();
+      for (const p of parts) {
+        if (!pred(p)) continue;
+        const A = p.geo.attributes, n = A.position.count;
+        for (let i = 0; i < n; i++) {
+          let best = 0, bw = -1; for (let c = 0; c < 4; c++) { const w = A.skinWeight.getComponent(i, c); if (w > bw) { bw = w; best = A.skinIndex.getComponent(i, c); } }
+          if (best === bi) b.expandByPoint(v.fromBufferAttribute(A.position, i));
+        }
+      }
+      return b;
+    };
+    const skinPart = (p) => /RegularMale/.test(p.name);
+    const head = byBone('Head', skinPart), eyes = box(p => /Eyes/.test(p.name)), chestB = byBone('spine_03', () => true), pelvB = byBone('pelvis', () => true);
+    const all = new THREE.Box3(); for (const p of parts) if (skinPart(p)) all.union(p.geo.boundingBox || (p.geo.computeBoundingBox(), p.geo.boundingBox));
+    if (head.isEmpty() || eyes.isEmpty()) { console.warn('bot extras: no head/eyes in the kit'); return; }
+    const hc = head.getCenter(new THREE.Vector3()), ec = eyes.getCenter(new THREE.Vector3()), size = all.getSize(new THREE.Vector3());
+    // the frame: up = the longest side of the whole figure (towards the head), forward = from the head's centre to the eyes
+    const pelvis = pelvB.isEmpty() ? all.getCenter(new THREE.Vector3()) : pelvB.getCenter(new THREE.Vector3());
+    const up = new THREE.Vector3().subVectors(hc, pelvis).normalize();
+    const ax = Math.abs(up.x) > Math.abs(up.y) && Math.abs(up.x) > Math.abs(up.z) ? 'x' : Math.abs(up.y) > Math.abs(up.z) ? 'y' : 'z';
+    const fwd = new THREE.Vector3().subVectors(ec, hc); fwd.addScaledVector(up, -fwd.dot(up)); fwd.normalize();
+    const side = new THREE.Vector3().crossVectors(up, fwd);
+    const F = new THREE.Matrix4().makeBasis(side, up, fwd).setPosition(hc);   // canonical (x side, y up, z forward, head centre) -> bind space
+    const toC = (v) => v.clone().sub(hc).applyMatrix4(new THREE.Matrix4().makeBasis(side, up, fwd).invert());
+    const hs = toC(head.max).sub(toC(head.min)), es = toC(eyes.max).sub(toC(eyes.min));
+    const hw = Math.abs(hs.x), hh = Math.abs(hs.y), hd = Math.abs(hs.z), H = Math.abs(size[ax]);
+    const top = hh / 2, back = -hd / 2, eyeC = toC(ec), eyeDx = Math.abs(es.x) * 0.3, eyeR = Math.max(Math.abs(es.y) * 0.45, hw * 0.05);
+    const c0 = toC(chestB.min), c1 = toC(chestB.max), chest = c0.clone().add(c1).multiplyScalar(0.5);
+    const chestW = Math.abs(c1.x - c0.x), chestTop = Math.max(c0.y, c1.y), chestBack = Math.min(c0.z, c1.z);
+    const rnd = seeded(4242), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), ps = new THREE.Vector3();
+    const at = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => m.compose(ps.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), sc.set(sx, sy, sz)).clone();
+    function piece(geo, color, mat, jitter = 0) {
+      const g = (geo.index ? geo.toNonIndexed() : geo); geo.dispose();
+      for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+      g.applyMatrix4(mat); g.applyMatrix4(F);
+      const c = new THREE.Color(color), n = g.attributes.position.count, col = new Float32Array(n * 3);
+      const j = 1 + (rnd() - 0.5) * jitter;
+      for (let i = 0; i < n; i++) { col[i * 3] = c.r * j; col[i * 3 + 1] = c.g * j; col[i * 3 + 2] = c.b * j; }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
+    }
+    const merge = (L) => { const g = mergeGeometries(L, false); for (const x of L) x.dispose(); return g; };
+    extraMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, envMapIntensity: 0.5 });
+    eyeMat = new THREE.MeshBasicMaterial({ color: 0xffd23c });
+    const brows = () => [-1, 1].map(sd => piece(new THREE.BoxGeometry(hw * 0.26, hh * 0.05, hd * 0.1), 0xf3f1ea, at(sd * eyeDx, eyeC.y + hh * 0.085, eyeC.z + hd * 0.02, 0, 0, sd * -0.18)));
+    // dede: a white crocheted takke, or a dark flat kasket with a peak
+    extras.dedeHead.push(merge([
+      piece(new THREE.SphereGeometry(hw * 0.56, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xf1ede2, at(0, top - hh * 0.2, -hd * 0.04, 0, 0, 0, 1, 0.7, 1.04)),
+      piece(new THREE.CylinderGeometry(hw * 0.07, hw * 0.07, hh * 0.03, 6), 0xe6e0d2, at(0, top + hh * 0.17, -hd * 0.04)), ...brows()]));
+    extras.dedeHead.push(merge([
+      piece(new THREE.CylinderGeometry(hw * 0.6, hw * 0.58, hh * 0.13, 14), 0x4d453c, at(0, top - hh * 0.07, -hd * 0.02, 0.14, 0, 0, 1, 1, 1.08)),
+      piece(new THREE.CylinderGeometry(hw * 0.42, hw * 0.42, hh * 0.025, 12, 1, false, -Math.PI / 2, Math.PI), 0x3f3832, at(0, top - hh * 0.12, hd * 0.36, 0.22, 0, 0, 1, 1, 0.9)), ...brows()]));
+    // dede: the walking stick, slung across the back (a shaft and its crook)
+    {
+      const len = H * 0.5, r = hw * 0.07, cx = chest.x, cy = chest.y - H * 0.04, cz = chestBack - hw * 0.12;
+      const shaft = new THREE.CylinderGeometry(r, r * 0.9, len, 6); const hook = new THREE.TorusGeometry(hw * 0.22, r, 5, 10, Math.PI);
+      const tilt = 0.62, L = [piece(shaft, 0x6e4a2a, at(cx, cy, cz, 0, 0, tilt))];
+      const topX = cx - Math.sin(tilt) * len / 2, topY = cy + Math.cos(tilt) * len / 2;
+      L.push(piece(hook, 0x6e4a2a, at(topX - Math.cos(tilt) * hw * 0.22, topY - Math.sin(tilt) * hw * 0.22, cz, 0, 0, tilt)));
+      L.push(piece(new THREE.CylinderGeometry(r * 1.15, r * 1.15, hw * 0.12, 6), 0x2c2622, at(cx + Math.sin(tilt) * len / 2, cy - Math.cos(tilt) * len / 2, cz, 0, 0, tilt)));
+      extras.dedeBack = merge(L);
+    }
+    // gulyabani: a mop of long matted black hair round the head (the face left open), a short fringe, glowing eyes
+    {
+      const L = [];
+      for (let k = 0; k < 18; k++) {
+        const a = Math.PI * 0.28 + (k / 17) * Math.PI * 1.44 + (rnd() - 0.5) * 0.12;   // round the back, from cheek to cheek
+        const rr = hw * 0.47, x = Math.sin(a) * rr, z = Math.cos(a) * rr * (hd / hw), ln = hh * (1.05 + rnd() * 0.75), w = hw * (0.17 + rnd() * 0.06);
+        L.push(piece(new THREE.ConeGeometry(w, ln, 5), 0x30271f, at(x * 1.05, top - hh * 0.1 - ln / 2, z * 1.05, Math.PI + z / rr * 0.18, 0, -x / rr * 0.18), 0.35));
+      }
+      for (let k = 0; k < 7; k++) {   // the crown, sticking up and back
+        const a = rnd() * Math.PI * 2, rr = hw * 0.25 * rnd(), ln = hh * (0.35 + rnd() * 0.3);
+        L.push(piece(new THREE.ConeGeometry(hw * 0.14, ln, 5), 0x1d1813, at(Math.sin(a) * rr, top + ln * 0.3, Math.cos(a) * rr - hd * 0.08, -0.5 - rnd() * 0.4, 0, (rnd() - 0.5) * 0.9), 0.3));
+      }
+      for (let k = 0; k < 5; k++) {   // the fringe over the forehead, short of the eyes
+        const x = (k / 4 - 0.5) * hw * 0.7, ln = hh * (0.22 + rnd() * 0.08);
+        L.push(piece(new THREE.ConeGeometry(hw * 0.1, ln, 4), 0x231d18, at(x, top - hh * 0.12 - ln / 2, hd * 0.44, Math.PI + 0.25, 0, 0), 0.3));
+      }
+      extras.gulHead = merge(L);
+      extras.gulEyes = merge([-1, 1].map(sd => piece(new THREE.SphereGeometry(eyeR * 1.5, 8, 6), 0xffffff, at(sd * eyeDx, eyeC.y, eyeC.z + eyeR * 0.6))));
+      // a shaggy fur mantle over the shoulders and down the back, open at the front
+      const M = [], sy = chestTop, sw = chestW / 2 * 1.1;
+      for (let k = 0; k < 20; k++) {
+        const a = Math.PI * 0.22 + (k / 19) * Math.PI * 1.56, x = Math.sin(a) * sw, z = Math.cos(a) * sw * 0.62 + chest.z, ln = H * (0.17 + rnd() * 0.1);
+        M.push(piece(new THREE.ConeGeometry(hw * (0.24 + rnd() * 0.08), ln, 5), 0x46392d, at(x, sy + hh * 0.1 - ln / 2, z, Math.PI + (z - chest.z) / sw * 0.3, 0, -x / sw * 0.3), 0.35));
+      }
+      extras.gulBack = merge(M);
+    }
+  }
+  /** Hang a bot's extra pieces on its bones (bone: name -> Bone). */
+  function hang(bone, geo, mat, boneName) {
+    const b = bone[boneName], i = boneNames.indexOf(boneName); if (!b || i < 0 || !geo) return null;
+    const o = new THREE.Mesh(geo, mat); o.name = 'BotExtra'; o.matrixAutoUpdate = false; o.matrix.copy(refInv[i]);
+    o.frustumCulled = false; o.castShadow = false; o.receiveShadow = true; b.add(o); return o;
   }
   function sampleBody() {
     const model = rig.clone(), bone = {}; model.traverse(o => { if (o.isBone) bone[o.name] = o; });
     const sk = new THREE.Skeleton(boneNames.map(n => bone[n]), refInv);
     for (const p of parts) { const sm = new THREE.SkinnedMesh(p.geo, p.mat); sm.frustumCulled = false; sm.receiveShadow = true; sm.boundingSphere = sphere; model.add(sm); sm.bind(sk, new THREE.Matrix4()); }
+    if (extraMat) { hang(bone, extras.dedeHead[0], extraMat, 'Head'); hang(bone, extras.gulEyes, eyeMat, 'Head'); }   // v1.39: their shaders too
     return model;
   }
   /** The parts a bot wears, grouped by material: [{ mat, geo }] (each geo made once per combination). */
@@ -192,19 +313,27 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
 
   /** One bot's body. `id` picks the looks, `weapon` the gun in the hands. */
   function make(id, weapon) {
-    const rnd = seeded(id * 7919 + 17);
+    const rnd = seeded(id * 7919 + 17), kind = botKind(id);
     const root = new THREE.Group(); root.name = 'BotChar_' + id;
     const model = rig.clone(); root.add(model);
     // ---- looks
-    const outfit = OUTFITS[Math.floor(rnd() * OUTFITS.length)];
+    const pick = (L) => L[Math.floor(rnd() * L.length)];
+    let outfit = pick(OUTFITS), hood = outfit.hood && rnd() < outfit.hood, hair = pick(HAIR), beard = pick(BEARD);
+    let tintHex = pick(outfit.tints), hairHex = pick(HAIR_COL), skinHex = pick(SKIN);
+    if (kind.key === 'dede') {   // v1.39: white hair and beard, an old man's clothes
+      outfit = OUTFITS[rnd() < 0.7 ? 0 : 2]; hood = false; hair = 'Hair_Balding'; beard = rnd() < 0.75 ? 'Hair_Beard' : 'Hair_Moustache';
+      tintHex = pick([0xb7ab94, 0x9c9a8c, 0xc2b49a, 0x8f8a7c]); hairHex = pick([0xeeebe4, 0xe2ded6, 0xd6d2ca]); skinHex = pick([0xe8d2c0, 0xf0dccb, 0xdcc0a8]);
+    } else if (kind.key === 'gulyabani') {   // v1.39: greyish-green skin, dark rags (the hair is the mop in the extras)
+      outfit = OUTFITS[1]; hood = false; hair = ''; beard = 'Hair_Beard';
+      tintHex = pick([0x6a6656, 0x5c6252, 0x665a4e]); hairHex = 0x2a221b; skinHex = pick([0x93a08c, 0x8a9a8a, 0x9e9c86]);
+    }
     const show = new Set(outfit.parts);
-    const hood = outfit.hood && rnd() < outfit.hood; if (hood) show.add('Male_Ranger_Head_Hood');
-    const hair = HAIR[Math.floor(rnd() * HAIR.length)], beard = BEARD[Math.floor(rnd() * BEARD.length)];
-    if (!hood) show.add(hair);
+    if (hood) show.add('Male_Ranger_Head_Hood');
+    if (!hood && hair) show.add(hair);
     if (beard) show.add(beard);
-    const tint = new THREE.Color(outfit.tints[Math.floor(rnd() * outfit.tints.length)]);
+    const tint = new THREE.Color(tintHex);
     const way = outfit.ways ? outfit.ways[Math.floor(rnd() * outfit.ways.length)] : '';
-    const hairCol = new THREE.Color(HAIR_COL[Math.floor(rnd() * HAIR_COL.length)]), skin = new THREE.Color(SKIN[Math.floor(rnd() * SKIN.length)]);
+    const hairCol = new THREE.Color(hairHex), skin = new THREE.Color(skinHex);
     const mats = new Map();   // one copy of each kit material per bot
     const own = (m) => {
       let c = mats.get(m); if (c) return c;
@@ -223,6 +352,10 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
       sm.frustumCulled = false; sm.castShadow = false; sm.receiveShadow = true; sm.boundingSphere = sphere;
       model.add(sm); sm.bind(skeleton, bindI);
     }
+    if (extraMat && kind.key === 'dede') { hang(bone, extras.dedeHead[Math.floor(rnd() * 2)], extraMat, 'Head'); hang(bone, extras.dedeBack, extraMat, 'spine_03'); }
+    else if (extraMat && kind.key === 'gulyabani') { hang(bone, extras.gulHead, extraMat, 'Head'); hang(bone, extras.gulEyes, eyeMat, 'Head'); hang(bone, extras.gulBack, extraMat, 'spine_03'); }
+    root.scale.setScalar(kind.size);
+    const size = kind.size;
     // ---- animation
     const mixer = new THREE.AnimationMixer(model);
     const act = {}; for (const k in clips) if (clips[k]) { const a = act[k] = mixer.clipAction(clips[k]); a.play(); a.setEffectiveWeight(0); }
@@ -235,7 +368,7 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
     let G = null, gun = null, flash = null;
     function setWeapon(w) {
       if (gun) { parent.remove(gun); }
-      G = guns[w]; gun = new THREE.Mesh(G.geo, G.mat); gun.scale.setScalar(G.scale || 1); gun.name = 'BotGun'; gun.frustumCulled = false; gun.castShadow = false; gun.receiveShadow = true;
+      G = guns[w]; gun = new THREE.Mesh(G.geo, G.mat); gun.scale.setScalar((G.scale || 1) * size); gun.name = 'BotGun'; gun.frustumCulled = false; gun.castShadow = false; gun.receiveShadow = true;
       flash = makeFlash(0.5); flash.position.copy(G.muzzle); gun.add(flash); parent.add(gun);
     }
     setWeapon(weapon);
@@ -309,6 +442,8 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
       const pitch = s.aim ? Math.max(-0.7, Math.min(0.7, s.pitch)) : 0;
       _q2.setFromAxisAngle(_v1.set(-az, 0, ax), pitch * 0.35);   // about the bot's right: a positive angle lifts the chest
       rotateBoneWorld(bone.spine_02, _q2); rotateBoneWorld(bone.spine_03, _q2);
+      // v1.39: the dede and the gulyabani stoop (less when aiming)
+      if (kind.hunch) { _q2.setFromAxisAngle(_v1.set(-az, 0, ax), -kind.hunch * (1 - S.aimW * 0.45) / 2); rotateBoneWorld(bone.spine_01, _q2); rotateBoneWorld(bone.spine_02, _q2); }
       // ---- gun: butt in the right shoulder, aimed (or pointing at the ground in front on patrol)
       S.kick = Math.max(0, S.kick - dt * 9);
       const rel = s.reloadK >= 0 ? Math.sin(Math.min(1, s.reloadK) * Math.PI) : 0;
@@ -321,14 +456,14 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
       const shR = bone.upperarm_r.getWorldPosition(_v2), chest = bone.spine_03.getWorldPosition(_v3), neck = bone.neck_01.getWorldPosition(_v4);
       if (G.butt) {
         // the shoulder pocket: a little inside the shoulder joint and in front of it, a little lower on patrol
-        tmpP.copy(shR).lerp(neck, 0.3).addScaledVector(_v5.set(ax, 0, az), -0.06 - S.kick * 0.04);
-        tmpP.y -= 0.02 + (1 - ready) * 0.08;
-        gunPos.copy(G.butt).multiplyScalar(G.scale || 1).applyQuaternion(qGun); gunPos.subVectors(tmpP, gunPos);
+        tmpP.copy(shR).lerp(neck, 0.3).addScaledVector(_v5.set(ax, 0, az), (-0.06 - S.kick * 0.04) * size);
+        tmpP.y -= (0.02 + (1 - ready) * 0.08) * size;
+        gunPos.copy(G.butt).multiplyScalar((G.scale || 1) * size).applyQuaternion(qGun); gunPos.subVectors(tmpP, gunPos);
       } else {
         // a pistol: held out in both hands at chest height
-        tmpP.copy(chest).lerp(neck, 0.6).addScaledVector(_v5.set(ax, 0, az), 0.42 - S.kick * 0.05 - (1 - ready) * 0.12);
-        tmpP.addScaledVector(_v5.set(-az, 0, ax), -0.03); tmpP.y -= (1 - ready) * 0.18;
-        gunPos.copy(G.grip).multiplyScalar(G.scale || 1).applyQuaternion(qGun); gunPos.subVectors(tmpP, gunPos);
+        tmpP.copy(chest).lerp(neck, 0.6).addScaledVector(_v5.set(ax, 0, az), (0.42 - S.kick * 0.05 - (1 - ready) * 0.12) * size);
+        tmpP.addScaledVector(_v5.set(-az, 0, ax), -0.03 * size); tmpP.y -= (1 - ready) * 0.18 * size;
+        gunPos.copy(G.grip).multiplyScalar((G.scale || 1) * size).applyQuaternion(qGun); gunPos.subVectors(tmpP, gunPos);
       }
       gun.position.copy(gunPos); gun.quaternion.copy(qGun); gun.updateMatrixWorld(true);
       // ---- arms reach the gun: right hand on the grip, left on the handguard (or on the magazine while reloading)
@@ -337,7 +472,7 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
       const poleR = _v6.copy(shR).add(_v1.set(-az * 0.35 - ax * 0.25, -1, ax * 0.35 - az * 0.25));
       solveArm(bone.upperarm_r, bone.lowerarm_r, bone.hand_r, tR, poleR);
       const tL = tmpP.copy(rel > 0.05 ? G.mag || G.fore : G.fore).applyMatrix4(gun.matrixWorld);
-      if (rel > 0.05) tL.y -= rel * 0.12;
+      if (rel > 0.05) tL.y -= rel * 0.12 * size;
       const shL = bone.upperarm_l.getWorldPosition(_v2);
       const poleL = _v6.copy(shL).add(_v1.set(az * 0.45 - ax * 0.1, -1, -ax * 0.45 - az * 0.1));
       solveArm(bone.upperarm_l, bone.lowerarm_l, bone.hand_l, tL, poleL);

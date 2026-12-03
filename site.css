@@ -874,3 +874,11 @@ button.cal-day:hover{filter:brightness(.93)}
 .uek-s>a{flex:1;min-width:0;overflow-wrap:anywhere}
 .uek-s img{width:48px;height:48px;object-fit:cover;border-radius:6px;background:var(--line)}
 .uek-s .ed-i{width:20px;height:20px;flex:none}
+
+/* Tarihimiz ve Gezilecek Yerler: Türkçe | English seçimi (koyu bant ya da kapak fotoğrafının üstünde) */
+.crumb-satir{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:6px}
+.crumb-satir .crumb{margin-bottom:0}
+.dil-sec{display:inline-flex;flex:none;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;padding:2px;background:rgba(0,0,0,.18)}
+.dil-sec button{font:inherit;font-size:16px;font-weight:700;line-height:1;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#fff;cursor:pointer}
+.dil-sec button[aria-pressed="true"]{background:#fff;color:var(--bordo-dark)}
+.dil-sec button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}

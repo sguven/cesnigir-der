@@ -372,6 +372,27 @@
         return r.text().then(function (t) { throw { status: r.status, message: String(t || '').slice(0, 160) }; });
       });
   }
+  // Dernek Arşivi (yalnız yönetim paneli): gizli "arsiv" kovası, "arsiv" Edge Function'ı. Hata olursa { status, hata } fırlatır.
+  var ARSIV_URL = MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/arsiv';
+  function arsiv(body) {
+    return fetch(ARSIV_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: MEYDAN.key }, body: JSON.stringify(body), cache: 'no-store' })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw { status: r.status, hata: j && j.hata };
+          return j;
+        });
+      });
+  }
+  function arsivGonder(yol, token, blob, tip) {
+    return fetch(MEYDAN.depo + '/object/upload/sign/arsiv/' + yol + '?token=' + encodeURIComponent(token), {
+      method: 'PUT', body: blob, headers: { apikey: MEYDAN.key, 'Content-Type': tip, 'x-upsert': 'false' } })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) {
+        if (r.ok) return yol;
+        return r.text().then(function (t) { throw { status: r.status, message: String(t || '').slice(0, 160) }; });
+      });
+  }
   // "1,2 MB" / "340 KB"
   function boyutYaz(n) {
     n = +n || 0;
@@ -573,6 +594,6 @@
     ytId: ytId, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare,
     ILAN_ALANLARI: ILAN_ALANLARI, ilanVar: ilanVar, resmiYil: resmiYil, resmiGunu: resmiGunu, ilanMetin: ilanMetin, ilanKart: ilanKart, ILAN_CSS: ILAN_CSS,
     MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle,
-    uyeEk: uyeEk, uyeEkGonder: uyeEkGonder, boyutYaz: boyutYaz
+    uyeEk: uyeEk, uyeEkGonder: uyeEkGonder, arsiv: arsiv, arsivGonder: arsivGonder, boyutYaz: boyutYaz
   };
 })();
