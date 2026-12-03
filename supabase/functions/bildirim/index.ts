@@ -10,6 +10,7 @@
 //  * islem "kontrol" : (GitHub Actions "Bildirimler" iş akışı çağırır: duyurular değişince ve saat başı)
 //                      https://cesnigirder.org/data/duyurular.json okunur, yeni kayıtlar için kurallara göre bildirim gider.
 //  * islem "sayi"    : kaç kişinin bildirim aldığı (yalnız sayı).
+//  * islem "deneme"  : yönetici denemesi (veritabanındaki deneme_anahtar ile; SQL'den çağrılır).
 //
 // Kurallar (Türkiye saati):
 //  * Vefat ilanı: hemen (07.00-23.00 arası; gece gelirse sabah 07.00'de). Günlük sınıra takılmaz.
@@ -228,6 +229,15 @@ Deno.serve(async (req) => {
       return cevap(origin, 200, { tamam: true, deneme: n === 1 });
     }
     if (b.islem === "kontrol") return cevap(origin, 200, await kontrol());
+    // yönetici denemesi: saat kuralına bakmadan herkese tek bir deneme bildirimi. Anahtar yalnız veritabanında
+    // (bildirim_ayar.deneme_anahtar); tarayıcıdan okunamaz. Supabase SQL'den extensions.http_post ile çağrılır.
+    if (b.islem === "deneme") {
+      const { data } = await db.from("bildirim_ayar").select("deger").eq("ad", "deneme_anahtar").maybeSingle();
+      const dogru = (data as any)?.deger;
+      if (!dogru || String(b.anahtar || "") !== dogru) return cevap(origin, 403, { hata: "yetki" });
+      const kisi = await herkese({ baslik: String(b.baslik || "Çeşnigir-Der").slice(0, 60), metin: String(b.metin || "Deneme bildirimi").slice(0, 160), url: SITE, etiket: "deneme" }, true, 3600);
+      return cevap(origin, 200, { kisi });
+    }
     return cevap(origin, 400, { hata: "islem" });
   } catch (e) {
     console.error(e);

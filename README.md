@@ -324,3 +324,5 @@ Herkese gönderilebilecek tarif sayfası: `cesnigirder.org/#/telefona-ekle` (say
   girildiği anda tek tek, 08.00-22.00 arası (gece girilen sabah gider); vefat dışında günde en çok 5 bildirim.
   2 günden eski kayıt için bildirim gitmez. Üyelere özel duyurular bildirimle gitmez.
 - iPhone'da bildirim yalnız ana ekrana eklenmiş siteden açılabilir (iOS 16.4+).
+- Deneme bildirimi (saat kuralına bakmaz, herkese gider): Supabase SQL Editor'da
+  `select extensions.http_post('https://hdztvyindbhhpveukvox.supabase.co/functions/v1/bildirim', json_build_object('islem','deneme','anahtar',(select deger from public.bildirim_ayar where ad='deneme_anahtar'),'metin','Deneme')::text, 'application/json');`
