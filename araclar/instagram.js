@@ -25,7 +25,7 @@
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
    Özel gün duyuruları (bayram, kandil, anma günleri; araclar/ozel-gun.js sabah ekler) panel duyurusu sayılır, 1. basamaktan o günün ilk paylaşımı olur.
-   Tarihimizden Notlar (her pazar araclar/tarih-notu.js ekler): o pazarın ilk paylaşımıdır (özel gün duyurusu varsa ondan sonra),
+   Tarihimizden Notlar (iki haftada bir pazar araclar/tarih-notu.js ekler): o günün ilk paylaşımıdır (özel gün duyurusu varsa ondan sonra),
    günlük haber/duyuru sınırına sayılmaz ve sınır dolsa da paylaşılır (Serhat, 3 Aralık 2026).
    Hazır ilanlar (panelde Vefat, Toplantı, Mevlit, Özel Gün formuyla girilenler) şablona girmez: sitedeki ilanın kendisi paylaşılır (araclar/ilan-gorseli.js).
    Görseller images/instagram/ altına yazılır: <kimlik>-gonderi.jpg (1080x1350, akış) ve <kimlik>-hikaye.jpg (1080x1920, hikâye).

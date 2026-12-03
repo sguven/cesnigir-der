@@ -1,10 +1,14 @@
-/* Tarihimizden Notlar (Serhat, 3 Aralık 2026): her pazar sabahı data/tarih-notlari.json listesindeki sıradaki not,
+/* Tarihimizden Notlar (Serhat, 3 Aralık 2026): iki haftada bir pazar sabahı data/tarih-notlari.json listesindeki sıradaki not,
    "Tarihten" duyurusu olarak data/duyurular.json'un en üstüne eklenir. Instagram görevi onu o günün ilk paylaşımı yapar
    (özel gün duyurusu varsa ondan sonra) ve günlük haber/duyuru sınırına saymaz (araclar/instagram.js).
 
-     node araclar/tarih-notu.js              bugün (İstanbul saatiyle) pazarsa sıradaki notu ekler
+     node araclar/tarih-notu.js              bugün (İstanbul saatiyle) not günüyse sıradaki notu ekler
      node araclar/tarih-notu.js 2026-12-13   verilen gün için ekler (deneme; pazar olmasa da)
-     node araclar/tarih-notu.js liste        önümüzdeki pazarlarda hangi notun çıkacağını yazar
+     node araclar/tarih-notu.js liste        önümüzdeki not günlerinde hangi notun çıkacağını yazar
+
+   Not günü: "baslangic" (bir pazar) ve ondan sonra her "aralik_gun" günde bir (Serhat, 3 Aralık 2026: iki haftada bir, yani 14;
+   6 Aralık 2026 notu ve 26 Aralık Atatürk paylaşımı elle hazırlandığı için otomatik sıra 10 Ocak 2027'de başlar).
+   GitHub görevi her pazar çalışır, not günü değilse hiçbir şey eklemez.
 
    Kurallar:
    - Notlar listedeki sırayla çıkar; yayınlanan "yayinlanan" alanına tarihiyle yazılır, aynı not ikinci kez seçilmez.
@@ -21,6 +25,15 @@ var NOT_DOSYA = path.join(root, 'data', 'tarih-notlari.json'), DUY = path.join(r
 function oku(fp, d) { try { return JSON.parse(fs.readFileSync(fp, 'utf8')); } catch (e) { return d; } }
 function bugun() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); }
 function pazarMi(iso) { return new Date(iso + 'T12:00:00Z').getUTCDay() === 0; }
+function gunFarki(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5); }
+// verilen gün not günü mü (başlangıç ve sonrası, her "aralik_gun" günde bir pazar)
+function notGunuMu(N, iso) {
+  var b = C.normIso(N.baslangic), a = +N.aralik_gun || 7;
+  if (!pazarMi(iso)) return false;
+  if (!b) return true;
+  var f = gunFarki(b, iso);
+  return f >= 0 && f % a === 0;
+}
 
 // sıradaki not: önce hiç yayınlanmamışlar (liste sırasıyla), hepsi yayınlandıysa en eski yayınlanan
 function siradaki(N, yayinlanan) {
@@ -54,11 +67,11 @@ function ekle(iso) {
 
 function liste() {
   var N = oku(NOT_DOSYA, {}), y = Object.assign({}, N.yayinlanan || {}), t = bugun();
-  var iso = t; while (!pazarMi(iso)) iso = C.addDays(iso, 1);
-  var duy = oku(DUY, []);
-  if (duy.some(function (x) { return x && x.tarih_notu && x.tarih === iso; })) iso = C.addDays(iso, 7);
-  for (var i = 0; i < (N.notlar || []).length + 2; i++, iso = C.addDays(iso, 7)) {
+  var iso = t, duy = oku(DUY, []), adet = 0;
+  for (var g = 0; g < 1500 && adet < (N.notlar || []).length + 2; g++, iso = C.addDays(iso, 1)) {
+    if (!notGunuMu(N, iso) || duy.some(function (x) { return x && x.tarih_notu && x.tarih === iso; })) continue;
     var n = siradaki(N, y); if (!n) break;
+    adet++;
     console.log(iso + '  ' + n.baslik + (y[n.id] ? '  (tekrar)' : ''));
     y[n.id] = iso;
   }
@@ -69,5 +82,5 @@ if (require.main === module) {
   var a = process.argv[2];
   if (a === 'liste') liste();
   else if (a) ekle(C.normIso(a));
-  else { var t = bugun(); if (pazarMi(t)) ekle(t); else console.log(t + ': pazar değil'); }
+  else { var t = bugun(); if (notGunuMu(oku(NOT_DOSYA, {}), t)) ekle(t); else console.log(t + ': not günü değil'); }
 }

@@ -1,4 +1,4 @@
-# Tarihimizden Notlar (Serhat, 3 Aralık 2026): her pazar 08.30'da (İstanbul) data/tarih-notlari.json'daki sıradaki notu
+# Tarihimizden Notlar (Serhat, 3 Aralık 2026): her pazar 08.30'da (İstanbul) çalışır; not günüyse (iki haftada bir) data/tarih-notlari.json'daki sıradaki notu
 # "Tarihten" duyurusu olarak data/duyurular.json'a ekler (araclar/tarih-notu.js), paylaşım/arama sayfalarını üretir ve siteyi yayınlatır
 # (GitHub'ın kendi push'u Pages yayınını başlatmadığı için elle istenir).
 # Instagram görevi notu o pazarın ilk paylaşımı yapar (09.40). Kapatmak: data/tarih-notlari.json "otomatik": false

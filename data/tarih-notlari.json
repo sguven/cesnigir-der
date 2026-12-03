@@ -1,5 +1,7 @@
 {
-  "aciklama": "Tarihimizden Notlar (Serhat, 3 Aralık 2026): her pazar sabahı listedeki sıradaki not Tarihten duyurusu olarak eklenir (araclar/tarih-notu.js). Yalnız sitede doğrulanmış, kaynaklı bilgi; rivayetler 'Rivayet' diye yazılır. Notların hepsi yayınlanınca en eski yayınlanandan başa dönülür. Yeni not listenin sonuna eklenir.",
+  "aciklama": "Tarihimizden Notlar (Serhat, 3 Aralık 2026): iki haftada bir pazar sabahı (baslangic gününden itibaren her aralik_gun günde bir) listedeki sıradaki not Tarihten duyurusu olarak eklenir (araclar/tarih-notu.js). Yalnız sitede doğrulanmış, kaynaklı bilgi; rivayetler 'Rivayet' diye yazılır. Notların hepsi yayınlanınca en eski yayınlanandan başa dönülür. Yeni not listenin sonuna eklenir.",
+  "baslangic": "2027-01-10",
+  "aralik_gun": 14,
   "notlar": [
     {
       "id": "1852-onarim",
