@@ -1286,7 +1286,7 @@
     ataAns: ['Atatürk Ansiklopedisi, Mustafa Kemal Paşa\'nın Ankara\'ya Gelişi', 'https://ataturkansiklopedisi.gov.tr/detay/385/Mustafa-Kemal-Pa%C5%9Fa%E2%80%99n%C4%B1n-Ankara%E2%80%99ya-Geli%C5%9Fi-(27-Aral%C4%B1k-1919)'],
     atam: ['G. Çaykıran, ATAM Dergisi', 'https://atamdergi.gov.tr/tam-metin/1101/tur'],
     vikiBala: ['Vikipedi, Balâ', 'https://tr.wikipedia.org/wiki/Bal%C3%A2'],
-    ozkan: ['A. Ateş Özkan, Hacettepe Üniversitesi Türkiyat Araştırmaları Dergisi 44, 2026', 'https://dergipark.org.tr/tr/download/article-file/4744013'],
+    ozkan: ['A. Ateş Özkan, "Anadolu ve Balkan Yapılarındaki Mimarlık Söylencelerinde İnsan Kurbanı Motifi", Hacettepe Üniversitesi Türkiyat Araştırmaları Dergisi 44, 2026, s. 319-320', 'https://dergipark.org.tr/tr/download/article-file/4744013'],
     ozcelik: 'B. Özçelik, Kırıkkale Karakeçilileri\'nin Halkbilimi Derlemeleri, 1995',
     culpan: 'Cevdet Çulpan, Türk Taş Köprüleri, 2002',
     ahiEvran: ['Kırşehir Ahi Evran Üniversitesi, Büklükale kazısı', 'https://ahievran.edu.tr/en/archive-news/7205-kaeu-faculty-member-discovered-a-palace-built-in-the-buklukale-area-in-the-20th-century-bc'],
@@ -1364,6 +1364,7 @@
         '<div class="pair">' +
         figure('kopru-1972.jpg', 'Çeşnigir Köprüsü 1972\'de: baraj öncesi, kemerlerin altından akan turkuaz Kızılırmak.', '<b>1972:</b> baraj suları yükselmeden önce. ' + credit(VH, 'K%C3%B6pr%C3%BCk%C3%B6y_15_09_1972_historischen_%C3%87e%C5%9Fnigir-Br%C3%BCcke_%C3%BCber_den_K%C4%B1z%C4%B1l%C4%B1rmak.jpg')) +
         figure('kopru-bugun.jpg', 'Bugün Çeşnigir Köprüsü: kemerlerin yarısı baraj suyunda.', '<b>Bugün:</b> su kemerlerin yarısına ulaşıyor. ' + credit(EG, 'Cesnigir_paradise3_(cropped).jpg')) + '</div>' +
+        figure('kopru-eski-culpan.jpg', 'Çeşnigir Köprüsü\'nün baraj öncesi eski bir fotoğrafı: ortadaki büyük sivri kemer, yandaki küçük gözler, arkada kayalık tepe ve köprü boyunca telgraf direkleri (Köprüköy, Keskin, Kırıkkale).', '<b>Baraj öncesi:</b> çekiliş yılı ve fotoğrafçısı bilinmeyen eski bir fotoğraf. <span class="kredi">Fotoğraf: C. Çulpan, <i>Türk Taş Köprüleri</i> (2002)\'den aktaran <a href="https://dergipark.org.tr/tr/download/article-file/4744013" target="_blank" rel="noopener">A. Ateş Özkan, Türkiyat Araştırmaları Dergisi 44, 2026</a></span>') +
         para('Köprü kesme taştandır; üzerinde ne kitabe ne süsleme vardır. Ayakları sağlam kayaya otursun diye kayaların çizgisini izleyerek eğri kurulmuştur. Irmak ortadaki büyük sivri kemerin altından akar; yandaki küçük gözlerden ancak taşkında su geçer.') +
         '<div class="pair"><div class="box box-pad"><h3>Köprünün ölçüleri</h3>' + OLCU + '</div>' +
         '<div class="box box-pad t-anlam"><h3>"Çeşnigir" ne demek?</h3>' +
@@ -1427,7 +1428,7 @@
         '<p class="t-giris">Her eski köprü gibi bizimkinin de dilden dile anlatılan hikâyeleri var. Bunlar belgeye değil, kuşaktan kuşağa aktarılan anlatılara dayanır.</p>' +
         '<div class="pair" style="margin-bottom:0"><div class="box box-pad"><h3>Kan Taşı</h3>' +
         '<p>Karakeçili\'den derlenen bir rivayete göre köprü sekiz kez yapılmaya çalışılmış, hiçbirinde başarılamamış. Ustabaşı rüyasında, çocuklarının kanına bulanmış iki taş konursa köprünün ayakta kalacağını görmüş. Bu taşlar büyük kemere konmuş ve bugün "Kan Taşı" diye gösterilir.</p>' +
-        '<p>Rivayetin sonunda köprüyü yaptıran hükümdar bu olaya gücenir, köprüden geçmez ve ırmağı sığ bir yerden geçer.</p>' +
+        '<p>Rivayetin sonunda seferden dönen hükümdar köprüyü çok beğenir. Ancak usta "sayenizde" deyince, bu eserlerin Allah\'ın sayesinde yapıldığını söyleyerek gücenir, köprüden geçmez ve ırmağı yine sığ bir yerden geçer.</p>' +
         srcHtml([K.ozcelik, K.ozkan]) + '</div>' +
         '<div class="box box-pad"><h3>Türküde Köprüköy</h3>' +
         '<p>"Nettin Kızılırmak Allı Gelini" türküsünde anlatılan olayın köyümüzde yaşandığı rivayet edilir. Anlatılana göre karşı köye giden gelin alayı köprüden geçerken köprü yıkılır, gelin ve alaydan pek çok kişi ırmağa kapılır. Ardından Kızılırmak\'a sitem eden ağıtlar yakılır.</p>' +
