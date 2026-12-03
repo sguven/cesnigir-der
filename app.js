@@ -1214,7 +1214,7 @@
       '<section class="section"><div class="container grid-main"><div>' +
       '<div class="box box-pad"' + ed('dernek:hakkimizda') + ' style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><img src="' + B + 'images/logo.png" alt="Çeşnigir-Der logosu" width="120" height="120" style="flex:none">' +
       '<div style="flex:1 1 260px">' + paras.map(function (s) { return '<p style="margin:0 0 12px">' + esc(s) + '</p>'; }).join('') + '</div></div>' +
-      '<div class="sec-head" style="margin-top:30px"><h2>Neler yapıyoruz?</h2></div>' +
+      '<div class="sec-head" id="neler-yapiyoruz" style="margin-top:30px"><h2>Neler yapıyoruz?</h2></div>' +
       '<ul class="check-list">' +
       '<li>Köyden haberleri ve duyuruları herkese ulaştırıyoruz.</li>' +
       '<li>Düğün, nişan, mevlit ve cenaze gibi özel günleri takvimde duyuruyoruz.</li>' +
@@ -1270,7 +1270,7 @@
   function boardsSection(d) {
     var y = boardList(d.yonetim_kurulu), n = boardList(d.denetim_kurulu);
     if (!y && !n) return E ? '<section class="section"><div class="container"' + ed('dernek:kurullar') + '></div></section>' : '';
-    return '<section class="section"><div class="container"><div class="sec-head"' + ed('dernek:kurullar') + '><h2>Dernek Kurulları</h2></div><div class="pair" style="margin-bottom:0">' +
+    return '<section class="section" id="kurullar"><div class="container"><div class="sec-head"' + ed('dernek:kurullar') + '><h2>Dernek Kurulları</h2></div><div class="pair" style="margin-bottom:0">' +
       (y ? '<div class="box box-pad"><h3>Yönetim Kurulu</h3><ol class="kurul">' + y + '</ol></div>' : '') +
       (n ? '<div class="box box-pad"><h3>Denetim Kurulu</h3><ol class="kurul">' + n + '</ol></div>' : '') +
       '</div></div></section>';
@@ -1664,8 +1664,8 @@
       '<p>Kırıkkale\'nin Keskin ilçesinde, Ankara\'dan günübirlik gidilebilen tarihi köprü, kanyon ve göl kıyısı.</p></div></div>' +
       '<section class="section"><div class="container grid-main"><div>' +
       para('Köprüköy, Kızılırmak üzerindeki Kapulukaya Baraj Gölü\'nün doğu kıyısında bir köydür. 13. yüzyılda yapıldığı tahmin edilen <b>Çeşnigir Köprüsü</b>, onu çevreleyen <b>Çeşnigir Kanyonu mesire alanı</b>, cam zeminli seyir terası ve tekne turlarıyla Kırıkkale\'de ve Ankara çevresinde bir günde gezilebilecek yerlerden biridir.') +
-      '<div class="sec-head" style="margin-top:26px"><h2>Burada Neler Yapılır?</h2></div>' +
-      '<ul class="check-list">' +
+      '<div class="sec-head" id="gz-neler" style="margin-top:26px"><h2>Burada Neler Yapılır?</h2></div>' +
+      '<ul class="check-list" data-ara="gz-neler">' +
       '<li>Tarihi Çeşnigir Köprüsü\'nü yakından görmek</li>' +
       '<li>Kanyona bakan seyir teraslarından (biri cam zeminli) Kızılırmak\'ı izlemek</li>' +
       '<li>Ahşap iskeleden kalkan teknelerle kanyonda tekne turu yapmak</li>' +
@@ -1678,12 +1678,12 @@
       '<li>Kızılırmak kenarında yöresel kahvaltı yapmak, köylü pazarından alışveriş yapmak</li>' +
       '<li>Göl kıyısında sazan ve tatlı su levreği avlamak</li>' +
       '<li>Karşı kıyıdaki 5 bin yıllık Büklükale ören yerini ve Keskin\'deki Sulu Mağara\'yı görmek</li></ul>' +
-      '</div><aside><div class="box box-pad"><h3>Nerede, Nasıl Gidilir?</h3>' +
+      '</div><aside><div class="box box-pad" id="gz-yol" data-ara="gz-yol"><h3>Nerede, Nasıl Gidilir?</h3>' +
       rows([['Yer', 'Köprüköy, Keskin / Kırıkkale'], ['Ankara\'dan', 'yaklaşık 113 km'], ['Kırıkkale\'den', '37 km'], ['Keskin\'den', '25 km'], ['Yol', 'Eski Ankara–Kırşehir yolu üzerinde']]) +
       '<p style="margin:14px 0 0"><a class="btn" href="' + MAP + '" target="_blank" rel="noopener">Haritada aç</a></p></div></aside></div></section>' +
       geziHaritaBolum() +
       placesSection() +
-      '<section class="section"><div class="container"><div class="sec-head"><h2>Sık Sorulan Sorular</h2></div><div class="box box-pad">' +
+      '<section class="section" id="gz-sss"><div class="container"><div class="sec-head"><h2>Sık Sorulan Sorular</h2></div><div class="box box-pad">' +
       sss('Çeşnigir Köprüsü nerede?', 'Kırıkkale\'nin Keskin ilçesine bağlı Köprüköy\'de, Kızılırmak üzerindedir. Keskin\'e 25 km, Kırıkkale\'ye 37 km, Ankara\'ya yaklaşık 113 km uzaklıktadır.').replace('margin:18px', 'margin:0') +
       sss('Çeşnigir Köprüsü ne zaman yapıldı?', 'Köprünün kesin yapım tarihi bilinmiyor; 13. yüzyılda, Selçuklu döneminde yapıldığı tahmin edilir. Ayrıntılar için <a href="#/tarihimiz">köyün ve köprünün tarihçesine</a> bakabilirsiniz.') +
       sss('Ankara\'dan günübirlik gidilir mi?', 'Evet. Köprüköy Ankara\'ya yaklaşık 113 km uzaklıktadır; köprü, kanyon, seyir terası ve tekne turu bir günde gezilebilir.') +
@@ -2095,7 +2095,7 @@
   var araSizden = null, araSizdenYuk = false, araHedef = '', araTimer = 0, araAcik = {}, araSonQ = null;
   var ARA_ORNEK = ['Köprü', 'Vefat', 'Düğün', 'Atatürk', 'Kanyon', 'Elektrik', 'Bal'];
   var ARA_GRUP = [
-    ['sayfa', 'Sayfalar'], ['duyuru', 'Duyurular ve Haberler'], ['etkinlik', 'Etkinlikler'], ['sizden', 'Sizden Gelenler'], ['rehber', 'Esnaf Rehberi'],
+    ['sayfa', 'Sayfalar'], ['dernek', 'Derneğimiz (Hakkımızda)'], ['duyuru', 'Duyurular ve Haberler'], ['etkinlik', 'Etkinlikler'], ['sizden', 'Sizden Gelenler'], ['rehber', 'Esnaf Rehberi'],
     ['pazar', 'Market'], ['foto', 'Fotoğraflar'], ['video', 'Videolar'], ['tarih', 'Tarihimiz'], ['gezi', 'Gezilecek Yerler']
   ];
   // Sayfa kısayolları: "iletişim", "adres", "radyo" gibi yazanlar doğrudan sayfaya gider
@@ -2162,9 +2162,58 @@
     data.videolar.forEach(function (x) {
       ekle('video', x.baslik || 'Video', x.aciklama, '#/fotograflar/video', { k: x.gonderen, d: [x.tarih ? C.longDate(x.tarih) : '', x.gonderen ? 'Gönderen: ' + x.gonderen : ''].filter(Boolean).join(' · '), iso: C.normIso(x.tarih), foto: x.foto });
     });
+    // resmî bayramlar, dinî ve özel günler (takvimdeki)
+    upcoming(365).forEach(function (e) {
+      if (!e.koy) ekle('etkinlik', e.ad, '', '#/etkinlikler', { k: 'özel gün resmî dinî bayram', d: C.longDate(e.iso, true), iso: e.iso });
+    });
+    araDernek().forEach(function (x) { out.push(x); });
     araTarih().forEach(function (x) { out.push(x); });
+    araGeziEk().forEach(function (x) { out.push(x); });
     GEZI.forEach(function (g, i) { ekle('gezi', g[0], g[1], '#/gezilecek-yerler', { k: g[5], hedef: 'yer-' + (i + 1), foto: B + 'images/' + g[2] }); });
     return out;
+  }
+  // Hakkımızda: kurullardaki herkes adıyla ve unvanıyla (telefon yok), derneğin tanıtımı, yaptıkları, adresi
+  function araDernek() {
+    var d = data.dernek || {}, out = [], kisiler = [], bul = {};
+    function kisi(ad, unvan) {
+      ad = metin(ad); if (!ad) return;
+      var k = araSade(ad).replace(/\b\w\.\s*/g, '');   // "M. Sedat GÜVEN" ile "Sedat GÜVEN" aynı kişi
+      if (!bul[k]) { bul[k] = { ad: ad, u: [] }; kisiler.push(bul[k]); }
+      if (bul[k].u.indexOf(unvan) < 0) bul[k].u.push(unvan);
+    }
+    if (d.baskan) kisi(d.baskan, 'Dernek Başkanı');
+    if (d.baskan2) kisi(d.baskan2, 'Başkan Yardımcısı');
+    [['yonetim_kurulu', 'Yönetim Kurulu'], ['denetim_kurulu', 'Denetim Kurulu']].forEach(function (kr) {
+      String(d[kr[0]] || '').split(/\r?\n/).forEach(function (x) {
+        x = x.trim(); if (!x) return;
+        var m = /^(.*?)\s+[-–—:]\s+(.+)$/.exec(x), u = m ? metin(m[2]) : '';
+        var un = !u || /^üye$/i.test(u) ? kr[1] + ' Üyesi' : /^başkan$/i.test(u) ? kr[1] + ' Başkanı' : /^başkan yardımcısı$/i.test(u) ? kr[1] + ' Başkan Yardımcısı' : kr[1] + ' · ' + u;
+        if (kr[1] === 'Yönetim Kurulu' && /^başkan( yardımcısı)?$/i.test(u) && bul[araSade(metin(m[1])).replace(/\b\w\.\s*/g, '')]) return;   // dernek başkanı zaten yazılı
+        kisi(m ? m[1] : x, un);
+      });
+    });
+    kisiler.forEach(function (k) { out.push({ g: 'dernek', t: k.ad, b: k.u.join(', '), h: '#/hakkimizda', hedef: 'kurullar' }); });
+    if (d.hakkimizda) out.push({ g: 'dernek', t: 'Derneğimiz hakkında', b: metin(d.hakkimizda) + ' Kuruluş: Aralık 2025. Açılış töreni: 6 Eylül 2026.', h: '#/hakkimizda', k: 'Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği kuruluş açılış' });
+    out.push({ g: 'dernek', t: 'Neler yapıyoruz?', b: 'Köyden haberleri ve duyuruları herkese ulaştırıyoruz. Düğün, nişan, mevlit ve cenaze gibi özel günleri takvimde duyuruyoruz. Köylülerin alım satım ve yardımlaşma ilanlarına aracılık ediyoruz. Çeşnigir Köprüsü\'nü ve Köprüköy\'ün tarihini tanıtıyoruz. Köyde yaşayanla gurbetteki hemşehrilerimiz arasındaki bağı canlı tutuyoruz.', h: '#/hakkimizda', hedef: 'neler-yapiyoruz' });
+    out.push({ g: 'dernek', t: 'Dernek binası ve adresi', b: metin(d.adres || 'Köprüköy, Keskin / Kırıkkale'), h: '#/hakkimizda', k: 'adres konum harita dernek merkezi bina' });
+    return out;
+  }
+  // Gezilecek Yerler: kartların dışındaki bölümler (yapılacaklar, nasıl gidilir, sık sorulan sorular)
+  var araGeziK = null;
+  function araGeziEk() {
+    if (araGeziK) return araGeziK;
+    var out = [];
+    try {
+      var doc = document.implementation.createHTMLDocument(''); doc.body.innerHTML = pageGezi();
+      var n = doc.querySelector('[data-ara="gz-neler"]'), y = doc.querySelector('[data-ara="gz-yol"]');
+      if (n) out.push({ g: 'gezi', t: 'Burada neler yapılır?', b: metin(n.textContent), h: '#/gezilecek-yerler', hedef: 'gz-neler' });
+      if (y) out.push({ g: 'gezi', t: 'Nerede, nasıl gidilir?', b: metin(y.textContent.replace(/Haritada aç|Nerede, Nasıl Gidilir\?/g, ' ')), h: '#/gezilecek-yerler', hedef: 'gz-yol', k: 'yol tarifi uzaklık km mesafe' });
+      doc.querySelectorAll('#gz-sss h3').forEach(function (h) {
+        var p = h.nextElementSibling;
+        out.push({ g: 'gezi', t: metin(h.textContent), b: p ? metin(p.textContent) : '', h: '#/gezilecek-yerler', hedef: 'gz-sss', k: 'sık sorulan sorular' });
+      });
+    } catch (e) { /* yalnız yer kartları aranır */ }
+    return (araGeziK = out);
   }
   // Tarihimiz: sayfanın bölümleri (başlık + metin) ve Tarihçe'nin her satırı ayrı sonuç. Sayfa görünmeyen bir belgede okunur: fotoğraf inmez.
   var araTarihK = null;
@@ -2187,11 +2236,16 @@
   }
   // Puan: başlıkta geçen kelime içerikte geçenden, kelime başında geçen ortasında geçenden önde. Bütün kelimeler geçmeli.
   // Türkçe ekler için: 5 harften uzun kelime bulunamazsa son 1-2 harfi atılmış hâli kelime başında aranır ("köprüden" → "köprü…").
+  // Yalnız gerçek Türkçe ekler atılır ("köprüden" → köprü, "esnafları" → esnaf); "elektrik" yazınca "elektronik" çıkmaz
+  var ARA_EK = ['lerinden', 'larindan', 'lerinde', 'larinda', 'lerin', 'larin', 'lerde', 'larda', 'leri', 'lari', 'nden', 'ndan', 'ler', 'lar', 'den', 'dan', 'ten', 'tan',
+    'nin', 'nun', 'yla', 'yle', 'ndaki', 'ndeki', 'daki', 'deki', 'de', 'da', 'te', 'ta', 'in', 'un', 'yi', 'yu', 'ye', 'ya', 'si', 'su', 'i', 'u', 'e', 'a'].sort(function (a, b) { return b.length - a.length; });
   function araBul(n, w) {
     var i = n.indexOf(w);
     if (i >= 0) return { i: i, w: w, bas: i === 0 || n.charAt(i - 1) === ' ' || /\W/.test(n.charAt(i - 1)) };
-    for (var k = 1; k <= 2 && w.length - k >= 4; k++) {
-      var kok = w.slice(0, w.length - k), j = (' ' + n).indexOf(' ' + kok);
+    for (var k = 0; k < ARA_EK.length; k++) {
+      var e = ARA_EK[k];
+      if (w.length - e.length < 4 || w.slice(-e.length) !== e) continue;
+      var kok = w.slice(0, w.length - e.length), j = (' ' + n).indexOf(' ' + kok);
       if (j >= 0) return { i: j, w: kok, bas: true, ek: true };
     }
     return null;
@@ -2283,7 +2337,7 @@
       araSizdenYuk = true;
       load('sizden', []).then(function (l) { araSizden = C.arr(l); araSizdenYuk = false; araCiz(); });
     }
-    return band('Sitede Ara', 'Duyurular, haberler, esnaf, ilanlar, fotoğraflar ve köyümüzün tarihi.') +
+    return band('Sitede Ara', 'Duyurular, haberler, esnaf, ilanlar, fotoğraflar, dernek kurulları ve köyümüzün tarihi.') +
       '<section class="section ara-sec"><div class="container ara-in">' +
       '<form class="ara-form" role="search" data-ara-form><label class="sr" for="araQ">Aranacak kelime</label>' +
       '<div class="ara-kutu"><svg class="ara-ikon" aria-hidden="true"><use href="#i-ara"/></svg>' +

@@ -950,6 +950,7 @@ button.cal-day:hover{filter:brightness(.93)}
   .ara-btn,.header-in .menu-btn{flex-direction:column;gap:0;min-width:56px;min-height:52px;padding:0 6px;font-size:14px;line-height:1.1}
   .ara-btn svg,.header-in .menu-btn svg{width:24px;height:24px}
 }
+#kurullar,#neler-yapiyoruz,#gz-neler,#gz-yol,#gz-sss{scroll-margin-top:calc(var(--hdr,90px) + 10px)}   /* aramadan gelince başlık altında kalmasın */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ara-in{max-width:820px}
 .ara-sec{padding-top:22px}
