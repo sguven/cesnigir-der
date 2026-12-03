@@ -62,13 +62,20 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .modes { pointer-events: auto; display: flex; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 4px; gap: 4px; }
 .modes button { font: 600 15px/1 var(--display); letter-spacing: 0.03em; text-transform: uppercase; border: 0; background: transparent; color: var(--ink); padding: 9px 12px; border-radius: 7px; cursor: pointer; }
 .modes button.on { background: var(--ink); color: #fff; }
+/* v1.39: the Game is "Çeşnigir Strike"; on a narrow screen the tab says "Strike" (the full name shows as the Game starts) */
+@media (max-width: 760px) { .modes .csLong { display: none; } }
+#csTitle { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 40; pointer-events: none; text-align: center; color: #fff; opacity: 0; transition: opacity 0.5s; text-shadow: 0 3px 14px rgba(0,0,0,0.65), 0 1px 2px rgba(0,0,0,0.8); white-space: nowrap; }
+#csTitle.show { opacity: 1; }
+#csTitle b { display: block; font: 800 clamp(30px, 7vw, 64px)/1 var(--display); letter-spacing: 0.06em; }
+#csTitle b i { font-style: normal; color: #f2c14e; }
+#csTitle span { display: block; margin-top: 8px; font: 600 clamp(13px, 2.4vw, 18px)/1.2 var(--body, sans-serif); opacity: 0.92; }
 .modes button:disabled { opacity: 0.35; cursor: not-allowed; }
 .modes button:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .spacer { flex: 1; }
 .gear.on { background: #2b2620; color: #f8f4ec; }
 .gear { pointer-events: auto; font: 600 14px var(--body); border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 10px 12px; cursor: pointer; color: var(--ink); }
 
-.panel { position: fixed; z-index: 45; top: 74px; left: 12px; width: 300px; max-height: calc(100% - 90px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 24px rgba(40, 30, 20, 0.12); }
+.panel { position: fixed; z-index: 45; top: calc(74px + var(--st)); left: calc(12px + var(--sl)); width: 300px; max-height: calc(100% - 90px); overflow: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 6px 24px rgba(40, 30, 20, 0.12); }
 .panel.hidden { display: none; }
 .panel [hidden] { display: none !important; }
 .adv summary { font: 600 13px/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); cursor: pointer; list-style: none; }
@@ -84,7 +91,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .note { font-size: 12.5px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; margin: 0; }
 .note strong { color: var(--ink); }
 
-.hud { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); display: none; align-items: flex-end; gap: 14px; pointer-events: none; }
+.hud { position: fixed; left: 50%; bottom: calc(16px + var(--sb)); transform: translateX(-50%); display: none; align-items: flex-end; gap: 14px; pointer-events: none; }
 .hud.show { display: flex; }
 .hud.show.cockpit { display: none; }   /* the Toros's own speedometer is in view */
 .speedo { background: rgba(30, 27, 23, 0.82); color: #fff; border-radius: 12px; padding: 8px 16px 10px; text-align: center; min-width: 120px; }
@@ -92,7 +99,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .speedo span { font: 600 12px var(--body); opacity: 0.8; letter-spacing: 0.06em; }
 .hint { position: fixed; right: 16px; bottom: 16px; font-size: 12px; background: var(--paper); border: 1px solid var(--line); padding: 7px 11px; border-radius: 8px; max-width: 320px; }
 .toast { position: fixed; z-index: 35; top: 40%; left: 50%; transform: translate(-50%, -50%); max-width: 86vw; text-align: center; background: rgba(30, 27, 23, 0.86); color: #fff; font: 700 22px var(--display); padding: 12px 20px; border-radius: 10px; display: none; letter-spacing: 0.03em; }
-#minimap { position: fixed; right: 16px; top: 74px; width: 170px; height: 170px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: none; }
+#minimap { position: fixed; right: calc(16px + var(--sr)); top: calc(74px + var(--st)); width: 170px; height: 170px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: none; }
 #minimap.show { display: block; }
 /* v1.12: the map is moved and turned by the compositor (a CSS transform every frame) instead of being redrawn into a canvas 30 times a second */
 #minimap .mmClip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: #d6c8aa; }
@@ -265,7 +272,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   .modes button { flex: 1; padding: 9px 4px; font-size: 14px; }
   .spacer { display: none; }
   .gear { padding: 9px 9px; font-size: 13px; }
-  .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 14px 14px 0 0; }
+  .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 14px 14px 0 0; padding: 14px calc(16px + var(--sr)) calc(14px + var(--sb)) calc(16px + var(--sl)); }
   #minimap { width: 120px; height: 120px; right: calc(12px + var(--sr)); }
   .hint { display: none; }
   .hud { bottom: auto; top: calc(66px + var(--st)); left: calc(12px + var(--sl)); transform: none; }
@@ -314,6 +321,19 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   body.is-touch #gameHud .gh-slots span { font-size: 11px; padding: 7px 7px; }
 }
 </style>
+<script>
+// v1.40: inside the site's iframe env(safe-area-inset-*) is always 0, so on a notched phone in full screen (or opened
+// from the home screen) the top bar sat behind the notch. The site page measures its own insets and sends them here.
+if (window.parent !== window) {
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.origin !== location.origin || !d || d.kk !== 'kenar') return;
+    var rs = document.documentElement.style, px = function (v) { return Math.max(0, Math.round(+v || 0)) + 'px'; };
+    rs.setProperty('--st', px(d.t)); rs.setProperty('--sr', px(d.r)); rs.setProperty('--sb', px(d.b)); rs.setProperty('--sl', px(d.l));
+  });
+  try { window.parent.postMessage({ kk: 'kenarIste' }, location.origin); } catch (e) {}
+}
+</script>
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -331,13 +351,13 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.38</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.40</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
     <button data-mode="fly" title="Köyün üstünde uçun">Uç</button>
     <button data-mode="car" title="Renault 12 Toros'u sürün">Toros</button>
-    <button data-mode="game" title="Köyde botlara karşı çatışma oyunu">Oyun</button>
+    <button data-mode="game" title="Çeşnigir Strike: köyde botlara karşı çatışma oyunu"><span class="csLong">Çeşnigir </span><span lang="en">Strike</span></button>
   </div>
   <div class="spacer"></div>
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1032,7 +1052,7 @@ function walkStep(dt, fly) {
   let f = (kd('KeyW', 'ArrowUp') ? 1 : 0) - (kd('KeyS', 'ArrowDown') ? 1 : 0) - touchIn.jy;
   let r = (kd('KeyD', 'ArrowRight') ? 1 : 0) - (kd('KeyA', 'ArrowLeft') ? 1 : 0) + touchIn.jx;
   const l = Math.sqrt(f * f + r * r); if (l > 1) { f /= l; r /= l; }
-  const sp = fly ? (run ? 120 : 40) : (run ? 8 : 3.2);
+  const sp = fly ? (run ? 120 : 40) : mode === 'game' ? (run ? 9.2 : 3.6) : (run ? 8 : 3.2);   // v1.39: a little quicker on your feet in the Game
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
   if (fly) {
     const cp = Math.cos(P.pitch), spn = Math.sin(P.pitch);
@@ -1140,7 +1160,7 @@ const HINTS = {
   walkTP: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Sağ tarafı sürükle: etrafa bak · ZIPLA: zıpla (duvarların üstünden de) · KAMERA: kendi gözünden bak' : 'Tıklayın, sonra fareyle etrafa bakın · WASD: yürü · Shift: koş · Ctrl+Shift: hızlı koş · Boşluk: zıpla · Tekerlek: yakınlaş · V: kendi gözünden bak · Esc: fareyi bırak',
   fly: 'Tıklayın, sonra fareyle bakın · WASD: uç · E/Q: yukarı/aşağı · Shift: hızlı',
   car: isTouch ? 'Sol başparmak: direksiyon (hafif iterseniz az döner) · GAZ / FREN (geri gitmek için FREN\'e basılı tutun) · Sağ tarafı sürükle: etrafa bak · KAMERA: bakışı değiştir' : '↑/W gaz · ↓/S fren/geri · ←/→ direksiyon · Boşluk el freni · C kamera · L farlar',
-  game: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
+  game: isTouch ? 'Çeşnigir Strike · Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Çeşnigir Strike · Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
 };
 document.getElementById('hint').textContent = HINTS.orbit;
 // v1.37: the Game starts only once loading has finished. The tabs can be tapped under "Model yükleniyor…", and a Game
@@ -1163,6 +1183,7 @@ function setMode(m) {
   document.body.dataset.mode = m;
   document.getElementById('cross').style.display = m === 'walk' || m === 'fly' || m === 'game' ? 'block' : 'none';
   document.getElementById('gameGroup').hidden = m !== 'game';
+  document.title = m === 'game' ? 'Çeşnigir Strike · Köprüköy 3D' : 'Köprüköy 3D';   // v1.39
   document.getElementById('viewGroup').hidden = m !== 'orbit';   // v1.21: viewpoints only where they apply (they switch to Orbit)
   const show = (ids, on) => ids.forEach(id => document.getElementById(id).classList.toggle('show', on && isTouch));
   show(['joyZone'], m === 'walk' || m === 'fly' || m === 'game' || m === 'car'); show(['tUp', 'tDn'], m === 'fly'); show(['tGas', 'tBrake', 'tCam'], m === 'car');

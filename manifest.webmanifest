@@ -1,16 +1,26 @@
 {
+  "id": "/",
   "name": "Çeşnigir-Der · Köprüköy",
   "short_name": "Çeşnigir-Der",
   "description": "Köprüköy Çeşnigir Derneği: duyurular, etkinlikler, fotoğraflar ve köy haberleri.",
   "lang": "tr",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#FAF6EF",
-  "theme_color": "#FFFFFF",
+  "theme_color": "#7A2E1C",
+  "categories": ["news", "social"],
   "icons": [
     { "src": "images/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "images/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/ikon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "images/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Duyurular", "short_name": "Duyurular", "url": "/#/duyurular", "icons": [{ "src": "images/ikon-maskable-192.png", "sizes": "192x192" }] },
+    { "name": "Etkinlikler ve takvim", "short_name": "Etkinlikler", "url": "/#/etkinlikler", "icons": [{ "src": "images/ikon-maskable-192.png", "sizes": "192x192" }] },
+    { "name": "Fotoğraf ve video", "short_name": "Fotoğraflar", "url": "/#/fotograflar", "icons": [{ "src": "images/ikon-maskable-192.png", "sizes": "192x192" }] }
   ]
 }
