@@ -19,6 +19,9 @@
      3) son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru)
      4) bunlar yoksa günü doldurmak için DENGELİ SEÇİM (Serhat, 2 Aralık 2026): video, fotoğraf, market ilanı, esnaf rehberi,
         Sizden Gelenler yazısı türlerinden hangisinin sırası geldiyse (aşağıda "Dengeli seçim"). Sabit sıra yok.
+   Günlük sınır (Serhat, 3 Aralık 2026): günün 3 paylaşımından en fazla 2'si haber ya da duyuru (etkinlik, vefat, düğün ilanı dahil)
+   olur. Bugün (İstanbul saatiyle) 2 haber/duyuru paylaşıldıysa 1-3. basamaklar atlanır, 4. basamaktan seçilir; bekleyen
+   haber/duyuru 72 saat içinde ertesi günün ilk paylaşımlarına kalır. Paylaşılacak başka tür hiç yoksa haber/duyuru yine paylaşılır.
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
    Hazır ilanlar (panelde Vefat, Toplantı, Mevlit formuyla girilenler) şablona girmez: sitedeki ilanın kendisi paylaşılır (araclar/ilan-gorseli.js).
@@ -233,11 +236,20 @@ function dengeliYedekler(s) {
   });
   return out;
 }
+var HABER_GUNLUK = 2;                 // bir günde en fazla bu kadar haber/duyuru (Serhat, 3 Aralık 2026)
+// bugün (İstanbul) paylaşılan haber/duyuru sayısı: d- (duyuru, haber, ilan) ve e- (etkinlik) kimlikleri
+function bugunHaberSayisi(s, now) {
+  var gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(now));
+  return Object.keys(s.paylasilan).filter(function (id) {
+    var t = Date.parse(s.paylasilan[id]);
+    return (onek(id) === 'd' || onek(id) === 'e') && t && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)) === gun;
+  }).length;
+}
 var YENI_SAAT = 24, TAZE_SAAT = 72;   // 24 saat: "bugünün" kaydı; 72 saate kadar sırası gelmeyenler de paylaşılabilir, sonrası eski sayılır
 function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n'); }
 // Yeni kayıtların ilk görülme anını yazar; paylaşılabilecekleri öncelik sırasıyla döndürür (her birinde sira: 1-4).
-function bekleyen() {
-  var s = state(), now = Date.now(), all = kayitlar(), degisti = false;
+function bekleyen(nowArg) {
+  var s = state(), now = nowArg || Date.now(), all = kayitlar(), degisti = false;
   s.gorulen = s.gorulen || {};
   all.forEach(function (k) { if (!s.paylasilan[k.kimlik] && !s.gorulen[k.kimlik]) { s.gorulen[k.kimlik] = new Date(now).toISOString(); degisti = true; } });
   Object.keys(s.gorulen).forEach(function (id) {            // dosya büyümesin: paylaşılanları ve 30 günden eskileri at
@@ -251,7 +263,12 @@ function bekleyen() {
     .concat(al(2, function (k) { return !k.panel && k.yas < YENI_SAAT; }))
     .concat(al(3, function (k) { return k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }))
     .concat(al(3, function (k) { return !k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }));
-  return out.length ? out : dengeliYedekler(s).map(function (k) { k.sira = 4; return k; });
+  var yedek = function () { return dengeliYedekler(s).map(function (k) { k.sira = 4; return k; }); };
+  if (out.length && bugunHaberSayisi(s, now) >= HABER_GUNLUK) {   // günlük haber/duyuru sınırı doldu: başka tür varsa o
+    var y = yedek();
+    if (y.length) return y.map(function (k) { k.neden = 'bugün ' + bugunHaberSayisi(s, now) + ' haber/duyuru paylaşıldı (sınır ' + HABER_GUNLUK + '); ' + (k.neden || ''); return k; });
+  }
+  return out.length ? out : yedek();
 }
 function sec() {
   var b = bekleyen();
@@ -478,7 +495,7 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, metin: metin, state: state };
+module.exports = { bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, metin: metin, state: state };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'bekleyen') {
   console.log(JSON.stringify(bekleyen().map(function (k) { var o = { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', baslik: ad(k), panel: k.panel, sira: k.sira }; if (k.puan != null) { o.puan = k.puan; o.neden = k.neden; } return o; }), null, 2));
