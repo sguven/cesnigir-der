@@ -58,6 +58,7 @@ panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referr
 | Dosya | Ne işe yarar |
 |---|---|
 | `index.html`, `site.css`, `app.js` | Site |
+| `en.js` | Tarihimiz ve Gezilecek Yerler'in İngilizce hâli (sayfa başındaki Türkçe/English düğmesi; yalnız English seçilince iner). Türkçe metin değişince buradaki karşılığı da güncellenmeli |
 | `style.css`, `ortak.js` | Site ve panelin ortak görünümü ve yardımcıları |
 | `yonetim/` | Yönetim paneli (sitenin düzenleme modu) |
 | `data/duyurular.json` | Duyurular, vefat/düğün ilanları, haberler ve "Tarihten" yazıları (sitede dosyadaki sırayla görünür: en son eklenen en üstte). Tarihten yazılarında `olay_tarihi` kartta yayın tarihinin yerine gösterilir; `fotolar` ek fotoğraflardır (`ust: true` olan kapağın altında çıkar) |

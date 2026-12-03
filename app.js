@@ -1295,9 +1295,9 @@
     sabah23: ['Daily Sabah, 19 Haziran 2023', 'https://www.dailysabah.com/arts/japanese-archaeologist-reveal-1st-settlement-of-cimmerians-in-anatolia/news'],
     kardes: ['Mehmet Bektaş\'ın anıları, aktaran Adnan Yılmaz', 'https://www.adnanyilmaz.com.tr/2020/01/28/100-yilinda-samsundan-kirsehire-gelen-mustafa-kemal-pasa/']
   };
-  function srcHtml(list) {
+  function srcHtml(list, etiket) {
     if (!list || !list.length) return '';
-    return '<small class="t-src">Kaynak: ' + list.map(function (k) {
+    return '<small class="t-src">' + (etiket || 'Kaynak') + ': ' + list.map(function (k) {
       return typeof k === 'string' ? esc(k) : '<a href="' + esc(k[1]) + '" target="_blank" rel="noopener">' + esc(k[0]) + '</a>';
     }).join(' · ') + '</small>';
   }
@@ -1336,6 +1336,50 @@
   var OLCU = rows([['Uzunluk', '113,25 m (Çulpan\'a ve resmî tanıtım kaynaklarına göre 110 m)'], ['Genişlik', 'Korkuluklar hariç 5,80 m'], ['Ana kemer', '18,60 m açıklık, 13,65 m yükseklik'],
     ['Kemer açıklıkları', 'Ankara yönünden: 3,75 · 4,00 · 4,13 · 6,28 · 18,60 · 5,90 m'], ['Boşaltma gözleri', 'Ana kemerin doğusunda bir, batısında beş'],
     ['Gizli gözler', 'Gövde içinde üç sivri kemerli hafifletme gözü'], ['Malzeme', 'Kesme taş']]) + srcHtml([K.pehl, K.ozkan]);
+  /* İngilizce seçeneği (yalnız Tarihimiz ve Gezilecek Yerler). Sayfanın başındaki "Türkçe | English" düğmesiyle seçilir,
+     seçim telefonda hatırlanır (localStorage cd_dil). İngilizce metinler ayrı dosyada (en.js): yalnız English seçilince iner,
+     Türkçe okuyanın sayfası ağırlaşmaz. #/tarihimiz/en ve #/gezilecek-yerler/en bağlantıları doğrudan İngilizce açar.
+     Türkçe metin değişirse en.js'teki karşılığı da güncellenmeli. */
+  var DIL_K = 'cd_dil', EN = null, enYuk = null;
+  function dil() { try { return localStorage.getItem(DIL_K) === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }
+  function dilKaydet(d) { try { if (d === 'en') localStorage.setItem(DIL_K, 'en'); else localStorage.removeItem(DIL_K); } catch (e) { /* yok say */ } }
+  function enYukle() {
+    if (enYuk) return enYuk;
+    enYuk = new Promise(function (ok, hata) {
+      var j = document.createElement('script'); j.src = B + 'en.js?v=20261203e1';
+      j.onload = function () {
+        try {
+          EN = window.CD_EN({ B: B, MAP: MAP, K: K, EG: EG, IS: IS, VH: VH, esc: esc, kSet: kSet, kSrc: kSrc, credit: credit, rows: rows, para: para,
+            srcHtml: srcHtml, dilDugme: dilDugme, geziHaritaBolum: geziHaritaBolum, data: data, pid: pid, isTarih: isTarih, gezi: GEZI });
+          ok();
+        } catch (e) { enYuk = null; hata(); }
+      };
+      j.onerror = function () { enYuk = null; hata(); };
+      document.head.appendChild(j);
+    });
+    return enYuk;
+  }
+  function dilDugme(d) {
+    if (E) return '';   // yönetim panelinde yalnız Türkçe düzenlenir
+    var b = function (k, ad) { return '<button type="button" data-dil="' + k + '" lang="' + k + '" aria-pressed="' + (d === k) + '">' + ad + '</button>'; };
+    return '<div class="dil-sec" role="group" aria-label="Dil / Language">' + b('tr', 'Türkçe') + b('en', 'English') + '</div>';
+  }
+  // İngilizce seçiliyse ve en.js indiyse İngilizce sayfa; inmediyse indirip sayfayı yeniden çizer (o arada kısa bir bekleme yazısı)
+  function dilSayfa(ad, tr) {
+    if (dil() !== 'en' || E) return tr();
+    if (EN) return EN[ad]();
+    enYukle().then(route, function () { dilKaydet('tr'); route(); });
+    return '<div class="page-band"><div class="container"><h1 lang="en">Loading…</h1></div></div><section class="section" style="min-height:60vh"></section>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dil]'); if (!b) return;
+    var d = b.getAttribute('data-dil'); if (d === dil()) return;
+    dilKaydet(d);
+    var h = location.hash.replace(/\/en$/, '');   // #/tarihimiz/en bağlantısından gelindiyse Türkçe seçilince adres sadeleşir
+    if (h !== location.hash) history.replaceState(null, '', h);
+    route();
+  });
+
   /* Tarihimiz: hikâye sırasıyla bölümler. Kapak fotoğrafı, sonra
      1 Köprü · 2 Köprüden önce (Büklükale) · 3 Köprüden doğan köy (derbend) · 4 Atatürk · 5 Rivayetler · 6 Tarihçe.
      Her bilginin kaynağı yanında yazılı (K, srcHtml); kaynaksız bilgi eklenmez. Köprü bilgilerinde Vikipedi kaynak alınmaz. */
@@ -1353,7 +1397,7 @@
   function pageTarih() {
     var stats = [['13. yüzyıl', 'köprünün tahmini yapılış dönemi'], ['1777', 'köyümüzün adının geçtiği bilinen en eski kayıt'], ['50 kadar', 'Osmanlı\'da geçit bekçisi'], ['113 m', 'köprünün boyu']];
     return '<div class="t-kapak"><img ' + kSet(B + 'images/kanyon-kopru.jpg') + ' alt="Tarihi Çeşnigir Köprüsü, Kızılırmak\'ın yeşil suyundaki yansımasıyla (Köprüköy, Keskin, Kırıkkale)." fetchpriority="high">' +
-      '<div class="t-kapak-yazi"><div class="container"><div class="crumb"><a href="#/">Ana Sayfa</a> › Tarihimiz</div>' +
+      '<div class="t-kapak-yazi"><div class="container"><div class="crumb-satir"><div class="crumb"><a href="#/">Ana Sayfa</a> › Tarihimiz</div>' + dilDugme('tr') + '</div>' +
       '<h1>Tarihimiz</h1><p>Kızılırmak\'ın en dar yerinde yüzyıllardır duran bir köprü ve onun çevresinde büyüyen köy.</p></div></div>' +
       '<span class="t-kapak-kredi">' + credit(EG, 'Cesnigir_paradise3.jpg') + '</span></div>' +
       '<div class="container"><div class="stats t-stats">' + stats.map(function (s) { return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></div>' +
@@ -1519,12 +1563,19 @@
     });
     return lfYuk;
   }
+  /* Haritadaki yazılar; İngilizce sayfada en.js kendi GH'sini verir (adlar GEZI ile aynı sırada) */
+  var GH_TR = { baslik: 'Haritada Gezilecek Yerler', ipucuFare: 'Haritadaki bir noktaya farenizle gelin, fotoğrafı görünsün; tıklayınca o yerin bilgilerine gidersiniz.',
+    ipucuDokun: 'Haritadaki bir noktaya dokunun, fotoğrafı açılsın; "Ayrıntıları gör" ile o yerin bilgilerine gidersiniz.', bolge: 'Gezilecek yerler haritası',
+    yukleniyor: 'Harita yükleniyor…', grup: 'Haritada göster', kopruCip: 'Çeşnigir Köprüsü', kopruAd: KOPRU_YER.ad, kopruYazi: KOPRU_YER.yazi,
+    detay: 'Ayrıntıları gör', tikla: 'Tıklayın', dil: 'tr', hata: 'Harita şu an açılamadı.', hataLink: 'Google Haritalar\'da açın', adlar: GEZI.map(function (g) { return g[0]; }) };
+  function ghT() { return dil() === 'en' && EN && !E ? EN.GH : GH_TR; }
   function geziHaritaBolum() {
+    var T = ghT();
     var cip = function (i, ad) { return '<button type="button" class="gh-cip" data-gh="' + i + '"><b>' + (i < 0 ? '★' : i + 1) + '</b>' + ad + '</button>'; };
-    return '<section class="section"><div class="container"><div class="sec-head"><h2>Haritada Gezilecek Yerler</h2></div>' +
-      '<p class="gh-ipucu">Haritadaki bir noktaya ' + (window.matchMedia && matchMedia('(hover: hover)').matches ? 'farenizle gelin, fotoğrafı görünsün; tıklayınca o yerin bilgilerine gidersiniz.' : 'dokunun, fotoğrafı açılsın; "Ayrıntıları gör" ile o yerin bilgilerine gidersiniz.') + '</p>' +
-      '<div class="box gh-kutu"><div id="geziHarita" class="gh-harita" role="region" aria-label="Gezilecek yerler haritası"><p class="gh-yukleniyor">Harita yükleniyor…</p></div></div>' +
-      '<div class="gh-cipler" role="group" aria-label="Haritada göster">' + cip(-1, 'Çeşnigir Köprüsü') + GEZI.map(function (g, i) { return cip(i, g[0]); }).join('') + '</div>' +
+    return '<section class="section"><div class="container"><div class="sec-head"><h2>' + T.baslik + '</h2></div>' +
+      '<p class="gh-ipucu">' + (window.matchMedia && matchMedia('(hover: hover)').matches ? T.ipucuFare : T.ipucuDokun) + '</p>' +
+      '<div class="box gh-kutu"><div id="geziHarita" class="gh-harita" role="region" aria-label="' + T.bolge + '"><p class="gh-yukleniyor">' + T.yukleniyor + '</p></div></div>' +
+      '<div class="gh-cipler" role="group" aria-label="' + T.grup + '">' + cip(-1, T.kopruCip) + T.adlar.map(function (ad, i) { return cip(i, ad); }).join('') + '</div>' +
       '</div></section>';
   }
   function geziDetay(i) {
@@ -1536,6 +1587,7 @@
   }
   function geziHarita() {
     var kutu = $('geziHarita'); if (!kutu) return;
+    var T = ghT();
     leafletYukle().then(function () {
       if (!document.body.contains(kutu)) return;
       kutu.innerHTML = '';
@@ -1544,8 +1596,8 @@
       gHarita = m;
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, subdomains: 'abc',
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
-      var yerler = [{ i: -1, ad: KOPRU_YER.ad, konum: KOPRU_YER.konum, foto: KOPRU_YER.foto, yazi: KOPRU_YER.yazi }].concat(GEZI.map(function (g, i) {
-        return { i: i, ad: g[0], konum: GEZI_KONUM[i], foto: g[2], yazi: 'Ayrıntıları gör' };
+      var yerler = [{ i: -1, ad: T.kopruAd, konum: KOPRU_YER.konum, foto: KOPRU_YER.foto, yazi: T.kopruYazi }].concat(GEZI.map(function (g, i) {
+        return { i: i, ad: T.adlar[i], konum: GEZI_KONUM[i], foto: g[2], yazi: T.detay };
       }));
       var isaret = {};
       yerler.forEach(function (y) {
@@ -1553,7 +1605,7 @@
         var resim = '<img ' + kSrc(B + 'images/' + y.foto) + ' alt="" width="260" height="173">';
         var mk = L.marker(y.konum, { icon: ikon, title: y.ad, alt: y.ad, riseOnHover: true }).addTo(m);
         if (hover) {
-          mk.bindTooltip('<div class="gh-onizle">' + resim + '<b>' + esc(y.ad) + '</b><small>Tıklayın: ' + y.yazi.toLocaleLowerCase('tr') + '</small></div>', { direction: 'top', className: 'gh-tip', opacity: 1 });
+          mk.bindTooltip('<div class="gh-onizle">' + resim + '<b>' + esc(y.ad) + '</b><small>' + T.tikla + ': ' + y.yazi.toLocaleLowerCase(T.dil) + '</small></div>', { direction: 'top', className: 'gh-tip', opacity: 1 });
           mk.on('click', function () { geziDetay(y.i); });
         } else {
           mk.bindPopup('<div class="gh-onizle">' + resim + '<b>' + esc(y.ad) + '</b><button type="button" class="btn gh-git" data-gh-git="' + y.i + '">' + y.yazi + ' ›</button></div>', { className: 'gh-pop', maxWidth: 280, minWidth: 240, autoPanPadding: [16, 16] });
@@ -1576,7 +1628,7 @@
         });
       });
     }).catch(function () {
-      kutu.innerHTML = '<p class="gh-yukleniyor">Harita şu an açılamadı. <a href="' + MAP + '" target="_blank" rel="noopener">Google Haritalar\'da açın</a>.</p>';
+      kutu.innerHTML = '<p class="gh-yukleniyor">' + T.hata + ' <a href="' + MAP + '" target="_blank" rel="noopener">' + T.hataLink + '</a>.</p>';
     });
   }
 
@@ -1598,7 +1650,7 @@
   /* Gezilecek Yerler: ziyaretçiye (ve arama motorlarına) yönelik ayrı sayfa. Bilgiler Hakkımızda'daki kaynaklı içerikle aynıdır. */
   function pageGezi() {
     function sss(q, a) { return '<h3 style="margin:18px 0 6px">' + q + '</h3><p style="margin:0">' + a + '</p>'; }
-    return '<div class="page-band"><div class="container"><div class="crumb"><a href="#/">Ana Sayfa</a> › Gezilecek Yerler</div>' +
+    return '<div class="page-band"><div class="container"><div class="crumb-satir"><div class="crumb"><a href="#/">Ana Sayfa</a> › Gezilecek Yerler</div>' + dilDugme('tr') + '</div>' +
       '<h1>Köprüköy ve Çeşnigir Kanyonu\'nda Gezilecek Yerler</h1>' +
       '<p>Kırıkkale\'nin Keskin ilçesinde, Ankara\'dan günübirlik gidilebilen tarihi köprü, kanyon ve göl kıyısı.</p></div></div>' +
       '<section class="section"><div class="container grid-main"><div>' +
@@ -2072,8 +2124,8 @@
     else if (page === 'isletme') html = pageIsletme(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'hakkimizda' || page === 'iletisim') { page = 'hakkimizda'; html = pageAbout(); }   // İletişim, Hakkımızda'ya taşındı
     else if (page === 'bize-ulasin') html = pageAbout();   // mesaj formu Hakkımızda'nın içinde; sayfa forma kayar
-    else if (page === 'tarihimiz' || page === 'tarihce' || page === 'koyumuz') { page = 'tarihimiz'; html = pageTarih(); }
-    else if (page === 'gezilecek-yerler' || page === 'gezi') { page = 'gezilecek-yerler'; html = pageGezi(); }
+    else if (page === 'tarihimiz' || page === 'tarihce' || page === 'koyumuz') { page = 'tarihimiz'; if (p[1] === 'en') dilKaydet('en'); html = dilSayfa('tarih', pageTarih); }
+    else if (page === 'gezilecek-yerler' || page === 'gezi') { page = 'gezilecek-yerler'; if (p[1] === 'en') dilKaydet('en'); html = dilSayfa('gezi', pageGezi); }
     else if (page === 'meydan') html = pageForum(p[1] === 'buyuklerimiz' ? 'buyuk' : p[1] === 'yaz');
     else if (page === 'foto') html = pagePhoto(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'konu') html = pageTopic(decodeURIComponent(p.slice(1).join('/')));
@@ -2099,8 +2151,9 @@
     window.scrollTo(0, y);
     if (back) requestAnimationFrame(function () { window.scrollTo(0, y); });
     headerPhoto();
-    var t = main.querySelector('h1');
-    document.title = TITLES[page] || (t ? t.textContent + ' · Çeşnigir-Der, Köprüköy' : TITLES['']);
+    var t = main.querySelector('h1'), ing = !!main.querySelector('.dil-sec [data-dil="en"][aria-pressed="true"]');
+    document.documentElement.lang = ing ? 'en' : 'tr';
+    document.title = ing && t ? t.textContent + ' · Çeşnigir-Der, Köprüköy' : TITLES[page] || (t ? t.textContent + ' · Çeşnigir-Der, Köprüköy' : TITLES['']);
     if (page === 'gezilecek-yerler') geziHarita();
     if (page === 'hakkimizda' || page === 'bize-ulasin') buHazirla();
     if (page === 'bize-ulasin' && !back) { var bu = $('bize-ulasin'); if (bu) bu.scrollIntoView(); }
