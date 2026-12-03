@@ -245,8 +245,12 @@ Bu yüzden GitHub Actions'taki **Haber adayları** iş akışı (`.github/workfl
 12:50 civarı (İstanbul; haber görevi 14:00'te çalışır) Google Haberler ve Bing Haberler beslemelerini, yerel gazetelerin RSS'lerini ve resmî kurum sayfalarını okur ve
 son 4 günün haberlerini **haber-adaylari** dalındaki `haber-adaylari.json` dosyasına yazar (site değişmez). Gece görevi:
 
-1. Depoyu klonladıktan sonra listeyi alır:
-   `git fetch --depth=1 origin haber-adaylari && git show FETCH_HEAD:haber-adaylari.json > /tmp/haber-adaylari.json`
+1. Depoyu klonlar klonlamaz taramayı **kendisi başlatır** (GitHub'ın zamanlanmış çalıştırması güvenilir değil; 3 Aralık'ta hiç çalışmadı).
+   Depo klasöründe şunu çalıştırır (yalnız boş bir istek dalı gönderir, main'e dokunmaz):
+   `git checkout -q --orphan istek && git commit -q --allow-empty -m "Tarama isteği" && git push -q -f origin istek:haber-tara-istek; git checkout -q main; git branch -q -D istek`
+   Push reddedilirse bunu raporda tek satırla yazar ve devam eder. Tarama 1-2 dakika sürer; görev bu sırada README'yi ve data/duyurular.json'u okur.
+   Sonra listeyi alır, gerekirse hazır olana kadar bekler (en fazla 5 dakika; bekleme döngüsünü arka planda, `run_in_background` ile çalıştırır):
+   `for i in $(seq 1 30); do git fetch -q --depth=1 origin haber-adaylari && git show FETCH_HEAD:haber-adaylari.json > /tmp/haber-adaylari.json && python3 -c "import json,datetime as d;t=d.datetime.fromisoformat(json.load(open('/tmp/haber-adaylari.json'))['olusturuldu']);exit(0 if (d.datetime.now(d.timezone.utc)-t).total_seconds()<1200 else 1)" && echo HAZIR && break; sleep 10; done`
    Dosyadaki `olusturuldu` 12 saatten eskiyse ya da dal yoksa listeyi kullanmaz, eskisi gibi yalnız WebSearch ile devam eder ve raporda tek satırla belirtir.
 2. Adayları `adaylar` listesinden seçer (en yeniler başta). Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum
    sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin` (haber sayfasının meta etiketindeki yayın tarihi), `ozet`, `sayfa_aciklama`,
