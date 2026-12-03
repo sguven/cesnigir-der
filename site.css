@@ -270,6 +270,10 @@ body.radyo-acik .to-top{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px
 .b-araniyor{background:#E7F0FD;color:#0E4A9C}
 .b-yardim{background:#FEF3C7;color:#78350F}
 .b-etkinlik{background:var(--bordo-soft);color:var(--bordo-dark)}
+/* takvimdeki resmî/dinî günlerin etiketi ve Özel Gün duyuruları */
+.b-din-gun{background:#E6F4EA;color:#14532D}
+.b-mill-gun,.b-resm-gun{background:#FDE8E8;color:#9B1C1C}
+.b-ozel-gun{background:#EFE7F8;color:#5B2A86}
 
 /* duyuru listesi */
 .news-list{display:flex;flex-direction:column;gap:16px}
