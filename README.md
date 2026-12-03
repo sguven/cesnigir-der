@@ -75,8 +75,8 @@ panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referr
 ## Sitede arama
 
 Başlıktaki **Ara** düğmesi `#/ara` sayfasını açar (`#/ara/köprü` gibi bağlantı da paylaşılabilir). Arama telefonun içinde yapılır, sunucu yoktur:
-duyurular, yaklaşan etkinlikler, fotoğraf ve video başlıkları, Market, Esnaf Rehberi (data/*.json), Sizden Gelenler'in yayındaki yazıları
-(data/sizden.json, yalnız arama açılınca iner), Tarihimiz ve Gezilecek Yerler metni. Büyük-küçük harf ve ı/i, ş/s, ğ/g, ç/c, ö/o, ü/u farkı önemsizdir.
+duyurular, yaklaşan etkinlikler ve takvimdeki özel günler, fotoğraf ve video başlıkları, Market, Esnaf Rehberi (data/*.json), Hakkımızda (kurullardaki kişiler adı ve unvanıyla, telefon yok; tanıtım, adres), Sizden Gelenler'in yayındaki yazıları
+(data/sizden.json, yalnız arama açılınca iner), Tarihimiz ve Gezilecek Yerler metni (sık sorulan sorular dahil). Büyük-küçük harf ve ı/i, ş/s, ğ/g, ç/c, ö/o, ü/u farkı önemsizdir.
 Üyelere özel duyurular ve onay bekleyen gönderiler bu dosyalarda olmadığı için aramada hiç çıkmaz. Kod: app.js `araKayitlar` (yeni bölüm eklenince buraya bir grup eklenir).
 
 ## Sizden Gelenler (forum)
