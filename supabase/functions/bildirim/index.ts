@@ -235,7 +235,8 @@ Deno.serve(async (req) => {
       const { data } = await db.from("bildirim_ayar").select("deger").eq("ad", "deneme_anahtar").maybeSingle();
       const dogru = (data as any)?.deger;
       if (!dogru || String(b.anahtar || "") !== dogru) return cevap(origin, 403, { hata: "yetki" });
-      const kisi = await herkese({ baslik: String(b.baslik || "Çeşnigir-Der").slice(0, 60), metin: String(b.metin || "Deneme bildirimi").slice(0, 160), url: SITE, etiket: "deneme" }, true, 3600);
+      const url = typeof b.url === "string" && b.url.startsWith(SITE) && b.url.length < 300 ? b.url : SITE;   // elle gönderimde haberin linki
+      const kisi = await herkese({ baslik: String(b.baslik || "Çeşnigir-Der").slice(0, 60), metin: String(b.metin || "Deneme bildirimi").slice(0, 160), url, etiket: "deneme" }, true, 3600);
       return cevap(origin, 200, { kisi });
     }
     return cevap(origin, 400, { hata: "islem" });

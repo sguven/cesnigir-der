@@ -80,9 +80,10 @@ self.addEventListener('notificationclick', function (e) {
   var hedef = new URL((e.notification.data && e.notification.data.url) || '/', self.location.origin);
   if (hedef.origin !== self.location.origin) hedef = new URL('/', self.location.origin);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ws) {
-    for (var i = 0; i < ws.length; i++) {
-      if (new URL(ws[i].url).origin === hedef.origin && 'navigate' in ws[i]) return ws[i].navigate(hedef.href).then(function (w) { return w && w.focus(); });
-    }
-    return self.clients.openWindow(hedef.href);
+    // açık bir site penceresi varsa o pencere habere gider; olmazsa (ya da gidemezse) yeni pencere açılır
+    var w = ws.filter(function (x) { return new URL(x.url).origin === hedef.origin && 'navigate' in x; })[0];
+    if (!w) return self.clients.openWindow(hedef.href);
+    return w.navigate(hedef.href).then(function (c) { return c ? c.focus() : self.clients.openWindow(hedef.href); })
+      .catch(function () { return self.clients.openWindow(hedef.href); });
   }));
 });
