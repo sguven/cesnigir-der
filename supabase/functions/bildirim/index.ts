@@ -107,12 +107,18 @@ async function yolla(aboneler: Abone[], yuk: Record<string, unknown>, acil: bool
   for (let i = 0; i < aboneler.length; i += 25) {
     await Promise.all(aboneler.slice(i, i + 25).map(async (a) => {
       try {
-        await webpush.sendNotification({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, govde,
+        // şifreleme ve imza web-push ile; gönderim Deno'nun kendi fetch'iyle (web-push'un Node https katmanına güvenilmez)
+        const d = webpush.generateRequestDetails({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, govde,
           { TTL: ttl, urgency: acil ? "high" : "normal", topic: String(yuk.etiket || "cd").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) || "cd" });
+        const h: Record<string, string> = {};
+        for (const [ad, v] of Object.entries(d.headers || {})) if (ad.toLowerCase() !== "content-length") h[ad] = String(v);
+        const r = await fetch(d.endpoint, { method: d.method, headers: h, body: d.body ? new Uint8Array(d.body) : null });
+        if (r.status < 200 || r.status > 299) throw { statusCode: r.status, body: await r.text().catch(() => "") };
         basarili++; iyi.push(a.endpoint);
       } catch (e: any) {
         const k = e && e.statusCode;
-        if (k === 404 || k === 410) silinecek.push(a.endpoint); else hatali.push(a.endpoint);
+        console.error("push hata", k, String((e && (e.body || e.message)) || e).slice(0, 300), a.endpoint.slice(0, 40));
+        if (k === 410) silinecek.push(a.endpoint); else hatali.push(a.endpoint);
       }
     }));
   }
