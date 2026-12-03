@@ -103,7 +103,8 @@
     harita: svgI('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>'),
     instagram: svgI('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>'),
     facebook: svgI('<path d="M13.5 22v-8h2.7l.4-3.1h-3.1V8.9c0-.9.3-1.5 1.6-1.5h1.7V4.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.7V14h2.7v8h3.1Z"/>', true),
-    mesaj: svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')
+    mesaj: svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+    telefon: svgI('<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>')
   };
   /* Derneğin Instagram hesabı (panelde Dernek Bilgileri > Instagram adresi). "instagram.com/x", "@x" ya da tam adres yazılabilir. */
   function instagram(d) {
@@ -485,7 +486,7 @@
     var h = '<section class="hero"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + quickLinks();
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + quickLinks();
 
     h += '<section class="section"><div class="container grid-main"><div>' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
@@ -2103,7 +2104,8 @@
     rehber: 'Esnaf Rehberi: Köprüköylülerin dükkân ve işletmeleri · Çeşnigir-Der',
     'bize-ulasin': 'Bize Ulaşın: dernek yönetimine mesaj gönderin · Çeşnigir-Der',
     uye: 'Üye Girişi · Çeşnigir-Der',
-    arsiv: 'Arşiv · Çeşnigir-Der Yönetim'
+    arsiv: 'Arşiv · Çeşnigir-Der Yönetim',
+    'telefona-ekle': 'Siteyi telefona ekle · Çeşnigir-Der'
   };
   function route() {
     // adreste #/… yoksa üretilmiş sayfanın kendi içeriği (CD_ROUTE) açılır
@@ -2129,6 +2131,7 @@
     // Dernek Arşivi: yalnız yönetim panelinde (içeriği yonetim/arsiv.js çizer; herkese açık sitede bu sayfa yok)
     else if (page === 'arsiv' && E) html = band('Dernek Arşivi', 'Kararlar, fişler ve resmî belgeler. Yalnız yöneticiler görür.') +
       '<section class="section ar-sec"><div class="container"><div id="arsivKutu"><p class="muted">Arşiv yükleniyor…</p></div></div></section>';
+    else if (page === 'telefona-ekle') html = pageEkle();
     else { page = ''; loadWeather(); html = pageHome(); }
     var hash = location.hash, back = !tapped && hash !== curHash && pos[hash] > 0;
     tapped = false; curHash = hash;
@@ -2153,6 +2156,7 @@
     if (page === 'gezilecek-yerler') geziHarita();
     if (page === 'hakkimizda' || page === 'bize-ulasin') buHazirla();
     if (page === 'bize-ulasin' && !back) { var bu = $('bize-ulasin'); if (bu) bu.scrollIntoView(); }
+    ekleGoster(); ekleSayfaGuncelle();
     if (E) E.after(page);
     yLoad(page); yBadges();
   }
@@ -2194,7 +2198,8 @@
       '<li><a href="' + MAP + '"' + dis + '>' + FI.harita + 'Haritada yerimiz</a></li>' +
       (ig ? '<li><a href="' + ig.url + '"' + dis + '>' + FI.instagram + 'Instagram hesabımız</a></li>' : '') +
       (fb ? '<li><a href="' + esc(fb) + '"' + dis + '>' + FI.facebook + 'Facebook grubumuz</a></li>' : '') +
-      '<li><a href="#/bize-ulasin">' + FI.mesaj + 'Bize yazın</a></li></ul>';
+      '<li><a href="#/bize-ulasin">' + FI.mesaj + 'Bize yazın</a></li>' +
+      (E ? '' : '<li><a href="#/telefona-ekle">' + FI.telefon + 'Siteyi telefona ekle</a></li>') + '</ul>';
     $('footContact').innerHTML = f;
     $('yil').textContent = new Date().getFullYear();
     // "Üye girişi" bağlantısı sayfanın en altında, "Yönetici girişi"nin yanında (panelde "Üyeler")
@@ -2430,6 +2435,92 @@
     } catch (e) { radyoStop('err'); }
     // telefonun kilit ekranında ve bildirimde yayının adı görünsün
     try { if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Keskin FM 102.1', artist: 'Canlı yayın', album: 'Çeşnigir-Der' }); } catch (e) { /* yok say */ }
+  }
+
+  /* ---------- Siteyi telefona ekle (ana ekran simgesi) ----------
+     Android (Chrome, Samsung İnternet, Edge): ana sayfada "Telefonuma ekle" kartı; dokununca telefonun kendi "Ana ekrana ekle" penceresi açılır.
+     iPhone/iPad: Safari'de "Paylaş > Ana Ekrana Ekle" kısa tarifi. Instagram/Facebook içinden açılmışsa önce tarayıcıda açma tarifi.
+     Zaten eklenmişse ya da uygulama gibi açılmışsa kart görünmez. "Şimdi değil" denirse 7 gün çıkmaz.
+     Ayrıntılı tarif her zaman #/telefona-ekle sayfasında (sayfanın altındaki "Siteyi telefona ekle" bağlantısı). */
+  var ekleOlay = null, EKLE_KAPAT = 'cd-ekle-kapat', EKLE_TAMAM = 'cd-ekle-tamam', EKLE_GUN = 7;
+  function uygulamaMi() { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch (x) { return false; } }
+  function ekleCihaz() {
+    var u = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(u) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var uygIci = /Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly/i.test(u);
+    return { ios: ios, android: /Android/i.test(u), uygIci: uygIci };
+  }
+  function lsAl(k) { try { return localStorage.getItem(k); } catch (x) { return null; } }
+  function lsKoy(k, v) { try { localStorage.setItem(k, v); } catch (x) { /* yok say */ } }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ekleOlay = e; ekleGoster(); ekleSayfaGuncelle(); });
+  window.addEventListener('appinstalled', function () { ekleOlay = null; lsKoy(EKLE_TAMAM, '1'); ekleGoster(); ekleSayfaGuncelle(); });
+  // uygulama gibi açıldığında üst çubuk derneğin bordo rengini alır
+  if (uygulamaMi()) { var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#7A2E1C'); }
+
+  var TEL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>';
+  var PAYLAS_SVG = '<svg class="ek-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Paylaş simgesi"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+  function iosTarif() {
+    return '<ol class="ek-adim"><li>Bu sayfayı <b>Safari</b> ile açın.</li>' +
+      '<li><b>Paylaş</b> düğmesine ' + PAYLAS_SVG + ' dokunun (ekranın altında ya da üstünde; görünmüyorsa önce <b>•••</b> düğmesine dokunun).</li>' +
+      '<li>Açılan listeyi biraz kaydırıp <b>Ana Ekrana Ekle</b>\'ye dokunun.</li>' +
+      '<li>Sağ üstteki <b>Ekle</b>\'ye dokunun. Derneğin logosu ana ekranınıza gelir.</li></ol>';
+  }
+  function androidTarif() {
+    return '<ol class="ek-adim"><li>Bu sayfayı <b>Chrome</b> ile açın.</li>' +
+      '<li>Sağ üstteki <b>üç noktaya (⋮)</b> dokunun.</li>' +
+      '<li><b>Ana ekrana ekle</b> ya da <b>Uygulamayı yükle</b>\'ye dokunun.</li>' +
+      '<li><b>Yükle</b> ya da <b>Ekle</b>\'ye dokunun. Derneğin logosu ana ekranınıza gelir.</li></ol>';
+  }
+  function uygIciTarif(c) {
+    return '<p>Bu sayfa Instagram ya da Facebook\'un içinde açıldı. Telefona eklemek için önce tarayıcıda açın: sağ üstteki <b>üç noktaya (⋯ ya da ⋮)</b> dokunup <b>' +
+      (c.ios ? 'Safari\'de aç' : 'Tarayıcıda aç') + '</b>\'ı seçin. Sonra bu sayfaya geri gelin.</p>';
+  }
+  // Ana sayfadaki kart: yalnız gerçekten eklenebilecekse görünür
+  function ekleGoster() {
+    var k = $('ekleKart'); if (!k) return;
+    var c = ekleCihaz(), kapali = +(lsAl(EKLE_KAPAT) || 0);
+    var gizle = E || uygulamaMi() || lsAl(EKLE_TAMAM) || (Date.now() - kapali < EKLE_GUN * 864e5);
+    var tur = gizle ? '' : ekleOlay ? 'android' : (c.ios || c.android) && c.uygIci ? 'uyg' : c.ios ? 'ios' : '';
+    if (!tur) { k.hidden = true; k.innerHTML = ''; return; }
+    if (k.getAttribute('data-tur') === tur && !k.hidden) return;
+    k.setAttribute('data-tur', tur);
+    k.innerHTML = '<div class="container"><div class="ekle-kart"><img src="' + B + 'images/logo-160.png" alt="" width="64" height="64">' +
+      '<div class="ekle-yazi"><b>Siteyi telefonunuza ekleyin</b><span>Derneğin logosu ana ekranınıza gelir, tek dokunuşla açılır.</span>' +
+      (tur === 'ios' ? '<details class="ekle-ios"><summary>Nasıl eklenir?</summary>' + iosTarif() + '</details>' : '') +
+      (tur === 'uyg' ? uygIciTarif(c) : '') + '</div>' +
+      '<div class="ekle-dugmeler">' + (tur === 'android' ? '<button type="button" class="btn" data-ekle>' + TEL_SVG + 'Telefonuma ekle</button>' : '') +
+      '<button type="button" class="ekle-kapat" data-ekle-kapat>Şimdi değil</button></div></div></div>';
+    k.hidden = false;
+  }
+  function ekleSor() {
+    if (!ekleOlay) { location.hash = '#/telefona-ekle'; return; }
+    var o = ekleOlay; ekleOlay = null;
+    o.prompt();
+    if (o.userChoice) o.userChoice.then(function (r) { if (r && r.outcome === 'accepted') lsKoy(EKLE_TAMAM, '1'); ekleGoster(); ekleSayfaGuncelle(); });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-ekle],[data-ekle-kapat]'); if (!t) return;
+    if (t.hasAttribute('data-ekle')) ekleSor();
+    else { lsKoy(EKLE_KAPAT, String(Date.now())); var k = $('ekleKart'); if (k) { k.hidden = true; k.innerHTML = ''; k.removeAttribute('data-tur'); } }
+  });
+  // #/telefona-ekle: herkese açık, WhatsApp'tan paylaşılabilir tarif sayfası
+  function pageEkle() {
+    var c = ekleCihaz(), h = band('Siteyi telefona ekle', 'Derneğin logosu telefonunuzun ana ekranına gelir; uygulama gibi tek dokunuşla açılır. Ücretsizdir, telefonda yer kaplamaz.');
+    h += '<section class="section"><div class="container ekle-sayfa">';
+    if (uygulamaMi()) h += '<div class="box box-pad ekle-ok"><b>Site zaten telefonunuzda.</b> Şu an ana ekrandaki simgeden açtınız.</div>';
+    else {
+      h += '<div id="ekleSayfaDugme"></div>';
+      if (c.uygIci) h += '<div class="box box-pad">' + uygIciTarif(c) + '</div>';
+      var ios = '<div class="box box-pad"><h2>iPhone ve iPad</h2>' + iosTarif() + '</div>';
+      var and = '<div class="box box-pad"><h2>Android telefon</h2>' + androidTarif() + '</div>';
+      h += c.ios ? ios + and : and + ios;
+    }
+    return h + '<p class="muted">Simgeyi kaldırmak isterseniz: ana ekrandaki logoya basılı tutup <b>Kaldır</b>\'a dokunmanız yeterli.</p></div></section>';
+  }
+  function ekleSayfaGuncelle() {
+    var d = $('ekleSayfaDugme'); if (!d) return;
+    d.innerHTML = ekleOlay ? '<p><button type="button" class="btn ekle-buyuk" data-ekle>' + TEL_SVG + 'Telefonuma ekle</button></p>' :
+      lsAl(EKLE_TAMAM) ? '<div class="box box-pad ekle-ok"><b>Eklendi.</b> Derneğin logosunu ana ekranınızda bulabilirsiniz.</div>' : '';
   }
 
   function bind() {

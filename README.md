@@ -298,3 +298,11 @@ yönetici okur, gerekirse düzeltir, **Yayınla**'ya basar. Fotoğraf seçilmezs
 Sayaç GoatCounter ile çalışır: https://cesnifirder.goatcounter.com (giriş Serhat'ın hesabıyla).
 Kod `app.js` dosyasının başında; yalnız cesnigirder.org adresinde sayar, yönetim paneli sayılmaz.
 Kısa paylaşım bağlantısından gelenler "Paylaşılan bağlantı (WhatsApp/Facebook)" kaynağıyla görünür.
+
+## Siteyi telefona ekleme (ana ekran)
+
+Site, telefona uygulama gibi eklenebilir (PWA): `manifest.webmanifest` (ad, bordo tema rengi, sarı logodan simgeler `images/ikon-*.png`, `apple-touch-icon.png`) ve `sw.js`.
+Ana sayfada "Siteyi telefonunuza ekleyin" kartı çıkar: Android'de "Telefonuma ekle" düğmesi telefonun kendi ekleme penceresini açar; iPhone'da Safari tarifi gösterilir;
+Instagram/Facebook içinden açılmışsa önce tarayıcıda açma tarifi. Eklenmişse ya da uygulama gibi açılmışsa kart görünmez; "Şimdi değil" denirse 7 gün çıkmaz.
+Herkese gönderilebilecek tarif sayfası: `cesnigirder.org/#/telefona-ekle` (sayfanın altında "Siteyi telefona ekle").
+İnternet yokken sayfa yerine `cevrimdisi.html` gösterilir; sayfalar, data/*.json, app.js, site.css ve 3D (/3d/) hiç saklanmaz, her zaman güncel gelir.

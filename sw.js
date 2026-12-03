@@ -1,16 +1,25 @@
 /* Çeşnigir-Der · telefon hafızası (service worker)
    Yalnız fotoğrafları (images/…) ve yazı tiplerini telefonda saklar: siteye tekrar girildiğinde bunlar yeniden inmez, sayfa hızlı açılır.
-   Sayfalar, duyurular, etkinlikler (data/*.json), app.js ve site.css'e hiç dokunmaz: yeni içerik her zaman olduğu gibi hemen görünür.
+   Sayfalar, duyurular, etkinlikler (data/*.json), app.js ve site.css'i saklamaz: yeni içerik her zaman olduğu gibi hemen görünür.
+   Sayfalar hep internetten gelir; yalnız internet yokken sayfanın yerine sade bir "İnternet bağlantısı yok" sayfası (cevrimdisi.html) gösterilir.
+   3D köy (/3d/), yönetim paneli (/yonetim/) ve Supabase gibi başka adreslere hiç karışmaz.
    Fotoğraf hafızadan gösterilirken arka planda yenisi de kontrol edilir; değiştiyse bir sonraki açılışta yenisi görünür.
    Kapatmak gerekirse: bu dosyanın içeriğini yalnız şu satırla değiştirin (telefonlar bir sonraki girişte hafızayı siler):
      self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){return self.registration.unregister()}))});
 */
-var FOTO = 'cd-foto-1', FONT = 'cd-font-1', EN_FAZLA = 200;
+var FOTO = 'cd-foto-1', FONT = 'cd-font-1', YEDEK = 'cd-yedek-1', EN_FAZLA = 200;
+var YEDEK_DOSYA = ['/cevrimdisi.html', '/images/logo-160.png'];
 
-self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  e.waitUntil(caches.open(YEDEK).then(function (c) { return c.addAll(YEDEK_DOSYA); }).catch(function () { /* olmazsa sayfalar yine açılır */ }));
+});
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== FOTO && k !== FONT; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k !== FOTO && k !== FONT && k !== YEDEK; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () {
+    // sayfa isteği hizmet çalışanı uyanırken beklemesin (hız)
+    if (self.registration.navigationPreload) return self.registration.navigationPreload.enable().catch(function () {});
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -22,6 +31,15 @@ self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET') return;
   var u = new URL(r.url);
+  // sayfa açılışı: her zaman internetten; internet yoksa "İnternet bağlantısı yok" sayfası. 3D ve yönetim paneline karışılmaz.
+  if (r.mode === 'navigate') {
+    var ag = Promise.resolve(e.preloadResponse).then(function (on) { return on || fetch(r); });
+    if (u.origin !== self.location.origin || /^\/(3d|yonetim)(\/|$)/.test(u.pathname)) { e.respondWith(ag); return; }   // olduğu gibi internetten
+    e.respondWith(ag.catch(function () {
+      return caches.match('/cevrimdisi.html').then(function (y) { return y || Response.error(); });
+    }));
+    return;
+  }
   var foto = u.origin === self.location.origin && /^\/images\/.+\.(jpe?g|png|webp|gif)$/i.test(u.pathname);
   var font = u.origin === 'https://fonts.gstatic.com';
   if (!foto && !font) return;
