@@ -110,7 +110,7 @@ async function yolla(aboneler: Abone[], yuk: Record<string, unknown>, acil: bool
       try {
         // şifreleme ve imza web-push ile; gönderim Deno'nun kendi fetch'iyle (web-push'un Node https katmanına güvenilmez)
         const d = webpush.generateRequestDetails({ endpoint: a.endpoint, keys: { p256dh: a.p256dh, auth: a.auth } }, govde,
-          { TTL: ttl, urgency: acil ? "high" : "normal", topic: String(yuk.etiket || "cd").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32) || "cd" });
+          { TTL: ttl, urgency: acil ? "high" : "normal" });   // Topic başlığı yok: Apple (iPhone) "BadWebPushTopic" diye reddediyor
         const h: Record<string, string> = {};
         for (const [ad, v] of Object.entries(d.headers || {})) if (ad.toLowerCase() !== "content-length") h[ad] = String(v);
         const r = await fetch(d.endpoint, { method: d.method, headers: h, body: d.body ? new Uint8Array(d.body) : null });
