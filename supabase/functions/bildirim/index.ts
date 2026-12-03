@@ -13,10 +13,9 @@
 //
 // Kurallar (Türkiye saati):
 //  * Vefat ilanı: hemen (07.00-23.00 arası; gece gelirse sabah 07.00'de). Günlük sınıra takılmaz.
-//  * Derneğin kendi duyuruları (kaynak alanı olmayanlar: dernek duyurusu, tebrik, Tarihten…): 08.00-22.00 arası, tek tek.
-//  * Otomatik bölge haberleri (kaynak alanı olanlar): tek tek GİTMEZ; günde bir kez 15.00'ten sonra
-//    "Bölgeden N yeni haber" diye toplu tek bildirim.
-//  * Vefat dışında günde en çok 3 bildirim. Sınır dolunca o günün kalanı bildirimsiz geçer (ertesi gün eskimiş haber gitmez).
+//  * Diğer bütün kayıtlar (dernek duyurusu, tebrik, Tarihten, bölge haberleri: otomatik eklenenler ve panelden girilenler):
+//    girildiği anda tek tek, 08.00-22.00 arası. Gece girilen ertesi sabah 08.00'den sonra gider.
+//  * Vefat dışında günde en çok 5 bildirim. Sınır dolunca o günün kalanı bildirimsiz geçer (ertesi gün eskimiş haber gitmez).
 //  * 2 günden eski kayıtlar için bildirim gitmez. Kurulumda sitede zaten olan kayıtlar için de gitmez.
 //  * Üyelere özel duyurular duyurular.json'da olmadığı için bildirimle hiç dışarı çıkmaz.
 //
@@ -31,7 +30,7 @@ const SITE = "https://cesnigirder.org/";
 const IZINLI_KOKENLER = ["https://cesnigirder.org", "https://www.cesnigirder.org", "https://sguven.github.io"];
 // yalnız bilinen bildirim sunucularına kayıt (rastgele adreslere istek atılmasın)
 const PUSH_SUNUCU = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com|wns2-[a-z0-9-]+\.notify\.windows\.com)\//i;
-const GUNLUK_SINIR = 3;
+const GUNLUK_SINIR = 5;
 const ESKI_GUN = 2;
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -165,9 +164,10 @@ async function kontrol() {
   let sayac = bugun || 0;
   const sonuc: any[] = [];
 
-  const vefat = taze.filter((x) => x.tur === "Vefat");
-  const dernek = taze.filter((x) => x.tur !== "Vefat" && !x.kaynak);
-  const haber = taze.filter((x) => x.tur !== "Vefat" && x.kaynak);
+  // eskiden yeniye: önce girilen önce gider
+  const sirali = taze.slice().sort((a, b) => (normIso(a.tarih) < normIso(b.tarih) ? -1 : normIso(a.tarih) > normIso(b.tarih) ? 1 : liste.indexOf(b) - liste.indexOf(a)));
+  const vefat = sirali.filter((x) => x.tur === "Vefat");
+  const diger = sirali.filter((x) => x.tur !== "Vefat");
 
   async function tekGonder(x: any) {
     const id = duyuruId(x);
@@ -176,7 +176,7 @@ async function kontrol() {
     if (!ok || !ok.length) return;
     const vef = x.tur === "Vefat";
     const kisi = await herkese({
-      baslik: vef ? "Vefat haberi" : x.tur === "Duyuru" ? "Çeşnigir-Der duyurusu" : "Çeşnigir-Der",
+      baslik: vef ? "Vefat haberi" : x.kaynak ? "Bölgeden haber" : x.tur === "Duyuru" ? "Çeşnigir-Der duyurusu" : "Çeşnigir-Der",
       metin: kisa(x.baslik, 120),
       url: SITE + "?d=" + encodeURIComponent(id),
       etiket: "d-" + id.slice(0, 26),
@@ -187,28 +187,9 @@ async function kontrol() {
 
   if (t.saat >= 7 && t.saat < 23) for (const x of vefat) await tekGonder(x);
   if (t.saat >= 8 && t.saat < 22) {
-    for (const x of dernek) {
+    for (const x of diger) {
       if (sayac >= GUNLUK_SINIR) { await yaz([duyuruId(x)], "atlandi"); continue; }
       await tekGonder(x); sayac++;
-    }
-  }
-  if (haber.length && t.saat >= 15 && t.saat < 22) {
-    const { count: haberBugun } = await db.from("bildirim_kayit").select("id", { count: "exact", head: true }).eq("tur", "Haber özeti").gte("zaman", t.gunBasi.toISOString());
-    const ids = haber.map(duyuruId);
-    if (haberBugun || sayac >= GUNLUK_SINIR) await yaz(ids, "atlandi");
-    else {
-      const { data: ok } = await db.from("bildirim_durum").upsert(ids.map((id) => ({ duyuru_id: id, durum: "gonderildi" })), { onConflict: "duyuru_id", ignoreDuplicates: true }).select("duyuru_id");
-      if (ok && ok.length) {
-        const ilk = haber.find((x) => duyuruId(x) === (ok[0] as any).duyuru_id) || haber[0];
-        const kisi = await herkese({
-          baslik: ok.length > 1 ? "Bölgeden " + ok.length + " yeni haber" : "Bölgeden yeni haber",
-          metin: kisa(ilk.baslik, 120) + (ok.length > 1 ? " ve diğerleri" : ""),
-          url: ok.length > 1 ? SITE + "#/duyurular" : SITE + "?d=" + encodeURIComponent(duyuruId(ilk)),
-          etiket: "haber-" + t.gun,
-        }, false, 43200);
-        await db.from("bildirim_kayit").insert({ tur: "Haber özeti", baslik: ok.length + " haber", kisi });
-        sonuc.push({ haber: ok.length, kisi });
-      }
     }
   }
   return { gonderilen: sonuc };
@@ -235,7 +216,7 @@ Deno.serve(async (req) => {
       await db.from("bildirim_aboneleri").upsert({ endpoint: ep, p256dh: p, auth: a, hata_sayisi: 0 }, { onConflict: "endpoint" });
       const n = await yolla([{ endpoint: ep, p256dh: p, auth: a }], {
         baslik: "Bildirimler açıldı",
-        metin: "Derneğin yeni duyuruları ve vefat haberleri artık telefonunuza gelecek.",
+        metin: "Derneğin duyuruları ve haberler artık telefonunuza gelecek.",
         url: SITE, etiket: "hosgeldin",
       }, true, 3600);
       return cevap(origin, 200, { tamam: true, deneme: n === 1 });
