@@ -906,3 +906,13 @@ button.cal-day:hover{filter:brightness(.93)}
 .ekle-ok{border-color:var(--green)}
 .ekle-ok b{color:var(--green)}
 @media (min-width:901px){.ekle-dugmeler{flex:0 0 auto}.ekle-dugmeler .btn{flex:0 0 auto}}
+/* Telefon bildirimleri (ana sayfa kartı ve #/telefona-ekle "Bildirimler" kutusu) */
+.bil-zil{flex:none;width:52px;height:52px;border-radius:50%;background:var(--bordo-soft);color:var(--bordo);display:flex;align-items:center;justify-content:center}
+.bil-zil svg{width:28px;height:28px}
+.bil-kart .ekle-dugmeler .btn{min-height:56px}
+.bil-durum{display:flex;gap:12px;align-items:flex-start}
+.bil-durum>svg{width:28px;height:28px;flex:none;margin-top:2px}
+.bil-acik{color:var(--green)}
+.bil-acik b{color:var(--green)}
+.bil-acik>div{color:var(--ink)}
+.bil-hata{color:var(--bordo);font-weight:700;margin:10px 0 0}

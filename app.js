@@ -486,7 +486,7 @@
     var h = '<section class="hero"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + quickLinks();
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div><div id="bilKart" class="ekle-yer" hidden></div>' + quickLinks();
 
     h += '<section class="section"><div class="container grid-main"><div>' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
@@ -2156,7 +2156,7 @@
     if (page === 'gezilecek-yerler') geziHarita();
     if (page === 'hakkimizda' || page === 'bize-ulasin') buHazirla();
     if (page === 'bize-ulasin' && !back) { var bu = $('bize-ulasin'); if (bu) bu.scrollIntoView(); }
-    ekleGoster(); ekleSayfaGuncelle();
+    ekleGoster(); ekleSayfaGuncelle(); bilCiz();
     if (E) E.after(page);
     yLoad(page); yBadges();
   }
@@ -2199,7 +2199,7 @@
       (ig ? '<li><a href="' + ig.url + '"' + dis + '>' + FI.instagram + 'Instagram hesabımız</a></li>' : '') +
       (fb ? '<li><a href="' + esc(fb) + '"' + dis + '>' + FI.facebook + 'Facebook grubumuz</a></li>' : '') +
       '<li><a href="#/bize-ulasin">' + FI.mesaj + 'Bize yazın</a></li>' +
-      (E ? '' : '<li><a href="#/telefona-ekle">' + FI.telefon + 'Siteyi telefona ekle</a></li>') + '</ul>';
+      (E ? '' : '<li><a href="#/telefona-ekle">' + FI.telefon + 'Telefona ekle, bildirim al</a></li>') + '</ul>';
     $('footContact').innerHTML = f;
     $('yil').textContent = new Date().getFullYear();
     // "Üye girişi" bağlantısı sayfanın en altında, "Yönetici girişi"nin yanında (panelde "Üyeler")
@@ -2453,7 +2453,7 @@
   function lsAl(k) { try { return localStorage.getItem(k); } catch (x) { return null; } }
   function lsKoy(k, v) { try { localStorage.setItem(k, v); } catch (x) { /* yok say */ } }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ekleOlay = e; ekleGoster(); ekleSayfaGuncelle(); });
-  window.addEventListener('appinstalled', function () { ekleOlay = null; lsKoy(EKLE_TAMAM, '1'); ekleGoster(); ekleSayfaGuncelle(); });
+  window.addEventListener('appinstalled', function () { ekleOlay = null; lsKoy(EKLE_TAMAM, '1'); ekleGoster(); ekleSayfaGuncelle(); bilCiz(); });
   // uygulama gibi açıldığında üst çubuk derneğin bordo rengini alır
   if (uygulamaMi()) { var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#7A2E1C'); }
 
@@ -2501,7 +2501,7 @@
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-ekle],[data-ekle-kapat]'); if (!t) return;
     if (t.hasAttribute('data-ekle')) ekleSor();
-    else { lsKoy(EKLE_KAPAT, String(Date.now())); var k = $('ekleKart'); if (k) { k.hidden = true; k.innerHTML = ''; k.removeAttribute('data-tur'); } }
+    else { lsKoy(EKLE_KAPAT, String(Date.now())); var k = $('ekleKart'); if (k) { k.hidden = true; k.innerHTML = ''; k.removeAttribute('data-tur'); } bilCiz(); }
   });
   // #/telefona-ekle: herkese açık, WhatsApp'tan paylaşılabilir tarif sayfası
   function pageEkle() {
@@ -2515,6 +2515,7 @@
       var and = '<div class="box box-pad"><h2>Android telefon</h2>' + androidTarif() + '</div>';
       h += c.ios ? ios + and : and + ios;
     }
+    h += '<div class="box box-pad" id="bildirim"><h2>Bildirimler</h2><div id="bilSayfa"></div></div>';
     return h + '<p class="muted">Simgeyi kaldırmak isterseniz: ana ekrandaki logoya basılı tutup <b>Kaldır</b>\'a dokunmanız yeterli.</p></div></section>';
   }
   function ekleSayfaGuncelle() {
@@ -2522,6 +2523,95 @@
     d.innerHTML = ekleOlay ? '<p><button type="button" class="btn ekle-buyuk" data-ekle>' + TEL_SVG + 'Telefonuma ekle</button></p>' :
       lsAl(EKLE_TAMAM) ? '<div class="box box-pad ekle-ok"><b>Eklendi.</b> Derneğin logosunu ana ekranınızda bulabilirsiniz.</div>' : '';
   }
+
+  /* ---------- Telefon bildirimleri ----------
+     "Yeni duyurularda bildirim al" düğmesi: izin isteği YALNIZ bu düğmeye dokununca çıkar. Abonelik Supabase "bildirim" fonksiyonuna
+     kaydedilir (abone listesi tarayıcıdan okunamaz). Kurallar (saatler, günlük sınır) fonksiyondadır: supabase/functions/bildirim.
+     Ana sayfada kart: bildirim desteklenen telefonda, "Telefona ekle" kartı görünmüyorsa ve kişi henüz karar vermediyse.
+     iPhone'da bildirim yalnız ana ekrana eklenmiş siteden (iOS 16.4 ve sonrası) açılabilir. */
+  var BIL_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/bildirim', BIL_KAPAT = 'cd-bildirim-kapat';
+  var ZIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
+  function bilDestek() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function bilIstek(b) {
+    return fetch(BIL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify(b), cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }); });
+  }
+  function bilKayit() {   // hizmet çalışanı hazır olana kadar en çok 8 saniye bekle
+    return Promise.race([navigator.serviceWorker.ready, new Promise(function (_, red) { setTimeout(function () { red('sw'); }, 8000); })]);
+  }
+  function bilAbonelik() {
+    if (!bilDestek()) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration().then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; }).catch(function () { return null; });
+  }
+  function b64Bayt(s) {
+    var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  // durum: 'yok' (desteklemiyor) | 'ios' (iPhone, önce ana ekrana eklenmeli) | 'red' (izin kapalı) | 'acik' | 'kapali'
+  function bilDurum() {
+    var c = ekleCihaz();
+    if (!bilDestek()) return Promise.resolve(c.ios && !uygulamaMi() ? 'ios' : 'yok');
+    if (Notification.permission === 'denied') return Promise.resolve('red');
+    return bilAbonelik().then(function (s) { return s && Notification.permission === 'granted' ? 'acik' : 'kapali'; });
+  }
+  function bilKutu(d, kart) {
+    if (d === 'acik') return '<div class="bil-durum bil-acik">' + ZIL_SVG + '<div><b>Bildirimler açık.</b> Yeni duyurular ve vefat haberleri telefonunuza gelir.' +
+      '<br><button type="button" class="ekle-kapat" data-bil-kapat>Bildirimleri kapat</button></div></div>';
+    if (d === 'red') return '<div class="bil-durum"><div><b>Bildirim izni kapalı.</b> Açmak için tarayıcının adres çubuğundaki kilit simgesine (ya da ayarlar &gt; Site ayarları &gt; Bildirimler) dokunup <b>cesnigirder.org</b> için <b>İzin ver</b>\'i seçin, sonra sayfayı yenileyin.</div></div>';
+    if (d === 'ios') return '<div class="bil-durum"><div><b>iPhone\'da bildirim için</b> önce siteyi ana ekrana ekleyin (yukarıdaki tarif), sonra ana ekrandaki logodan açıp bu sayfadaki düğmeye dokunun.</div></div>';
+    if (d === 'yok') return '<div class="bil-durum"><div>Bu tarayıcı bildirim desteklemiyor. Android\'de <b>Chrome</b> ile deneyin.</div></div>';
+    return (kart ? '' : '<p class="muted" style="margin:0 0 10px">Yalnız derneğin duyuruları ve vefat haberleri gelir; günde en çok birkaç bildirim. İstediğiniz zaman kapatabilirsiniz.</p>') +
+      '<button type="button" class="btn' + (kart ? '' : ' ekle-buyuk') + '" data-bil-ac>' + ZIL_SVG + (kart ? 'Evet, bildirim al' : 'Yeni duyurularda bildirim al') + '</button>';
+  }
+  function bilCiz() {
+    var s = $('bilSayfa'), k = $('bilKart');
+    if (!s && !k) return;
+    bilDurum().then(function (d) {
+      if (s) s.innerHTML = bilKutu(d, false);
+      if (k) {
+        var kapali = +(lsAl(BIL_KAPAT) || 0), ekleAcik = $('ekleKart') && !$('ekleKart').hidden;
+        var goster = !E && d === 'kapali' && !ekleAcik && (uygulamaMi() || ekleCihaz().android) && Date.now() - kapali > EKLE_GUN * 864e5;
+        k.hidden = !goster;
+        k.innerHTML = goster ? '<div class="container"><div class="ekle-kart bil-kart"><span class="bil-zil">' + ZIL_SVG + '</span>' +
+          '<div class="ekle-yazi"><b>Yeni duyurularda haber verelim mi?</b><span>Derneğin duyuruları ve vefat haberleri telefonunuza bildirim olarak gelsin.</span></div>' +
+          '<div class="ekle-dugmeler">' + bilKutu(d, true) + '<button type="button" class="ekle-kapat" data-bil-sonra>Şimdi değil</button></div></div></div>' : '';
+      }
+    });
+  }
+  function bilYaz(t) { var s = $('bilSayfa') || $('bilKart'); if (s) { var p = s.querySelector('[data-bil-ac]'); if (p) { p.disabled = !!t; if (t) p.lastChild.textContent = t; } } }
+  function bilAc() {
+    if (!bilDestek()) return bilCiz();
+    bilYaz('Bekleyin…');
+    Notification.requestPermission().then(function (izin) {
+      if (izin !== 'granted') throw 'izin';
+      return bilKayit();
+    }).then(function (reg) {
+      return bilIstek({ islem: 'anahtar' }).then(function (j) {
+        return reg.pushManager.getSubscription().then(function (eski) {
+          return eski || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64Bayt(j.anahtar) });
+        });
+      });
+    }).then(function (sub) {
+      return bilIstek({ islem: 'abone', abonelik: sub.toJSON() });
+    }).then(function () { bilCiz(); }, function (h) {
+      bilCiz();
+      if (h !== 'izin') { var s = $('bilSayfa') || $('bilKart'); if (s) s.insertAdjacentHTML('beforeend', '<p class="bil-hata" role="alert">Bildirim açılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.</p>'); }
+    });
+  }
+  function bilKapat() {
+    bilAbonelik().then(function (s) {
+      if (!s) return;
+      var j = s.toJSON();
+      return s.unsubscribe().then(function () { return bilIstek({ islem: 'birak', abonelik: j }).catch(function () { /* abonelik telefonda bitti; sunucudaki kayıt ilk gönderimde silinir */ }); });
+    }).then(bilCiz, bilCiz);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-bil-ac],[data-bil-kapat],[data-bil-sonra]'); if (!t) return;
+    if (t.hasAttribute('data-bil-ac')) bilAc();
+    else if (t.hasAttribute('data-bil-kapat')) bilKapat();
+    else { lsKoy(BIL_KAPAT, String(Date.now())); var k = $('bilKart'); if (k) { k.hidden = true; k.innerHTML = ''; } }
+  });
 
   function bind() {
     // telefon hafızası (sw.js): fotoğraflar ve yazı tipleri tekrar girişte yeniden inmez. Yalnız gerçek adreste, panelde değil.
