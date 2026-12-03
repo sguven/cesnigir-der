@@ -990,9 +990,9 @@
     form = { photo: { path: item.foto || '', b64: '', preview: '' }, ilanForm: col === 'duyurular' && (isNew || !!item.ilan) };
     var val = function (f) { var v = f.ilan ? (f.ilan === item.tur ? (item.ilan || {})[f.key] : '') : item[f.name]; if (v == null || v === '') v = (isNew || (f.ilan && f.ilan !== item.tur)) ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
     var mainF = c.fields.filter(function (f) { return !f.extra; }), extraF = c.fields.filter(function (f) { return f.extra; });
-    var linkKutu = isNew && col === 'duyurular';
+    var linkKutu = isNew && col === 'duyurular', fotoKutu = isNew && !!FD_FORM[col];
     var root = openSheet(isNew ? c.addLabel : c.edit,
-      (linkKutu ? hzKutu() : '') +
+      (linkKutu ? hzKutu() : '') + (fotoKutu ? fdKutu(col) : '') +
       mainF.map(function (f) { return fieldHtml(f, val(f)); }).join('') +
       (col === 'duyurular' ? '<div class="ed-vefat-on" id="edIlanOn" hidden><span class="ed-label">İlan böyle görünecek</span>' +
         '<span class="ed-help">Yukarıdaki bilgileri doldurdukça ilan kendiliğinden yazılır. Yayınlayınca sitede bu ilan, Instagram ve WhatsApp için de aynı görsel hazırlanır (birkaç dakika sürer).</span>' +
@@ -1020,6 +1020,89 @@
     bindForm(root, col);
     if (col === 'duyurular') applyExamples(root, val(c.fields[0]));
     if (linkKutu) hzBagla(root);
+    if (fotoKutu) fdBagla(root, col);
+  }
+
+  /* ---------------- Fotoğraftan doldur (Claude) ----------------
+     Etkinlik, Esnaf Rehberi ve Market formlarında: yönetici davetiye, afiş, kartvizit, tabela ya da ilan fotoğrafı seçer;
+     Supabase Edge Function "foto-doldur" Claude ile fotoğraftaki yazıları okur, buradaki form doldurulur.
+     Seçilen fotoğraf formun fotoğrafı da olur. Hiçbir şey kendiliğinden yayınlanmaz.
+     Kod: supabase/functions/foto-doldur/index.ts */
+  var FD_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/foto-doldur';
+  var FD_FORM = {
+    etkinlikler: { form: 'etkinlik', ne: 'davetiye ya da afiş', ornek: 'Düğün davetiyesi, mevlit ya da toplantı afişi' },
+    rehber: { form: 'rehber', ne: 'kartvizit ya da tabela', ornek: 'Kartvizit, dükkân tabelası ya da reklam' },
+    pazar: { form: 'pazar', ne: 'ilan ya da ürün', ornek: 'İlan kâğıdı, ekran görüntüsü ya da ürünün fotoğrafı' }
+  };
+  function fdKutu(col) {
+    var d = FD_FORM[col];
+    return '<div class="ed-hz" id="edFd"><span class="ed-label">' + icon('camera') + 'Fotoğraftan doldur</span>' +
+      '<span class="ed-help">' + esc(d.ornek) + ' varsa fotoğrafını seçin. Yazılar okunur, aşağıdaki bilgiler kendiliğinden yazılır; siz kontrol edip kaydedersiniz. Fotoğraf da forma eklenir.</span>' +
+      '<label class="btn ed-hz-btn ed-pick">' + icon('camera') + 'Fotoğraf seç ve doldur' +
+      '<input type="file" accept="image/*" id="edFdFile" aria-label="Fotoğraftan doldur"></label>' +
+      '<div class="ed-hz-msg" id="edFdMsg" role="status" hidden></div></div>';
+  }
+  function fdMsg(text, kind) { var m = $('edFdMsg'); if (!m) return; m.textContent = text; m.className = 'ed-hz-msg' + (kind ? ' ' + kind : ''); m.hidden = !text; }
+  // Claude'a gidecek kopya: uzun kenar en çok 1568 piksel (Claude bundan büyüğünü zaten küçültür), yazılar okunaklı kalsın diye kalite 0,85
+  function fdKucult(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, 1568 / Math.max(w, h)), cv = document.createElement('canvas');
+        cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', 0.85).split(',')[1]);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject({ status: 'photo' }); };
+      im.src = url;
+    });
+  }
+  function fdBagla(root, col) {
+    var inp = $('edFdFile'), d = FD_FORM[col];
+    inp.addEventListener('change', function () {
+      var file = inp.files && inp.files[0];
+      inp.value = '';
+      if (!file) return;
+      fdMsg('');
+      busy('Fotoğraf hazırlanıyor…');
+      var ai;
+      Promise.all([shrink(file), fdKucult(file)]).then(function (r) {
+        // seçilen fotoğraf formun fotoğrafı olur (aşağıdan kaldırılabilir)
+        form.photo = { path: '', b64: r[0].b64, preview: r[0].preview }; ai = r[1];
+        redrawPhoto(root); sheetDirty = true;
+      }, function () { throw { hata: 'Bu fotoğraf açılamadı. Başka bir fotoğraf seçin.' }; }).then(function () {
+        busy('Fotoğraftaki yazılar okunuyor… (yarım dakika sürebilir)');
+        return fetch(FD_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify({ form: d.form, foto: ai, anahtar: getKey() }) })
+          .catch(function () { throw { hata: 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.' }; })
+          .then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) {
+              if (!r.ok) throw { hata: j.hata || (r.status === 404 ? 'Bu özellik henüz açılmadı. Formu şimdilik elle doldurun.' : 'Fotoğraf okunamadı. Bir kez daha deneyin; olmazsa formu elle doldurun.') };
+              return j;
+            });
+          });
+      }).then(function (t) {
+        busy(false);
+        var a = t.alanlar || {}, dolan = 0;
+        Object.keys(a).forEach(function (ad) {
+          var v = a[ad];
+          if (ad === 'tur') { var r = v && root.querySelector('input[name="tur"][value="' + v.replace(/"/g, '') + '"]'); if (r) { r.checked = true; dolan++; } return; }
+          var x = root.querySelector('[name="' + ad + '"]'); if (!x) return;
+          if (v) { x.value = v; dolan++; }
+          else if (ad === 'tarih') x.value = '';   // bugünün tarihi kalıp yanlışlıkla kaydedilmesin
+        });
+        root.querySelectorAll('.ed-field.bad').forEach(function (b) { b.classList.remove('bad'); var e = b.querySelector('.ed-err'); if (e) e.hidden = true; });
+        if (!dolan) { fdMsg(t.uyari || ('Bu fotoğraftan bilgi okunamadı. Formu elle doldurun. (Fotoğraf yine de forma eklendi.)'), 'bad'); return; }
+        var not = 'Bilgiler yazıldı. Aşağıda kontrol edin, eksikleri tamamlayın, sonra en alttaki Yayınla düğmesine basın.';
+        var eksik = col === 'etkinlikler' && !a.tarih;
+        if (eksik) not = 'Tarih fotoğrafta okunamadı; "Hangi gün?" alanını kendiniz seçin. ' + not;
+        if (t.uyari) not = 'Dikkat: ' + t.uyari + ' ' + not;
+        fdMsg(not, (t.uyari || eksik) ? 'warn' : 'ok');
+        var hedef = root.querySelector(eksik ? '[data-field="tarih"]' : '[data-field="tur"]');
+        if (hedef) hedef.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (eksik) { var di = root.querySelector('[name="tarih"]'); if (di) di.focus(); }
+      }).catch(function (e) { busy(false); fdMsg((e && e.hata) || 'Fotoğraf okunamadı. Formu elle doldurun.', 'bad'); });
+    });
   }
 
   /* ---------------- Linkten haber hazırla (Claude) ----------------
