@@ -16,7 +16,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KONU = 'realtime:okey', SURUM = '20261204h1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KONU = 'realtime:okey', SURUM = '20261204k1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -34,6 +34,16 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { status: r.status, hata: j && j.hata }; return j; }); });
   }
   function duz(a) { return [].concat.apply([], a); }
+  var TUR_AD = { duz: 'Düz okey', '101': '101 okey', pisti: 'Pişti', bric: 'Briç' }, KART_TUR = { pisti: 1, bric: 1 };
+  function turAdi(t) { return TUR_AD[t] || 'Düz okey'; }
+  function kartMi() { return !!(v && KART_TUR[v.tur]); }
+  var kartYuk = null;
+  function kartCiz() {   // pişti / briç ekranı kart.js'te
+    var ac = function () { var e = $('kartKutu'); if (e && window.CD_KART) window.CD_KART.ciz(e, v, { hamle: hamle, adi: adi, toast: toast }); sayacKur(); };
+    if (window.CD_KART) { ac(); return; }
+    if (!kartYuk) kartYuk = new Promise(function (ok, red) { var s = document.createElement('script'); s.src = new URL('kart.js?v=' + SURUM, location.href).href; s.onload = ok; s.onerror = function () { kartYuk = null; red(); }; document.head.appendChild(s); });
+    kartYuk.then(ac, function () { var e = $('kartKutu'); if (e) e.innerHTML = '<p class="m-err">Kartlar açılamadı. Sayfayı yenileyin.</p>'; });
+  }
   function adi(i) { return (v && v.koltuk[i] || {}).ad || ''; }
   function motorYukle() {   // sunucunun kural dosyaları; yüklenemezse yardımsız devam (karar yine sunucuda)
     if (motorYuk) return; motorYuk = true;
@@ -154,7 +164,7 @@
   }
 
   /* ---------- kural yardımı (kural dosyası yüklüyse) ---------- */
-  function siradaMi() { var o = v && v.oyun; return !!(o && v.ben >= 0 && !o.bitti && o.sira === v.ben && o.elim); }
+  function siradaMi() { var o = v && v.oyun; return !!(o && !kartMi() && v.ben >= 0 && !o.bitti && o.sira === v.ben && o.elim); }
   function atmaAsamasi() { return siradaMi() && v.oyun.asama === 'at' && !gonderiliyor; }
   function bitirTasi() {   // düz okey: hangi taşı atınca el biter?
     if (yuzMu() || !M || !atmaAsamasi() || v.oyun.elim.length !== 15) return null;
@@ -211,7 +221,7 @@
   /* ---------- çizim ---------- */
   function sekmeler(hangi) {
     return '<nav class="kh-sekme" aria-label="Köy Kahvesi bölümleri"><a href="#/kahve"' + (hangi === 'sohbet' ? ' aria-current="page"' : '') + '>Sohbet</a>' +
-      '<a href="#/okey"' + (hangi === 'okey' ? ' aria-current="page"' : '') + '>Okey masaları</a></nav>';
+      '<a href="#/okey"' + (hangi === 'okey' ? ' aria-current="page"' : '') + '>Okey ve kart</a></nav>';
   }
   function adFormu(hata) {
     return '<form class="m-form kh-katil ok2-ad" data-ok-ad novalidate>' + (hata ? '<p class="m-err">' + esc(hata) + '</p>' : '') +
@@ -224,13 +234,15 @@
     if (hata) h += '<p class="m-err">' + esc(hata) + '</p>';
     if (!ben) h += adFormu();
     h += '<div class="ok2-hemen"><button type="button" class="btn" data-hemen="duz"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>Düz okey</small></button>' +
-      '<button type="button" class="btn" data-hemen="101"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>101 okey</small></button></div>' +
+      '<button type="button" class="btn" data-hemen="101"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>101 okey</small></button>' +
+      '<button type="button" class="btn kart" data-hemen="pisti"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>Pişti</small></button>' +
+      '<button type="button" class="btn kart" data-hemen="bric"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>Briç</small></button></div>' +
       '<p class="ok2-lobi-not">Boş yerlere bilgisayar oturur, hemen başlarsınız. Arkadaşınızla oynamak için aynı masayı seçin.</p>';
     h += '<div class="ok-lobi">' + (masalar || []).map(function (m) {
       var bos = m.eski || !m.koltuk;
       var adlar = (m.koltuk || []).map(function (s) { return bos || !s ? '<li class="bos">Boş</li>' : '<li>' + esc(s.ad) + (s.bot ? ' <small>(bilgisayar)</small>' : '') + '</li>'; }).join('');
       var dolu = !bos && (m.koltuk || []).some(function (s) { return s && !s.bot; });
-      return '<a class="ok-masa-kart" href="#/okey/' + m.no + '"><h2>Masa ' + m.no + ' · ' + (m.tur === '101' ? '101 okey' : 'Düz okey') + '</h2><p class="ok-durum">' +
+      return '<a class="ok-masa-kart" href="#/okey/' + m.no + '"><h2>Masa ' + m.no + ' · ' + turAdi(m.tur) + '</h2><p class="ok-durum">' +
         (!dolu ? 'Boş' : m.oyunda ? 'Oyun sürüyor' : 'Oyuncu bekliyor') + '</p><ul>' + adlar + '</ul><span class="btn btn-light">' + (dolu ? 'Masaya git' : 'Bu masada oyna') + '</span></a>';
     }).join('') + '</div>' + kurallar();
     kutu.innerHTML = h;
@@ -249,6 +261,18 @@
       '<li>Açtıktan sonra taşınızı masadaki bir pere sürükleyip işleyebilirsiniz. Pere gidecek taşı ya da okeyi atmak 101 cezadır; program sizi uyarır.</li>' +
       '<li>Elinizde tek taş kalınca onu atıp bitersiniz. 5 el oynanır, puanı en az olan kazanır.</li>' +
       '<li>Kaynak: <a href="https://www.pagat.com/rummy/okey101.html" target="_blank" rel="noopener">Pagat, 101 Okey kuralları</a>.</li></ul></details>' +
+      '<details class="kh-kural"><summary>Pişti nasıl oynanır?</summary><ul>' +
+      '<li>Karşınızdaki ortağınızdır. Sıra size gelince elinizdeki 4 karttan birine dokunun, yere atılır.</li>' +
+      '<li>Yerdeki üst kartla aynı kartı ya da vale (J) atarsanız yerdekilerin hepsini alırsınız; bu kartlar ekranda yeşil yanar.</li>' +
+      '<li>Yerde tek kart varken aynısını atmak <b>pişti</b>dir: 10 puan (vale üstüne vale 20).</li>' +
+      '<li>As ve vale 1, sinek 2\'li 2, karo 10\'lu 3 puan; en çok kartı alan taraf 3 puan alır. 151 puana ilk ulaşan taraf kazanır.</li>' +
+      '<li>Kaynak: <a href="https://www.pagat.com/fishing/pishti.html" target="_blank" rel="noopener">Pagat, Pişti kuralları</a>.</li></ul></details>' +
+      '<details class="kh-kural"><summary>Briç nasıl oynanır?</summary><ul>' +
+      '<li>Karşınızdaki ortağınızdır. Önce ihale yapılır: sıra size gelince yeşil düğmedeki önerilen teklife basmanız yeterli.</li>' +
+      '<li>İhaleyi alan taraf söylediği kadar levye (el) almaya çalışır; örneğin 4♠ demek 13 levyenin 10\'unu almak demektir ve maça kozdur.</li>' +
+      '<li>Oynarken açılan renkten kartınız varsa ondan atmalısınız; atabileceğiniz kartlar parlar, ötekiler soluktur.</li>' +
+      '<li>İhaleyi kazananın ortağının eli açılır, o eli de ihaleyi kazanan oynar. 4 el oynanır, puanı çok olan taraf kazanır.</li>' +
+      '<li>Kaynak: <a href="https://www.pagat.com/auctionwhist/bridge.html" target="_blank" rel="noopener">Pagat, Contract Bridge</a>.</li></ul></details>' +
       '<p class="ok2-lobi-not">Para, bahis, ödül yok; puanlar yalnız eğlence içindir.</p>';
   }
 
@@ -256,13 +280,14 @@
     if (!kutu || !v) return;
     var o = v.oyun;
     var h = '<div class="ok2' + (yuzMu() ? ' ok2-101' : '') + '">';
-    h += '<div class="ok2-ust"><a class="ok2-geri" href="#/okey">‹ Masalar</a><b>Masa ' + v.no + ' · ' + (v.tur === '101' ? '101' : 'Düz okey') + (o && o.el ? ' · ' + o.el + (o.toplamEl ? '/' + o.toplamEl : '') + '. el' : '') + '</b>' +
-      (o && o.eller !== undefined || (o && o.el) ? '<button type="button" class="ok2-kucuk" data-ok="puan">Puanlar</button>' : '') +
+    h += '<div class="ok2-ust"><a class="ok2-geri" href="#/okey">‹ Masalar</a><b>Masa ' + v.no + ' · ' + turAdi(v.tur) + (o && o.el ? ' · ' + o.el + (o.toplamEl ? '/' + o.toplamEl : '') + '. el' : '') + '</b>' +
+      (!kartMi() && o && o.el ? '<button type="button" class="ok2-kucuk" data-ok="puan">Puanlar</button>' : '') +
       (v.ben >= 0 ? '<button type="button" class="ok2-kucuk" data-ok="kalk">Kalk</button>' : '') + '</div>';
     if (!o || !o.el) h += bekleCiz();
-    else h += oyunCiz();
+    else h += kartMi() ? '<div id="kartKutu"></div>' : oyunCiz();
     h += '</div>';
     kutu.innerHTML = h;
+    if (kartMi() && o && o.el) kartCiz();
     sayacKur();
   }
   function bekleCiz() {
@@ -384,6 +409,7 @@
   }
 
   function cizEl() {
+    if (kartMi()) return;
     var e = $('okEl'); if (!e || !v || !v.oyun || !v.oyun.elim || !istaka) return;
     var o = v.oyun, atabilir = atmaAsamasi(), bt = bitirTasi(), p = yuzMu() ? planHesap() : null, z = yuzMu() ? o.zorunlu : null;
     var isle = {};   // 101: işlenebilecek taşlar (yeşil nokta)
@@ -455,7 +481,7 @@
     if (!kutu || !r || r.no !== masaNo) return;
     var onceki = v; v = r; gonderiliyor = false;
     var o = v.oyun;
-    if (o && o.elim) {
+    if (o && o.elim && !kartMi()) {
       istakaYukle();
       if (sonraDiz) { sonraDiz = false; try { diz(0, true); } catch (e) { /* yok */ } }
       // yeni gelen taşlar parlasın (çekilen taş)
@@ -465,8 +491,9 @@
       oncekiEl = o.elim.slice();
     } else oncekiEl = null;
     if (secili != null && (!o || !o.elim || o.elim.indexOf(secili) < 0)) secili = null;
-    if (onceki && onceki.oyun && o && !o.bitti && o.sira === v.ben && (onceki.oyun.sira !== v.ben || onceki.oyun.bitti)) sesCal();
-    if (onceki && onceki.oyun && o && onceki.oyun.el === o.el) oncekiAtilan = onceki.oyun.atilan.map(function (a) { return a[a.length - 1]; }); else oncekiAtilan = null;
+    var sb = function (x) { return x.oynayan != null ? x.oynayan : x.sira; };
+    if (onceki && onceki.oyun && o && !o.bitti && sb(o) === v.ben && (sb(onceki.oyun) !== v.ben || onceki.oyun.bitti)) sesCal();
+    if (onceki && onceki.oyun && o && onceki.oyun.el === o.el && o.atilan && onceki.oyun.atilan) oncekiAtilan = onceki.oyun.atilan.map(function (a) { return a[a.length - 1]; }); else oncekiAtilan = null;
     // "Hemen oyna" ile geldiyse kendiliğinden otur ve başla
     var hemen = null; try { hemen = sessionStorage.getItem(HK); } catch (e) { /* yok */ }
     if (hemen && ben) { try { sessionStorage.removeItem(HK); } catch (e) { /* yok */ } if (v.ben < 0) { hemenOtur(); return; } }
@@ -516,7 +543,7 @@
     var sec = adaylar.filter(function (m) { return !m.oyunda && insanSay(m) > 0 && insanSay(m) < 4; })[0] ||
       adaylar.filter(function (m) { return insanSay(m) === 0; })[0] ||
       adaylar.filter(function (m) { return m.koltuk && m.koltuk.some(function (s) { return !s || s.bot; }); })[0];
-    if (!sec && !adaylar.length) sec = { no: tur === '101' ? 3 : 1 };   // masa listesi gelmediyse varsayılan masa
+    if (!sec && !adaylar.length) sec = { no: { duz: 1, '101': 3, pisti: 5, bric: 7 }[tur] || 1 };   // masa listesi gelmediyse varsayılan masa
     if (!sec) { toast('Şu an boş masa yok, biraz sonra deneyin.'); return; }
     try { sessionStorage.setItem(HK, '1'); } catch (e) { /* yok */ }
     location.hash = '#/okey/' + sec.no;

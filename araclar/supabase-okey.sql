@@ -74,3 +74,8 @@ grant execute on function public.okey_lobi() to anon, authenticated, service_rol
 
 -- 101 okey (PR 3): masa 3 ve 4 101 okey olur (masada oyun yoksa)
 update ozel.okey_masa set tur = '101' where no in (3, 4) and oyun is null;
+
+-- Kart masaları (pişti, briç): aynı tablo ve aynı Edge Function; masa 5-6 pişti, 7-8 briç
+alter table ozel.okey_masa drop constraint if exists okey_masa_tur_check;
+alter table ozel.okey_masa add constraint okey_masa_tur_check check (tur in ('duz', '101', 'pisti', 'bric'));
+insert into ozel.okey_masa (no, tur) values (5, 'pisti'), (6, 'pisti'), (7, 'bric'), (8, 'bric') on conflict (no) do nothing;

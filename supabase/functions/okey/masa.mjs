@@ -3,6 +3,8 @@
 // row: { no, tur, koltuk: [4 × (null | { k, ad, bot, uzakta, gecikme })], oyun }
 import * as Duz from "./motor.mjs";
 import * as Yuz from "./motor101.mjs";
+import * as Pisti from "./pisti.mjs";
+import * as Bric from "./bric.mjs";
 
 export const SURE_INSAN = 40000;       // hamle süresi (ms)
 export const SURE_ILK = 60000;         // elin ilk hamlesi (15 taşla başlayan biraz daha düşünsün)
@@ -14,7 +16,10 @@ const BOT_ADLARI = ["Hasan Dayı", "Ayşe Teyze", "Mehmet Amca", "Fatma Nine"];
 
 export class Hata extends Error { constructor(m, kod = 400) { super(m); this.kod = kod; } }
 
-function motor(o, tur) { return (o ? o.tur : tur) === "101" ? Yuz : Duz; }
+const MOTOR = { "101": Yuz, pisti: Pisti, bric: Bric };
+function motor(o, tur) { return MOTOR[o ? o.tur : tur] || Duz; }
+// Sırada hamleyi kim yapıyor (briçte yalancının kartlarını deklaran oynar)
+function oynayan(o) { const M = motor(o); return M.kimOynar ? M.kimOynar(o) : o.sira; }
 function insanVar(row) { return row.koltuk.some((s) => s && !s.bot && !s.uzakta); }
 function benimKoltuk(row, kisi) { return kisi ? row.koltuk.findIndex((s) => s && !s.bot && s.k === kisi.k) : -1; }
 function oyunda(row) { return !!(row.oyun && row.oyun.eller); }
@@ -28,7 +33,8 @@ function botAdi(row, i) {
 export function zamanla(row, simdi) {
   const o = row.oyun; if (!o || !o.eller) return;
   if (o.bitti) { o.sonrakiZaman = simdi + SURE_SONRAKI_EL; o.sureBitis = null; return; }
-  const s = row.koltuk[o.sira];
+  const s = row.koltuk[oynayan(o)];
+  if (motor(o).KART) { o.sureBitis = simdi + (!s || s.bot || s.uzakta ? SURE_BOT : motor(o).SURE); return; }
   const yuz = o.tur === "101";
   const ilk = o.asama === "at" && o.eller[o.sira].length === (yuz ? 22 : 15) && !o.attiMi[o.sira];
   o.sureBitis = simdi + (!s || s.bot || s.uzakta ? SURE_BOT : yuz ? (ilk ? SURE_101_ILK : SURE_101) : ilk ? SURE_ILK : SURE_INSAN);
@@ -44,7 +50,7 @@ export function ilerle(row, simdi, rastgele) {
     return false;
   }
   if (!o.sureBitis || simdi < o.sureBitis) return false;
-  const p = o.sira, s = row.koltuk[p];
+  const p = oynayan(o), s = row.koltuk[p];
   if (!s || s.bot || s.uzakta) M.botOyna(o, p);
   else {
     M.otomatik(o, p);
@@ -101,6 +107,7 @@ export function islem(row, kisi, g, simdi, rastgele) {
       if (ben < 0) throw new Hata("Bu masada oturmuyorsunuz.");
       if (!oyunda(row)) throw new Hata("Oyun başlamadı.");
       const s = row.koltuk[ben], M = motor(o);
+      if (M.KART) throw new Hata("Bu masa kart masası.");
       if ((g.islem === "ac" || g.islem === "isle" || g.islem === "geri") && M !== Yuz) throw new Hata("Bu işlem yalnız 101'de var.");
       try {
         if (g.islem === "cek") M.cek(o, ben, g.kaynak === "yer" ? "yer" : "deste");
@@ -117,6 +124,17 @@ export function islem(row, kisi, g, simdi, rastgele) {
       s.gecikme = 0; s.uzakta = false;
       if (o.bitti || g.islem === "at" || g.islem === "bitir") zamanla(row, simdi);
       else if (g.islem !== "goster" && o.sureBitis && o.sureBitis - simdi < 15000) o.sureBitis = simdi + 15000;   // çektikten / indirdikten sonra atmaya zaman kalsın
+      return true;
+    }
+    case "kart": {   // kart oyunları (pişti, briç): { kart } ya da briç ihalesi { t: "teklif"|"pas"|"kontr"|"rekontr", b }
+      if (ben < 0) throw new Hata("Bu masada oturmuyorsunuz.");
+      if (!oyunda(row)) throw new Hata("Oyun başlamadı.");
+      const M = motor(o);
+      if (!M.KART) throw new Hata("Bu masa kart masası değil.");
+      try { M.hamle(o, ben, { kart: g.kart, t: typeof g.t === "string" ? g.t : undefined, b: g.b }); }
+      catch (e) { if (e.oyun) throw new Hata(e.message); throw e; }
+      const s = row.koltuk[ben]; s.gecikme = 0; s.uzakta = false;
+      zamanla(row, simdi);
       return true;
     }
     case "dondum": {   // "uzakta" sayılan oyuncu yeniden oynamak istiyor
