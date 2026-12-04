@@ -1062,7 +1062,7 @@
      Hakem sunucuda (supabase/functions/okey). */
   var OKEY_JS = 'okey.js?v=20261205t1', okeyIndi = null;
   function pageOkey() {
-    return band('Oyun Odası', 'Masanızı açın, oyunu seçin; arkadaşlarınızı çağırın ya da bilgisayarla oynayın. Masada sohbet de edebilirsiniz.') +
+    return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';
   }
   function okeyAc(no) {

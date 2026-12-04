@@ -242,39 +242,46 @@
       '<a href="#/oyun/sohbet"' + (hangi === 'sohbet' ? ' aria-current="page"' : '') + '>Genel sohbet</a></nav>';
   }
   function adFormu(hata) {
-    return '<form class="m-form kh-katil ok2-ad" data-ok-ad novalidate>' + (hata ? '<p class="m-err">' + esc(hata) + '</p>' : '') +
-      '<label class="m-l">Masada görünecek adınız<input name="ad" maxlength="20" autocomplete="nickname" placeholder="Örnek: Ahmet Amca"></label>' +
+    return '<form class="m-form kh-katil ok2-ad oo2-ad" data-ok-ad novalidate>' + (hata ? '<p class="m-err">' + esc(hata) + '</p>' : '') +
+      '<label class="m-l">Adınızı yazın<input name="ad" maxlength="20" autocomplete="nickname" placeholder="Örnek: Ahmet Amca"></label>' +
       '<button class="btn" type="submit">Devam</button></form>';
   }
   var OYUNLAR = [['duz', 'Okey', '4 kişi, taşlarla'], ['101', '101 okey', '4 kişi, 101 ile açılır'], ['pisti', 'Pişti', '2\'ye 2, kartla'],
     ['batak', 'Batak', '4 kişi, ihaleli'], ['king', 'King', '4 kişi, ceza ve koz'], ['bric', 'Briç', '2\'ye 2, ihaleli'], ['tavla', 'Tavla', '2 kişi, zarla']];
-  var secimAcik = false;
+  // Oyun simgesi: küçük bir okey taşı ya da iskambil kâğıdı (yeni oyun eklenince buraya bir satır; yoksa yıldızlı kâğıt çıkar)
+  var OYUN_IKON = { duz: ['tas', '7'], '101': ['tas yuz', '101'], pisti: ['kart', 'J♣'], batak: ['kart', 'A♠'], king: ['kart kz', 'K♥'], bric: ['kart kz', 'A♦'], tavla: ['tas', '🎲'] };
+  function ikon(tur) { var x = OYUN_IKON[tur] || ['kart', '★']; return '<span class="oo2-ik ' + x[0] + '" aria-hidden="true">' + x[1] + '</span>'; }
+  var bekleyenTur = null, otoOtur = false;   // ad sorulurken seçilmiş oyun; masaya gelen boş yere kendiliğinden otursun
   function lobiCiz(masalar, hata) {
     if (!kutu) return;
     masalar = masalar || [];
     var h = sekmeler('okey');
     if (hata) h += '<p class="m-err">' + esc(hata) + '</p>';
-    if (!ben) h += adFormu();
-    if (secimAcik && ben) {
-      h += '<div class="oo-sec"><h2>Hangi oyunu oynayacaksınız?</h2><div class="oo-oyunlar">' + OYUNLAR.map(function (x) {
-        return '<button type="button" class="btn' + (KART_TUR[x[0]] ? ' kart' : '') + '" data-yeni="' + x[0] + '">' + x[1] + '<small>' + x[2] + '</small></button>';
-      }).join('') + '</div><button type="button" class="btn btn-light oo-vazgec" data-ok="vazgec">Vazgeç</button></div>';
+    if (bekleyenTur && !ben) {   // oyun seçildi, adı yok: yalnız adını sor, sonra masa kendiliğinden açılır
+      h += '<div class="oo2-kutu oo2-adsor"><div class="oo2-secilen">' + ikon(bekleyenTur) + '<div><b>' + turAdi(bekleyenTur) + '</b><small>Masanız açılıyor. Masada hangi adla görünmek istersiniz?</small></div></div>' +
+        adFormu() + '<button type="button" class="oo2-vazgec" data-ok="vazgec">Vazgeç</button></div>';
     } else {
-      h += '<button type="button" class="btn oo-ac" data-ok="yeni-masa"' + (ben ? '' : ' disabled') + '>+ Yeni masa aç</button>' +
-        '<p class="ok2-lobi-not">Masanızı açın, oyunu seçin; arkadaşlarınızı bağlantıyla çağırın ya da bilgisayarla hemen oynayın.</p>';
+      h += '<section class="oo2-bolum">' + (ben ? '<p class="oo2-selam">Hoş geldiniz, <b>' + esc(ben.ad) + '</b></p>' : '') +
+        '<h2 class="oo2-h">Bir oyun seçin</h2><p class="oo2-alt">Dokunun, masanız hemen açılsın.</p><div class="oo2-oyunlar">' + OYUNLAR.map(function (x) {
+          var bu = aciliyor === x[0];
+          return '<button type="button" class="oo2-oyun' + (KART_TUR[x[0]] ? ' kart' : '') + (bu ? ' aciliyor' : '') + '" data-yeni="' + x[0] + '"' + (aciliyor ? ' disabled' : '') + '>' + ikon(x[0]) +
+            '<b>' + x[1] + '</b><small>' + (bu ? 'Masa açılıyor…' : x[2]) + '</small></button>';
+        }).join('') + '</div></section>';
     }
-    h += '<h2 class="oo-baslik">Açık masalar' + (masalar.length ? ' <small>(' + masalar.length + ')</small>' : '') + '</h2>';
-    if (!masalar.length) h += '<p class="oo-bos">Şu an açık masa yok. İlk masayı siz açın!</p>';
-    h += '<div class="ok-lobi">' + masalar.map(function (m) {
-      var k = m.koltuk || [], insan = k.filter(function (x) { return x && !x.bot; }).length, bos = k.filter(function (x) { return !x || x.bot; }).length;
-      var adlar = k.map(function (x) { return !x ? '<li class="bos">Boş yer</li>' : '<li>' + esc(x.ad) + (x.bot ? ' <small>(bilgisayar)</small>' : '') + '</li>'; }).join('');
-      var durumY = m.oyunda ? 'Oyun sürüyor' + (m.el ? ' · ' + m.el + '. el' : '') : 'Oyuncu bekliyor';
-      return '<a class="ok-masa-kart' + (m.oyunda ? '' : ' bekliyor') + '" href="#/oyun/' + m.no + '"><h2>' + turAdi(m.tur) + ' <small>Masa ' + m.no + '</small></h2>' +
-        '<p class="ok-durum">' + durumY + ' · ' + insan + ' kişi' + (bos ? ', ' + bos + (m.oyunda ? ' yerde bilgisayar' : ' yer boş') : '') + '</p><ul>' + adlar + '</ul>' +
-        '<span class="btn' + (bos ? '' : ' btn-light') + '">' + (bos ? 'Katıl' : 'İzle') + '</span></a>';
-    }).join('') + '</div>' + kurallar();
+    h += '<section class="oo2-bolum"><h2 class="oo2-h">Açık masalar' + (masalar.length ? ' <small>' + masalar.length + '</small>' : '') + '</h2>';
+    if (!masalar.length) h += '<p class="oo2-bos">Şu an açık masa yok. Yukarıdan bir oyun seçin, ilk masayı siz açın.</p>';
+    h += '<div class="oo2-masalar">' + masalar.map(function (m) {
+      var k = m.koltuk || [], insanlar = k.filter(function (x) { return x && !x.bot; }), bos = k.length - insanlar.length;
+      var adlar = insanlar.map(function (x) { return esc(x.ad); }).join(', ');
+      var durumY = m.oyunda ? 'Oyun sürüyor' : bos ? bos + ' yer boş' : 'Masa doldu';
+      return '<a class="oo2-masa' + (m.oyunda ? '' : ' bekliyor') + '" href="#/oyun/' + m.no + '">' + ikon(m.tur) +
+        '<span class="oo2-masa-orta"><b>' + turAdi(m.tur) + '</b><span class="oo2-kisiler">' + adlar + '</span>' +
+        '<span class="oo2-durum">' + durumY + '</span></span>' +
+        '<span class="oo2-git' + (bos ? '' : ' izle') + '">' + (bos ? 'Katıl' : 'İzle') + '</span></a>';
+    }).join('') + '</div></section>' + kurallar();
     kutu.innerHTML = h;
     lobiVeri = masalar;
+    if (bekleyenTur && !ben) { var g = kutu.querySelector('.oo2-adsor input'); if (g) try { g.focus(); } catch (e) { /* yok */ } }
   }
   var lobiVeri = [], sonraDiz = false;   // açınca kalan taşlar yeniden dizilsin
   function kurallar() {
@@ -355,29 +362,31 @@
     sayacKur();
   }
   function bekleCiz() {
-    var digerInsan = v.koltuk.some(function (s, i) { return s && !s.bot && i !== v.ben; });
-    var h = '<div class="ok2-bekle"><div class="ok-sandalyeler">';
-    for (var i = 0; i < v.koltuk.length; i++) {
+    var n = v.koltuk.length, bosYer = v.koltuk.filter(function (x) { return !x; }).length;
+    var digerleri = v.koltuk.filter(function (s, i) { return s && !s.bot && i !== v.ben; });
+    var baslik = v.ben >= 0 ? 'Masanız hazır' : digerleri.length ? esc(digerleri[0].ad) + ' sizi bekliyor' : turAdi(v.tur) + ' masası';
+    var h = '<div class="oo2-kutu oo2-bekle"><div class="oo2-secilen">' + ikon(v.tur) + '<div><b>' + baslik + '</b><small>' + turAdi(v.tur) + ' · Masa ' + v.no + '</small></div></div>' +
+      '<div class="oo2-koltuklar k' + n + '">';
+    for (var i = 0; i < n; i++) {
       var s = v.koltuk[i];
-      h += '<div class="ok-sandalye' + (i === v.ben ? ' ben' : '') + '">' + (s ? '<b>' + esc(s.ad) + '</b>' + (s.bot ? '<small>bilgisayar</small>' : i === v.ben ? '<small>siz</small>' : '') : '<span class="bos">Boş</span>') + '</div>';
+      h += '<div class="oo2-koltuk' + (i === v.ben ? ' ben' : '') + (s ? s.bot ? ' bot' : '' : ' bos') + '"><span class="oo2-yuz">' + (s ? esc((s.ad || '?').charAt(0).toLocaleUpperCase('tr')) : '+') + '</span>' +
+        '<b>' + (s ? esc(s.ad) : 'Boş yer') + '</b>' + (i === v.ben ? '<small>siz</small>' : s && s.bot ? '<small>bilgisayar</small>' : '') + '</div>';
     }
     h += '</div>';
     if (!ben) h += adFormu();
-    else if (v.ben < 0) h += '<button type="button" class="btn ok2-dev" data-ok="hemen">Bu masaya otur</button>';
+    else if (v.ben < 0) h += '<button type="button" class="btn oo2-ana" data-ok="hemen">Masaya otur</button>';
     else {
-      var bosYer = v.koltuk.filter(function (x) { return !x; }).length;
-      h += '<div class="oo-davet"><h2>Arkadaşlarınızı çağırın</h2>' + davetDugmeleri(false) + '</div>' +
-        '<button type="button" class="btn ok2-dev" data-ok="basla">' + (bosYer ? 'Bilgisayarla hemen başla' : 'Oyunu başlat') + '</button><p class="ok2-lobi-not">' +
-        (bosYer ? 'Boş yerlere bilgisayar oturur. Arkadaşınız sonra gelirse bilgisayarın yerine geçer.' : digerInsan ? 'Herkes geldi, başlatabilirsiniz.' : '') + '</p>';
+      h += '<button type="button" class="btn oo2-ana" data-ok="basla">' + (bosYer ? 'Bilgisayarla oyna' : 'Oyunu başlat') + '</button>' +
+        (bosYer ? '<p class="oo2-ya"><span>ya da arkadaşlarınızı çağırın</span></p>' + davetDugmeleri(false) +
+          '<p class="oo2-not">Arkadaşınız bağlantıya dokununca bu masaya oturur. Sonradan gelen, bilgisayarın yerine geçer.</p>' : '<p class="oo2-not">Herkes geldi, başlatabilirsiniz.</p>');
     }
     return h + '</div>';
   }
   function davetLink() { return location.href.split('#')[0] + '#/oyun/' + masaNo; }
   function davetMetni() { return 'Çeşnigir-Der Oyun Odası\'nda ' + turAdi(v && v.tur) + ' oynuyorum (Masa ' + masaNo + '). Gel birlikte oynayalım: ' + davetLink(); }
   function davetDugmeleri(kucuk) {
-    return '<div class="oo-davet-btn' + (kucuk ? ' kucuk' : '') + '"><a class="btn oo-wa" href="https://wa.me/?text=' + encodeURIComponent(davetMetni()) + '" target="_blank" rel="noopener">' +
-      (kucuk ? 'WhatsApp ile çağır' : 'WhatsApp ile çağır') + '</a>' +
-      '<button type="button" class="btn btn-light" data-ok="davet">' + (navigator.share ? 'Paylaş' : 'Bağlantıyı kopyala') + '</button></div>';
+    return '<div class="oo-davet-btn oo2-davet' + (kucuk ? ' kucuk' : '') + '"><a class="btn oo-wa" href="https://wa.me/?text=' + encodeURIComponent(davetMetni()) + '" target="_blank" rel="noopener">WhatsApp ile çağır</a>' +
+      '<button type="button" class="btn btn-light" data-ok="davet">' + (navigator.share ? 'Bağlantıyı paylaş' : 'Bağlantıyı kopyala') + '</button></div>';
   }
   function davetPaylas() {
     var link = davetLink();
@@ -607,6 +616,14 @@
     // "Hemen oyna" ile geldiyse kendiliğinden otur ve başla
     var hemen = null; try { hemen = sessionStorage.getItem(HK); } catch (e) { /* yok */ }
     if (hemen && ben) { try { sessionStorage.removeItem(HK); } catch (e) { /* yok */ } if (v.ben < 0) { hemenOtur(); return; } }
+    // Bekleyen masaya (davet bağlantısı ya da lobiden "Katıl") gelen, boş yer varsa kendiliğinden oturur
+    if (otoOtur && ben) {
+      otoOtur = false;
+      var by = v.koltuk.findIndex(function (x) { return !x; });
+      if (v.ben < 0 && by >= 0 && (!o || !o.el)) {
+        istek({ islem: 'otur', masa: masaNo, koltuk: by }).then(yeniDurum).catch(function () { durum(); });
+      }
+    }
     masaCiz(); cizEl();
     zamanla(v.sonra != null ? v.sonra : acik ? 20000 : 5000);
   }
@@ -650,25 +667,25 @@
       yeniDurum(r);
     }).catch(function (er) { toast((er && er.hata) || 'Oturulamadı, tekrar deneyin.'); durum(); });
   }
-  var aciliyor = false;
-  function yeniMasa(tur) {   // masa aç, oyunu seç: sunucu yeni masa verir, açan kişi oturur
-    if (aciliyor || !ben) return;
-    aciliyor = true;
-    var d = kutu.querySelectorAll('[data-yeni]'); for (var i = 0; i < d.length; i++) d[i].disabled = true;
+  var aciliyor = null;
+  function yeniMasa(tur) {   // oyuna dokununca: sunucu yeni masa verir, açan kişi oturur
+    if (aciliyor) return;
+    if (!ben) { bekleyenTur = tur; lobiCiz(lobiVeri); return; }   // önce adını sor; ad gelince masa açılır
+    aciliyor = tur; lobiCiz(lobiVeri);
     istek({ islem: 'yeni', tur: tur }).then(function (r) {
-      aciliyor = false; secimAcik = false;
-      if (r && r.no) location.hash = '#/oyun/' + r.no;
+      aciliyor = null;
+      if (r && r.no) location.hash = '#/oyun/' + r.no; else lobiCiz(lobiVeri);
     }).catch(function (er) {
-      aciliyor = false;
+      aciliyor = null;
       toast((er && er.hata) || (er && er.status === 'net' ? 'İnternet bağlantınızı kontrol edin.' : 'Masa açılamadı, tekrar deneyin.'));
-      if (er && er.status === 401) { ben = null; try { localStorage.removeItem(K); } catch (e) { /* yok */ } secimAcik = false; }
+      if (er && er.status === 401) { ben = null; try { localStorage.removeItem(K); } catch (e) { /* yok */ } bekleyenTur = tur; }
       lobiCiz(lobiVeri);
     });
   }
   var lobiT = 0, lobiSon = 0;
   function lobiSonra() {   // masalarda her hamlede haber gelir; lobi en çok 4 sn'de bir yenilensin
     if (lobiT) return;
-    lobiT = setTimeout(function () { lobiT = 0; lobiSon = Date.now(); if (kutu && !masaNo && !secimAcik) lobi(); }, Math.max(300, 4000 - (Date.now() - lobiSon)));
+    lobiT = setTimeout(function () { lobiT = 0; lobiSon = Date.now(); if (kutu && !masaNo && !bekleyenTur && !aciliyor) lobi(); }, Math.max(300, 4000 - (Date.now() - lobiSon)));
   }
 
   /* ---------- Realtime haberi ---------- */
@@ -711,8 +728,7 @@
     if (n === 'puan') { puanAcik = !puanAcik; masaCiz(); cizEl(); return; }
     if (n === 'diz') { dizSira = (dizSira + 1) % 2; diz(dizSira === 1 ? 1 : 0); toast(dizSira === 1 ? 'Çiftler yan yana dizildi.' : 'Perler yan yana dizildi.'); return; }
     if (n === 'hemen') { hemenOtur(); return; }
-    if (n === 'yeni-masa') { secimAcik = true; lobiCiz(lobiVeri); kutu.scrollIntoView({ block: 'start' }); return; }
-    if (n === 'vazgec') { secimAcik = false; lobiCiz(lobiVeri); return; }
+    if (n === 'vazgec') { bekleyenTur = null; lobiCiz(lobiVeri); return; }
     if (n === 'davet') { davetPaylas(); return; }
     if (n === 'otur') { hamle({ islem: 'otur', koltuk: +b.getAttribute('data-k') }); return; }
     if (n === 'kalk') { if (!b.classList.contains('emin')) { b.classList.add('emin'); b.textContent = 'Emin misiniz?'; return; } hamle({ islem: 'kalk' }); return; }
@@ -812,7 +828,9 @@
       if (!r || r.hata) { f.outerHTML = adFormu((r && r.hata) || 'Bir sorun çıktı.'); return; }
       ben = { jeton: r.jeton, ad: r.ad, k: r.k }; kaydet(ben);
       if (window.CD_KAHVE) window.CD_KAHVE.adDegisti();
-      if (masaNo) durum(); else lobi();
+      if (masaNo) { otoOtur = true; durum(); }
+      else if (bekleyenTur) { var bt = bekleyenTur; bekleyenTur = null; yeniMasa(bt); }
+      else lobi();
     }).catch(function () { btn.disabled = false; });
   });
 
@@ -830,7 +848,7 @@
       document.documentElement.classList.toggle('ok-modu', !!masaNo);   // masada site başlığı gizlenir (site.css)
       clearTimeout(zam);
       motorYukle();
-      secimAcik = false;
+      bekleyenTur = null; aciliyor = null; otoOtur = !!masaNo;
       if (masaNo) { kutu.innerHTML = '<p class="muted">Masa açılıyor…</p>'; durum(); sohbetAc(masaNo); }
       else { kutu.innerHTML = sekmeler('okey') + '<p class="muted">Masalar yükleniyor…</p>'; lobi(); }
       deneme = 0; bagla();
