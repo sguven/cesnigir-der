@@ -196,7 +196,7 @@ sayfası yazar; kaydın aramaya açık tam sayfası haber görevi bir sonraki ç
 ## Tarihimizden Notlar (iki haftada bir pazar)
 
 İki haftada bir pazar (10 Ocak 2027'den başlayarak; `baslangic`, `aralik_gun`) 08.30'da (İstanbul) `data/tarih-notlari.json` listesindeki sıradaki not "Tarihten" duyurusu olarak siteye eklenir
-(GitHub görevi "Tarihimizden Notlar", `araclar/tarih-notu.js`). Instagram görevi notu o günün ilk paylaşımı yapar (09.40; özel gün
+(GitHub görevi "Tarihimizden Notlar", `araclar/tarih-notu.js`). Instagram görevi notu o günün ilk paylaşımı yapar (sabah slotu, pazar 09.40; özel gün
 duyurusu varsa ondan sonra), akışa ve hikâyeye; bu paylaşım günlük haber/duyuru sınırına sayılmaz.
 
 - Notlar yalnız Tarihimiz sayfasında doğrulanmış, kaynaklı bilgilerden yazılır; rivayetler başlıkta "Rivayet" diye işaretlenir.
@@ -206,9 +206,19 @@ duyurusu varsa ondan sonra), akışa ve hikâyeye; bu paylaşım günlük haber/
 
 ## Instagram paylaşımı
 
-Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır: zamanlanmış görevler Türkiye saatiyle günde üç kez çalışır
-(Pzt-Sal 08.40, 14.40, 18.40; Çar-Per 08.40, 11.40, 17.40; Cum-Cmt-Paz 09.40, 13.40, 20.40) ve her seferinde **tek kaydı** akışa ve hikâyeye atar.
-Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz. Sıra (ilk dolu basamaktan seçilir):
+Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır; zamanlanmış görev her seferinde **tek kaydı** akışa ve hikâyeye atar.
+Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz.
+
+**Paylaşım saatleri (Serhat, 4 Aralık 2026)** — otomatik paylaşımlar öğlen bölge haberleri (14.00) siteye girdikten sonra başlar:
+- Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki sıra).
+- **Sabah slotu** (hafta içi 08.40, hafta sonu 09.40) yalnız öncelikli kayıtlar içindir: özel gün tebriği, son 24 saatte panelden girilen
+  duyuru/ilan/etkinlik (vefat, düğün, mevlit dahil) ve pazar günkü Tarihimizden Notlar. Bunlardan biri yoksa sabah paylaşım yapılmaz.
+- Günde toplam en fazla 3 paylaşım; sabah paylaşım yapıldıysa 15.40 boş geçer.
+- Saatler `araclar/instagram.js` içindeki `SAATLER`'dedir. Görev bu saatlerde uyanır ve önce `node araclar/instagram.js saat` çalıştırır
+  (`durum`: `sabah` | `normal` | `yok`; `yok` ise hiçbir şey yapmaz). `bekleyen` ve `hazirla` sabah slotunda kendiliğinden yalnız öncelikli kayıtları verir.
+  Saat değişince görevin uyanma saatleri de (cron) buna uymalıdır.
+
+Sıra (ilk dolu basamaktan seçilir):
 
 1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
 2. Son 24 saatte haber görevinin (14:00) eklediği bölge haberleri (rastgele biri).

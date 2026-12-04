@@ -1,6 +1,7 @@
 /* Sitedeki kayıtları (duyuru, haber, vefat/düğün ilanı, etkinlik; yedek olarak video, fotoğraf, market ilanı, esnaf, Sizden Gelenler)
    Instagram için hazırlar. Günde üç kez çalışan "Çeşnigir-Der · Instagram paylaşımı" zamanlanmış görevi kullanır.
 
+     node araclar/instagram.js saat                şu an paylaşım saati mi: {durum: sabah | normal | yok} (aşağıda "PAYLAŞIM SAATLERİ")
      node araclar/instagram.js bekleyen            bu çalışmada paylaşılabilecek kayıtları listeler (JSON)
      node araclar/instagram.js hazirla [kimlik]    sıradaki TEK kaydı (ya da verilen kaydı) seçer, görsellerini üretir, açıklamayı yazar (JSON)
      node araclar/instagram.js isaretle <kimlik>…  kayıtları paylaşıldı diye işaretler (data/instagram.json)
@@ -290,8 +291,48 @@ function bekleyen(nowArg) {
   }
   return out.length ? out : yedek();
 }
+// PAYLAŞIM SAATLERİ (Serhat, 4 Aralık 2026): otomatik paylaşımlar öğlen bölge haberleri (14:00) siteye girdikten sonra başlar.
+// Sabah slotu yalnız "öncelikli" kayıtlar içindir: özel gün tebriği, panelden girilen duyuru/ilan/etkinlik (son 24 saat) ve pazar günkü
+// Tarihimizden Notlar. Bunlar yoksa sabah paylaşım yapılmaz. Günde toplam en fazla GUNLUK_TOPLAM paylaşım; sabah paylaşım olduysa
+// SABAH_VARSA_ATLA slotu boş geçer. Zamanlanmış görev bu saatlerde uyanır ve önce `saat` komutunu çalıştırır; saatleri değiştirmek için
+// yalnız burayı ve görevin cron saatlerini (uyanma saatleri) değiştirmek yeter.
+var SAATLER = {
+  sabah: { 1: '08:40', 2: '08:40', 3: '08:40', 4: '08:40', 5: '08:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar
+  normal: ['15:40', '18:40', '20:40']
+};
+var GUNLUK_TOPLAM = 3, SABAH_VARSA_ATLA = '15:40', GECIKME_DK = 80;
+function istanbul(now) {
+  var p = {};
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })
+    .formatToParts(new Date(now)).forEach(function (x) { p[x.type] = x.value; });
+  return { gun: p.year + '-' + p.month + '-' + p.day, dk: +p.hour * 60 + +p.minute, hg: { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[p.weekday] };
+}
+function dakika(hhmm) { var a = hhmm.split(':'); return +a[0] * 60 + +a[1]; }
+// Bugün (İstanbul) yapılan paylaşımların İstanbul dakikaları
+function bugunPaylasimlar(s, now) {
+  var bugun = istanbul(now).gun, seen = {};
+  return Object.keys(s.paylasilan).map(function (id) { return s.paylasilan[id]; })
+    .filter(function (t) { if (seen[t]) return false; seen[t] = 1; return Date.parse(t) && istanbul(Date.parse(t)).gun === bugun; })   // aynı anda işaretlenenler tek paylaşım
+    .map(function (t) { return istanbul(Date.parse(t)).dk; });
+}
+// Şu an hangi slot: { durum: 'sabah' | 'normal' | 'yok', slot, neden }
+function saat(nowArg) {
+  var s = state(), now = nowArg || Date.now(), t = istanbul(now), yapilan = bugunPaylasimlar(s, now);
+  var slotlar = [{ ad: SAATLER.sabah[t.hg], tur: 'sabah' }].concat(SAATLER.normal.map(function (x) { return { ad: x, tur: 'normal' }; }));
+  var aktif = slotlar.filter(function (x) { var d = dakika(x.ad); return t.dk >= d - 5 && t.dk < d + GECIKME_DK; })[0];
+  if (!aktif) return { durum: 'yok', neden: 'şu an paylaşım saati değil (sabah ' + SAATLER.sabah[t.hg] + ', sonra ' + SAATLER.normal.join(', ') + ')' };
+  var bas = dakika(aktif.ad) - 5;
+  if (yapilan.some(function (d) { return d >= bas; })) return { durum: 'yok', slot: aktif.ad, neden: aktif.ad + ' paylaşımı zaten yapıldı' };
+  if (yapilan.length >= GUNLUK_TOPLAM) return { durum: 'yok', slot: aktif.ad, neden: 'bugün ' + yapilan.length + ' paylaşım yapıldı (günlük ' + GUNLUK_TOPLAM + ')' };
+  if (aktif.ad === SABAH_VARSA_ATLA && yapilan.some(function (d) { return d < dakika(SAATLER.normal[0]) - 5; }))
+    return { durum: 'yok', slot: aktif.ad, neden: 'sabah öncelikli paylaşım yapıldı; günlük ' + GUNLUK_TOPLAM + ' sınırı için ' + aktif.ad + ' boş geçer' };
+  return { durum: aktif.tur, slot: aktif.ad, neden: aktif.tur === 'sabah' ? 'sabah: yalnız özel gün, panel duyurusu ve Tarihimizden Notlar' : 'öğleden sonra: bütün türler' };
+}
+// Sabah slotunda paylaşılabilecekler: özel gün, Tarihimizden Notlar, son 24 saatte panelden girilenler
+function sabahFiltre(b) { return b.filter(function (k) { return k.sira === 1 && (k.panel || (k.x && k.x.tarih_notu)); }); }
 function sec() {
   var b = bekleyen();
+  if (saat().durum === 'sabah') b = sabahFiltre(b);
   if (!b.length) return [];
   var ilk = b.filter(function (k) { return k.sira === b[0].sira && k.panel === b[0].panel && k.yedek === b[0].yedek; });
   // panel kayıtları ve yedekler sırayla, haberler rastgele
@@ -520,10 +561,14 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, metin: metin, state: state };
+module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, metin: metin, state: state };
 var cmd = require.main === module ? process.argv[2] : null;
-if (cmd === 'bekleyen') {
-  console.log(JSON.stringify(bekleyen().map(function (k) { var o = { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', baslik: ad(k), panel: k.panel, sira: k.sira }; if (k.puan != null) { o.puan = k.puan; o.neden = k.neden; } return o; }), null, 2));
+if (cmd === 'saat') {
+  console.log(JSON.stringify(saat(), null, 2));
+} else if (cmd === 'bekleyen') {
+  var bk = bekleyen();
+  if (saat().durum === 'sabah') bk = sabahFiltre(bk);   // sabah slotunda yalnız öncelikli kayıtlar
+  console.log(JSON.stringify(bk.map(function (k) { var o = { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', baslik: ad(k), panel: k.panel, sira: k.sira }; if (k.puan != null) { o.puan = k.puan; o.neden = k.neden; } return o; }), null, 2));
 } else if (cmd === 'hazirla') {
   hazirla(process.argv[3]).catch(function (e) { console.error(e); process.exit(1); });
 } else if (cmd === 'isaretle') {
@@ -553,5 +598,5 @@ if (cmd === 'bekleyen') {
   kaydet(s);
   console.log(Object.keys(s.foto_onay).length + ' onaylı, ' + Object.keys(s.foto_red).length + ' reddedilmiş fotoğraf');
 } else if (cmd !== null) {
-  console.log('Kullanım: node araclar/instagram.js bekleyen | hazirla [kimlik] | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>…');
+  console.log('Kullanım: node araclar/instagram.js saat | bekleyen | hazirla [kimlik] | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>…');
 }
