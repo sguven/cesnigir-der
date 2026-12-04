@@ -1720,11 +1720,12 @@ button.ok3-yer:not(:disabled):active{transform:scale(.95)}
   .tv-pul,.tv-pul i,.tv-zar,.tv-kup{transition:none!important}
   .tv-pul.ucus i,.tv-pul.kirildi i,.tv-pul.topla i,.tv-pul.oynar::after,.tv-hedef,.tv-a-cik.hedef,.tv-btn.zar,.tv-zar.sallan .tv-kup,.tv-kupa{animation:none!important}
 }
-/* dik telefon: tahta dikey durur, ekranı doldurur; sayfa kaymaz */
+/* dik telefon: tahta bildiğimiz yönde, ekran genişliğinde; sayfa kaymaz */
 @media (max-width:600px) and (orientation:portrait){
   .ok2.ok2-tavla{height:calc(100vh - 12px);height:calc(100dvh - 12px);min-height:430px}
   .tv{gap:5px}
-  .tv-tahta{flex:1 1 0;aspect-ratio:auto}
+  .tv{justify-content:center}
+  .tv-tahta{flex:0 1 auto;aspect-ratio:auto;height:118vw;max-height:calc(100vh - 235px);max-height:calc(100dvh - 235px);border-radius:10px}
   .tv-kisi{padding:3px 8px 6px;gap:7px}
   .tv-alt .ok2-durum{min-height:50px}
   .tv-btn{min-width:104px;min-height:50px}
