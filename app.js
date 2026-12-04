@@ -1044,7 +1044,7 @@
   var UYE_TUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
   /* Oyun Odası genel sohbeti (#/oyun/sohbet; eski #/kahve). Kodu ayrı dosyada (kahve.js), yalnız bu sayfa açılınca iner.
      Masa sohbeti de aynı dosyadadır (okey.js yükler). */
-  var KAHVE_JS = 'kahve.js?v=20261205t1', kahveIndi = null;
+  var KAHVE_JS = 'kahve.js?v=20261205v1', kahveIndi = null;
   function pageKahve() {
     return band('Oyun Odası', 'Genel sohbet: takma adınızla katılın, selam verin, hal hatır sorun.') +
       '<section class="section"><div class="container kahve-in"><div id="kahveKutu"><p class="muted" style="font-size:19px">Sohbet açılıyor…</p></div></div></section>';
@@ -1060,7 +1060,7 @@
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
      Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261205t1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261205v1', okeyIndi = null;
   function pageOkey() {
     return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';

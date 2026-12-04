@@ -3,7 +3,7 @@
    böylece oynanabilecek pullar ve gidebilecekleri haneler anında gösterilir, hamle bitince tek istekle sunucuya gider.
 
    Ekran (site.css: tv-*): tahta bir kez kurulur, pullar kalıcı öğelerdir; her hamlede yalnız yerleri değişir (transform ile, akıcı).
-    * Dik telefonda tahta dikey durur (haneler sağda ve solda), yatayda ve bilgisayarda bildiğimiz gibi yataydır. Eviniz hep sağ alttadır.
+    * Tahta her ekranda bildiğimiz yönde durur (haneler üstte ve altta); dik telefonda ekranın genişliğine sığar. Eviniz hep sağ alttadır.
     * Sıra sizdeyse: "ZAR AT" (tahtaya dokunmak da olur). Oynayabilecek pullar parlar; pula dokununca gidebileceği haneler yeşil yanar,
       haneye dokununca pul oraya gider. Tek gidecek yeri varsa pul tek dokunuşla oynar. Pul parmakla sürüklenip de bırakılabilir.
     * "Geri al" son hamleyi geri alır. Zarlar bitince hamle kendiliğinden gönderilir.
@@ -80,11 +80,12 @@
   function olc() {
     var W = P.Tahta.clientWidth, H = P.Tahta.clientHeight;
     if (!W || !H) return false;
-    var dik = H > W, LW = dik ? H : W, LH = dik ? W : H;
-    var k = Math.max(4, Math.round(Math.min(W, H) * 0.017)), bw = 0.85, tw = 1.1;
+    // Tahta her zaman bildiğimiz yönde durur (haneler üstte ve altta). Dar ekranda orta çıta ve cep daralır, pullara yer kalır.
+    var dik = false, LW = W, LH = H, dar = W < 520;
+    var k = Math.max(4, Math.round(Math.min(W, H) * 0.017)), bw = dar ? 0.55 : 0.85, tw = dar ? 0.85 : 1.1;
     var u = (LW - 2 * k) / (12 + bw + tw), ih = LH - 2 * k;
-    var d = Math.floor(Math.min(u * 0.93, ih / 10.2));
-    G = { W: W, H: H, dik: dik, LW: LW, LH: LH, k: k, bw: bw, tw: tw, u: u, ih: ih, d: d, sl: Math.min(d * 0.3, (ih / 2 - 6) / 15), zs: Math.round(Math.min(d * 1.12, 46)) };
+    var d = Math.floor(Math.min(u * (dar ? 0.97 : 0.93), ih / 10.2));
+    G = { W: W, H: H, dik: dik, LW: LW, LH: LH, k: k, bw: bw, tw: tw, u: u, ih: ih, d: d, sl: Math.min(d * 0.3, (ih / 2 - 6) / 15), zs: Math.round(Math.min(Math.max(d * 1.12, Math.min(36, ih / 9)), 46)) };
     return true;
   }
   function S(x, y) { return G.dik ? [y, x] : [x, y]; }
