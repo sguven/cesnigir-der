@@ -461,6 +461,12 @@
     tarihimiz: '<path d="M2 13Q12 5 22 13"/><path d="M3 12.3V19M21 12.3V19"/><path d="M7 19a5 5 0 0 1 10 0"/><path d="M1 19h5M18 19h5"/>',   // kemerli köprü
     hakkimizda: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 6"/>'
   };
+  /* Ana sayfada kısayolların altında Köy Kahvesi şeridi (canlı sohbet odasına götürür) */
+  function kahveSerit() {
+    return '<div class="container"><a class="kahve-serit" href="#/kahve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1.5 1.5 1.5 1.5 3M12 3c0 1.5 1.5 1.5 1.5 3"/></svg>' +
+      '<span><b>Köy Kahvesi</b><small>Canlı sohbet ve okey masaları</small></span><i aria-hidden="true">›</i></a></div>';
+  }
   function quickLinks() {
     var L = [['duyurular', 'Duyurular'], ['etkinlikler', 'Etkinlikler'], ['meydan', 'Sizden Gelenler'], ['fotograflar', 'Fotoğraf & Video'], ['pazar', 'Market'], ['rehber', 'Esnaf Rehberi'], ['gezilecek-yerler', 'Gezilecek Yerler'], ['tarihimiz', 'Tarihimiz'], ['hakkimizda', 'Hakkımızda']];
     return '<nav class="quick" aria-label="Kısayollar"><div class="container quick-in">' + L.map(function (x) {
@@ -486,7 +492,7 @@
     var h = '<section class="hero"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div><div id="bilKart" class="ekle-yer" hidden></div>' + quickLinks();
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div><div id="bilKart" class="ekle-yer" hidden></div>' + quickLinks() + kahveSerit();
 
     h += '<section class="section"><div class="container grid-main"><div>' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
@@ -1036,6 +1042,36 @@
     var o = uyeOturum(); a.textContent = o ? 'Üye sayfam' : 'Üye girişi';
   }
   var UYE_TUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
+  /* Köy Kahvesi (#/kahve): canlı sohbet odası. Kodu ayrı dosyada (kahve.js), yalnız bu sayfa açılınca iner. */
+  var KAHVE_JS = 'kahve.js?v=20261204o1', kahveIndi = null;
+  function pageKahve() {
+    return band('Köy Kahvesi', 'Köprüköylülerin canlı sohbet odası. Takma adınızla katılın, selam verin, hal hatır sorun.') +
+      '<section class="section"><div class="container kahve-in"><div id="kahveKutu"><p class="muted" style="font-size:19px">Sohbet açılıyor…</p></div></div></section>';
+  }
+  function kahveAc() {
+    var ac = function () { var k = $('kahveKutu'); if (k && window.CD_KAHVE) window.CD_KAHVE.ac(k); };
+    if (window.CD_KAHVE) { ac(); return; }
+    if (!kahveIndi) kahveIndi = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = B + KAHVE_JS; s.onload = ok; s.onerror = function () { kahveIndi = null; no(); };
+      document.head.appendChild(s);
+    });
+    kahveIndi.then(ac, function () { var k = $('kahveKutu'); if (k) k.innerHTML = '<p class="m-err">Sohbet açılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>'; });
+  }
+  /* Okey masaları (#/okey lobi, #/okey/1 masa): kodu okey.js'te, yalnız bu sayfa açılınca iner. Hakem sunucuda (supabase/functions/okey). */
+  var OKEY_JS = 'okey.js?v=20261204c1', okeyIndi = null;
+  function pageOkey() {
+    return band('Köy Kahvesi · Okey', 'Masaya oturun, köylülerle düz okey oynayın. Masa dolmazsa boş yerlere bilgisayar oturur.') +
+      '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';
+  }
+  function okeyAc(no) {
+    var ac = function () { var k = $('okeyKutu'); if (k && window.CD_OKEY) window.CD_OKEY.ac(k, no); };
+    if (window.CD_OKEY) { ac(); return; }
+    if (!okeyIndi) okeyIndi = new Promise(function (ok, red) {
+      var s = document.createElement('script'); s.src = B + OKEY_JS; s.onload = ok; s.onerror = function () { okeyIndi = null; red(); };
+      document.head.appendChild(s);
+    });
+    okeyIndi.then(ac, function () { var k = $('okeyKutu'); if (k) k.innerHTML = '<p class="m-err">Okey açılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>'; });
+  }
   function pageUye() {
     var ic;
     if (E) ic = '<div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
@@ -2102,6 +2138,8 @@
   var ARA_SAYFA = [
     ['Hakkımızda', '#/hakkimizda', 'dernek yönetim kurulu başkan denetim kasa gelir gider adres iletişim harita konum dernek binası'],
     ['Bize Ulaşın', '#/bize-ulasin', 'mesaj gönder iletişim yaz öneri şikayet istek'],
+    ['Köy Kahvesi (canlı sohbet)', '#/kahve', 'sohbet kahve kahvehane canlı mesaj yazış'],
+    ['Okey masaları', '#/okey', 'okey 101 oyun masa taş istaka'],
     ['Üye Girişi', '#/uye', 'üye üyelik giriş şifre aidat toplantı kararı'],
     ['Etkinlik takvimi', '#/etkinlikler', 'takvim düğün nişan mevlit toplantı bayram kandil özel gün etkinlik bildir'],
     ['Fotoğraf & Video', '#/fotograflar', 'fotoğraf resim video galeri gönder'],
@@ -2407,6 +2445,8 @@
     rehber: 'Esnaf Rehberi: Köprüköylülerin dükkân ve işletmeleri · Çeşnigir-Der',
     'bize-ulasin': 'Bize Ulaşın: dernek yönetimine mesaj gönderin · Çeşnigir-Der',
     uye: 'Üye Girişi · Çeşnigir-Der',
+    kahve: 'Köy Kahvesi: Köprüköylülerin canlı sohbet odası · Çeşnigir-Der',
+    okey: 'Köy Kahvesi · Okey masaları · Çeşnigir-Der',
     arsiv: 'Arşiv · Çeşnigir-Der Yönetim',
     'telefona-ekle': 'Siteyi telefona ekle · Çeşnigir-Der',
     ara: 'Sitede Ara · Çeşnigir-Der'
@@ -2432,6 +2472,8 @@
     else if (page === 'foto') html = pagePhoto(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'konu') html = pageTopic(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'uye' || page === 'uyeler') { page = 'uye'; html = pageUye(); }
+    else if (page === 'kahve' || page === 'sohbet') { page = 'kahve'; html = pageKahve(); }
+    else if (page === 'okey') html = pageOkey();
     // Dernek Arşivi: yalnız yönetim panelinde (içeriği yonetim/arsiv.js çizer; herkese açık sitede bu sayfa yok)
     else if (page === 'arsiv' && E) html = band('Dernek Arşivi', 'Kararlar, fişler ve resmî belgeler. Yalnız yöneticiler görür.') +
       '<section class="section ar-sec"><div class="container"><div id="arsivKutu"><p class="muted">Arşiv yükleniyor…</p></div></div></section>';
@@ -2440,11 +2482,15 @@
     else { page = ''; loadWeather(); html = pageHome(); }
     var hash = location.hash, back = !tapped && hash !== curHash && pos[hash] > 0;
     tapped = false; curHash = hash;
+    if (window.CD_KAHVE) window.CD_KAHVE.kapat();   // sohbetten çıkınca canlı bağlantı kapanır
+    if (window.CD_OKEY) window.CD_OKEY.kapat();
     main.innerHTML = html;
+    if (page === 'kahve') kahveAc();
+    if (page === 'okey') okeyAc(+p[1] || 0);
     radyoSync();
     realLinks(main);
     if (ilkAcilis) ilkAcilis = false; else { main.classList.remove('gir'); void main.offsetWidth; main.classList.add('gir'); }   // ilk açılışta beklemeden görünsün
-    var navKey = page === 'duyuru' ? 'duyurular' : page === 'etkinlik' ? 'etkinlikler' : page === 'ilan' ? 'pazar' : page === 'isletme' ? 'rehber' : page === 'konu' ? 'meydan' : page === 'foto' ? 'fotograflar' : page === 'bize-ulasin' ? 'hakkimizda' : page;
+    var navKey = page === 'okey' ? 'kahve' : page === 'duyuru' ? 'duyurular' : page === 'etkinlik' ? 'etkinlikler' : page === 'ilan' ? 'pazar' : page === 'isletme' ? 'rehber' : page === 'konu' ? 'meydan' : page === 'foto' ? 'fotograflar' : page === 'bize-ulasin' ? 'hakkimizda' : page;
     if (page === 'etkinlik' || page === 'ilan' || page === 'isletme' || page === 'duyuru') { var sp = main.querySelector('[data-share-photo]'); if (sp) C.warmShare(sp.getAttribute('data-share-photo')); }
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       if (a.getAttribute('data-nav') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
