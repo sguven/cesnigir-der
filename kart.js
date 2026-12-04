@@ -240,6 +240,62 @@
     return h;
   }
 
+
+  /* ---------- KING ---------- */
+  var kingKoz = false;
+  function kingRakip(i) {
+    var o = v.oyun, ek = '<span class="kt-bilgi"><b>' + o.puan[i] + '</b><small>puan</small></span>';
+    var alt = o.asama === 'secim' ? (o.secen === i ? 'seçiyor…' : (o.hak ? o.hak[i].koz + ' koz, ' + o.hak[i].ceza + ' ceza hakkı' : '')) :
+      o.oyunKod === 'koz' ? (o.alinan[i] + ' el aldı') : (o.cezaAlinan[i] ? o.cezaAlinan[i] + ' ceza aldı' : 'ceza yok');
+    return rakip(i, ek).replace(/<small>(?!oynuyor)[^<]*<\/small>/, '<small>' + alt + '</small>');
+  }
+  function kingCiz() {
+    var o = v.oyun, b = bak(), h = '';
+    if (o.asama !== 'secim') kingKoz = false;
+    h += '<div class="ok2-rakipler">' + kingRakip((b + 3) % 4) + kingRakip((b + 2) % 4) + kingRakip((b + 1) % 4) + (v.ben >= 0 ? '' : kingRakip(b)) + '</div>';
+    var benim = v.ben >= 0 ? '<b>' + o.puan[v.ben] + '</b> puanınız' : '';
+    if (o.asama === 'secim') h += '<div class="kt-skor"><span>' + benim + '</span><span>' + o.el + '/' + o.toplamEl + '. el · ' + esc(adi(o.secen)) + ' seçiyor</span></div>';
+    else h += '<div class="kt-kontrat"><span><b>' + esc(o.oyunAd) + (o.oyunKod === 'koz' ? ' <span class="kz-' + RENK[o.koz] + '">' + ISARET[o.koz] + ' ' + RENK_AD[o.koz] + '</span>' : '') + '</b> · ' + (o.secen === v.ben ? 'siz seçtiniz' : esc(adi(o.secen)) + ' seçti') + '</span>' +
+      '<span>' + (o.tarif ? esc(o.tarif) : 'Her el +50') + '</span></div>';
+    if (o.asama === 'oyun') h += '<div class="kt-masa bric">' + levyeCiz(o, b) + '</div>';
+    var metin;
+    if (v.ben < 0) metin = o.bitti ? 'El bitti' : esc(adi(o.sira)) + ' oynuyor…';
+    else if (!siradaMi()) metin = o.asama === 'secim' ? esc(adi(o.secen)) + ' oyun seçiyor…' : bekliyorMetni();
+    else if (o.asama === 'secim') metin = '<b>SIRA SİZDE</b> Bu eli siz seçiyorsunuz' + (o.oneri ? ' (önerilen: ' + (o.oneri.oyun === 'koz' ? 'Koz ' + ISARET[o.oneri.r] : esc(((o.secenekler || []).filter(function (x) { return x.kod === o.oneri.oyun; })[0] || {}).ad || '')) + ')' : '');
+    else metin = '<b>SIRA SİZDE</b> ' + (o.levye.length ? 'Parlayan kartlardan birine dokunun' : 'İlk kartı siz atıyorsunuz, parlayanlardan birine dokunun');
+    h += durumCiz(metin);
+    if (v.ben >= 0 && o.elim) {
+      var oyn = siradaMi() && o.asama === 'oyun', yasal = oyn ? (o.oynanabilir || []) : [];
+      h += '<div class="kt-el bric">' + kozSirasi(o.elim, o.koz == null ? -1 : o.koz).map(function (x) {
+        return x.k.map(function (c) { var ok = yasal.indexOf(c) >= 0; return kartBtn(c, (ok ? ' oynar' : oyn ? ' soluk' : '') + (renk(c) === o.koz ? ' koz' : ''), ok); }).join('');
+      }).join('') + '</div>';
+      if (siradaMi() && o.asama === 'secim') {
+        var on = o.oneri || {};
+        if (kingKoz) {
+          h += '<div class="kt-koz-sec">' + [0, 1, 2, 3].map(function (r) { var oner = on.oyun === 'koz' && on.r === r; return '<button type="button" class="btn' + (oner ? ' yesil' : ' btn-light') + '" data-cagri="sec" data-b="koz:' + r + '"><span class="kz-' + RENK[r] + '">' + ISARET[r] + '</span> ' + RENK_AD[r] + (oner ? '<small>önerilen</small>' : '') + '</button>'; }).join('') +
+            '<button type="button" class="btn btn-light genis" data-cagri="kingGeri">‹ Başka oyun</button></div>';
+        } else {
+          var lst = (o.secenekler || []).slice().sort(function (a, c) { return (c.kod === on.oyun) - (a.kod === on.oyun); });
+          h += '<div class="kt-oyunlar">' + lst.map(function (x) {
+            var oner = x.kod === on.oyun;
+            return '<button type="button" class="kt-oyun-sec' + (oner ? ' yesil' : '') + '" data-cagri="' + (x.kod === 'koz' ? 'kingKoz' : 'sec') + '" data-b="' + x.kod + '"><b>' + esc(x.ad) + (oner ? ' <small>önerilen</small>' : '') + '</b><span>' + esc(x.tarif) + (x.kalan != null ? ' · ' + x.kalan + ' kez kaldı' : '') + '</span></button>';
+          }).join('') + '</div>';
+        }
+      }
+    }
+    if (o.bitti) h += sonucKingCiz();
+    return h;
+  }
+  function sonucKingCiz() {
+    var o = v.oyun, s = o.bitti, h = '<div class="ok-sonuc" role="dialog" aria-live="polite"><div class="ok-sonuc-in">';
+    h += '<h2>' + (o.oyunBitti ? (o.oyunBitti.kazananlar.indexOf(v.ben) >= 0 ? 'Kazandınız!' : 'Oyun bitti') : 'El bitti') + '</h2><p style="font-size:18px">' + o.el + '. el: ' + esc(o.oyunAd || '') + '</p>';
+    h += '<table class="ok-puan kt-tablo"><thead><tr><th></th><th>Bu el</th><th>Toplam</th></tr></thead><tbody>' + v.koltuk.map(function (k, i) {
+      return '<tr' + (i === v.ben ? ' class="ben"' : '') + '><td>' + esc((k || {}).ad || '') + '</td><td>' + (s.puan[i] > 0 ? '+' : '') + s.puan[i] + '</td><td>' + o.puan[i] + '</td></tr>'; }).join('') + '</tbody></table>';
+    if (o.oyunBitti) h += '<p class="ok-kazanan">Kazanan: ' + o.oyunBitti.kazananlar.map(function (i) { return esc(adi(i)); }).join(', ') + '</p>';
+    h += '<p class="ok-not" id="okSonraki"></p></div></div>';
+    return h;
+  }
+
   /* ---------- çizim ve dokunuşlar ---------- */
   function ciz(el, vv, a, ic) {   // ic: hamle sunucuya giderken kendi çizimimiz
     kutu = el; v = vv; api = a;
@@ -247,7 +303,7 @@
     if (v.oyun && v.oyun.asama !== 'ihale') digerAcik = false;
     if (!kutu || !v.oyun) return;
     kutu.className = 'kt-oyun oyun-' + v.oyun.tur;
-    kutu.innerHTML = v.oyun.tur === 'pisti' ? pistiCiz() : v.oyun.tur === 'batak' ? batakCiz() : bricCiz();
+    kutu.innerHTML = v.oyun.tur === 'pisti' ? pistiCiz() : v.oyun.tur === 'batak' ? batakCiz() : v.oyun.tur === 'king' ? kingCiz() : bricCiz();
   }
   document.addEventListener('click', function (e) {
     if (!kutu || !v || !kutu.contains(e.target)) return;
@@ -265,9 +321,10 @@
     if (c && !c.disabled) {
       var t = c.getAttribute('data-cagri');
       if (t === 'diger') { digerAcik = !digerAcik; ciz(kutu, v, api); return; }
+      if (t === 'kingKoz' || t === 'kingGeri') { kingKoz = t === 'kingKoz'; ciz(kutu, v, api); return; }
       if (!siradaMi()) return;
       digerAcik = false; gonderildi = -1;
-      var body = { islem: 'kart', t: t }; if (t === 'teklif') body.b = +c.getAttribute('data-b');
+      var body = { islem: 'kart', t: t }, bv = c.getAttribute('data-b'); if (bv != null) body.b = /^\d+$/.test(bv) ? +bv : bv;
       kutu.querySelectorAll('[data-cagri]').forEach(function (x) { x.disabled = true; });
       api.hamle(body, function () { gonderildi = null; });
     }

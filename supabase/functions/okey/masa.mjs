@@ -6,6 +6,7 @@ import * as Yuz from "./motor101.mjs";
 import * as Pisti from "./pisti.mjs";
 import * as Bric from "./bric.mjs";
 import * as Batak from "./batak.mjs";
+import * as King from "./king.mjs";
 
 export const SURE_INSAN = 40000;       // hamle süresi (ms)
 export const SURE_ILK = 60000;         // elin ilk hamlesi (15 taşla başlayan biraz daha düşünsün)
@@ -17,7 +18,7 @@ const BOT_ADLARI = ["Hasan Dayı", "Ayşe Teyze", "Mehmet Amca", "Fatma Nine"];
 
 export class Hata extends Error { constructor(m, kod = 400) { super(m); this.kod = kod; } }
 
-const MOTOR = { "101": Yuz, pisti: Pisti, bric: Bric, batak: Batak };
+const MOTOR = { "101": Yuz, pisti: Pisti, bric: Bric, batak: Batak, king: King };
 function motor(o, tur) { return MOTOR[o ? o.tur : tur] || Duz; }
 // Sırada hamleyi kim yapıyor (briçte yalancının kartlarını deklaran oynar)
 function oynayan(o) { const M = motor(o); return M.kimOynar ? M.kimOynar(o) : o.sira; }
