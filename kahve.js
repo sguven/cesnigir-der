@@ -1,5 +1,7 @@
-/* Köy Kahvesi: sitedeki canlı sohbet odası (#/kahve).
-   Bu dosya yalnız sohbet sayfası açılınca indirilir (app.js: kahveAc); ana sayfayı yavaşlatmaz.
+/* Oyun Odası sohbeti (eski adı Köy Kahvesi): genel sohbet (#/oyun/sohbet, eski #/kahve) ve masa sohbeti (oyun masasının içinde).
+   Bu dosya yalnız sohbet sayfası ya da bir oyun masası açılınca indirilir (app.js: kahveAc, okey.js: masaya girince); ana sayfayı yavaşlatmaz.
+   Masa sohbeti: CD_KAHVE.masaAc(no) ekranın altından açılan bir pencere kurar (masa ekranı her hamlede yeniden çizilse de pencere kaybolmaz).
+   Mesajlar kahve_son(masa) / kahve_yaz(jeton, metin, masa) ile; masa boşsa genel sohbettir. Süzgeçler, bildirim, yönetici işlemleri aynıdır.
 
    Nasıl çalışır (veritabanı tarafı: araclar/supabase-kahve.sql):
    - Herkes mesajları okur. Yazmak için takma ad yeterli: kahve_katil bir "jeton" verir, telefonda saklanır (localStorage 'cd-kahve').
@@ -13,7 +15,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var K = 'cd-kahve', KONU = 'realtime:kahve';
-  var kutu = null, ben = null, liste = [], yuk = false, sonra = false, yok = false;
+  var kutu = null, masa = 0, masaIlk = false, pen = null, balonT = 0, gorulen = 0, okunmadi = 0, ben = null, liste = [], yuk = false, sonra = false, yok = false;
   var ws = null, sira = 0, katil = '', nabiz = 0, tekrar = 0, deneme = 0, kisiler = {}, yokla = 0, acik = false, bkey = '';
 
   function kimlik() { try { var j = JSON.parse(localStorage.getItem(K) || 'null'); return j && j.jeton ? j : null; } catch (e) { return null; } }
@@ -27,13 +29,15 @@
     if (d.toDateString() === dun.toDateString()) return 'Dün ' + s;
     return d.getDate() + '.' + pad(d.getMonth() + 1) + ' ' + s;
   }
+  function aktif() { return !!(kutu || masa); }
+  function kok() { return kutu || pen; }
   function rpc(fn, body) { return C.sb('/rpc/' + fn, { method: 'POST', body: body || {} }); }
 
   /* ---------- çizim ---------- */
   function ciz() {
     if (!kutu) return;
-    if (yok) { kutu.innerHTML = '<div class="box box-pad"><p style="margin:0;font-size:20px">Köy Kahvesi çok yakında açılıyor.</p></div>'; return; }
-    kutu.innerHTML = '<nav class="kh-sekme" aria-label="Köy Kahvesi bölümleri"><a href="#/kahve" aria-current="page">Sohbet</a><a href="#/okey">Okey masaları</a></nav>' +
+    if (yok) { kutu.innerHTML = '<div class="box box-pad"><p style="margin:0;font-size:20px">Sohbet çok yakında açılıyor.</p></div>'; return; }
+    kutu.innerHTML = '<nav class="kh-sekme" aria-label="Oyun Odası bölümleri"><a href="#/oyun">Oyun masaları</a><a href="#/oyun/sohbet" aria-current="page">Genel sohbet</a></nav>' +
       '<div class="kh-ust"><span class="kh-canli"><i></i>Canlı sohbet</span><span id="khKisi" class="kh-kisi"></span></div>' +
       '<div class="kh-liste" id="khListe" role="log" aria-live="polite" aria-label="Sohbet mesajları"><p class="kh-bos">Mesajlar yükleniyor…</p></div>' +
       '<div id="khAlt"></div>' +
@@ -56,14 +60,15 @@
       return;
     }
     a.innerHTML = '<form class="kh-yaz" data-kh-yaz novalidate>' + e +
-      '<div class="kh-yaz-in"><textarea name="metin" rows="2" maxlength="300" placeholder="Mesajınızı yazın…" enterkeyhint="send" aria-label="Mesajınız"></textarea>' +
+      (masa ? '<div class="khm-hazir">' + HAZIR.map(function (h) { return '<button type="button" data-kh-hazir>' + esc(h) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="kh-yaz-in"><textarea name="metin" rows="' + (masa ? 1 : 2) + '" maxlength="300" placeholder="Mesajınızı yazın…" enterkeyhint="send" aria-label="Mesajınız"></textarea>' +
       '<button class="btn" type="submit">Gönder</button></div>' +
       '<p class="kh-ben">Adınız: <b>' + esc(ben.ad) + '</b> · <button type="button" class="kh-link" data-kh-ad>Adımı değiştir</button></p></form>';
   }
   function listeCiz(sona) {
     var l = $('khListe'); if (!l) return;
     var altta = sona || l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-    if (!liste.length) { l.innerHTML = '<p class="kh-bos">' + (yuk ? 'Mesajlar yükleniyor…' : 'Henüz kimse yazmadı. İlk selamı siz verin!') + '</p>'; return; }
+    if (!liste.length) { l.innerHTML = '<p class="kh-bos">' + (yuk ? 'Mesajlar yükleniyor…' : masa ? 'Masadakilere selam verin. Aşağıdaki hazır sözlere dokunmanız yeterli.' : 'Henüz kimse yazmadı. İlk selamı siz verin!') + '</p>'; return; }
     var gun = '';
     l.innerHTML = liste.map(function (m) {
       var d = new Date(m.zaman), g = isNaN(d) ? '' : d.toDateString(), ara = '';
@@ -91,17 +96,20 @@
   function yukle() {
     if (yuk) { sonra = true; return; }
     yuk = true;
-    rpc('kahve_son').then(function (r) {
+    var hangi = masa;
+    rpc('kahve_son', masa ? { masa: masa } : {}).then(function (r) {
       yuk = false; yok = false;
+      if (hangi !== masa) { if (aktif()) yukle(); return; }
       var yeni = C.arr(r), deg = yeni.length !== liste.length || (yeni.length && liste.length && yeni[yeni.length - 1].id !== liste[liste.length - 1].id) ||
         JSON.stringify(yeni.map(function (m) { return m.id; })) !== JSON.stringify(liste.map(function (m) { return m.id; }));
       var ilk = !liste.length;
       liste = yeni;
+      if (masa) yeniMesaj();
       if (deg || ilk) listeCiz(ilk);
       if (sonra) { sonra = false; yukle(); }
     }).catch(function (er) {
       yuk = false;
-      if (er && er.status === 404) { yok = true; ciz(); return; }   // veritabanı henüz kurulmadı
+      if (er && er.status === 404 && kutu) { yok = true; ciz(); return; }   // veritabanı henüz kurulmadı
       var l = $('khListe'); if (l && !liste.length) l.innerHTML = '<p class="kh-bos">Mesajlar şu an yüklenemedi. İnternet bağlantınızı kontrol edin.</p>';
     });
   }
@@ -115,7 +123,7 @@
     try { w.send(JSON.stringify({ topic: konu, event: olay, payload: yukv, ref: ref, join_ref: konu === KONU ? katil || ref : null })); } catch (e) { /* yok say */ }
     return ref;
   }
-  function izle() { if (ws && acik) gonder(ws, KONU, 'presence', { type: 'presence', event: 'track', payload: { ad: ben ? ben.ad : '' } }); }
+  function izle() { if (ws && acik && !masa) gonder(ws, KONU, 'presence', { type: 'presence', event: 'track', payload: { ad: ben ? ben.ad : '' } }); }
   function ekle(l) { Object.keys(l || {}).forEach(function (k) { var m = ((l[k] || {}).metas || [])[0]; kisiler[k] = m && m.ad || ''; }); }
   function cikar(l) { Object.keys(l || {}).forEach(function (k) { delete kisiler[k]; }); }
   function kes() {
@@ -124,11 +132,11 @@
     if (w) { w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch (e) { /* yok say */ } }
   }
   function bagla() {
-    if (ws || document.hidden || !kutu || !window.WebSocket) return;
+    if (ws || document.hidden || !aktif() || !window.WebSocket) return;
     var w; try { w = new WebSocket(adres()); } catch (e) { return; }
     ws = w; kisiler = {}; katil = ''; bkey = bkey || Math.random().toString(36).slice(2, 12);
     w.onopen = function () {
-      katil = gonder(w, KONU, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: bkey, enabled: true }, postgres_changes: [], private: false } });
+      katil = gonder(w, KONU, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: bkey, enabled: !masa }, postgres_changes: [], private: false } });
       nabiz = setInterval(function () { gonder(w, 'phoenix', 'heartbeat', {}); }, 25000);
     };
     w.onmessage = function (e) {
@@ -139,7 +147,7 @@
         if (y.status === 'ok') { deneme = 0; acik = true; izle(); birazSonra(); }
         else { deneme = 9; w.close(); }
       }
-      else if (m.event === 'broadcast' && y.event === 'yeni') birazSonra();
+      else if (m.event === 'broadcast' && y.event === 'yeni') { var ym = y.payload && y.payload.masa; if ((+ym || 0) === masa) birazSonra(); }
       else if (m.event === 'presence_state') { kisiler = {}; ekle(y); kisiCiz(); }
       else if (m.event === 'presence_diff') { cikar(y.leaves); ekle(y.joins); kisiCiz(); }
       else if (m.event === 'phx_error' || m.event === 'phx_close') w.close();
@@ -147,17 +155,17 @@
     w.onclose = function () {
       if (ws !== w) return;
       kes(); kisiler = {}; kisiCiz();
-      if (!document.hidden && kutu && deneme < 4) tekrar = setTimeout(bagla, [3000, 10000, 30000, 60000][deneme++]);
+      if (!document.hidden && aktif() && deneme < 4) tekrar = setTimeout(bagla, [3000, 10000, 30000, 60000][deneme++]);
     };
   }
   // Bağlantı yoksa 20 sn'de bir, varsa güvence için 30 sn'de bir yenile
   function yoklaKur() {
     clearInterval(yokla);
     var n = 0;
-    yokla = setInterval(function () { if (!kutu || document.hidden) return; n += 10; if ((!acik && n >= 20) || n >= 30) { n = 0; yukle(); } }, 10000);
+    yokla = setInterval(function () { if (!aktif() || document.hidden) return; n += 10; if ((!acik && n >= 20) || n >= 30) { n = 0; yukle(); } }, 10000);
   }
   function gorunur() {
-    if (!kutu) return;
+    if (!aktif()) return;
     if (document.hidden) kes(); else { deneme = 0; yukle(); clearTimeout(tekrar); tekrar = setTimeout(bagla, 500); }
   }
   document.addEventListener('visibilitychange', gorunur);
@@ -165,7 +173,7 @@
 
   /* ---------- dokunmalar ---------- */
   document.addEventListener('submit', function (e) {
-    var f = e.target; if (!kutu || !f || !kutu.contains(f)) return;
+    var f = e.target, r = kok(); if (!r || !f || !r.contains(f)) return;
     if (f.hasAttribute('data-kh-katil')) { e.preventDefault(); katilGonder(f); }
     else if (f.hasAttribute('data-kh-yaz')) { e.preventDefault(); yazGonder(f); }
   });
@@ -174,7 +182,12 @@
     if (e.key === 'Enter' && !e.shiftKey && t && t.name === 'metin' && t.closest && t.closest('[data-kh-yaz]')) { e.preventDefault(); yazGonder(t.form); }
   });
   document.addEventListener('click', function (e) {
-    if (!kutu || !kutu.contains(e.target)) return;
+    if (masa && e.target.closest('[data-sohbet]')) { pencere(true); return; }
+    if (masa && e.target.closest('#khBalon')) { pencere(true); return; }
+    var r = kok(); if (!r || !r.contains(e.target)) return;
+    if (e.target.closest('[data-khm-kapat]')) { pencere(false); return; }
+    var hz = e.target.closest('[data-kh-hazir]');
+    if (hz) { var f = hz.form || hz.closest('form'); if (f) { f.elements.metin.value = hz.textContent; yazGonder(f); } return; }
     var b = e.target.closest('[data-kh-bildir]');
     if (b) {
       if (b.disabled) return;
@@ -206,7 +219,7 @@
       if (!r || r.hata) { hataGoster((r && r.hata) || 'Bir sorun çıktı.'); return; }
       kaydet({ jeton: r.jeton, ad: r.ad, k: r.k });
       altCiz(); listeCiz(true); izle();
-      var t = kutu.querySelector('textarea'); if (t) t.focus();
+      var t = kok() && kok().querySelector('textarea'); if (t) t.focus();
     }).catch(function (er) { btn.disabled = false; hataGoster(netHata(er)); });
   }
   var gidiyor = false;
@@ -215,23 +228,87 @@
     var t = f.elements.metin, v = t.value.trim(), btn = f.querySelector('button[type=submit]');
     if (!v) { t.focus(); return; }
     gidiyor = true; btn.disabled = true; $('khHata').hidden = true;
-    rpc('kahve_yaz', { jeton: ben.jeton, metin: v }).then(function (r) {
+    var body = { jeton: ben.jeton, metin: v }; if (masa) body.masa = masa;
+    rpc('kahve_yaz', body).then(function (r) {
       gidiyor = false; btn.disabled = false;
-      if (r && r.ok) { t.value = ''; t.focus(); yukle(); var l = $('khListe'); if (l) l.scrollTop = l.scrollHeight; return; }
+      if (r && r.ok) { t.value = ''; if (!masa) t.focus(); yukle(); var l = $('khListe'); if (l) l.scrollTop = l.scrollHeight; return; }
       if (r && r.kod === 'jeton') { kaydet(null); altCiz(r.hata); return; }
       hataGoster((r && r.hata) || 'Mesaj gönderilemedi.');
     }).catch(function (er) { gidiyor = false; btn.disabled = false; hataGoster(netHata(er)); });
   }
 
+  /* ---------- masa sohbeti (oyun masasının içinde) ---------- */
+  var HAZIR = ['Selam 👋', 'Kolay gelsin', 'Hadi bakalım', 'Bravo 👏', 'Şansına küs', 'Teşekkürler 🙏'];
+  function sayiCiz() {   // masa ekranındaki "Sohbet" düğmesinde okunmamış sayısı
+    var d = document.querySelectorAll('[data-sohbet] i');
+    for (var i = 0; i < d.length; i++) { d[i].textContent = okunmadi ? (okunmadi > 9 ? '9+' : okunmadi) : ''; d[i].hidden = !okunmadi; }
+  }
+  function balon(m) {   // pencere kapalıyken gelen mesaj ekranın üstünde 5 sn görünür
+    var b = $('khBalon');
+    if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'khBalon'; b.className = 'khm-balon'; b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); }
+    b.innerHTML = '<b>' + esc(m.ad) + ':</b> ' + esc(m.metin.length > 80 ? m.metin.slice(0, 78) + '…' : m.metin);
+    b.classList.add('acik'); clearTimeout(balonT);
+    balonT = setTimeout(function () { b.classList.remove('acik'); }, 5000);
+  }
+  function yeniMesaj() {
+    var son = liste.length ? liste[liste.length - 1].id : 0;
+    if (masaIlk) { masaIlk = false; gorulen = son; okunmadi = 0; sayiCiz(); return; }
+    var acikMi = pen && !pen.hidden;
+    var yeni = liste.filter(function (m) { return m.id > gorulen && !(ben && m.k === ben.k); });
+    if (acikMi) { gorulen = son; okunmadi = 0; }
+    else if (yeni.length) { okunmadi += yeni.length; gorulen = son; balon(yeni[yeni.length - 1]); try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* yok say */ } }
+    else gorulen = Math.max(gorulen, son);
+    sayiCiz();
+  }
+  function pencere(ac) {
+    if (!pen) return;
+    pen.hidden = !ac;
+    document.documentElement.classList.toggle('khm-acik', ac);
+    if (ac) {
+      okunmadi = 0; sayiCiz();
+      if (liste.length) gorulen = liste[liste.length - 1].id;
+      var b = $('khBalon'); if (b) b.classList.remove('acik');
+      listeCiz(true);
+    }
+  }
+  function masaAc(no) {
+    masaKapat();
+    masa = +no || 0; if (!masa) return;
+    ben = kimlik(); liste = []; gorulen = 0; okunmadi = 0; masaIlk = true;
+    pen = document.createElement('div'); pen.id = 'khMasa'; pen.className = 'khm'; pen.hidden = true;
+    pen.innerHTML = '<div class="khm-perde" data-khm-kapat></div><div class="khm-kutu" role="dialog" aria-label="Masa sohbeti">' +
+      '<div class="khm-ust"><b>Masa ' + masa + ' sohbeti</b><button type="button" class="khm-x" data-khm-kapat>Kapat ✕</button></div>' +
+      '<div class="kh-liste" id="khListe" role="log" aria-live="polite" aria-label="Masa sohbeti mesajları"><p class="kh-bos">Mesajlar yükleniyor…</p></div>' +
+      '<div id="khAlt"></div><div id="khDavet" class="khm-davet"></div><p class="khm-not">Kimseye para göndermeyin, şifre ya da kod vermeyin. Kötü mesajı "Bildir"le bildirin.</p></div>';
+    document.body.appendChild(pen);
+    altCiz(); yukle(); yoklaKur();
+    clearTimeout(tekrar); deneme = 0; tekrar = setTimeout(bagla, 300);
+  }
+  function masaKapat() {
+    if (!masa && !pen) return;
+    masa = 0; kes(); clearInterval(yokla); clearTimeout(balonT);
+    if (pen) pen.remove(); pen = null;
+    var b = $('khBalon'); if (b) b.remove();
+    document.documentElement.classList.remove('khm-acik');
+    liste = []; okunmadi = 0;
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pen && !pen.hidden) pencere(false); });
+
   /* ---------- dışarıya açık ---------- */
   window.CD_KAHVE = {
     ac: function (el) {
-      kutu = el; ben = kimlik();
+      masaKapat();
+      kutu = el; ben = kimlik(); liste = [];
       ciz(); yukle(); yoklaKur();
       if (window.CD_EDIT) return;   // panelde canlı bağlantı kurulmaz (yönetici "Yenile" ile bakar)
       clearTimeout(tekrar); deneme = 0; tekrar = setTimeout(bagla, 300);
     },
-    kapat: function () { kutu = null; kes(); clearInterval(yokla); },
-    yenile: yukle
+    kapat: function () { if (!kutu) return; kutu = null; kes(); clearInterval(yokla); },
+    yenile: yukle,
+    masaAc: masaAc,
+    masaKapat: masaKapat,
+    pencere: pencere,
+    okunmadi: function () { return okunmadi; },
+    adDegisti: function () { ben = kimlik(); if (pen) altCiz(); }
   };
 })();

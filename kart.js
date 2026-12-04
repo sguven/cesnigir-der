@@ -1,4 +1,4 @@
-/* Köy Kahvesi · kart masaları: Pişti ve Briç (#/okey/5 ...). okey.js masanın türü kart oyunuysa bu dosyayı yükler.
+/* Oyun Odası · kart masaları: Pişti, Briç, Batak, King (#/oyun/<masa>). okey.js masanın türü kart oyunuysa bu dosyayı yükler.
    Hakem sunucudadır (supabase/functions/okey: pisti.mjs, bric.mjs); bu dosya yalnız ekranı çizer.
    Okey ekranındaki gibi: büyük "SIRA SİZDE" çubuğu, kartlara tek dokunuş, oynanamayan kart soluk, alacak kart yeşil.
    Briç ihalesinde "Önerilen" düğmesi sunucudaki botun önerisidir; kural bilmeyen de oynayabilsin. */
