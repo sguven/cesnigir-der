@@ -2,10 +2,11 @@
 //
 // Okey masalarının hakemi. Taşları karıştırır, dağıtır; her hamleyi kurallara göre denetler (motor.mjs, masa.mjs).
 // Bütün eller veritabanında ozel.okey_masa tablosunda durur; tarayıcıya yalnız oyuncunun kendi eli gider.
-// Oyuncu kimliği: Köy Kahvesi'nin takma ad jetonu (localStorage 'cd-kahve'); veritabanı okey_kisi ile doğrular.
+// Oyuncu kimliği: Oyun Odası'nın (eski adı Köy Kahvesi) takma ad jetonu (localStorage 'cd-kahve'); veritabanı okey_kisi ile doğrular.
 //
 // İstek (POST JSON): { islem, masa, jeton, ... }
-//   lobi                         masaların özeti
+//   lobi                         açık masaların özeti
+//   yeni {tur}                   yeni masa aç (oyun türü: duz|101|pisti|bric|batak|king) ve açan kişiyi otur; cevap masanın durumu
 //   durum                        masanın durumu (zamanı gelmiş bot hamlesini / süre aşımını da uygular)
 //   otur {koltuk} | kalk | basla | dondum
 //   cek {kaynak: "deste"|"yer"} | at {tas} | bitir {tas} | goster
@@ -70,15 +71,24 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return cevap(origin, 200, { masalar: data });
     }
-    const no = Number(g.masa);
-    if (!Number.isInteger(no) || no < 1 || no > 20) return cevap(origin, 400, { hata: "Masa yok." });
-
     let kisi: { k: string; ad: string; engelli: boolean } | null = null;
     if (typeof g.jeton === "string" && /^[0-9a-f]{48}$/.test(g.jeton)) {
       const { data, error } = await db.rpc("okey_kisi", { jeton: g.jeton });
       if (error) throw error;
       kisi = data;
     }
+
+    // Yeni masa: numarayı veritabanı verir, açan kişi ilk sandalyeye oturur
+    if (g.islem === "yeni") {
+      if (!kisi) return cevap(origin, 401, { hata: "Önce bir ad seçin." });
+      if (kisi.engelli) return cevap(origin, 403, { hata: "Yönetim sizi çıkardı." });
+      const { data, error } = await db.rpc("okey_ac", { tur: String(g.tur || ""), kisi: kisi.k });
+      if (error) throw error;
+      if (!data || data.hata) return cevap(origin, 400, { hata: (data && data.hata) || "Masa açılamadı." });
+      g = { islem: "otur", masa: data.no, koltuk: 0 };
+    }
+    const no = Number(g.masa);
+    if (!Number.isInteger(no) || no < 1 || no > 30000) return cevap(origin, 404, { hata: "Masa yok." });
 
     // Aynı anda iki istek gelirse sürüm tutmaz; baştan okuyup yeniden dene
     for (let deneme = 0; deneme < 4; deneme++) {

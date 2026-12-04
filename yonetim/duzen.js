@@ -1614,7 +1614,8 @@
   }
   function uyeYenile() { uyeAdmin('uye'); }
 
-  /* ---------------- Köy Kahvesi (#/kahve): sohbet moderasyonu ----------------
+  /* ---------------- Oyun Odası sohbeti (#/oyun/sohbet, eski #/kahve): sohbet moderasyonu ----------------
+     Genel sohbetin ve oyun masalarındaki sohbetlerin mesajları burada birlikte görünür ("Masa 57" etiketi masadan gelendir).
      Sohbet sayfasının üstünde yalnız yöneticinin gördüğü kutu: son mesajlar (bildirilenler en üstte), her mesajda
      "Sil", "1 gün sustur" ve "Engelle" (kalıcı; aynı adres 30 gün yazamaz). Susturulanlar listesinde "Susturmayı kaldır".
      3 kişi bildiren mesaj sitede kendiliğinden gizlenir; burada "Gizlendi" yazar, "Geri aç" ile yeniden yayınlanır.
@@ -1640,6 +1641,7 @@
         (ms.length ? '<div class="ed-kahve-liste">' + ms.slice(0, 80).map(function (m) {
           var etiket = m.durum === 'gizli' ? '<span class="badge" style="background:#D93025;color:#fff">Gizlendi (' + m.bildirim + ' bildirim)</span>' :
             m.bildirim > 0 ? '<span class="badge" style="background:#F5A623;color:#231A14">' + m.bildirim + ' bildirim</span>' : '';
+          if (m.masa) etiket += '<span class="badge" style="background:#1F5A8C;color:#fff">Masa ' + (+m.masa) + '</span>';
           return '<div class="ed-m-item"><div class="news-meta">' + etiket + '<span>' + esc(C.zaman(m.zaman)) + '</span></div>' +
             '<p class="ed-m-by"><b>' + esc(m.ad) + '</b></p><div class="ed-m-text">' + esc(m.metin) + '</div><div class="ed-bar">' +
             (m.durum === 'gizli' ? '<button type="button" class="ed-btn green" data-kahve="geri" data-id="' + m.id + '">' + icon('check') + 'Geri aç</button>' : '') +

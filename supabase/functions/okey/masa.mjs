@@ -76,7 +76,7 @@ export function islem(row, kisi, g, simdi, rastgele) {
   const o = row.oyun;
   switch (g.islem) {
     case "otur": {
-      if (!kisi) throw new Hata("Önce Köy Kahvesi'nde bir ad seçin.", 401);
+      if (!kisi) throw new Hata("Önce bir ad seçin.", 401);
       if (kisi.engelli) throw new Hata("Yönetim sizi çıkardı.", 403);
       if (ben >= 0) throw new Hata("Bu masada zaten oturuyorsunuz.");
       const i = Number(g.koltuk);

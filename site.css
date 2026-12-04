@@ -1505,3 +1505,68 @@ button.ok2-yer:not(:disabled):active{transform:scale(.95)}
 .kt-oyun-sec small{font-size:13px;color:var(--green)}
 .kt-koz-sec .genis{grid-column:span 2;min-height:46px;font-size:17px}
 @media (max-height:500px) and (orientation:landscape){ .kt-oyun>.kt-oyunlar{grid-column:2} }
+
+/* ---------- Oyun Odası: masa açma, açık masalar, davet (okey.js) ---------- */
+.oo-ac{width:100%;min-height:68px;font-size:24px;background:var(--green)}
+.oo-ac:disabled{opacity:.45}
+.oo-sec{background:var(--white);border:2px solid var(--green);border-radius:14px;padding:14px;margin:0 0 10px}
+.oo-sec h2{margin:0 0 10px;font-size:22px;color:var(--bordo-dark)}
+.oo-oyunlar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oo-oyunlar .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:80px;font-size:22px;line-height:1.15;background:var(--green)}
+.oo-oyunlar .btn.kart{background:#1F5A8C}
+.oo-oyunlar .btn small{font-size:15px;font-weight:600;opacity:.9;margin-top:2px}
+.oo-oyunlar .btn:disabled{opacity:.5}
+.oo-vazgec{width:100%;margin-top:10px}
+.oo-baslik{margin:18px 0 8px;font-size:22px;color:var(--bordo-dark)}
+.oo-baslik small{font-size:17px;color:var(--ink2);font-weight:600}
+.oo-bos{margin:0 0 14px;padding:16px;background:var(--white);border:1px dashed var(--line);border-radius:12px;color:var(--ink2);font-size:18px;text-align:center}
+.ok-masa-kart h2 small{font-size:16px;color:var(--ink2);font-weight:600}
+.ok-masa-kart.bekliyor{border:2px solid var(--green)}
+.ok-masa-kart .ok-durum{margin:0;font-size:16px;color:var(--ink2)}
+.oo-davet{margin:14px 0 12px;padding:14px;background:var(--white);border:1px solid var(--line);border-radius:12px}
+.oo-davet h2{margin:0 0 10px;font-size:20px;color:var(--bordo-dark)}
+.oo-davet-btn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oo-davet-btn .btn{min-height:56px;font-size:18px;display:flex;align-items:center;justify-content:center;text-align:center}
+.oo-wa{background:#1E8E4E;color:#fff}
+.oo-davet-kucuk{margin:6px 0}
+.oo-davet-btn.kucuk .btn{min-height:40px;font-size:15px;padding:4px 10px}
+.ok2-katil{display:flex;flex-direction:column;align-items:center;width:100%;min-height:58px;margin:8px 0;font-size:20px;background:var(--green)}
+.ok2-katil small{font-size:14px;font-weight:600;opacity:.9}
+.oo-kapali p{margin:0 0 12px;font-size:20px}
+.ok2-sohbet{position:relative;white-space:nowrap}
+.ok2-sohbet i{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#D93025;color:#fff;font-style:normal;font-size:13px;font-weight:700;line-height:22px;text-align:center}
+.ok2-sohbet i[hidden]{display:none}
+
+/* Masa sohbeti penceresi (kahve.js: masaAc) */
+.khm{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;justify-content:flex-end}
+.khm[hidden]{display:none}
+.khm-perde{position:absolute;inset:0;background:rgba(20,14,10,.45)}
+.khm-kutu{position:relative;display:flex;flex-direction:column;max-height:86vh;max-height:86dvh;width:100%;max-width:640px;margin:0 auto;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:var(--cream,#FBF7F0);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.khm-ust{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.khm-ust b{flex:1;font-size:19px;color:var(--bordo-dark)}
+.khm-x{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);font:inherit;font-size:16px;cursor:pointer}
+.khm .kh-liste{flex:1 1 auto;height:auto;min-height:120px;max-height:46vh}
+.khm .kh-yaz{margin-top:8px}
+.khm .kh-yaz-in textarea{min-height:48px;font-size:18px}
+.khm .kh-ben{margin-top:4px;font-size:14px}
+.khm .kh-katil{margin-top:8px;padding:12px}
+.khm-hazir{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 0 8px;scrollbar-width:none}
+.khm-hazir::-webkit-scrollbar{display:none}
+.khm-hazir button{flex:none;min-height:42px;padding:0 14px;border:1px solid var(--bordo);border-radius:21px;background:var(--white);color:var(--bordo-dark);font:inherit;font-size:16px;cursor:pointer}
+.khm-not{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+.khm-acik{overflow:hidden}
+.khm-balon{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));z-index:94;max-width:min(92vw,520px);padding:10px 16px;border:0;border-radius:14px;background:#2A211B;color:#fff;font:inherit;font-size:17px;line-height:1.35;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translate(-50%,-160%);opacity:0;transition:transform .25s ease,opacity .25s ease;cursor:pointer}
+.khm-balon b{color:#FFE9A8}
+.khm-balon.acik{transform:translate(-50%,0);opacity:1}
+@media (max-width:600px){
+  .oo-oyunlar .btn{min-height:72px;font-size:20px}
+  .khm .kh-liste{max-height:40vh}
+}
+.khm-davet:empty{display:none}
+.khm-davet{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.khm-davet p{margin:0 0 6px;font-size:15px;color:var(--ink2)}
+@media (max-width:600px){
+  .ok2-ust .oo-no{display:none}
+  .ok2-sohbet span{display:none}
+  .ok2-sohbet{font-size:20px!important;padding:0 10px!important}
+}
