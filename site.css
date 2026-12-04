@@ -1071,6 +1071,7 @@ button.cal-day:hover{filter:brightness(.93)}
 .ok-tas.r-kirmizi{color:#C3261F}
 .ok-tas.sahte{color:#2E7D32}
 .ok-tas.joker{background:#FFF3C4;border-color:#E0B43A;box-shadow:0 2px 0 #E0B43A}
+.ok-tas.joker{position:relative}.ok-tas.joker::before{content:"★";position:absolute;top:2px;left:4px;font-size:.42em;line-height:1;color:#B8860B}
 .ok-masa{display:grid;grid-template-columns:1fr 1.2fr 1fr;grid-template-areas:". karsi ." "sol orta sag" "ben ben ben";gap:8px;background:#2F6B4F;background:radial-gradient(ellipse at center,#3B805F 0%,#285C44 100%);border-radius:16px;padding:10px;color:#fff}
 .ok-masa.benim-siram{box-shadow:0 0 0 4px #F2C94C}
 .ok-oyuncu{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:rgba(0,0,0,.18);text-align:center;min-width:0}
