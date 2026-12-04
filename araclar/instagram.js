@@ -255,7 +255,8 @@ function bugunHaberSayisi(s, now) {
   var gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(now)), notlar = tarihNotuKimlikleri();
   return Object.keys(s.paylasilan).filter(function (id) {
     var t = Date.parse(s.paylasilan[id]);
-    return (onek(id) === 'd' || onek(id) === 'e') && !notlar[id] && t && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)) === gun;
+    return (onek(id) === 'd' || onek(id) === 'e') && !notlar[id] && t && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)) === gun
+      && !sabahPaylasimi(t);   // sabah slotu paylaşımları sınıra sayılmaz (Serhat, 4 Aralık 2026)
   }).length;
 }
 var YENI_SAAT = 24, TAZE_SAAT = 72;   // 24 saat: "bugünün" kaydı; 72 saate kadar sırası gelmeyenler de paylaşılabilir, sonrası eski sayılır
@@ -293,14 +294,14 @@ function bekleyen(nowArg) {
 }
 // PAYLAŞIM SAATLERİ (Serhat, 4 Aralık 2026): otomatik paylaşımlar öğlen bölge haberleri (14:00) siteye girdikten sonra başlar.
 // Sabah slotu yalnız "öncelikli" kayıtlar içindir: özel gün tebriği, panelden girilen duyuru/ilan/etkinlik (son 24 saat) ve pazar günkü
-// Tarihimizden Notlar. Bunlar yoksa sabah paylaşım yapılmaz. Günde toplam en fazla GUNLUK_TOPLAM paylaşım; sabah paylaşım olduysa
-// SABAH_VARSA_ATLA slotu boş geçer. Zamanlanmış görev bu saatlerde uyanır ve önce `saat` komutunu çalıştırır; saatleri değiştirmek için
+// Tarihimizden Notlar. Bunlar yoksa sabah paylaşım yapılmaz. Sabah paylaşımları günlük kotaya (GUNLUK_TOPLAM = 3, HABER_GUNLUK = 2)
+// sayılmaz (Serhat, 4 Aralık 2026): öğleden sonraki 3 slot her gün çalışır. Zamanlanmış görev bu saatlerde uyanır ve önce `saat` komutunu çalıştırır; saatleri değiştirmek için
 // yalnız burayı ve görevin cron saatlerini (uyanma saatleri) değiştirmek yeter.
 var SAATLER = {
   sabah: { 1: '08:40', 2: '08:40', 3: '08:40', 4: '08:40', 5: '08:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar
   normal: ['15:40', '18:40', '20:40']
 };
-var GUNLUK_TOPLAM = 3, SABAH_VARSA_ATLA = '15:40', GECIKME_DK = 80;
+var GUNLUK_TOPLAM = 3, GECIKME_DK = 80;
 function istanbul(now) {
   var p = {};
   new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })
@@ -308,6 +309,8 @@ function istanbul(now) {
   return { gun: p.year + '-' + p.month + '-' + p.day, dk: +p.hour * 60 + +p.minute, hg: { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 }[p.weekday] };
 }
 function dakika(hhmm) { var a = hhmm.split(':'); return +a[0] * 60 + +a[1]; }
+// Öğleden sonraki ilk slottan (5 dk pay) önce yapılan paylaşım sabah paylaşımıdır: kotaya sayılmaz
+function sabahPaylasimi(t) { return istanbul(t).dk < dakika(SAATLER.normal[0]) - 5; }
 // Bugün (İstanbul) yapılan paylaşımların İstanbul dakikaları
 function bugunPaylasimlar(s, now) {
   var bugun = istanbul(now).gun, seen = {};
@@ -323,9 +326,8 @@ function saat(nowArg) {
   if (!aktif) return { durum: 'yok', neden: 'şu an paylaşım saati değil (sabah ' + SAATLER.sabah[t.hg] + ', sonra ' + SAATLER.normal.join(', ') + ')' };
   var bas = dakika(aktif.ad) - 5;
   if (yapilan.some(function (d) { return d >= bas; })) return { durum: 'yok', slot: aktif.ad, neden: aktif.ad + ' paylaşımı zaten yapıldı' };
-  if (yapilan.length >= GUNLUK_TOPLAM) return { durum: 'yok', slot: aktif.ad, neden: 'bugün ' + yapilan.length + ' paylaşım yapıldı (günlük ' + GUNLUK_TOPLAM + ')' };
-  if (aktif.ad === SABAH_VARSA_ATLA && yapilan.some(function (d) { return d < dakika(SAATLER.normal[0]) - 5; }))
-    return { durum: 'yok', slot: aktif.ad, neden: 'sabah öncelikli paylaşım yapıldı; günlük ' + GUNLUK_TOPLAM + ' sınırı için ' + aktif.ad + ' boş geçer' };
+  var kota = yapilan.filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;   // sabah paylaşımları sayılmaz
+  if (aktif.tur === 'normal' && kota >= GUNLUK_TOPLAM) return { durum: 'yok', slot: aktif.ad, neden: 'bugün öğleden sonra ' + kota + ' paylaşım yapıldı (günlük ' + GUNLUK_TOPLAM + ')' };
   return { durum: aktif.tur, slot: aktif.ad, neden: aktif.tur === 'sabah' ? 'sabah: yalnız özel gün, panel duyurusu ve Tarihimizden Notlar' : 'öğleden sonra: bütün türler' };
 }
 // Sabah slotunda paylaşılabilecekler: özel gün, Tarihimizden Notlar, son 24 saatte panelden girilenler

@@ -213,7 +213,7 @@ Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz.
 - Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki sıra).
 - **Sabah slotu** (hafta içi 08.40, hafta sonu 09.40) yalnız öncelikli kayıtlar içindir: özel gün tebriği, son 24 saatte panelden girilen
   duyuru/ilan/etkinlik (vefat, düğün, mevlit dahil) ve pazar günkü Tarihimizden Notlar. Bunlardan biri yoksa sabah paylaşım yapılmaz.
-- Günde toplam en fazla 3 paylaşım; sabah paylaşım yapıldıysa 15.40 boş geçer.
+- Sabah paylaşımları günlük kotaya sayılmaz (Serhat, 4 Aralık 2026): öğleden sonra yine 3 paylaşım yapılır, en fazla 2'si haber/duyuru.
 - Saatler `araclar/instagram.js` içindeki `SAATLER`'dedir. Görev bu saatlerde uyanır ve önce `node araclar/instagram.js saat` çalıştırır
   (`durum`: `sabah` | `normal` | `yok`; `yok` ise hiçbir şey yapmaz). `bekleyen` ve `hazirla` sabah slotunda kendiliğinden yalnız öncelikli kayıtları verir.
   Saat değişince görevin uyanma saatleri de (cron) buna uymalıdır.
