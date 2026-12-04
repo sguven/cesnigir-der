@@ -16,12 +16,14 @@
     * Tarayıcı sunucunun kural dosyalarını (motor.mjs, motor101.mjs) yükler: el bitebiliyorsa yeşil "BİTİR", 101'de açılabiliyorsa
       "Elimi aç (121)" kendiliğinden çıkar; perleri program seçer. Kullanılamayacak yerdeki taş alınamaz. Karar yine sunucudadır.
     * Taşlar parmakla sürüklenir: ıstakada yer değiştirir, "Buraya at"a bırakılınca atılır, 101'de pere bırakılınca işlenir.
-    * Masa açan kişi "Bilgisayarla başla"ya basınca boş yerlere bilgisayar oturur, oyun hemen başlar. */
+    * Masa açan kişi "Bilgisayarla başla"ya basınca boş yerlere bilgisayar oturur, oyun hemen başlar.
+    * Okey masası (site.css: ok3-*): oyuncular masanın kenarında, atılan taşlar köşelerde durur; altta soldan alınır, sağa atılır,
+      sıra bilgisi ikisinin arasındadır. Telefonda masa ekranı doldurur, site alt bilgisi masadayken gizlenir. */
 (function () {
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261204r1', KONU = 'realtime:okey', SURUM = '20261204r1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261204t1', KONU = 'realtime:okey', SURUM = '20261204t1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -305,10 +307,12 @@
   function masaCiz() {
     if (!kutu || !v) return;
     var o = v.oyun;
-    var h = '<div class="ok2' + (yuzMu() ? ' ok2-101' : '') + '">';
+    var h = '<div class="ok2' + (yuzMu() ? ' ok2-101' : '') + (!kartMi() && o && o.el ? ' ok2-tas' : '') + '">';
     var ok = window.CD_KAHVE ? window.CD_KAHVE.okunmadi() : 0;
-    h += '<div class="ok2-ust"><a class="ok2-geri" href="#/oyun">‹ Masalar</a><b>' + turAdi(v.tur) + '<span class="oo-no"> · Masa ' + v.no + '</span>' + (o && o.el ? ' · ' + o.el + (o.toplamEl ? '/' + o.toplamEl : '') + '. el' : '') + '</b>' +
-      (!kartMi() && o && o.el ? '<button type="button" class="ok2-kucuk" data-ok="puan">Puanlar</button>' : '') +
+    var elYazi = o && o.el ? o.el + (o.toplamEl ? '/' + o.toplamEl : '') + '. el' : '';
+    h += '<div class="ok2-ust"><a class="ok2-geri" href="#/oyun" aria-label="Masalara dön">‹<span>Masalar</span></a>' +
+      '<div class="ok2-baslik"><b>' + turAdi(v.tur) + '</b><small>' + (elYazi ? elYazi + '<span class="oo-no"> · </span>' : '') + '<span class="oo-no">Masa ' + v.no + '</span></small></div>' +
+      (!kartMi() && o && o.el ? '<button type="button" class="ok2-kucuk" data-ok="puan">Puan<span>lar</span></button>' : '') +
       '<button type="button" class="ok2-kucuk ok2-sohbet" data-sohbet aria-label="Masa sohbeti">💬<span> Sohbet</span><i' + (ok ? '' : ' hidden') + '>' + (ok ? (ok > 9 ? '9+' : ok) : '') + '</i></button>' +
       (v.ben >= 0 ? '<button type="button" class="ok2-kucuk" data-ok="kalk">Kalk</button>' : '') + '</div>';
     if (o && o.el && v.ben < 0 && !o.oyunBitti) {   // izleyen: bilgisayarın yerine geçebilir
@@ -358,34 +362,46 @@
     try { navigator.clipboard.writeText(link).then(bitti, function () { prompt('Bu bağlantıyı kopyalayın:', link); }); }
     catch (e) { prompt('Bu bağlantıyı kopyalayın:', link); }
   }
-  function rakip(i) {
-    var s = v.koltuk[i] || {}, o = v.oyun, sirada = !o.bitti && o.sira === i, at = o.atilan[i] || [], son = at[at.length - 1];
-    var yeni = oncekiAtilan && son != null && oncekiAtilan[i] !== son;
-    return '<div class="ok2-rakip' + (sirada ? ' sirada' : '') + '"><span class="ok2-avatar">' + esc((s.ad || '?').charAt(0).toUpperCase()) + '</span>' +
-      '<div class="ok2-rakip-in"><b>' + esc(s.ad || 'Boş') + '</b><small>' + (sirada ? 'oynuyor…' : (o.sayilar ? o.sayilar[i] : 0) + ' taş' + (o.acti && o.acti[i] ? ' · açtı' : '')) + '</small>' +
+  // Masadaki oyuncu (yer: ust | sol | sag | alt)
+  function koltuk(i, yer) {
+    var s = v.koltuk[i] || {}, o = v.oyun, sirada = !o.bitti && o.sira === i;
+    var alt = sirada ? 'oynuyor…' : o.tur === '101' ? (o.sayilar ? o.sayilar[i] : 0) + ' taş' : (o.puan ? o.puan[i] : 0) + ' puan';
+    return '<div class="ok3-koltuk k-' + yer + (sirada ? ' sirada' : '') + '"><span class="ok2-avatar">' + esc((s.ad || '?').charAt(0).toUpperCase()) + '</span>' +
+      '<div class="ok3-ad"><b>' + esc(s.ad || 'Boş') + '</b><small>' + alt + (o.acti && o.acti[i] ? ' <em>açtı</em>' : '') + '</small>' +
       (s.bot && v.ben < 0 && ben ? '<button type="button" class="kh-link" data-ok="otur" data-k="' + i + '">Yerine otur</button>' : '') + '</div>' +
-      '<div class="ok2-son">' + (son != null ? tasHtml(son, yeni ? ' pop' : '') : '') + '</div>' +
       (sirada && !s.bot && !s.uzakta ? '<i class="ok2-sure"><i id="okSure' + i + '"></i></i>' : '') + '</div>';
+  }
+  // Oyuncunun attığı son taş (masanın köşesinde durur; sıradaki oyuncu oradan alır)
+  function yigin(i) {
+    var at = v.oyun.atilan[i] || [], son = at[at.length - 1];
+    var yeni = oncekiAtilan && son != null && oncekiAtilan[i] !== son;
+    return son != null ? tasHtml(son, yeni ? ' pop' : '') : '<span class="ok2-bosyer"></span>';
   }
   function oyunCiz() {
     var o = v.oyun, b = v.ben, oynuyor = b >= 0, sirada = siradaMi();
-    var bak = oynuyor ? b : 0, sol = (bak + 3) % 4, solYer = o.atilan[sol] || [], benimAt = o.atilan[bak] || [];
+    var bak = oynuyor ? b : 0, sol = (bak + 3) % 4, karsi = (bak + 2) % 4, sag = (bak + 1) % 4, solYer = o.atilan[sol] || [];
     var cekmeli = sirada && o.asama === 'cek' && !gonderiliyor, yerOk = cekmeli && solYer.length && yerdenAlinir();
     var atabilir = atmaAsamasi();
-    var h = '<div class="ok2-rakipler">' + rakip(sol) + rakip((bak + 2) % 4) + rakip((bak + 1) % 4) + (oynuyor ? '' : rakip(bak)) + '</div>';
-    h += '<div class="ok2-masa' + (sirada ? ' sirada' : '') + '">' +
-      '<button type="button" class="ok2-yer ok2-deste" data-ok="cek" data-kaynak="deste"' + (cekmeli ? '' : ' disabled') + '><span class="ok2-arka">' + o.deste + '</span><small>Ortadan çek</small></button>' +
-      '<div class="ok2-yer ok2-gosterge">' + tasHtml(o.gosterge) + '<small>Gösterge</small></div>' +
-      '<button type="button" class="ok2-yer ok2-sol" data-ok="cek" data-kaynak="yer"' + (yerOk ? '' : ' disabled') + '>' +
-        (solYer.length ? tasHtml(solYer[solYer.length - 1]) : '<span class="ok2-bosyer"></span>') + '<small>Soldakini al</small></button>' +
-      (oynuyor ? '<button type="button" class="ok2-yer ok2-at" data-ok="at"' + (atabilir ? '' : ' disabled') + '>' +
-        (benimAt.length ? tasHtml(benimAt[benimAt.length - 1]) : '<span class="ok2-bosyer">AT</span>') + '<small>Buraya at</small></button>' : '') +
-      '</div>';
+    // Masa: oyuncular kenarlarda, atılan taşlar köşelerde (gerçek okey masası gibi); altta soldan alınır, sağa atılır
+    var h = '<div class="ok3-masa' + (sirada ? ' sirada' : '') + (oynuyor ? '' : ' izleyen') + '">' +
+      '<div class="ok3-sira s-ust"><div class="ok3-kose" aria-label="' + esc(adi(karsi)) + ' attı">' + yigin(karsi) + '</div>' + koltuk(karsi, 'ust') +
+        '<div class="ok3-kose" aria-label="' + esc(adi(sag)) + ' attı">' + yigin(sag) + '</div></div>' +
+      '<div class="ok3-sira s-orta">' + koltuk(sol, 'sol') + '<div class="ok3-orta">' +
+        '<button type="button" class="ok3-yer ok3-deste" data-ok="cek" data-kaynak="deste"' + (cekmeli ? '' : ' disabled') + '><span class="ok2-arka">' + o.deste + '</span><small>Ortadan çek</small></button>' +
+        '<div class="ok3-yer ok3-gosterge">' + tasHtml(o.gosterge) + '<small>Gösterge</small></div>' +
+      '</div>' + koltuk(sag, 'sag') + '</div><div class="ok3-sira s-alt">';
+    if (oynuyor) {
+      h += '<button type="button" class="ok3-yer ok3-al" data-ok="cek" data-kaynak="yer"' + (yerOk ? '' : ' disabled') + '>' + yigin(sol) + '<small>Soldan al</small></button>' +
+        '<div class="ok2-durum' + (sirada ? ' sirada' : '') + '" id="okDurum">' + durumMetni() + (sirada ? '<i class="ok2-sure"><i id="okSure' + b + '"></i></i>' : '') + '</div>' +
+        '<button type="button" class="ok3-yer ok3-at ok2-at" data-ok="at"' + (atabilir ? '' : ' disabled') + '>' + yigin(bak) + '<small>Buraya at</small></button>';
+    } else {
+      h += '<div class="ok3-kose">' + yigin(sol) + '</div>' + koltuk(bak, 'alt') + '<div class="ok3-kose">' + yigin(bak) + '</div>';
+    }
+    h += '</div></div>';
     if (o.tur === '101') {
       if (o.not && !o.bitti) h += '<p class="ok-ceza">' + esc(adi(o.not.kim)) + ' ' + esc(o.not.neden) + ': ' + o.not.ceza + ' ceza puanı.</p>';
       h += '<div id="okPerler">' + perlerCiz() + '</div>';
     }
-    h += '<div class="ok2-durum' + (sirada ? ' sirada' : '') + '" id="okDurum">' + durumMetni() + (sirada ? '<i class="ok2-sure"><i id="okSure' + b + '"></i></i>' : '') + '</div>';
     if (oynuyor && o.elim) h += '<div id="okEl"></div>';
     if (v.koltuk[b] && v.koltuk[b].uzakta) h += '<div class="ok-uzakta"><p>Süreniz iki kez doldu, yerinize bilgisayar oynuyor.</p><button type="button" class="btn" data-ok="dondum">Yeniden ben oynayayım</button></div>';
     if (v.bekliyor) h += '<p class="ok-not">Masada oyuncu kalmadı; oyun bekliyor.</p>';
@@ -473,6 +489,7 @@
       var t = istaka.yer[i], ek = (yeniTas[t] ? ' yeni' : '') + (isle[t] ? ' islenir' : '');
       h += '<button type="button" class="ok-yuva' + (t != null && t === secili ? ' secili' : '') + (t != null && t === z ? ' zorunlu' : '') + '" data-yuva="' + i + '">' + (t != null ? tasHtml(t, ek) : '') + '</button>';
     }
+    if (YER % 9) h += '<span class="ok-yuva ok-yuva-dolgu" aria-hidden="true"></span>';
     h += '</div><div class="ok2-aksiyon">';
     var ana = '', ikinci = '';
     if (siradaMi() && o.asama === 'cek') ana = '<button type="button" class="btn ok2-ana" data-ok="cek" data-kaynak="deste"' + (gonderiliyor ? ' disabled' : '') + '>Ortadan taş çek</button>';
