@@ -33,7 +33,7 @@
   function ciz() {
     if (!kutu) return;
     if (yok) { kutu.innerHTML = '<div class="box box-pad"><p style="margin:0;font-size:20px">Köy Kahvesi çok yakında açılıyor.</p></div>'; return; }
-    kutu.innerHTML =
+    kutu.innerHTML = '<nav class="kh-sekme" aria-label="Köy Kahvesi bölümleri"><a href="#/kahve" aria-current="page">Sohbet</a><a href="#/okey">Okey masaları</a></nav>' +
       '<div class="kh-ust"><span class="kh-canli"><i></i>Canlı sohbet</span><span id="khKisi" class="kh-kisi"></span></div>' +
       '<div class="kh-liste" id="khListe" role="log" aria-live="polite" aria-label="Sohbet mesajları"><p class="kh-bos">Mesajlar yükleniyor…</p></div>' +
       '<div id="khAlt"></div>' +

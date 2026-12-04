@@ -1,0 +1,340 @@
+/* Köy Kahvesi · Okey masaları (#/okey lobi, #/okey/1 masa).
+   Bu dosya yalnız okey sayfası açılınca indirilir (app.js: okeyAc).
+
+   Hakem sunucudadır (supabase/functions/okey): taşları o dağıtır, hamleleri o denetler; tarayıcıya yalnız kendi eliniz gelir.
+   Oyuncu adı Köy Kahvesi'ndeki takma addır (aynı jeton: localStorage 'cd-kahve').
+   Masada bir şey değişince Realtime "okey" kanalına haber gelir, sayfa durumu yeniden sorar; bağlantı yoksa birkaç saniyede bir sorar.
+   Istaka (taşların sırası) yalnız bu telefonda tutulur (localStorage 'cd-okey-istaka').
+   Kullanım: taşa dokunun (kalkar), sonra boş yere ya da başka taşa dokunun (yer değiştirir). "At" seçili taşı atar,
+   "Bitir" seçili taşı atıp eli bitirir (sunucu kontrol eder). "Seri diz" / "Çift diz" taşları kendiliğinden dizer. */
+(function () {
+  'use strict';
+  var C = window.CD, esc = C.esc;
+  var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', KONU = 'realtime:okey';
+  var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
+  var YER = 26;   // ıstakada 2 sıra × 13 yer
+  var kutu = null, masaNo = 0, v = null, secili = null, istaka = null, yuk = false, tekrarIste = false, zam = 0, sayT = 0, mesaj = '', ben = null;
+  var ws = null, sira = 0, katil = '', nabiz = 0, wsT = 0, deneme = 0, acik = false;
+
+  function $(id) { return document.getElementById(id); }
+  function kimlik() { try { var j = JSON.parse(localStorage.getItem(K) || 'null'); return j && j.jeton ? j : null; } catch (e) { return null; } }
+  function kaydet(j) { try { localStorage.setItem(K, JSON.stringify(j)); } catch (e) { /* yok say */ } }
+  function istek(body) {
+    var b = ben || kimlik(); if (b) body.jeton = b.jeton;
+    return fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify(body), cache: 'no-store' })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { status: r.status, hata: j && j.hata }; return j; }); });
+  }
+
+  /* ---------- taş ---------- */
+  function renkNo(t) { return t >= 104 ? -1 : Math.floor(t / 26); }
+  function sayiNo(t) { return t >= 104 ? 0 : (t % 13) + 1; }
+  function okeyBilgi() { if (!v || !v.oyun || v.oyun.gosterge == null) return null; var g = v.oyun.gosterge; return { r: renkNo(g), s: sayiNo(g) % 13 + 1 }; }
+  function okeyMi(t) { var o = okeyBilgi(); return !!o && t < 104 && renkNo(t) === o.r && sayiNo(t) === o.s; }
+  function tasHtml(t, ek) {
+    if (t == null) return '';
+    if (t >= 104) return '<span class="ok-tas sahte' + (ek || '') + '" data-t="' + t + '"><b>✿</b><small>sahte</small></span>';
+    var r = renkNo(t), s = sayiNo(t);
+    return '<span class="ok-tas r-' + RENK[r] + (okeyMi(t) ? ' joker' : '') + (ek || '') + '" data-t="' + t + '" aria-label="' + RENK_AD[r] + ' ' + s + (okeyMi(t) ? ', okey' : '') + '"><b>' + s + '</b><small>' + ISARET[r] + '</small></span>';
+  }
+
+  /* ---------- ıstaka (yalnız bu telefonda) ---------- */
+  function istakaYukle() {
+    var el = v && v.oyun && v.oyun.elim; if (!el) { istaka = null; return; }
+    var anahtar = masaNo + ':' + v.oyun.el, kayit = null;
+    try { kayit = JSON.parse(localStorage.getItem(IK) || 'null'); } catch (e) { /* yok say */ }
+    if (!istaka || istaka.a !== anahtar) istaka = kayit && kayit.a === anahtar ? kayit : { a: anahtar, yer: [] };
+    var yer = istaka.yer, var_ = {};
+    el.forEach(function (t) { var_[t] = 1; });
+    for (var i = 0; i < YER; i++) if (yer[i] != null && !var_[yer[i]]) yer[i] = null;   // atılan taş
+    var konan = {}; yer.forEach(function (t) { if (t != null) konan[t] = 1; });
+    var yeni = el.filter(function (t) { return !konan[t]; });
+    if (yeni.length === el.length) { seriDiz(true); return; }   // yeni el: kendiliğinden diz
+    yeni.forEach(function (t) { for (var i = 0; i < YER; i++) if (yer[i] == null) { yer[i] = t; return; } });
+    istakaKaydet();
+  }
+  function istakaKaydet() { try { localStorage.setItem(IK, JSON.stringify(istaka)); } catch (e) { /* yok say */ } }
+  function sirala(dizi, cift) {
+    var o = okeyBilgi();
+    function anah(t) { if (okeyMi(t)) return 999; var r = t >= 104 ? o.r : renkNo(t), s = t >= 104 ? o.s : sayiNo(t); return cift ? s * 10 + r : r * 20 + s; }
+    return dizi.slice().sort(function (a, b) { return anah(a) - anah(b); });
+  }
+  // Seri diz: renk renk sıralar, sıra bozulunca bir boşluk bırakır; okeyler sona
+  function seriDiz(sessiz) {
+    var el = v.oyun.elim, s = sirala(el, false), yer = [], o = okeyBilgi(), onc = null;
+    s.forEach(function (t) {
+      var r = t >= 104 ? o.r : renkNo(t), n = t >= 104 ? o.s : sayiNo(t);
+      if (onc && !okeyMi(t) && (onc.r !== r || n - onc.n > 1) && yer.length && yer.length % 13) yer.push(null);
+      if (yer.length === 13 && yer[12] == null) { /* satır başı */ }
+      yer.push(t); onc = okeyMi(t) ? onc : { r: r, n: n };
+    });
+    if (yer.length > YER) yer = s.slice();
+    while (yer.length < YER) yer.push(null);
+    istaka.yer = yer; istakaKaydet(); secili = null;
+    if (!sessiz) cizEl();
+  }
+  // Çift diz: aynı taşlar yan yana, çiftler önde
+  function ciftDiz() {
+    var s = sirala(v.oyun.elim, true), o = okeyBilgi(), say = {}, ciftler = [], tekler = [], ok = [];
+    function an(t) { return t >= 104 ? o.r * 13 + o.s : renkNo(t) * 13 + sayiNo(t); }
+    s.forEach(function (t) { if (okeyMi(t)) ok.push(t); else (say[an(t)] = say[an(t)] || []).push(t); });
+    Object.keys(say).forEach(function (k) { var a = say[k]; while (a.length >= 2) ciftler.push(a.shift(), a.shift()); tekler = tekler.concat(a); });
+    var yer = ciftler.concat(ok, tekler);
+    while (yer.length < YER) yer.push(null);
+    istaka.yer = yer.slice(0, YER); istakaKaydet(); secili = null; cizEl();
+  }
+
+  /* ---------- çizim ---------- */
+  function sekmeler(hangi) {
+    return '<nav class="kh-sekme" aria-label="Köy Kahvesi bölümleri"><a href="#/kahve"' + (hangi === 'sohbet' ? ' aria-current="page"' : '') + '>Sohbet</a>' +
+      '<a href="#/okey"' + (hangi === 'okey' ? ' aria-current="page"' : '') + '>Okey masaları</a></nav>';
+  }
+  function adFormu(hata) {
+    return '<form class="m-form kh-katil" data-ok-ad novalidate>' + (hata ? '<p class="m-err">' + esc(hata) + '</p>' : '') +
+      '<p style="margin:0">Masaya oturmak için önce bir ad seçin (sohbetteki adınızla aynıdır).</p>' +
+      '<label class="m-l">Adınız<input name="ad" maxlength="20" autocomplete="nickname" placeholder="Örnek: Ahmet Amca"></label>' +
+      '<button class="btn" type="submit">Devam</button></form>';
+  }
+  function lobiCiz(masalar, hata) {
+    if (!kutu) return;
+    var h = sekmeler('okey');
+    if (hata) h += '<p class="m-err">' + esc(hata) + '</p>';
+    if (!ben) h += adFormu();
+    h += '<div class="ok-lobi">' + (masalar || []).map(function (m) {
+      var bos = m.eski || !m.koltuk;
+      var adlar = (m.koltuk || []).map(function (s) { return bos || !s ? '<li class="bos">Boş</li>' : '<li>' + esc(s.ad) + (s.bot ? ' <small>(bilgisayar)</small>' : '') + '</li>'; }).join('');
+      var dolu = !bos && (m.koltuk || []).some(function (s) { return s && !s.bot; });
+      return '<a class="ok-masa-kart" href="#/okey/' + m.no + '"><h2>Masa ' + m.no + '</h2><p class="ok-durum">' + (m.tur === '101' ? '101 okey' : 'Düz okey') + ' · ' +
+        (!dolu ? 'boş, siz açın' : m.oyunda ? 'oyun sürüyor' : 'oyuncu bekliyor') + '</p><ul>' + adlar + '</ul><span class="btn">' + (dolu ? 'Masaya git' : 'Masayı aç') + '</span></a>';
+    }).join('') + '</div>' +
+      '<details class="kh-kural"><summary>Düz okey nasıl oynanır?</summary><ul>' +
+      '<li>Her oyuncunun 14 taşı var; sırası gelen <b>desteden ya da soldakinin attığı taştan</b> bir taş alır, sonra bir taş atar.</li>' +
+      '<li>Ortadaki <b>gösterge</b> taşının aynı renkte bir üstü <b>okey</b>dir; okey her taşın yerine geçer. Sahte okey (✿) okeyin kendisi gibi sayılır.</li>' +
+      '<li>Elinizdeki 14 taşın hepsi per olunca (aynı sayı farklı renk 3-4 taş ya da aynı renk sıralı en az 3 taş, 12-13-1 olur) ya da 7 çift olunca, 15. taşı seçip <b>Bitir</b>e dokunun.</li>' +
+      '<li>Herkes 20 puanla başlar. Biten olunca öbürleri 2, okey atarak ya da çiftle bitilince 4 puan kaybeder. 0\'a inen olunca oyun biter.</li>' +
+      '<li>Masa dolmazsa boş yerlere bilgisayar oturur. Para, bahis, ödül yok; puanlar yalnız eğlence içindir.</li>' +
+      '<li>Kaynak: <a href="https://www.pagat.com/rummy/okey.html" target="_blank" rel="noopener">Pagat, Okey kuralları</a>.</li></ul></details>';
+    kutu.innerHTML = h;
+  }
+  function koltukSira(i) { return v.ben >= 0 ? (i - v.ben + 4) % 4 : i; }   // 0 ben, 1 sağ, 2 karşı, 3 sol
+  function masaCiz() {
+    if (!kutu || !v) return;
+    var o = v.oyun, h = sekmeler('okey');
+    h += '<div class="ok-ust"><a class="kh-link" href="#/okey">‹ Masalar</a><b>Masa ' + v.no + ' · ' + (v.tur === '101' ? '101 okey' : 'Düz okey') + (o && o.el ? ' · ' + o.el + '. el' : '') + '</b>' +
+      (v.ben >= 0 ? '<button type="button" class="btn btn-light ok-kucuk" data-ok="kalk">Masadan kalk</button>' : '') + '</div>';
+    h += '<p class="m-err" id="okHata"' + (mesaj ? '' : ' hidden') + '>' + esc(mesaj) + '</p>';
+    if (!o || !o.elim && !o.sayilar) h += bekleCiz();
+    else h += oyunCiz();
+    kutu.innerHTML = h;
+    sayacKur();
+  }
+  function bekleCiz() {
+    var h = '<div class="ok-bekle"><p>' + (v.ben >= 0 ? 'Diğer oyuncuları bekleyebilir ya da hemen başlayabilirsiniz. Boş yerlere bilgisayar oturur.' : 'Boş bir sandalyeye dokunup oturun.') + '</p><div class="ok-sandalyeler">';
+    for (var i = 0; i < 4; i++) {
+      var s = v.koltuk[i];
+      h += '<div class="ok-sandalye' + (i === v.ben ? ' ben' : '') + '">' + (s ? '<b>' + esc(s.ad) + '</b>' + (s.bot ? '<small>bilgisayar</small>' : i === v.ben ? '<small>siz</small>' : '') :
+        (v.ben < 0 && ben ? '<button type="button" class="btn" data-ok="otur" data-k="' + i + '">Otur</button>' : '<span class="bos">Boş</span>')) + '</div>';
+    }
+    h += '</div>';
+    if (!ben) h += adFormu();
+    if (v.ben >= 0) h += '<button type="button" class="btn ok-basla" data-ok="basla">Oyunu başlat</button>';
+    return h + '</div>';
+  }
+  function oyuncuKutu(i, yer) {
+    var s = v.koltuk[i] || {}, o = v.oyun, sirada = !o.bitti && o.sira === i, at = o.atilan[i] || [];
+    return '<div class="ok-oyuncu ok-' + yer + (sirada ? ' sirada' : '') + '"><div class="ok-ad"><b>' + esc(s.ad || 'Boş') + '</b>' +
+      (s.bot ? '<small>bilgisayar</small>' : s.uzakta ? '<small>uzakta</small>' : '') +
+      (s.bot && v.ben < 0 && ben ? '<button type="button" class="kh-link" data-ok="otur" data-k="' + i + '">Yerine otur</button>' : '') + '</div>' +
+      '<div class="ok-bilgi"><span>' + (o.sayilar ? o.sayilar[i] : 0) + ' taş</span><span>' + (o.puan ? o.puan[i] : '') + ' puan</span></div>' +
+      (sirada && !s.bot && !s.uzakta ? '<div class="ok-sure"><i id="okSure' + i + '"></i></div>' : '') +
+      '<div class="ok-atilan" aria-label="Attığı son taş">' + (at.length ? tasHtml(at[at.length - 1]) : '') + '</div></div>';
+  }
+  function oyunCiz() {
+    var o = v.oyun, b = v.ben, oynuyor = b >= 0, sirada = oynuyor && !o.bitti && o.sira === b;
+    var sol = (b + 3) % 4, solYer = o.atilan[oynuyor ? sol : 3] || [];
+    var h = '<div class="ok-masa' + (sirada ? ' benim-siram' : '') + '">';
+    if (oynuyor) {
+      h += oyuncuKutu((b + 2) % 4, 'karsi') + oyuncuKutu(sol, 'sol') + oyuncuKutu((b + 1) % 4, 'sag');
+    } else {
+      for (var i = 0; i < 4; i++) h += oyuncuKutu(i, ['karsi', 'sag', 'alt', 'sol'][i]);
+    }
+    var cekmeli = sirada && o.asama === 'cek';
+    h += '<div class="ok-orta">' +
+      '<button type="button" class="ok-deste" data-ok="cek" data-kaynak="deste"' + (cekmeli && o.deste ? '' : ' disabled') + '><span>' + o.deste + '</span><small>Desteden çek</small></button>' +
+      '<div class="ok-gosterge"><small>Gösterge</small>' + tasHtml(o.gosterge) + '</div>' +
+      (oynuyor ? '<button type="button" class="ok-yer" data-ok="cek" data-kaynak="yer"' + (cekmeli && solYer.length ? '' : ' disabled') + '>' +
+        (solYer.length ? tasHtml(solYer[solYer.length - 1]) : '<span class="ok-yer-bos"></span>') + '<small>Yerden al</small></button>' : '') +
+      '</div>';
+    if (oynuyor) h += '<div class="ok-ben-bilgi' + (sirada ? ' sirada' : '') + '"><b>' + (o.bitti ? 'El bitti' : sirada ? (o.asama === 'cek' ? 'Sıra sizde: taş çekin' : 'Sıra sizde: bir taş atın') : esc((v.koltuk[o.sira] || {}).ad || '') + ' oynuyor…') + '</b>' +
+      (sirada ? '<div class="ok-sure"><i id="okSure' + b + '"></i></div>' : '') + '<span>' + o.puan[b] + ' puan</span></div>';
+    h += '</div>';
+    if (oynuyor && o.elim) h += '<div id="okEl"></div>';
+    if (v.koltuk[b] && v.koltuk[b].uzakta) h += '<div class="ok-uzakta"><p>Süreniz iki kez doldu, yerinize bilgisayar oynuyor.</p><button type="button" class="btn" data-ok="dondum">Yeniden ben oynayayım</button></div>';
+    if (v.bekliyor) h += '<p class="ok-not">Masada etkin oyuncu kalmadı; oyun bekliyor.</p>';
+    if (o.bitti) h += sonucCiz();
+    return h;
+  }
+  function sonucCiz() {
+    var o = v.oyun, s = o.bitti, h = '<div class="ok-sonuc" role="dialog" aria-live="polite"><div class="ok-sonuc-in">';
+    if (s.berabere) h += '<h2>Deste bitti, el berabere</h2>';
+    else if (s.kazanan != null) {
+      h += '<h2>' + esc((v.koltuk[s.kazanan] || {}).ad || '') + ' bitti!</h2><p>' + (s.okeyle ? 'Okey atarak bitti. ' : '') + (s.cift ? 'Çiftle bitti. ' : '') +
+        'Diğer oyuncular ' + s.kayip + ' puan kaybetti.</p>';
+      if (s.el) h += '<div class="ok-acik-el">' + sirala(s.el, !!s.cift).map(function (t) { return tasHtml(t); }).join('') + '</div>';
+    }
+    h += '<table class="ok-puan"><tbody>' + v.koltuk.map(function (k, i) { return '<tr' + (i === v.ben ? ' class="ben"' : '') + '><td>' + esc((k || {}).ad || '') + '</td><td>' + o.puan[i] + '</td></tr>'; }).join('') + '</tbody></table>';
+    if (o.oyunBitti) {
+      h += '<p class="ok-kazanan">Oyun bitti. Kazanan: ' + o.oyunBitti.kazananlar.map(function (i) { return esc((v.koltuk[i] || {}).ad || ''); }).join(', ') + '</p>';
+    }
+    h += '<p class="ok-not" id="okSonraki"></p>';
+    if (v.ben >= 0) h += '<button type="button" class="btn" data-ok="basla">' + (o.oyunBitti ? 'Yeni oyun başlat' : 'Sonraki ele geç') + '</button>';
+    return h + '</div></div>';
+  }
+  function cizEl() {
+    var e = $('okEl'); if (!e || !v || !v.oyun || !v.oyun.elim) return;
+    var o = v.oyun, sirada = !o.bitti && o.sira === v.ben, atabilir = sirada && o.asama === 'at';
+    var h = '<div class="ok-istaka" role="group" aria-label="Istakanız">';
+    for (var i = 0; i < YER; i++) {
+      var t = istaka.yer[i];
+      h += '<button type="button" class="ok-yuva' + (t != null && t === secili ? ' secili' : '') + '" data-yuva="' + i + '">' + (t != null ? tasHtml(t) : '') + '</button>';
+    }
+    h += '</div><div class="ok-dugmeler">' +
+      '<button type="button" class="btn" data-ok="at"' + (atabilir && secili != null ? '' : ' disabled') + '>At</button>' +
+      '<button type="button" class="btn ok-bitir" data-ok="bitir"' + (atabilir && secili != null ? '' : ' disabled') + '>Bitir</button>' +
+      '<button type="button" class="btn btn-light" data-ok="seri">Seri diz</button>' +
+      '<button type="button" class="btn btn-light" data-ok="cift">Çift diz</button>' +
+      (o.gosterebilir ? '<button type="button" class="btn btn-light" data-ok="goster">Göstergeyi göster</button>' : '') + '</div>' +
+      '<p class="ok-ipucu">' + (atabilir ? (secili != null ? 'Seçtiğiniz taşı "At" ile atın; eliniz bittiyse "Bitir"e dokunun.' : 'Atacağınız taşa dokunun.') : 'Taşların yerini değiştirmek için bir taşa, sonra gitmesini istediğiniz yere dokunun.') + '</p>';
+    e.innerHTML = h;
+  }
+  function sayacKur() {
+    clearInterval(sayT);
+    if (!v || !v.oyun) return;
+    var bas = Date.now(), kalan = v.kalan, sonraki = v.sonraki, toplam = v.kalan;
+    function tik() {
+      var gecen = Date.now() - bas;
+      if (kalan != null && v.oyun && !v.oyun.bitti) {
+        var el = $('okSure' + v.oyun.sira), k = Math.max(0, kalan - gecen);
+        if (el) { el.style.width = Math.max(0, Math.min(100, k / Math.max(toplam, 1) * 100)) + '%'; el.classList.toggle('az', k < 10000); }
+      }
+      if (sonraki != null) { var sn = $('okSonraki'); if (sn) sn.textContent = 'Sonraki el ' + Math.ceil(Math.max(0, sonraki - gecen) / 1000) + ' saniye içinde başlıyor…'; }
+    }
+    tik(); sayT = setInterval(tik, 500);
+  }
+
+  /* ---------- veri ---------- */
+  function durum() {
+    if (!kutu || !masaNo) return;
+    if (yuk) { tekrarIste = true; return; }
+    yuk = true;
+    istek({ islem: 'durum', masa: masaNo }).then(function (r) { yuk = false; yeniDurum(r); if (tekrarIste) { tekrarIste = false; durum(); } })
+      .catch(function (er) { yuk = false; hataDurum(er); });
+  }
+  function hataDurum(er) {
+    if (er && er.status === 404 && !v) { kutu.innerHTML = sekmeler('okey') + '<div class="box box-pad"><p style="margin:0">Okey masaları çok yakında açılıyor.</p></div>'; return; }
+    zamanla(5000);
+  }
+  function yeniDurum(r) {
+    if (!kutu || !r || r.no !== masaNo) return;
+    var onceki = v; v = r;
+    if (v.oyun && v.oyun.elim) istakaYukle();
+    if (secili != null && (!v.oyun || !v.oyun.elim || v.oyun.elim.indexOf(secili) < 0)) secili = null;
+    // Sıra size geldiyse telefon kısa titresin (destekleyen telefonlarda)
+    if (onceki && onceki.oyun && v.oyun && !v.oyun.bitti && v.oyun.sira === v.ben && onceki.oyun.sira !== v.ben) { try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) { /* yok say */ } }
+    masaCiz(); cizEl();
+    zamanla(v.sonra != null ? v.sonra : acik ? 20000 : 5000);
+  }
+  function zamanla(ms) { clearTimeout(zam); if (!kutu || !masaNo) return; zam = setTimeout(durum, Math.max(400, Math.min(ms, acik ? 20000 : 5000))); }
+  function lobi() {
+    istek({ islem: 'lobi' }).then(function (r) { if (kutu && !masaNo) lobiCiz(r.masalar); })
+      .catch(function (er) {
+        if (!kutu || masaNo) return;
+        if (er && er.status === 404) kutu.innerHTML = sekmeler('okey') + '<div class="box box-pad"><p style="margin:0">Okey masaları çok yakında açılıyor.</p></div>';
+        else lobiCiz([], 'Masalar yüklenemedi. İnternet bağlantınızı kontrol edin.');
+      });
+  }
+  function hamle(body, sonra) {
+    body.masa = masaNo; mesaj = '';
+    var h = $('okHata'); if (h) h.hidden = true;
+    return istek(body).then(function (r) { if (sonra) sonra(); yeniDurum(r); }).catch(function (er) {
+      mesaj = (er && er.hata) || (er && er.status === 'net' ? 'İnternet bağlantınızı kontrol edin.' : 'Bir sorun çıktı, tekrar deneyin.');
+      var h2 = $('okHata'); if (h2) { h2.textContent = mesaj; h2.hidden = false; }
+      durum();
+    });
+  }
+
+  /* ---------- Realtime haberi ---------- */
+  function adres() { return C.MEYDAN.url.replace(/^http/, 'ws').replace('/rest/v1', '/realtime/v1/websocket') + '?apikey=' + C.MEYDAN.key + '&vsn=1.0.0'; }
+  function gonder(w, konu, olay, y) { var ref = String(++sira); try { w.send(JSON.stringify({ topic: konu, event: olay, payload: y, ref: ref, join_ref: konu === KONU ? katil || ref : null })); } catch (e) { /* yok say */ } return ref; }
+  function kes() { clearTimeout(wsT); clearInterval(nabiz); acik = false; var w = ws; ws = null; if (w) { w.onclose = w.onmessage = null; try { w.close(); } catch (e) { /* yok say */ } } }
+  function bagla() {
+    if (ws || document.hidden || !kutu || !window.WebSocket) return;
+    var w; try { w = new WebSocket(adres()); } catch (e) { return; }
+    ws = w; katil = '';
+    w.onopen = function () { katil = gonder(w, KONU, 'phx_join', { config: { broadcast: { ack: false, self: false }, presence: { key: '', enabled: false }, postgres_changes: [], private: false } }); nabiz = setInterval(function () { gonder(w, 'phoenix', 'heartbeat', {}); }, 25000); };
+    w.onmessage = function (e) {
+      var m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || m.topic !== KONU) return;
+      var y = m.payload || {};
+      if (m.event === 'phx_reply' && m.ref === katil) { if (y.status === 'ok') { acik = true; deneme = 0; } else { deneme = 9; w.close(); } }
+      else if (m.event === 'broadcast' && y.event === 'masa') { var no = y.payload && +y.payload.masa; if (masaNo && no === masaNo) durum(); else if (!masaNo) lobi(); }
+      else if (m.event === 'phx_error' || m.event === 'phx_close') w.close();
+    };
+    w.onclose = function () { if (ws !== w) return; kes(); if (!document.hidden && kutu && deneme < 4) wsT = setTimeout(bagla, [3000, 10000, 30000, 60000][deneme++]); };
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (!kutu) return;
+    if (document.hidden) { kes(); clearTimeout(zam); } else { deneme = 0; bagla(); if (masaNo) durum(); else lobi(); }
+  });
+
+  /* ---------- dokunmalar ---------- */
+  document.addEventListener('click', function (e) {
+    if (!kutu || !kutu.contains(e.target)) return;
+    var y = e.target.closest('[data-yuva]');
+    if (y) { yuvaDokun(+y.getAttribute('data-yuva')); return; }
+    var b = e.target.closest('[data-ok]'); if (!b || b.disabled) return;
+    var n = b.getAttribute('data-ok');
+    if (n === 'seri') { seriDiz(); return; }
+    if (n === 'cift') { ciftDiz(); return; }
+    if (n === 'otur') { hamle({ islem: 'otur', koltuk: +b.getAttribute('data-k') }); return; }
+    if (n === 'kalk') { if (!b.classList.contains('emin')) { b.classList.add('emin'); b.textContent = 'Emin misiniz? Kalk'; return; } hamle({ islem: 'kalk' }); return; }
+    if (n === 'cek') { b.disabled = true; hamle({ islem: 'cek', kaynak: b.getAttribute('data-kaynak') }); return; }
+    if (n === 'at' || n === 'bitir') { if (secili == null) return; var t = secili; b.disabled = true; hamle({ islem: n, tas: t }, function () { secili = null; }); return; }
+    if (n === 'basla' || n === 'goster' || n === 'dondum') { b.disabled = true; hamle({ islem: n }); }
+  });
+  function yuvaDokun(i) {
+    var t = istaka.yer[i];
+    if (secili == null) { if (t != null) { secili = t; cizEl(); } return; }
+    if (t === secili) { secili = null; cizEl(); return; }
+    var j = istaka.yer.indexOf(secili);
+    istaka.yer[j] = t == null ? null : t; istaka.yer[i] = secili;
+    secili = null; istakaKaydet(); cizEl();
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!kutu || !f || !f.hasAttribute || !f.hasAttribute('data-ok-ad')) return;
+    e.preventDefault();
+    var ad = f.elements.ad.value.trim(), btn = f.querySelector('button');
+    if (ad.length < 2) { f.elements.ad.focus(); return; }
+    btn.disabled = true;
+    C.sb('/rpc/kahve_katil', { method: 'POST', body: { ad: ad, jeton: null } }).then(function (r) {
+      btn.disabled = false;
+      if (!r || r.hata) { f.outerHTML = adFormu((r && r.hata) || 'Bir sorun çıktı.'); return; }
+      ben = { jeton: r.jeton, ad: r.ad, k: r.k }; kaydet(ben);
+      if (masaNo) durum(); else lobi();
+    }).catch(function () { btn.disabled = false; });
+  });
+
+  window.CD_OKEY = {
+    ac: function (el, no) {
+      kutu = el; masaNo = no || 0; v = null; secili = null; mesaj = ''; ben = kimlik();
+      document.documentElement.classList.toggle('ok-modu', !!masaNo);   // masada sayfa başlığı küçülür (site.css)
+      clearTimeout(zam);
+      if (masaNo) { kutu.innerHTML = sekmeler('okey') + '<p class="muted">Masa açılıyor…</p>'; durum(); }
+      else { kutu.innerHTML = sekmeler('okey') + '<p class="muted">Masalar yükleniyor…</p>'; lobi(); }
+      deneme = 0; bagla();
+    },
+    kapat: function () { document.documentElement.classList.remove('ok-modu'); kutu = null; masaNo = 0; clearTimeout(zam); clearInterval(sayT); kes(); },
+    sekmeler: sekmeler
+  };
+})();
