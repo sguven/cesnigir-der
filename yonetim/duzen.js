@@ -1759,12 +1759,12 @@
       '<div class="ed-ribbon"><div class="container ed-ribbon-in">' +
       '<span class="ed-mode">' + icon('edit') + '<b>Düzenleme modu' + (who() ? ' · ' + esc(who()) : '') + '</b><span class="ed-hint">Değiştirmek istediğiniz şeyin yanındaki düğmeye dokunun.</span></span>' +
       '<span class="ed-ribbon-btns"><a href="#/uye">' + icon('key') + 'Üyeler</a><a href="#/arsiv" id="edArsivBtn">' + icon('box') + 'Arşiv</a><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
-      '<button type="button" id="edMenuBtn" aria-expanded="false">' + icon('key') + 'Giriş</button></span></div>' +
-      '<div class="container ed-menu" id="edMenu" hidden>' +
-      '<p class="small">Bu telefonda giriş açık. Bu sayfayı ana ekrana eklerseniz giriş kodu bir daha sorulmaz.</p>' +
-      '<div class="ed-row"><button type="button" class="btn btn-light" id="edCopy">Giriş bağlantısını kopyala</button>' +
-      '<button type="button" class="btn btn-light ed-redline" id="edLogout">' + icon('out') + 'Bu telefondan çıkış yap</button></div>' +
-      '<p class="small muted" id="edCopyNote" hidden>Kopyalandı. Bu bağlantıyı yalnızca yönetici olacak kişiye gönderin: bağlantıya sahip olan herkes siteyi değiştirebilir.</p></div></div>');
+      '</span></div></div>');
+    // giriş bağlantısı ve çıkış: üst şeritte değil, sayfanın en altında (az kullanılır)
+    var fb = document.querySelector('.footer-bottom');
+    if (fb) fb.insertAdjacentHTML('beforeend', ' · <button type="button" class="ed-flink" id="edCopy">Giriş bağlantısını kopyala</button>' +
+      ' · <button type="button" class="ed-flink" id="edLogout">Bu telefondan çıkış yap</button>');
+
     document.body.insertAdjacentHTML('beforeend',
       '<div class="ed-dock"><button type="button" class="btn ed-dock-add" id="edAdd">' + icon('plus') + 'Ekle</button></div>' +
       '<div id="edSheet" class="ed-sheet" hidden></div>' +
@@ -1781,12 +1781,11 @@
       if (curPage() === '' && $('edMPend')) { e.preventDefault(); $('edMPend').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
       mScroll = true;
     };
-    $('edMenuBtn').onclick = function () {
-      var m = $('edMenu'), open = m.hidden; m.hidden = !open; this.setAttribute('aria-expanded', String(open));
-    };
     $('edCopy').onclick = function () {
-      var link = loginLink(getKey()), note = $('edCopyNote');
-      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () { note.hidden = false; })
+      var link = loginLink(getKey());
+      (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () {
+        dialog('Kopyalandı', 'Bu bağlantıyı yalnızca yönetici olacak kişiye gönderin: bağlantıya sahip olan herkes siteyi değiştirebilir.', 'Tamam', { single: true });
+      })
         .catch(function () { window.prompt('Giriş bağlantısı:', link); });
     };
     $('edLogout').onclick = function () {
