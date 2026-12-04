@@ -71,3 +71,6 @@ $$;
 revoke all on function public.okey_kisi(text), public.okey_oku(smallint), public.okey_yaz(smallint, int, jsonb, jsonb), public.okey_lobi() from public, anon, authenticated;
 grant execute on function public.okey_kisi(text), public.okey_oku(smallint), public.okey_yaz(smallint, int, jsonb, jsonb) to service_role;
 grant execute on function public.okey_lobi() to anon, authenticated, service_role;
+
+-- 101 okey (PR 3): masa 3 ve 4 101 okey olur (masada oyun yoksa)
+update ozel.okey_masa set tur = '101' where no in (3, 4) and oyun is null;
