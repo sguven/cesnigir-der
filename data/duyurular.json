@@ -1,5 +1,23 @@
 [
   {
+    "tur": "Haber",
+    "tarih": "2026-12-03",
+    "baslik": "Kırıkkale'de hissedilen 5,5'lik Çorum depremi",
+    "metin": "Çorum'un İskilip ilçesinde 3 Aralık Perşembe günü saat 15.01'de 5,5 büyüklüğünde bir deprem oldu ve sarsıntı Kırıkkale'de de hissedildi. AFAD kayıtlarına göre depremin derinliği yaklaşık 12,9 kilometre.\n\nKırıkkale Valiliği, depremin ardından il genelinde olumsuz bir durum olmadığını bildirdi. Deprem sonrası bilgiler için AFAD ve valiliğin resmî açıklamalarını takip etmek en doğrusu.",
+    "foto": "images/gorsel-deprem-corum-kirikkale.jpg",
+    "kaynak": "Haber71",
+    "link": "https://www.haber71.net/kirikkalede-hissedilen-deprem-corum-3-aralik-2026/"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-02",
+    "baslik": "Keskin'de karla mücadele: ana yollar ve hastane yolu öncelikli",
+    "metin": "Keskin Belediyesi, kar yağışının ardından ilçe merkezinde karla mücadele çalışması başlattı. Çalışmalarda ana yollara ve hastane güzergâhlarına öncelik veriliyor.\n\nKeskin'e yolu düşecek hemşehrilerimizin yola çıkmadan önce hava ve yol durumunu kontrol etmesinde fayda var.",
+    "foto": "images/gorsel-karla-mucadele-keskin.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/keskinde-karla-mucadele-basladi-ana-yollar-ve-hastane-guzergahlari-oncelikli-144431"
+  },
+  {
     "tur": "Duyuru",
     "tarih": "2026-12-04",
     "baslik": "Sitemiz artık telefonunuzda: ekleyin, bildirim alın",
