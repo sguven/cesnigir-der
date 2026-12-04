@@ -16,7 +16,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KONU = 'realtime:okey', SURUM = '20261204b1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KONU = 'realtime:okey', SURUM = '20261204c1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -34,7 +34,7 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { status: r.status, hata: j && j.hata }; return j; }); });
   }
   function duz(a) { return [].concat.apply([], a); }
-  var TUR_AD = { duz: 'Düz okey', '101': '101 okey', pisti: 'Pişti', bric: 'Briç', batak: 'Batak' }, KART_TUR = { pisti: 1, bric: 1, batak: 1 };
+  var TUR_AD = { duz: 'Düz okey', '101': '101 okey', pisti: 'Pişti', bric: 'Briç', batak: 'Batak', king: 'King' }, KART_TUR = { pisti: 1, bric: 1, batak: 1, king: 1 };
   function turAdi(t) { return TUR_AD[t] || 'Düz okey'; }
   function kartMi() { return !!(v && KART_TUR[v.tur]); }
   var kartYuk = null;
@@ -237,6 +237,7 @@
       '<button type="button" class="btn" data-hemen="101"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>101 okey</small></button>' +
       '<button type="button" class="btn kart" data-hemen="pisti"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>Pişti</small></button>' +
       '<button type="button" class="btn kart" data-hemen="batak"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>Batak</small></button>' +
+      '<button type="button" class="btn kart" data-hemen="king"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>King</small></button>' +
       '<button type="button" class="btn kart" data-hemen="bric"' + (ben ? '' : ' disabled') + '>Hemen oyna<small>Briç</small></button></div>' +
       '<p class="ok2-lobi-not">Boş yerlere bilgisayar oturur, hemen başlarsınız. Arkadaşınızla oynamak için aynı masayı seçin.</p>';
     h += '<div class="ok-lobi">' + (masalar || []).map(function (m) {
@@ -274,6 +275,11 @@
       '<li>Açılan renge uymalı, büyüğünüz varsa büyüğünü atmalısınız; renk yoksa koz atarsınız. Atabileceğiniz kartlar parlar.</li>' +
       '<li>Aldığınız her el 1 puan. İhaleyi alan tutturamazsa ihalesi kadar eksi yazar. 10 el oynanır.</li>' +
       '<li>Ana hatlar: <a href="https://gamerules.com/rules/batak/" target="_blank" rel="noopener">gamerules.com, Batak</a>; kahvehanelerde yaygın ihaleli batak kuralları.</li></ul></details>' +
+      '<details class="kh-kural"><summary>King nasıl oynanır?</summary><ul>' +
+      '<li>Herkes kendi için oynar, 20 el sürer. Her elde sırası gelen oyunu seçer: koz ya da cezalardan biri. Herkes 2 koz, 3 ceza seçer.</li>' +
+      '<li>Cezalar: El almaz (−50), Kupa almaz (−30), Erkek almaz (K ve J, −60), Kız almaz (Q, −100), Rıfkı (K♥, −320), Son iki (−180). Kozda her el +50.</li>' +
+      '<li>Renge uymalısınız. Ekranda atabileceğiniz kartlar parlar; seçerken önerilen oyun yeşildir.</li>' +
+      '<li>Kaynak: <a href="https://www.pagat.com/compendium/rifki.html" target="_blank" rel="noopener">Pagat, Rıfkı (King)</a>.</li></ul></details>' +
       '<details class="kh-kural"><summary>Briç nasıl oynanır?</summary><ul>' +
       '<li>Karşınızdaki ortağınızdır. Önce ihale yapılır: sıra size gelince yeşil düğmedeki önerilen teklife basmanız yeterli.</li>' +
       '<li>İhaleyi alan taraf söylediği kadar levye (el) almaya çalışır; örneğin 4♠ demek 13 levyenin 10\'unu almak demektir ve maça kozdur.</li>' +
@@ -550,7 +556,7 @@
     var sec = adaylar.filter(function (m) { return !m.oyunda && insanSay(m) > 0 && insanSay(m) < 4; })[0] ||
       adaylar.filter(function (m) { return insanSay(m) === 0; })[0] ||
       adaylar.filter(function (m) { return m.koltuk && m.koltuk.some(function (s) { return !s || s.bot; }); })[0];
-    if (!sec && !adaylar.length) sec = { no: { duz: 1, '101': 3, pisti: 5, bric: 7, batak: 9 }[tur] || 1 };   // masa listesi gelmediyse varsayılan masa
+    if (!sec && !adaylar.length) sec = { no: { duz: 1, '101': 3, pisti: 5, bric: 7, batak: 9, king: 11 }[tur] || 1 };   // masa listesi gelmediyse varsayılan masa
     if (!sec) { toast('Şu an boş masa yok, biraz sonra deneyin.'); return; }
     try { sessionStorage.setItem(HK, '1'); } catch (e) { /* yok */ }
     location.hash = '#/okey/' + sec.no;

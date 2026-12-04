@@ -1497,3 +1497,11 @@ button.ok2-yer:not(:disabled):active{transform:scale(.95)}
 @media (max-height:500px) and (orientation:landscape){ .kt-oyun>.kt-koz-sec{grid-column:2} .kt-koz-sec .btn{min-height:44px} }
 .kt-koz-sec .btn{justify-content:center;gap:2px}
 .kt-koz-sec .btn span{font-size:30px;line-height:1}
+/* King */
+.kt-oyunlar{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.kt-oyun-sec{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:var(--white);font:inherit;text-align:left;cursor:pointer}
+.kt-oyun-sec b{font-size:19px}.kt-oyun-sec span{font-size:15px;color:var(--ink2)}
+.kt-oyun-sec.yesil{border-color:var(--green);background:#E6F4EC}
+.kt-oyun-sec small{font-size:13px;color:var(--green)}
+.kt-koz-sec .genis{grid-column:span 2;min-height:46px;font-size:17px}
+@media (max-height:500px) and (orientation:landscape){ .kt-oyun>.kt-oyunlar{grid-column:2} }
