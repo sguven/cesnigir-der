@@ -361,3 +361,6 @@ html.ed-arsiv .ed-dock{display:none}
   .ar-form,.ar-detay,.ar-filt{max-width:760px}
   .ar-pg{width:calc(50% - 5px)}
 }
+/* Köy Kahvesi moderasyonu */
+.ed-kahve-su{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 8px 4px 0}
+.ed-kahve-liste{max-height:70vh;overflow-y:auto;margin-top:10px}
