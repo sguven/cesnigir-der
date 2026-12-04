@@ -9,6 +9,7 @@
 //   durum                        masanın durumu (zamanı gelmiş bot hamlesini / süre aşımını da uygular)
 //   otur {koltuk} | kalk | basla | dondum
 //   cek {kaynak: "deste"|"yer"} | at {tas} | bitir {tas} | goster
+//   101 için ayrıca: ac {gruplar: [[taş,...],...]} | isle {tas, per} | geri   (kurallar motor101.mjs)
 // Dağıtım: verify_jwt KAPALI (sitenin "sb_publishable_…" anahtarı JWT değil). Kurulum: araclar/supabase-okey.sql
 
 import { createClient } from "npm:@supabase/supabase-js@2";

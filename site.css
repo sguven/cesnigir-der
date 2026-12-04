@@ -1162,3 +1162,34 @@ button.cal-day:hover{filter:brightness(.93)}
   .ok-dugmeler .btn{min-height:44px;font-size:17px;padding:6px 10px}
   .ok-ipucu{display:none}
 }
+/* ---------- 101 okey (okey.js) ---------- */
+.ok-istaka.ok-101{grid-template-columns:repeat(16,minmax(0,1fr))}
+.ok-101 .ok-yuva .ok-tas{font-size:clamp(10px,2.9cqw,24px)}
+.ok-yuva.per-ok{background:#3FA34D;box-shadow:0 0 0 2px #3FA34D}
+.ok-yuva.cift-ok{background:#3B7BD4;box-shadow:0 0 0 2px #3B7BD4}
+.ok-yuva.zorunlu .ok-tas{outline:3px dashed #F2C94C;outline-offset:-3px}
+.ok-acti{padding:0 5px;border-radius:6px;background:#F2C94C;color:#3A2A00;font-weight:700}
+.ok-ceza{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#FDE2DE;color:#8A1C12;font-weight:700}
+.ok-perler{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:8px;padding:8px 10px;border-radius:12px;background:#285C44;color:#fff}
+.ok-perler.bos{color:#E6F2EA}
+.ok-per-sahip{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ok-per-sahip>b{font-size:15px}
+.ok-per-liste{display:flex;flex-wrap:wrap;gap:6px}
+.ok-per{display:inline-flex;gap:1px;padding:3px;border:2px solid transparent;border-radius:8px;background:rgba(0,0,0,.22);font:inherit;cursor:default}
+.ok-per .ok-tas{font-size:13px}
+.ok-per.isle{border-color:#F2C94C;background:rgba(242,201,76,.3);cursor:pointer;animation:okParla 1.2s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){ .ok-per.isle{animation:none} }
+.ok-dugmeler .ok-cezali{background:#B3261E}
+.ok-puan th{padding:4px 10px;font-size:15px;color:var(--ink2);text-align:right}
+.ok-puan td+td+td{color:var(--bordo-dark)}
+@media (max-width:600px) and (orientation:portrait){
+  .ok-istaka.ok-101{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .ok-101 .ok-yuva .ok-tas{font-size:clamp(12px,5cqw,26px)}
+  .ok-per .ok-tas{font-size:12px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .ok-istaka.ok-101{max-width:calc((100vh - 150px) * 4.8)}
+  .ok-perler{margin-top:5px;padding:5px 8px}
+  .ok-per .ok-tas{font-size:11px}
+}
+.ok-bilgi{flex-wrap:wrap;justify-content:center}
