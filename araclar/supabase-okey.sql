@@ -79,3 +79,8 @@ update ozel.okey_masa set tur = '101' where no in (3, 4) and oyun is null;
 alter table ozel.okey_masa drop constraint if exists okey_masa_tur_check;
 alter table ozel.okey_masa add constraint okey_masa_tur_check check (tur in ('duz', '101', 'pisti', 'bric'));
 insert into ozel.okey_masa (no, tur) values (5, 'pisti'), (6, 'pisti'), (7, 'bric'), (8, 'bric') on conflict (no) do nothing;
+
+-- Batak: masa 9-10
+alter table ozel.okey_masa drop constraint if exists okey_masa_tur_check;
+alter table ozel.okey_masa add constraint okey_masa_tur_check check (tur in ('duz', '101', 'pisti', 'bric', 'batak'));
+insert into ozel.okey_masa (no, tur) values (9, 'batak'), (10, 'batak') on conflict (no) do nothing;

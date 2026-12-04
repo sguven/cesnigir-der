@@ -10,7 +10,7 @@
 //   otur {koltuk} | kalk | basla | dondum
 //   cek {kaynak: "deste"|"yer"} | at {tas} | bitir {tas} | goster
 //   101 için ayrıca: ac {gruplar: [[taş,...],...]} | isle {tas, per} | geri   (kurallar motor101.mjs)
-//   Kart masaları (pişti: pisti.mjs, briç: bric.mjs): kart {kart} | briç ihalesi kart {t: "teklif"|"pas"|"kontr"|"rekontr", b}
+//   Kart masaları (pişti: pisti.mjs, briç: bric.mjs, batak: batak.mjs; batakta ihale {t:"ihale",b} / koz {t:"koz",b}): kart {kart} | briç ihalesi kart {t: "teklif"|"pas"|"kontr"|"rekontr", b}
 // Dağıtım: verify_jwt KAPALI (sitenin "sb_publishable_…" anahtarı JWT değil). Kurulum: araclar/supabase-okey.sql
 
 import { createClient } from "npm:@supabase/supabase-js@2";
