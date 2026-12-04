@@ -1058,7 +1058,7 @@
     kahveIndi.then(ac, function () { var k = $('kahveKutu'); if (k) k.innerHTML = '<p class="m-err">Sohbet açılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>'; });
   }
   /* Okey masaları (#/okey lobi, #/okey/1 masa): kodu okey.js'te, yalnız bu sayfa açılınca iner. Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261204k1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261204b1', okeyIndi = null;
   function pageOkey() {
     return band('Köy Kahvesi · Okey', 'Masaya oturun, köylülerle düz okey oynayın. Masa dolmazsa boş yerlere bilgisayar oturur.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';

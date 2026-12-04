@@ -188,6 +188,58 @@
     return h;
   }
 
+
+  /* ---------- BATAK ---------- */
+  function batakRakip(i) {
+    var o = v.oyun, ek = '<span class="kt-bilgi"><b>' + o.puan[i] + '</b><small>puan</small></span>';
+    var h = rakip(i, ek), alt = (o.alinan ? o.alinan[i] : 0) + ' el aldı' + (o.alan === i && o.asama !== 'ihale' ? ' · ihale ' + o.ihaleSayi : '');
+    if (o.asama === 'ihale') { var son = null; (o.ihale || []).forEach(function (c) { if (c.p === i) son = c; }); alt = son ? (son.n ? son.n + ' dedi' : 'pas') : '…'; }
+    return h.replace(/<small>(?!oynuyor)[^<]*<\/small>/, '<small>' + alt + '</small>');
+  }
+  function batakCiz() {
+    var o = v.oyun, b = bak(), h = '';
+    h += '<div class="ok2-rakipler">' + batakRakip((b + 3) % 4) + batakRakip((b + 2) % 4) + batakRakip((b + 1) % 4) + (v.ben >= 0 ? '' : batakRakip(b)) + '</div>';
+    var benim = v.ben >= 0 ? '<b>' + o.puan[v.ben] + '</b> puanınız · ' + (o.alinan ? o.alinan[v.ben] : 0) + ' el aldınız' : '';
+    if (o.asama === 'ihale') h += '<div class="kt-skor"><span>' + benim + '</span><span>' + o.el + '/' + o.toplamEl + '. el · ihale</span></div>';
+    else h += '<div class="kt-kontrat"><span>İhale <b>' + o.ihaleSayi + '</b> · ' + (o.alan === v.ben ? 'sizde' : esc(adi(o.alan))) + (o.koz != null ? ' · koz <b class="kz-' + RENK[o.koz] + '">' + ISARET[o.koz] + ' ' + RENK_AD[o.koz] + '</b>' : '') + '</span><span>' + benim + '</span></div>';
+    if (o.asama === 'oyun') h += '<div class="kt-masa bric">' + levyeCiz(o, b) + '</div>';
+    var metin;
+    if (v.ben < 0) metin = o.bitti ? 'El bitti' : esc(adi(o.sira)) + ' oynuyor…';
+    else if (!siradaMi()) metin = bekliyorMetni();
+    else if (o.asama === 'ihale') metin = '<b>SIRA SİZDE</b> Kaç el alırsınız? ' + (o.oneri && o.oneri.t === 'ihale' ? '(önerilen: ' + o.oneri.b + ')' : '(önerilen: pas)');
+    else if (o.asama === 'koz') metin = '<b>SIRA SİZDE</b> İhale sizde, kozu seçin';
+    else metin = '<b>SIRA SİZDE</b> ' + (o.levye.length ? 'Parlayan kartlardan birine dokunun' : 'İlk kartı siz atıyorsunuz, parlayanlardan birine dokunun');
+    h += durumCiz(metin);
+    if (v.ben >= 0 && o.elim) {
+      var oyn = siradaMi() && o.asama === 'oyun', yasal = oyn ? (o.oynanabilir || []) : [];
+      h += '<div class="kt-el bric">' + kozSirasi(o.elim, o.koz == null ? -1 : o.koz).map(function (x) {
+        return x.k.map(function (c) { var ok = yasal.indexOf(c) >= 0; return kartBtn(c, (ok ? ' oynar' : oyn ? ' soluk' : '') + (renk(c) === o.koz ? ' koz' : ''), ok); }).join('');
+      }).join('') + '</div>';
+      if (siradaMi() && o.asama === 'ihale') {
+        var on = o.oneri || { t: 'pas' };
+        h += '<div class="ok2-aksiyon kt-ihale-dug">' + (on.t === 'ihale' ? '<button type="button" class="btn ok2-ana yesil" data-cagri="ihale" data-b="' + on.b + '">' + on.b + ' de</button><button type="button" class="btn btn-light ok2-ikinci" data-cagri="pas">Pas</button>'
+          : '<button type="button" class="btn ok2-ana yesil" data-cagri="pas">Pas</button>') + '<button type="button" class="btn btn-light ok2-diz" data-cagri="diger">' + (digerAcik ? 'Kapat' : 'Başka') + '</button></div>';
+        if (digerAcik) { h += '<div class="kt-teklifler">'; for (var n = 4; n <= 13; n++) h += '<button type="button" data-cagri="ihale" data-b="' + n + '"' + (n < o.enAz ? ' disabled' : '') + '>' + n + '</button>'; h += '</div>'; }
+      }
+      if (siradaMi() && o.asama === 'koz') {
+        var onr = o.oneri ? o.oneri.b : 0;
+        h += '<div class="kt-koz-sec">' + [0, 1, 2, 3].map(function (r) { return '<button type="button" class="btn' + (r === onr ? ' yesil' : ' btn-light') + '" data-cagri="koz" data-b="' + r + '"><span class="kz-' + RENK[r] + '">' + ISARET[r] + '</span> ' + RENK_AD[r] + (r === onr ? '<small>önerilen</small>' : '') + '</button>'; }).join('') + '</div>';
+      }
+    }
+    if (o.bitti) h += sonucBatakCiz();
+    return h;
+  }
+  function sonucBatakCiz() {
+    var o = v.oyun, s = o.bitti, h = '<div class="ok-sonuc" role="dialog" aria-live="polite"><div class="ok-sonuc-in">';
+    h += '<h2>' + (o.oyunBitti ? (o.oyunBitti.kazananlar.indexOf(v.ben) >= 0 ? 'Kazandınız!' : 'Oyun bitti') : 'El bitti') + '</h2>';
+    h += '<p style="font-size:19px">' + esc(adi(s.alan)) + ' ' + s.ihale + ' demişti, ' + s.alinan[s.alan] + ' el aldı: <b>' + (s.tuttu ? 'tuttu' : 'battı (−' + s.ihale + ')') + '</b>.</p>';
+    h += '<table class="ok-puan kt-tablo"><thead><tr><th></th><th>Bu el</th><th>Toplam</th></tr></thead><tbody>' + v.koltuk.map(function (k, i) {
+      return '<tr' + (i === v.ben ? ' class="ben"' : '') + '><td>' + esc((k || {}).ad || '') + '</td><td>' + (s.puan[i] > 0 ? '+' : '') + s.puan[i] + '</td><td>' + o.puan[i] + '</td></tr>'; }).join('') + '</tbody></table>';
+    if (o.oyunBitti) h += '<p class="ok-kazanan">Kazanan: ' + o.oyunBitti.kazananlar.map(function (i) { return esc(adi(i)); }).join(', ') + '</p>';
+    h += '<p class="ok-not" id="okSonraki"></p></div></div>';
+    return h;
+  }
+
   /* ---------- çizim ve dokunuşlar ---------- */
   function ciz(el, vv, a, ic) {   // ic: hamle sunucuya giderken kendi çizimimiz
     kutu = el; v = vv; api = a;
@@ -195,7 +247,7 @@
     if (v.oyun && v.oyun.asama !== 'ihale') digerAcik = false;
     if (!kutu || !v.oyun) return;
     kutu.className = 'kt-oyun oyun-' + v.oyun.tur;
-    kutu.innerHTML = v.oyun.tur === 'pisti' ? pistiCiz() : bricCiz();
+    kutu.innerHTML = v.oyun.tur === 'pisti' ? pistiCiz() : v.oyun.tur === 'batak' ? batakCiz() : bricCiz();
   }
   document.addEventListener('click', function (e) {
     if (!kutu || !v || !kutu.contains(e.target)) return;

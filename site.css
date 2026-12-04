@@ -1485,3 +1485,15 @@ button.ok2-yer:not(:disabled):active{transform:scale(.95)}
   .kt-el.bric .kt{font-size:15px}
 }
 @media (max-height:500px) and (orientation:landscape){ .ok2:has(#kartKutu){display:flex} }
+/* Batak */
+.kt-bilgi{display:flex;flex-direction:column;align-items:center;line-height:1}
+.kt-bilgi b{font-size:18px}.kt-bilgi small{font-size:11px;color:var(--ink2)}
+.kt-koz-sec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.kt-koz-sec .btn{display:flex;flex-direction:column;align-items:center;min-height:64px;font-size:20px}
+.kt-koz-sec .btn.yesil{background:var(--green);color:#fff}
+.kt-koz-sec .btn.yesil .kz-kupa,.kt-koz-sec .btn.yesil .kz-karo{color:#FFD2CC}
+.kt-koz-sec .btn small{font-size:13px;font-weight:600}
+.kt-teklifler:has(>:nth-child(10):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-height:500px) and (orientation:landscape){ .kt-oyun>.kt-koz-sec{grid-column:2} .kt-koz-sec .btn{min-height:44px} }
+.kt-koz-sec .btn{justify-content:center;gap:2px}
+.kt-koz-sec .btn span{font-size:30px;line-height:1}
