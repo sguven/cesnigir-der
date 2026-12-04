@@ -1,7 +1,7 @@
 /* Oyun Odası (eski adı Köy Kahvesi) · oyun masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır).
    Bu dosya yalnız oyun sayfası açılınca indirilir (app.js: okeyAc).
 
-   Hazır masa yoktur: oyuncu "Yeni masa aç" der, oyunu seçer (okey, 101, pişti, batak, king, briç); sunucu yeni masa numarası verir.
+   Hazır masa yoktur: oyuncu "Yeni masa aç" der, oyunu seçer (okey, 101, pişti, batak, king, briç, tavla; tavla ekranı tavla.js'te); sunucu yeni masa numarası verir.
    Masada "WhatsApp ile çağır" / "Bağlantıyı paylaş" ile arkadaş davet edilir ya da "Bilgisayarla başla" ile boş yerlere bot oturur.
    Sonradan gelen arkadaş bilgisayarın yerine geçer. Lobide açık masalar (oyun, oyuncular, boş yer) görünür; isteyen katılır ya da izler.
    Masanın içinde sohbet vardır (kahve.js: CD_KAHVE.masaAc; üstteki "Sohbet" düğmesi). Aynı süzgeç ve yönetim kuralları geçerlidir.
@@ -23,7 +23,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261204m1', KONU = 'realtime:okey', SURUM = '20261204m1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205t1', KONU = 'realtime:okey', SURUM = '20261205t1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -41,15 +41,22 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { status: r.status, hata: j && j.hata }; return j; }); });
   }
   function duz(a) { return [].concat.apply([], a); }
-  var TUR_AD = { duz: 'Düz okey', '101': '101 okey', pisti: 'Pişti', bric: 'Briç', batak: 'Batak', king: 'King' }, KART_TUR = { pisti: 1, bric: 1, batak: 1, king: 1 };
+  var TUR_AD = { duz: 'Düz okey', '101': '101 okey', pisti: 'Pişti', bric: 'Briç', batak: 'Batak', king: 'King', tavla: 'Tavla' }, KART_TUR = { pisti: 1, bric: 1, batak: 1, king: 1, tavla: 1 };
   function turAdi(t) { return TUR_AD[t] || 'Düz okey'; }
   function kartMi() { return !!(v && KART_TUR[v.tur]); }
-  var kartYuk = null;
+  var kartYuk = null, tavlaYuk = null;
   function kartCiz() {   // pişti / briç ekranı kart.js'te
     var ac = function () { var e = $('kartKutu'); if (e && window.CD_KART) window.CD_KART.ciz(e, v, { hamle: hamle, adi: adi, toast: toast }); sayacKur(); };
     if (window.CD_KART) { ac(); return; }
     if (!kartYuk) kartYuk = new Promise(function (ok, red) { var s = document.createElement('script'); s.src = new URL('kart.js?v=' + SURUM, location.href).href; s.onload = ok; s.onerror = function () { kartYuk = null; red(); }; document.head.appendChild(s); });
     kartYuk.then(ac, function () { var e = $('kartKutu'); if (e) e.innerHTML = '<p class="m-err">Kartlar açılamadı. Sayfayı yenileyin.</p>'; });
+  }
+  function tavlaMi() { return !!(v && v.tur === 'tavla'); }
+  function tavlaCiz() {   // tavla ekranı tavla.js'te; tahta kalıcıdır (pullar yer değiştirirken yeniden çizilmez)
+    var ac = function () { var e = $('tavlaKutu'); if (e && window.CD_TAVLA && v && v.oyun) window.CD_TAVLA.ciz(e, v, { hamle: hamle, adi: adi, toast: toast, surum: SURUM }); sayacKur(); };
+    if (window.CD_TAVLA) { ac(); return; }
+    if (!tavlaYuk) tavlaYuk = new Promise(function (ok, red) { var s = document.createElement('script'); s.src = new URL('tavla.js?v=' + SURUM, location.href).href; s.onload = ok; s.onerror = function () { tavlaYuk = null; red(); }; document.head.appendChild(s); });
+    tavlaYuk.then(ac, function () { var e = $('tavlaKutu'); if (e) e.innerHTML = '<p class="m-err">Tavla açılamadı. Sayfayı yenileyin.</p>'; });
   }
   function adi(i) { return (v && v.koltuk[i] || {}).ad || ''; }
   function motorYukle() {   // sunucunun kural dosyaları; yüklenemezse yardımsız devam (karar yine sunucuda)
@@ -240,7 +247,7 @@
       '<button class="btn" type="submit">Devam</button></form>';
   }
   var OYUNLAR = [['duz', 'Okey', '4 kişi, taşlarla'], ['101', '101 okey', '4 kişi, 101 ile açılır'], ['pisti', 'Pişti', '2\'ye 2, kartla'],
-    ['batak', 'Batak', '4 kişi, ihaleli'], ['king', 'King', '4 kişi, ceza ve koz'], ['bric', 'Briç', '2\'ye 2, ihaleli']];
+    ['batak', 'Batak', '4 kişi, ihaleli'], ['king', 'King', '4 kişi, ceza ve koz'], ['bric', 'Briç', '2\'ye 2, ihaleli'], ['tavla', 'Tavla', '2 kişi, zarla']];
   var secimAcik = false;
   function lobiCiz(masalar, hata) {
     if (!kutu) return;
@@ -305,15 +312,22 @@
       '<li>Oynarken açılan renkten kartınız varsa ondan atmalısınız; atabileceğiniz kartlar parlar, ötekiler soluktur.</li>' +
       '<li>İhaleyi kazananın ortağının eli açılır, o eli de ihaleyi kazanan oynar. 4 el oynanır, puanı çok olan taraf kazanır.</li>' +
       '<li>Kaynak: <a href="https://www.pagat.com/auctionwhist/bridge.html" target="_blank" rel="noopener">Pagat, Contract Bridge</a>.</li></ul></details>' +
+      '<details class="kh-kural"><summary>Tavla nasıl oynanır?</summary><ul>' +
+      '<li>İki kişi oynanır. Sıra size gelince <b>ZAR AT</b>\'a basın. Oynayabileceğiniz pullar parlar; pula dokununca gidebileceği haneler yeşil yanar.</li>' +
+      '<li>Çift zar gelirse 4 kez oynanır. Rakibin tek pulunun üstüne gelirseniz o pul kırılır; kırık pul önce oyuna girmek zorundadır.</li>' +
+      '<li>Bütün pullarınız sağ alttaki evinize girince toplamaya başlarsınız. Pullarını önce toplayan oyunu alır (1 sayı).</li>' +
+      '<li>Rakip hiç pul toplayamadıysa <b>mars</b> olur: 2 sayı. 5 sayıya ulaşan maçı kazanır.</li>' +
+      '<li>Yanlış oynadıysanız <b>Geri al</b>\'a basın. Kaynak: <a href="https://www.pagat.com/tables/backgammon.html" target="_blank" rel="noopener">Pagat, Backgammon (tavla) kuralları</a>.</li></ul></details>' +
       '<p class="ok2-lobi-not">Para, bahis, ödül yok; puanlar yalnız eğlence içindir.</p>';
   }
 
+  var kabuk = null;
   function masaCiz() {
     if (!kutu || !v) return;
     var o = v.oyun;
-    var h = '<div class="ok2' + (yuzMu() ? ' ok2-101' : '') + (o && o.el ? (kartMi() ? ' ok2-kart' : ' ok2-tas') : '') + '">';
+    var h = '<div class="ok2' + (yuzMu() ? ' ok2-101' : '') + (o && o.el ? (tavlaMi() ? ' ok2-tavla' : kartMi() ? ' ok2-kart' : ' ok2-tas') : '') + '">';
     var ok = window.CD_KAHVE ? window.CD_KAHVE.okunmadi() : 0;
-    var elYazi = o && o.el ? o.el + (o.toplamEl ? '/' + o.toplamEl : '') + '. el' : '';
+    var elYazi = o && o.el ? o.el + (o.toplamEl ? '/' + o.toplamEl : '') + (tavlaMi() ? '. oyun' : '. el') : '';
     h += '<div class="ok2-ust"><a class="ok2-geri" href="#/oyun" aria-label="Masalara dön">‹<span>Masalar</span></a>' +
       '<div class="ok2-baslik"><b>' + turAdi(v.tur) + '</b><small>' + (elYazi ? elYazi + '<span class="oo-no"> · </span>' : '') + '<span class="oo-no">Masa ' + v.no + '</span></small></div>' +
       (!kartMi() && o && o.el ? '<button type="button" class="ok2-kucuk" data-ok="puan">Puan<span>lar</span></button>' : '') +
@@ -325,21 +339,25 @@
       else if (botVar) h += '<button type="button" class="btn ok2-katil" data-ok="hemen">Oyuna katıl <small>bilgisayarın yerine oturursunuz</small></button>';
     }
     if (!o || !o.el) h += bekleCiz();
-    else h += kartMi() ? '<div id="kartKutu"></div>' : oyunCiz();
+    else h += tavlaMi() ? '<div id="tavlaKutu"></div>' : kartMi() ? '<div id="kartKutu"></div>' : oyunCiz();
     h += '</div>';
     var eskiP = kutu.querySelector('.ok3-perler'), eskiKay = eskiP ? eskiP.scrollTop : 0;
-    kutu.innerHTML = h;
+    // tavlada tahta kalıcıdır: çevresi (üst çubuk) değişmediyse sayfa yeniden kurulmaz, pulların hareketi kesilmez
+    var tavlaAyni = tavlaMi() && o && o.el && kabuk === h && $('tvKok');
+    kabuk = tavlaMi() && o && o.el ? h : null;
+    if (!tavlaAyni) kutu.innerHTML = h;
     var yeniP = kutu.querySelector('.ok3-perler'); if (yeniP && eskiKay) yeniP.scrollTop = eskiKay;
     // oyun sürerken davet düğmeleri sohbet penceresinde (oyun ekranı kalabalıklaşmasın)
     var dv = $('khDavet');
     if (dv) dv.innerHTML = o && o.el && v.ben >= 0 && v.koltuk.some(function (x) { return x && x.bot; }) ? '<p>Bilgisayarın yerine arkadaşınızı çağırın:</p>' + davetDugmeleri(true) : '';
-    if (kartMi() && o && o.el) kartCiz();
+    if (tavlaMi() && o && o.el) tavlaCiz();
+    else if (kartMi() && o && o.el) kartCiz();
     sayacKur();
   }
   function bekleCiz() {
     var digerInsan = v.koltuk.some(function (s, i) { return s && !s.bot && i !== v.ben; });
     var h = '<div class="ok2-bekle"><div class="ok-sandalyeler">';
-    for (var i = 0; i < 4; i++) {
+    for (var i = 0; i < v.koltuk.length; i++) {
       var s = v.koltuk[i];
       h += '<div class="ok-sandalye' + (i === v.ben ? ' ben' : '') + '">' + (s ? '<b>' + esc(s.ad) + '</b>' + (s.bot ? '<small>bilgisayar</small>' : i === v.ben ? '<small>siz</small>' : '') : '<span class="bos">Boş</span>') + '</div>';
     }
@@ -548,7 +566,7 @@
         var k = Math.max(0, kalan - gecen), els = kutu ? kutu.querySelectorAll('#okSure' + v.oyun.sira) : [];
         for (var i = 0; i < els.length; i++) { els[i].style.width = Math.max(0, Math.min(100, k / toplam * 100)) + '%'; els[i].classList.toggle('az', k < 10000); }
       }
-      if (sonraki != null) { var sn = $('okSonraki'); if (sn) sn.textContent = 'Sonraki el ' + Math.ceil(Math.max(0, sonraki - gecen) / 1000) + ' saniye içinde başlıyor…'; }
+      if (sonraki != null) { var sn = $('okSonraki'); if (sn) sn.textContent = (tavlaMi() ? 'Sonraki oyun ' : 'Sonraki el ') + Math.ceil(Math.max(0, sonraki - gecen) / 1000) + ' saniye içinde başlıyor…'; }
     }
     tik(); sayT = setInterval(tik, 500);
   }
@@ -594,7 +612,10 @@
   }
   function zamanla(ms) { clearTimeout(zam); if (!kutu || !masaNo) return; zam = setTimeout(durum, Math.max(400, Math.min(ms, acik ? 20000 : 5000))); }
   function lobi() {
-    istek({ islem: 'lobi' }).then(function (r) { if (kutu && !masaNo) lobiCiz(r.masalar); })
+    istek({ islem: 'lobi' }).then(function (r) {
+      (r.masalar || []).forEach(function (m) { if (m.tur === 'tavla' && m.koltuk) m.koltuk = m.koltuk.slice(0, 2); });   // tavla 2 kişilik
+      if (kutu && !masaNo) lobiCiz(r.masalar);
+    })
       .catch(function () {
         if (!kutu || masaNo) return;
         lobiCiz([], 'Masalar yüklenemedi. İnternet bağlantınızı kontrol edin.');
@@ -604,6 +625,7 @@
     body.masa = masaNo;
     return istek(body).then(function (r) { if (sonra) sonra(); yeniDurum(r); }).catch(function (er) {
       gonderiliyor = false;
+      if (window.CD_TAVLA) window.CD_TAVLA.hataSonrasi();
       toast((er && er.hata) || (er && er.status === 'net' ? 'İnternet bağlantınızı kontrol edin.' : 'Bir sorun çıktı, tekrar deneyin.'));
       durum();
     });
@@ -817,6 +839,8 @@
       // oyun başlamadan masadan çıkan kalksın (lobide boş masa görünmesin)
       if (masaNo && v && v.ben >= 0 && (!v.oyun || !v.oyun.el)) istek({ islem: 'kalk', masa: masaNo }).catch(function () { /* yok say */ });
       if (window.CD_KAHVE) window.CD_KAHVE.masaKapat();
+      if (window.CD_TAVLA) window.CD_TAVLA.kapat();
+      kabuk = null;
       clearTimeout(lobiT); lobiT = 0;
       document.documentElement.classList.remove('ok-modu'); kutu = null; masaNo = 0; v = null; clearTimeout(zam); clearInterval(sayT); kes(); var t = $('okToast'); if (t) t.remove(); },
     sekmeler: sekmeler
