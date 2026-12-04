@@ -359,6 +359,7 @@
     mAdmin(page);
     msjAdmin(page);
     uyeAdmin(page);
+    kahveAdmin(page);
     if (window.CD_ARSIV) window.CD_ARSIV.after(page);   // Dernek Arşivi: yonetim/arsiv.js
     var ab = $('edArsivBtn'); if (ab) ab.classList.toggle('on', page === 'arsiv');
     document.documentElement.classList.toggle('ed-arsiv', page === 'arsiv');   // arşivde sitenin "Ekle" düğmesi görünmesin
@@ -1612,6 +1613,67 @@
     });
   }
   function uyeYenile() { uyeAdmin('uye'); }
+
+  /* ---------------- Köy Kahvesi (#/kahve): sohbet moderasyonu ----------------
+     Sohbet sayfasının üstünde yalnız yöneticinin gördüğü kutu: son mesajlar (bildirilenler en üstte), her mesajda
+     "Sil", "1 gün sustur" ve "Engelle" (kalıcı; aynı adres 30 gün yazamaz). Susturulanlar listesinde "Susturmayı kaldır".
+     3 kişi bildiren mesaj sitede kendiliğinden gizlenir; burada "Gizlendi" yazar, "Geri aç" ile yeniden yayınlanır.
+     Veritabanı: araclar/supabase-kahve.sql (kahve_yonetim, kahve_islem). */
+  function kahveAdmin(page) {
+    if (page !== 'kahve') return;
+    var kutu = $('kahveKutu'); if (!kutu) return;
+    var host = $('edKahve');
+    if (!host) { kutu.parentNode.insertBefore(el('<div id="edKahve" class="ed-m-pend" style="margin-bottom:22px"><p class="muted">Sohbet yönetimi yükleniyor…</p></div>'), kutu); host = $('edKahve'); }
+    mRpc('kahve_yonetim', {}).then(function (v) {
+      var h = $('edKahve'); if (!h) return;
+      var ms = C.arr(v && v.mesajlar), su = C.arr(v && v.susturulanlar);
+      ms.sort(function (a, b) { return (b.bildirim > 0) - (a.bildirim > 0) || b.id - a.id; });
+      var bil = ms.filter(function (m) { return m.bildirim > 0; }).length;
+      h.innerHTML = '<div class="sec-head" style="margin:0"><h2>' + icon('warn') + ' Sohbet yönetimi' + (bil ? ' · ' + bil + ' bildirilen mesaj' : '') + '</h2>' +
+        '<button type="button" class="ed-btn" data-kahve-yenile>Yenile</button></div>' +
+        '<p class="small muted">Bu kutuyu yalnız yöneticiler görür. Kötü mesajı silin; yazan devam ederse 1 gün susturun ya da engelleyin.</p>' +
+        (su.length ? '<div style="margin:10px 0"><b>Susturulanlar:</b> ' + su.map(function (k) {
+          var kal = new Date(k.susturma).getFullYear() > new Date().getFullYear() + 5;
+          return '<span class="ed-kahve-su">' + esc(k.ad) + ' (' + (kal ? 'kalıcı' : '24 saat') + ') ' +
+            '<button type="button" class="ed-btn" data-kahve="ac" data-k="' + esc(k.k) + '">Susturmayı kaldır</button></span>';
+        }).join(' ') + '</div>' : '') +
+        (ms.length ? '<div class="ed-kahve-liste">' + ms.slice(0, 80).map(function (m) {
+          var etiket = m.durum === 'gizli' ? '<span class="badge" style="background:#D93025;color:#fff">Gizlendi (' + m.bildirim + ' bildirim)</span>' :
+            m.bildirim > 0 ? '<span class="badge" style="background:#F5A623;color:#231A14">' + m.bildirim + ' bildirim</span>' : '';
+          return '<div class="ed-m-item"><div class="news-meta">' + etiket + '<span>' + esc(C.zaman(m.zaman)) + '</span></div>' +
+            '<p class="ed-m-by"><b>' + esc(m.ad) + '</b></p><div class="ed-m-text">' + esc(m.metin) + '</div><div class="ed-bar">' +
+            (m.durum === 'gizli' ? '<button type="button" class="ed-btn green" data-kahve="geri" data-id="' + m.id + '">' + icon('check') + 'Geri aç</button>' : '') +
+            '<button type="button" class="ed-btn red" data-kahve="sil" data-id="' + m.id + '">' + icon('trash') + 'Sil</button>' +
+            '<button type="button" class="ed-btn" data-kahve="sustur" data-id="' + m.id + '">1 gün sustur</button>' +
+            '<button type="button" class="ed-btn red" data-kahve="engelle" data-id="' + m.id + '">Engelle</button></div></div>';
+        }).join('') + '</div>' : '<p style="margin:8px 0 0">Sohbette henüz mesaj yok.</p>');
+    }).catch(function (er) {
+      var h = $('edKahve'); if (!h) return;
+      h.innerHTML = '<p class="m-err">' + esc(er && er.status === 404 ? 'Sohbet veritabanı henüz kurulmadı (araclar/supabase-kahve.sql).' : errText(er)) + '</p>';
+    });
+  }
+  var KAHVE_SOR = {
+    sil: ['Mesaj silinsin mi?', 'Mesaj sohbetten kaldırılacak.', 'Evet, sil'],
+    sustur: ['1 gün susturulsun mu?', 'Bu mesaj silinir ve yazan kişi 24 saat sohbete yazamaz.', 'Evet, sustur'],
+    engelle: ['Kalıcı olarak engellensin mi?', 'Bu kişinin son 24 saatteki mesajları silinir, bir daha yazamaz. Aynı internet adresinden 30 gün yeni adla da yazamaz.', 'Evet, engelle']
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-kahve], [data-kahve-yenile]');
+    if (!b || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    if (b.hasAttribute('data-kahve-yenile')) { kahveAdmin('kahve'); if (window.CD_KAHVE) window.CD_KAHVE.yenile(); return; }
+    var islem = b.getAttribute('data-kahve'), sor = KAHVE_SOR[islem];
+    (sor ? dialog(sor[0], sor[1], sor[2], { danger: true }) : Promise.resolve(true)).then(function (ok) {
+      if (!ok) return;
+      busy('Kaydediliyor…');
+      var body = { islem: islem };
+      if (b.getAttribute('data-id')) body.mesaj = +b.getAttribute('data-id'); else body.kisi = b.getAttribute('data-k');
+      mRpc('kahve_islem', body).then(function () {
+        busy(false); toast(islem === 'sil' ? 'Mesaj silindi' : islem === 'geri' ? 'Mesaj yeniden yayında' : islem === 'ac' ? 'Susturma kaldırıldı' : islem === 'sustur' ? '1 gün susturuldu' : 'Engellendi', '');
+        kahveAdmin('kahve'); if (window.CD_KAHVE) window.CD_KAHVE.yenile();
+      }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
+    });
+  }, true);
   function uyeHataYaz(er) { return er && er.message && /kullanıcı adı|şifre/.test(er.message) ? er.message.charAt(0).toUpperCase() + er.message.slice(1) + '.' : errText(er); }
   document.addEventListener('submit', function (e) {
     var f = e.target;
