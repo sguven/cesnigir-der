@@ -16,8 +16,7 @@ body{padding-bottom:96px}
 .ed-ribbon-btns a,.ed-ribbon-btns button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #C9A456;
   background:rgba(255,255,255,.6);color:var(--bordo-dark);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
 .ed-ribbon-btns .ed-i{width:18px;height:18px}
-.ed-menu{padding-top:4px;padding-bottom:14px}
-.ed-menu p{margin:4px 0 10px}
+.ed-flink{background:none;border:0;padding:0;font:inherit;color:#fff;text-decoration:underline;cursor:pointer;min-height:44px}
 .ed-short{display:none}
 @media (max-width:640px){
   .ed-hint,.ed-long{display:none}
@@ -186,7 +185,6 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-login-more .btn{min-height:58px;font-size:20px}
 .ed-login-form{text-align:left;margin-top:16px}
 .ed-login-form .btn{min-height:58px;font-size:20px}
-.ed-menu .ed-row .btn{flex:1 1 220px;min-height:50px;font-size:17px}
 
 /* Sizden Gelenler: onay bekleyenler, menüdeki sayı */
 .ed-count{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;margin-left:6px;padding:0 7px;border-radius:99px;background:#D93025;color:#fff;font-size:14px;font-weight:700;line-height:1;text-shadow:none}
