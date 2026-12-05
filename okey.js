@@ -23,7 +23,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205k1', KONU = 'realtime:okey', SURUM = '20261205k1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205d1', KONU = 'realtime:okey', SURUM = '20261205d1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -214,8 +214,14 @@
   }
   function isleyenler(t) {   // taşın gidebileceği perler
     var o = v.oyun, ok = okeyBilgi(), r = {};
-    (o.perler || []).forEach(function (p) { if (Y101 ? Y101.isleyebilir(t, p, ok) : p.tip !== 'cift') r[p.id] = 1; });
+    (o.perler || []).forEach(function (p) { if (Y101 ? (Y101.isleyebilir(t, p, ok) || degisir(t, p)) : p.tip !== 'cift') r[p.id] = 1; });
     return r;
+  }
+  function degisir(t, p) { return !!(Y101 && Y101.degisebilir && Y101.degisebilir(t, p, okeyBilgi()) >= 0); }   // perdeki okeyin yerine geçer mi
+  function pereKoy(t, pid) {   // işle ya da okeyi değiştir
+    var p = (v.oyun.perler || []).filter(function (x) { return x.id === pid; })[0], d = p && degisir(t, p);
+    gonderiliyor = true;
+    hamle({ islem: d ? 'degis' : 'isle', tas: t, per: pid }, function () { secili = null; if (d) toast('Okeyi aldınız.'); });
   }
   function perNeden(t) {   // taş bu pere neden konamıyor (sessiz kalmasın)
     var o = v.oyun;
@@ -228,7 +234,8 @@
   function cezali(t) {
     var o = v.oyun; if (!yuzMu() || !Y101 || o.elim.length <= 1) return false;
     if (okeyMi(t)) return 'okey';
-    return Object.keys(isleyenler(t)).length ? 'pere gider' : false;
+    var ok = okeyBilgi();
+    return (o.perler || []).some(function (p) { return Y101.isleyebilir(t, p, ok); }) ? 'pere gider' : false;
   }
   function yerdenAlinir() {   // soldaki taş alınabilir mi? (101'de kullanılamayacaksa alınmaz)
     var o = v.oyun, sol = o.atilan[(v.ben + 3) % 4] || [], u = sol[sol.length - 1];
@@ -461,6 +468,7 @@
     if (p && p.tip === 'cift') return '<b>SIRA SİZDE</b> Çiftle açabilirsiniz';
     if (yuzMu() && o.zorunlu != null && o.elim.indexOf(o.zorunlu) >= 0) return '<b>SIRA SİZDE</b> Aldığınız taşı kullanın';
     if (o.elim.length === 1) return '<b>SIRA SİZDE</b> Son taşınızı atıp bitirin';
+    if (yuzMu() && o.acti[v.ben] === 'cift') return '<b>SIRA SİZDE</b> Çiftle açtınız: yeni per açılmaz, taşları perlere işleyebilirsiniz';
     return '<b>SIRA SİZDE</b> Bir taş seçip AT\'a basın';
   }
   // 101: açılan perler masanın üstünde durur (ceza notu da orada)
@@ -549,7 +557,7 @@
       if (bt != null) ana = '<button type="button" class="btn ok2-ana yesil" data-ok="bitir">BİTİR</button>';
       else if (p && p.tip === 'ac') ana = '<button type="button" class="btn ok2-ana yesil" data-ok="ac">Elimi aç (' + p.deger + ')</button>';
       else if (p && p.tip === 'cift') ana = '<button type="button" class="btn ok2-ana yesil" data-ok="ac">Çiftle aç (' + p.gruplar.length + ' çift)</button>';
-      else if (p && p.tip === 'indir') ana = '<button type="button" class="btn ok2-ana yesil" data-ok="ac">Perlerimi indir</button>';
+      else if (p && p.tip === 'indir') ana = '<button type="button" class="btn ok2-ana yesil" data-ok="ac">' + (o.acti[v.ben] === 'cift' ? 'Çiftlerimi indir' : 'Perlerimi indir') + '</button>';
       if (yuzMu() && z != null && o.elim.indexOf(z) >= 0 && !(p && p.tip !== 'indir')) ikinci = '<button type="button" class="btn btn-light ok2-ikinci" data-ok="geri">Aldığım taşı geri ver</button>';
       var cz = secili != null && cezali(secili);
       var atD = '<button type="button" class="btn ok2-' + (ana ? 'ikinci' : 'ana') + (cz ? ' kirmizi' : '') + '" data-ok="at"' + (secili != null ? '' : ' disabled') + '>' +
@@ -730,7 +738,7 @@
     var y = e.target.closest('[data-yuva]');
     if (y) { yuvaDokun(+y.getAttribute('data-yuva')); return; }
     var pb = e.target.closest('[data-per]');
-    if (pb && secili != null) { var st = secili; gonderiliyor = true; hamle({ islem: 'isle', tas: st, per: +pb.getAttribute('data-per') }, function () { secili = null; }); return; }
+    if (pb && secili != null) { pereKoy(secili, +pb.getAttribute('data-per')); return; }
     var pd = yuzMu() && secili != null && e.target.closest('[data-pid]');
     if (pd) { toast(perNeden(secili), true); return; }
     var b = e.target.closest('[data-ok]'); if (!b || b.disabled) return;
@@ -808,7 +816,7 @@
     sur = s_; var bel = noktadaki(e.clientX, e.clientY), b = birak(bel); sur = null;
     if (!b) { if (yuzMu() && bel && bel.closest('[data-pid]')) toast(perNeden(s_.t), true); cizEl(); return; }
     if (b.yuva != null) { arayaKoy(s_.t, b.yuva); secili = null; istakaKaydet(); cizEl(); return; }
-    if (b.per != null) { gonderiliyor = true; hamle({ islem: 'isle', tas: s_.t, per: b.per }, function () { secili = null; }); return; }
+    if (b.per != null) { pereKoy(s_.t, b.per); return; }
     if (b.at) tasAt(s_.t);
   }
   document.addEventListener('pointerup', function (e) { surBit(e, false); });
