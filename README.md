@@ -289,13 +289,14 @@ Serhat'ın kurallarına göre sıralar ve **haber-adaylari** dalındaki `haber-a
    daha önceki günlerde incelenmiş haberler bu listeye hiç girmez; onları tekrar kontrol etmez. `adaylar` listesine yalnız `oncelikli`den 2 haber çıkmazsa bakar.
    Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin`
    (haber sayfasının meta etiketindeki yayın tarihi), `saat_once`, `dilim`, `bolge`, `ozet`, `sayfa_aciklama`, `sayfa_metni` (haber metninin başı),
-   `ayni_baslik_diger_kaynaklar`, `elenebilir` (vefat, kaza, asayiş, parti siyaseti gibi; bunlar eklenmez).
+   `ayni_baslik_diger_kaynaklar`, `benzer_haberler` (aynı olayı anlatan diğer sitelerin başlık ve linkleri), `elenebilir` (vefat, kaza, asayiş, parti siyaseti gibi; bunlar eklenmez).
 3. Görevin kuralları aynen geçerlidir (günde 2 haber; 3.sü yalnız son 24 saatte doğrudan Köprüköy/Keskin'le ilgili doğrulanmış ayrı bir haber varsa;
    önce 24 saat, en fazla 48 saat geriye; kıtlıkta Kırıkkale geneli → Ankara → İç Anadolu; yayın tarihi açıkça yazmayan haber eklenmez).
    Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı** sayılır (beslemenin/sayfanın kendi tarihi,
    tahmin değil). İkisi de boşsa tarih belli değildir, eklenmez. İkisi farklı günü gösteriyorsa eskisi esas alınır.
 4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` (ve yapıldıysa WebSearch sonuçlarında) açıkça yazan bilgilerden yazılır.
-   İki kaynak kuralı: `ayni_baslik_diger_kaynaklar` doluysa ya da listede aynı olayı anlatan başka siteden bir aday varsa sağlanmış sayılır;
+   İki kaynak kuralı: `benzer_haberler` listesinde başka bir sitenin aynı olayı anlattığı başlığından açıkça görülüyorsa
+   (tarama benzer başlıkları otomatik gruplar; görev başlığa bakıp gerçekten aynı olay olduğunu kontrol eder) ya da listede aynı olayı anlatan başka siteden bir aday varsa sağlanmış sayılır;
    `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter. Bu durumda doğrulama için ayrıca arama YAPILMAZ.
 5. **Arama sınırı (boşa arama yok):** Listeden doğrulanmış 2 haber çıktıysa görev **hiç WebSearch yapmaz** (görev talimatında "en az 10-12 arama"
    yazsa bile; bu kural onun yerine geçer). WebSearch yalnız şu durumlarda ve **toplam en fazla 4 kez** yapılır, önce `mode: "standard"`:
