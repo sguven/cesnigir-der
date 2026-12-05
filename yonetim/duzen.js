@@ -1619,7 +1619,7 @@
   /* ---------------- Telefon bildirimleri (Üyeler sayfasının üstünde) ----------------
      Kaç cihaz bildirim alıyor (iPhone/iPad, Android/Chrome), son gönderilenler ve panelden özel bildirim gönderme.
      Sayılar kişi değil cihazdır. Abone adresleri hiç gösterilmez; sayıları "bildirim" Edge Function'ı panelin giriş koduyla verir.
-     Özel bildirim: 08.00-22.00 arası, günde en çok 2 ve günlük 5 sınırına sayılır; link yalnız site içi. Önce "Bu cihaza dene",
+     Özel bildirim: 08.00-22.30 arası, günde en çok 2 ve günlük 5 sınırına sayılır; link yalnız site içi. Önce "Bu cihaza dene",
      sonra "Herkese gönder" + onay penceresi. Kurallar fonksiyondadır: supabase/functions/bildirim (islem panel / ozel). */
   var BIL_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/bildirim';
   var BIL_SAYFA = [['', 'Ana sayfa'], ['#/duyurular', 'Duyurular'], ['#/etkinlikler', 'Takvim'], ['#/fotograflar', 'Fotoğraf & Video'],
@@ -1678,7 +1678,7 @@
       '<div class="m-l">Telefonda böyle görünecek<div class="bil-onizle"><img src="' + '../images/ikon-192.png" alt="" onerror="this.style.visibility=\'hidden\'"><div><small>cesnigirder.org · şimdi</small><b data-bil-on="baslik"></b><span data-bil-on="metin"></span></div></div></div>' +
       '<p class="bil-uyari small" data-bil-uyari hidden></p>' +
       '<p class="small muted" style="margin:0">Kısa ve sade yazın. BÜYÜK HARF, çok ünlem ve "tıklayın, kazanın" gibi sözler Android\'de bildirimin <b>"olası spam"</b> diye gizlenmesine yol açabilir. ' +
-      'Gece (22.00-08.00) gönderilmez. Bugün daha <b>' + kalan + '</b> özel bildirim gönderebilirsiniz.</p>' +
+      'Gece (22.30-08.00) gönderilmez. Bugün daha <b>' + kalan + '</b> özel bildirim gönderebilirsiniz.</p>' +
       '<p class="m-err" role="alert" hidden></p>' +
       '<div class="ed-bar big">' + (bilEp ? '<button type="button" class="ed-btn" data-bilp="dene">' + icon('bell') + 'Önce bu cihaza dene</button>' : '') +
       '<button type="submit" class="ed-btn green"' + (kalan && v.saat_uygun && v.toplam ? '' : ' disabled') + '>' + icon('check') + 'Herkese gönder (' + v.toplam + ' cihaz)</button></div>' +

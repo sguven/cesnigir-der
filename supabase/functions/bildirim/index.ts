@@ -14,13 +14,13 @@
 //  * islem "panel"   : yönetim paneli "Üyeler" sayfası: abone (cihaz) sayıları ve son gönderimler. Yetki: panelin giriş kodu (forum_yetki).
 //  * islem "ozel"    : yönetim panelinden özel bildirim (başlık + yazı + isteğe bağlı site linki). Yetki: forum_yetki.
 //                      "deneme: true" ile yalnız paneli açan cihazın kendi aboneliğine gider (herkese göndermeden önce bakmak için).
-//                      Kurallar: 08.00-22.00 arası, günde en çok 2 özel bildirim ve bunlar günlük 5 sınırına sayılır,
+//                      Kurallar: 08.00-22.30 arası, günde en çok 2 özel bildirim ve bunlar günlük 5 sınırına sayılır,
 //                      aynı başlık 10 dakika içinde ikinci kez gitmez, link yalnız cesnigirder.org içine olabilir.
 //
 // Kurallar (Türkiye saati):
 //  * Vefat ilanı: hemen (07.00-23.00 arası; gece gelirse sabah 07.00'de). Günlük sınıra takılmaz.
 //  * Diğer bütün kayıtlar (dernek duyurusu, tebrik, Tarihten, bölge haberleri: otomatik eklenenler ve panelden girilenler):
-//    girildiği anda tek tek, 08.00-22.00 arası. Gece girilen ertesi sabah 08.00'den sonra gider.
+//    girildiği anda tek tek, 08.00-22.30 arası. Gece girilen ertesi sabah 08.00'den sonra gider.
 //  * Vefat dışında günde en çok 5 bildirim. Sınır dolunca o günün kalanı bildirimsiz geçer (ertesi gün eskimiş haber gitmez).
 //  * 2 günden eski kayıtlar için bildirim gitmez. Kurulumda sitede zaten olan kayıtlar için de gitmez.
 //  * Üyelere özel duyurular duyurular.json'da olmadığı için bildirimle hiç dışarı çıkmaz.
@@ -40,6 +40,7 @@ const GUNLUK_SINIR = 5;
 const ESKI_GUN = 2;
 const OZEL_GUNLUK = 2;        // panelden özel bildirim: günde en çok
 const DENEME_GUNLUK = 15;     // panelden "önce bana gönder" denemesi: günde en çok
+const SON_DAKIKA = 22 * 60 + 30;   // vefat dışındaki bildirimler (otomatik ve panelden): 08.00-22.30 arası
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -83,7 +84,7 @@ function kisa(t: string, n: number) {
 // Türkiye saati (UTC+3, yaz saati yok)
 function trSimdi() {
   const d = new Date(Date.now() + 3 * 3600e3);
-  return { gun: d.toISOString().slice(0, 10), saat: d.getUTCHours(), gunBasi: new Date(Date.parse(d.toISOString().slice(0, 10) + "T00:00:00Z") - 3 * 3600e3) };
+  return { gun: d.toISOString().slice(0, 10), saat: d.getUTCHours(), dakika: d.getUTCHours() * 60 + d.getUTCMinutes(), gunBasi: new Date(Date.parse(d.toISOString().slice(0, 10) + "T00:00:00Z") - 3 * 3600e3) };
 }
 function gunFarki(a: string, b: string) { return Math.round((Date.parse(a) - Date.parse(b)) / 864e5); }
 
@@ -200,7 +201,7 @@ async function kontrol() {
   }
 
   if (t.saat >= 7 && t.saat < 23) for (const x of vefat) await tekGonder(x);
-  if (t.saat >= 8 && t.saat < 22) {
+  if (t.saat >= 8 && t.dakika < SON_DAKIKA) {
     for (const x of diger) {
       if (sayac >= GUNLUK_SINIR) { await yaz([duyuruId(x)], "atlandi"); continue; }
       await tekGonder(x); sayac++;
@@ -247,7 +248,7 @@ async function panelOzet() {
   return {
     toplam: ab.length, ...say, sorunlu, yeni7, son_basari: sonBasari || null,
     bugun, sinir: GUNLUK_SINIR, ozel_bugun: ozel, ozel_sinir: OZEL_GUNLUK,
-    saat_uygun: t.saat >= 8 && t.saat < 22,
+    saat_uygun: t.saat >= 8 && t.dakika < SON_DAKIKA,
     son: son || [],
   };
 }
@@ -287,7 +288,7 @@ async function ozelGonder(b: any) {
     return { status: 200, kisi, deneme: true };
   }
 
-  if (t.saat < 8 || t.saat >= 22) return { status: 409, hata: "Gece bildirim gönderilmez. Lütfen sabah 08.00 ile akşam 22.00 arasında gönderin." };
+  if (t.saat < 8 || t.dakika >= SON_DAKIKA) return { status: 409, hata: "Gece bildirim gönderilmez. Lütfen sabah 08.00 ile akşam 22.30 arasında gönderin." };
   const { data: bugunK, error } = await db.from("bildirim_kayit").select("tur,baslik,zaman").gte("zaman", t.gunBasi.toISOString());
   if (error) throw error;
   const k = bugunK || [];
