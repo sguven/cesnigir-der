@@ -5,6 +5,9 @@
      node araclar/instagram.js bekleyen            bu çalışmada paylaşılabilecek kayıtları listeler (JSON)
      node araclar/instagram.js hazirla [kimlik]    sıradaki TEK kaydı (ya da verilen kaydı) seçer, görsellerini üretir, açıklamayı yazar (JSON)
      node araclar/instagram.js isaretle <kimlik>…  kayıtları paylaşıldı diye işaretler (data/instagram.json)
+     node araclar/instagram.js neden               son seçimin (ya da boş geçişin) nedenini cümleyle yazar
+     node araclar/instagram.js stok                paylaşılabilir yedek stoğu ve uyarılar (JSON)
+     node araclar/instagram.js performans <dosya>  Windsor gönderi verisinden data/instagram-performans.json'u yazar
      node araclar/instagram.js foto-aday [sayı]    onay bekleyen fotoğraf adaylarını linkleri ve çözünürlükleriyle listeler (JSON)
      node araclar/instagram.js foto-onayla <kimlik>…   fotoğrafları onaylı kuyruğa ekler
      node araclar/instagram.js foto-reddet <kimlik>…   fotoğrafları bir daha sorulmayacak şekilde reddeder
@@ -14,18 +17,17 @@
    geç gelen onay bir sonraki çalışmada kullanılır.
 
    Kural (Serhat, 29 Kasım 2026): her çalışmada tek kayıt paylaşılır, hedef günde 3 paylaşım. Paylaşılmış kayıt bir daha paylaşılmaz.
-   Sıra (ilk dolu basamaktan seçilir):
-     1) son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil), dosyadaki sırayla
-     2) son 24 saatte otomatik eklenen bölge haberleri (rastgele biri)
-     3) son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru)
-     4) bunlar yoksa günü doldurmak için DENGELİ SEÇİM (Serhat, 2 Aralık 2026): video, fotoğraf, market ilanı, esnaf rehberi,
-        Sizden Gelenler yazısı türlerinden hangisinin sırası geldiyse (aşağıda "Dengeli seçim"). Sabit sıra yok.
-   Günlük sınır (Serhat, 3 Aralık 2026): günün 3 paylaşımından en fazla 2'si haber ya da duyuru (etkinlik, vefat, düğün ilanı dahil)
-   olur. Bugün (İstanbul saatiyle) 2 haber/duyuru paylaşıldıysa 1-3. basamaklar atlanır, 4. basamaktan seçilir; bekleyen
-   haber/duyuru 72 saat içinde ertesi günün ilk paylaşımlarına kalır. Paylaşılacak başka tür hiç yoksa haber/duyuru yine paylaşılır.
+   SEÇİM (Serhat onayı, 5 Aralık 2026): eski yaş basamakları (24 saat / 72 saat / dolgu) yerine PUANLI SEÇİM (aşağıda, bekleyen()):
+   önce sert kurallar (araba yok, foto ön onayı, öğleden sonra en çok 2 haber/duyuru, bölge haberi en çok 48 saat, başlıktaki tarihi
+   geçmiş haber yok, sabah slotu yalnız öncelikli kayıt), sonra özel gün ve Tarih notu, sonra puan: sınıf tabanı, tazelik, yerellik
+   (Köprüköy > Keskin > Kırıkkale), aciliyet, tür dengesi, saat uyumu, Instagram performansı, stok, kalite. Zayıf aday (ESIK altı) varsa
+   slot boş geçer; öğleden sonra günde en az 2 paylaşım yapılır. Her seçim data/instagram.json "gunluk"a yazılır (`neden` komutu).
+   Günlük sınır (Serhat, 3 Aralık 2026): günün öğleden sonra paylaşımlarından en fazla 2'si haber ya da duyuru (etkinlik, vefat, düğün ilanı dahil)
+   olur; bekleyen haber/duyuru ertesi günün paylaşımlarına kalır (bölge haberi 48, panel duyurusu 72 saate kadar). Paylaşılacak başka tür
+   hiç yoksa haber/duyuru yine paylaşılır.
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
-   Özel gün duyuruları (bayram, kandil, anma günleri; araclar/ozel-gun.js sabah ekler) panel duyurusu sayılır, 1. basamaktan o günün ilk paylaşımı olur.
+   Özel gün duyuruları (bayram, kandil, anma günleri; araclar/ozel-gun.js sabah ekler) yalnız kendi gününde, o günün ilk paylaşımıdır.
    Tarihimizden Notlar (iki haftada bir pazar araclar/tarih-notu.js ekler): o günün ilk paylaşımıdır (özel gün duyurusu varsa ondan sonra),
    günlük haber/duyuru sınırına sayılmaz ve sınır dolsa da paylaşılır (Serhat, 3 Aralık 2026).
    Hazır ilanlar (panelde Vefat, Toplantı, Mevlit, Özel Gün formuyla girilenler) şablona girmez: sitedeki ilanın kendisi paylaşılır (araclar/ilan-gorseli.js).
@@ -153,58 +155,19 @@ function yedekler(s, tumFotolar) {
   return out;
 }
 
-/* Dengeli seçim (Serhat, 2 Aralık 2026). Eski sabit sıra (önce bütün videolar, sonra bütün fotoğraflar…) bir hafta yalnız video,
-   bir hafta yalnız fotoğraf paylaştırıyordu. Artık her çalışmada her tür için bir puan hesaplanır, en yüksek puanlı türün sıradaki kaydı seçilir:
-     + türün son paylaşımından beri geçen gün (en çok 30; hiç paylaşılmadıysa 30): uzun süredir görünmeyen türün sırası gelir
-     + bekleyen (paylaşılmamış) kayıt sayısı: 3 × log2(1 + sayı); birikmiş tür biraz öne çıkar ama tek başına baskın olmaz
-     + son 7 günde siteye eklenmiş paylaşılmamış kayıt varsa 6: yeni gelen içerik bayatlamadan paylaşılır
-     + Sizden Gelenler 2 (köylünün kendi yazısı, ilgi çeker)
-     − son 7 günde bu türden yapılan her paylaşım için 3: haftalık denge
-     − bugün bu türden paylaşım yapıldıysa 20: aynı gün aynı tür tekrar etmez (başka tür kalmadıysa yine seçilebilir)
-     Instagram'daki en son paylaşım bu türdense (duyuru/haber de sayılır) tür bu çalışmada seçilmez: aynı tür üst üste gelmez.
-     Bu kural yalnız başka tür yoksa çiğnenir.
-   Tür içinde sıra: video ve market en yenisi, fotoğraf en kalitelisi (onaylılardan).
-   Esnaf ve Sizden Gelenler "en yeni/sıradaki" ile seçilmez (Serhat, 3 Aralık 2026):
+/* Tür içinde sıra (Serhat, 2-3 Aralık 2026): video ve market en yenisi, fotoğraf en kalitelisi (onaylılardan).
+   Esnaf ve Sizden Gelenler "en yeni/sıradaki" ile seçilmez:
      Sizden Gelenler: paylaşılmamışlar arasından en uzun (en çok yazılı) olan; eşitse fotoğraflı olan.
      Esnaf: kategoriye göre dağıtılır. Son 30 günde Instagram'da en az çıkmış kategori seçilir (eşitse en uzun süredir çıkmayan,
      o da eşitse rastgele); en son paylaşılan esnafın kategorisi, başka kategori varsa üst üste seçilmez. O kategoriden
-     paylaşılmamış bir esnaf rastgele seçilir. */
-var TURLER = { v: 'video', f: 'fotoğraf', i: 'market', r: 'esnaf', s: 'sizden gelenler' };
-var TUR_ARTI = { s: 2 };
+     paylaşılmamış bir esnaf rastgele seçilir.
+   Türler arası seçim artık aşağıdaki PUANLI SEÇİM'dedir (eski "Dengeli seçim" puanı oraya katıldı). */
 function onek(kimlik) { return String(kimlik).split('-')[0]; }
 // kaydın siteye eklendiği gün (bilinmiyorsa '')
 function eklenme(k) {
   var x = k.x, t = x.tarih || x.created_at || '';
   if (!t && k.key === 'f') { var m = /(\d{4}-\d{2}-\d{2})/.exec(x.foto || ''); t = m ? m[1] : ''; }
   return String(t).slice(0, 10);
-}
-function denge(s, adaylar, now) {
-  now = now || Date.now();
-  var gecmis = Object.keys(s.paylasilan).map(function (id) { return { tur: onek(id), t: Date.parse(s.paylasilan[id]) || 0 }; })
-    .sort(function (a, b) { return b.t - a.t; });
-  var sonTur = gecmis.length ? gecmis[0].tur : '', gun = bugun();
-  var hafta = new Date(now - 7 * 864e5).toISOString().slice(0, 10);
-  function gunu(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)); }
-  var turler = {};
-  adaylar.forEach(function (k) { (turler[k.key] = turler[k.key] || []).push(k); });
-  var puanlar = Object.keys(turler).map(function (key) {
-    var liste = turler[key], son = gecmis.filter(function (g) { return g.tur === key; });
-    var gunGecti = son.length ? Math.min(30, (now - son[0].t) / 864e5) : 30;
-    var haftaSay = son.filter(function (g) { return now - g.t < 7 * 864e5; }).length;
-    var bugunSay = son.filter(function (g) { return gunu(g.t) === gun; }).length;
-    var yeni = liste.some(function (k) { var e = eklenme(k); return e && e >= hafta; });
-    var p = gunGecti + 3 * Math.log2(1 + liste.length) + (yeni ? 6 : 0) + (TUR_ARTI[key] || 0) - 3 * haftaSay - (bugunSay ? 20 : 0);
-    return {
-      key: key, tur: TURLER[key], puan: Math.round(p * 10) / 10, ustuste: key === sonTur, bekleyen: liste.length,
-      neden: (son.length ? 'son paylaşım ' + Math.floor(gunGecti) + ' gün önce' : 'hiç paylaşılmadı') + ', ' + liste.length + ' bekleyen' +
-        (yeni ? ', yeni eklenen var' : '') + (haftaSay ? ', bu hafta ' + haftaSay + ' kez' : '') + (bugunSay ? ', bugün paylaşıldı' : '') +
-        (key === sonTur ? ', en son paylaşım bu türden (üst üste olmaz)' : '')
-    };
-  });
-  // üst üste gelecek tür sona; kalanlar puana göre (eşitse sabit tür sırası)
-  var sira = Object.keys(TURLER);
-  puanlar.sort(function (a, b) { return (a.ustuste - b.ustuste) || (b.puan - a.puan) || (sira.indexOf(a.key) - sira.indexOf(b.key)); });
-  return puanlar;
 }
 // tür içindeki sıra
 function karistir(l, rnd) { for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
@@ -247,15 +210,6 @@ function turIciSira(key, liste, s, now, rnd) {
   else if (key === 's') l.sort(function (a, b) { return (yaziUzunlugu(b.x) - yaziUzunlugu(a.x)) || (fotolu(b.x) - fotolu(a.x)) || yeniOnce(a, b); });
   return l;   // fotoğraflar kaliteliFotolar() sırasında gelir
 }
-// yedekleri dengeli seçime göre sıralar: kazanan türün kayıtları önce
-function dengeliYedekler(s) {
-  var adaylar = yedekler(s), puanlar = denge(s, adaylar), out = [];
-  puanlar.forEach(function (p, i) {
-    turIciSira(p.key, adaylar.filter(function (k) { return k.key === p.key; }), s)
-      .forEach(function (k) { k.puan = p.puan; k.neden = p.neden; k.tur_sirasi = i + 1; out.push(k); });
-  });
-  return out;
-}
 var HABER_GUNLUK = 2;                 // bir günde en fazla bu kadar haber/duyuru (Serhat, 3 Aralık 2026)
 // bugün (İstanbul) paylaşılan haber/duyuru sayısı: d- (duyuru, haber, ilan) ve e- (etkinlik) kimlikleri
 // Tarihimizden Notlar (araclar/tarih-notu.js) bu sınıra sayılmaz (Serhat, 3 Aralık 2026)
@@ -272,10 +226,86 @@ function bugunHaberSayisi(s, now) {
       && !sabahPaylasimi(t);   // sabah slotu paylaşımları sınıra sayılmaz (Serhat, 4 Aralık 2026)
   }).length;
 }
-var YENI_SAAT = 24, TAZE_SAAT = 72;   // 24 saat: "bugünün" kaydı; 72 saate kadar sırası gelmeyenler de paylaşılabilir, sonrası eski sayılır
+var YENI_SAAT = 24;                   // panel duyurusu/acil haber "bugünün" kaydı sayılır (sabah slotu için)
+var HABER_MAX_SAAT = 48;              // bölge haberi en çok 48 saat paylaşılabilir (gece haber kuralıyla aynı; eskiden 72)
+var PANEL_MAX_SAAT = 72;              // panelden girilen duyuru 72 saat
 function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n'); }
-// Yeni kayıtların ilk görülme anını yazar; paylaşılabilecekleri öncelik sırasıyla döndürür (her birinde sira: 1-4).
-function bekleyen(nowArg) {
+
+/* PUANLI SEÇİM (Serhat onayı, 5 Aralık 2026; tasarım: proje dosyaları instagram-algoritma/tasarim.md).
+   Eski "yaşa göre basamak" (24 saat, 72 saat, dolgu) yerine her adaya açıklanabilir bir puan verilir. Serhat'ın kuralları sert filtredir, puan onları delmez.
+   Her çalışma dört adımdır:
+   1) ADAYLAR: duyuru/haber, etkinlik ve yedekler (video, onaylı fotoğraf, market, esnaf, Sizden Gelenler) tek listede; her birine SINIF verilir:
+      ozel (özel gün), tarihnotu, vefat, panel (panelden duyuru/ilan/etkinlik), acil (aciliyet kelimesi + Kırıkkale ili içi), haber,
+      video, foto, market, esnaf, sizden.
+   2) SERT FİLTRELER (elenen her aday nedeniyle günlüğe yazılır): paylaşılmış olan; araba ilanı, onaysız/düşük çözünürlüklü fotoğraf,
+      kapaksız video, duyuruda geçmiş içerik (yedekler()); bölge haberi 48 saatten, panel duyurusu 72 saatten eski; başlığındaki tarih geçmiş
+      ("son gün 4 Aralık"); özel gün kendi gününde değil; sabah slotunda yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu/vefat ve
+      Keskin/Köprüköy acil haberi (Serhat, 5 Aralık 2026: kar tatili, kapanan yol gibi haberler sabah, kota dışı); öğleden sonra günde en çok
+      2 haber/duyuru (Serhat, 3 Aralık 2026; sabah paylaşımları sayılmaz).
+   3) ZORUNLU SIRA: o günün özel gün duyurusu, sonra pazar günkü Tarihimizden Notlar: puansız, ilk paylaşım.
+   4) PUAN = taban + tazelik + yerellik + aciliyet + tür dengesi + üst üste cezası + saat uyumu + performans + stok + kalite (aşağıdaki tablolar).
+      ÖNCELİK (Serhat, 5 Aralık 2026): günlük 2 sınırı dolmadıkça haber/duyuru her zaman yedeklerden önce paylaşılır; puan haberleri
+      kendi aralarında (Köprüköy/Keskin/acil önce) ve yedekleri kendi aralarında sıralar. Haber yoksa ya da sınır dolduysa yedek.
+      Tür içinde sıra turIciSira'dan gelir (esnaf kategori dengesi, en kaliteli fotoğraf, en uzun Sizden yazısı, video/market en yeni).
+      EŞİK (Serhat, 5 Aralık 2026): en iyi YEDEK ESIK puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde en az GUNLUK_EN_AZ paylaşım
+      yapılır: kalan slotlar ancak yetecekse eşik uygulanmaz. Hiç başka tür yoksa sınırı dolmuş haber yine paylaşılır (eski kural).
+   Her seçim ve her boş geçiş data/instagram.json "gunluk"a yazılır (son 60); `node araclar/instagram.js neden` sonuncuyu okunur yazar. */
+var ESIK = 12, GUNLUK_EN_AZ = 2;
+var TABAN = { vefat: 60, panel: 50, acil: 45, video: 30, foto: 30, sizden: 25, market: 25, haber: 20, esnaf: 20 };
+var YEREL = [[/köprüköy|çeşnigir|çaşnigir/, 25, 'Köprüköy'], [/keskin/, 15, 'Keskin'],
+  [/kırıkkale|yahşihan|delice|sulakyurt|karakeçili|balışeyh|çelebi|bahşılı|bahşili|hacılar|kapulukaya/, 5, 'Kırıkkale']];
+var ACIL = /(^| )(kar|karla|karda|kara kış|tipi|don|buzlanma|fırtına|sağanak|sel|uyarı\S*|kapan\S*|açıl\S*|çöktü|yıkıldı|tatil\S*|kesinti\S*|kesilecek|deprem\S*|yangın\S*|son gün|vefat\S*|cenaze\S*)( |$)/;
+// saat uyumu (slot × sınıf). Veri azken küçük tutuldu: haber öğlen, görsel içerik akşam.
+var SAAT_UYUM = {
+  '15:40': { acil: 10, haber: 8, panel: 5, esnaf: 3 },
+  '18:40': { video: 5, foto: 3, sizden: 3, market: 3, panel: 3 },
+  '20:40': { foto: 8, video: 8, sizden: 5, panel: 3, haber: -8, esnaf: -3 }
+};
+// performans: data/instagram-performans.json (Windsor'dan, `performans` komutu) yoksa 5 Aralık 2026 verisi (35 gönderi)
+var PERF_VARSAYILAN = { foto: 6, video: 1.4, sizden: 0, panel: -0.3, esnaf: -1.4, haber: -5.7, acil: -2, market: 0, vefat: 0 };
+var GRUP = { haber: 'haber', acil: 'haber', panel: 'panel', vefat: 'panel', ozel: 'panel', tarihnotu: 'panel', video: 'video', foto: 'foto', sizden: 'sizden', market: 'market', esnaf: 'esnaf' };
+var SINIF_ONEK = { v: 'video', f: 'foto', i: 'market', r: 'esnaf', s: 'sizden' };
+var HABER_SINIF = { haber: 1, acil: 1, panel: 1, vefat: 1 };   // günlük 2 sınırına sayılanlar (özel gün ve Tarih notu sayılmaz)
+var AY_NO = { ocak: 1, 'şubat': 2, mart: 3, nisan: 4, 'mayıs': 5, haziran: 6, temmuz: 7, 'ağustos': 8, 'eylül': 9, ekim: 10, 'kasım': 11, 'aralık': 12 };
+
+function kucuk(t) { return String(t || '').toLocaleLowerCase('tr'); }
+function performans() { var p = read('instagram-performans.json', null); return (p && p.puan) || PERF_VARSAYILAN; }
+function yerellik(x) { var t = kucuk([x.baslik, x.ad, x.metin].join(' ')); for (var i = 0; i < YEREL.length; i++) if (YEREL[i][0].test(t)) return { puan: YEREL[i][1], yer: YEREL[i][2] }; return { puan: 0, yer: '' }; }
+function acilMi(x) { return ACIL.test(sade(x.baslik)); }
+// Başlıktaki en geç tarih ("son gün 4 Aralık", "3 Aralık'ta tatil"); "…'dan itibaren" ise 2 gün pay. Yoksa ''.
+function baslikTarihi(x, yil) {
+  var t = kucuk(x.baslik), m, re = /(\d{1,2}) (ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/g, enGec = '';
+  while ((m = re.exec(t))) {
+    var d = new Date(Date.UTC(+yil, AY_NO[m[2]] - 1, +m[1]));
+    if (/itibaren/.test(t.slice(m.index, m.index + 40))) d.setUTCDate(d.getUTCDate() + 2);
+    var iso = d.toISOString().slice(0, 10);
+    if (iso > enGec) enGec = iso;
+  }
+  return enGec;
+}
+function sinifi(k) {
+  if (SINIF_ONEK[k.key]) return SINIF_ONEK[k.key];
+  if (k.key === 'e') return 'panel';
+  var x = k.x;
+  if (x.tur === 'Özel Gün') return 'ozel';
+  if (x.tur === 'Vefat') return 'vefat';
+  if (x.tarih_notu) return 'tarihnotu';
+  if (k.panel) return 'panel';
+  return acilMi(x) && yerellik(x).puan >= 5 ? 'acil' : 'haber';
+}
+// Bu çalışmada slot: saat() 'sabah'/'normal' derse o; aksi hâlde (elle çalıştırma) öğleden sonra sayılır, saat uyumu yok
+function slotBilgisi(now) { var sa = saat(now); return { durum: sa.durum === 'sabah' ? 'sabah' : 'normal', slot: sa.durum === 'yok' ? '' : sa.slot }; }
+function istGun(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)); }
+// paylaşım geçmişindeki kimliğin sınıf grubu (denge için)
+function grupHaritasi() {
+  var o = {};
+  kayitlar().forEach(function (k) { o[k.kimlik] = GRUP[sinifi(k)]; });
+  return function (id) { var on = onek(id); return SINIF_ONEK[on] ? GRUP[SINIF_ONEK[on]] : on === 'e' ? 'panel' : o[id] || 'haber'; };
+}
+var SON_SECIM = null;   // son bekleyen() hesabının günlüğü (hazirla/bekleyen bunu yazar)
+
+// Paylaşılabilecekleri puan sırasıyla döndürür (boşsa slot boş geçer). Yeni kayıtların ilk görülme anını yazar.
+function bekleyen(nowArg, slotArg) {
   var s = state(), now = nowArg || Date.now(), all = kayitlar(), degisti = false;
   s.gorulen = s.gorulen || {};
   all.forEach(function (k) { if (!s.paylasilan[k.kimlik] && !s.gorulen[k.kimlik]) { s.gorulen[k.kimlik] = new Date(now).toISOString(); degisti = true; } });
@@ -283,27 +313,165 @@ function bekleyen(nowArg) {
     if (s.paylasilan[id] || now - Date.parse(s.gorulen[id]) > 30 * 864e5) { delete s.gorulen[id]; degisti = true; }
   });
   if (degisti) kaydet(s);
-  var acik = all.filter(function (k) { return !s.paylasilan[k.kimlik]; });
-  acik.forEach(function (k) { k.yas = (now - Date.parse(s.gorulen[k.kimlik])) / 36e5; });
-  function al(sira, f) { return acik.filter(f).map(function (k) { k.sira = sira; return k; }); }
-  var out = al(1, function (k) { return k.panel && k.yas < YENI_SAAT; })
-    .concat(al(2, function (k) { return !k.panel && k.yas < YENI_SAAT; }))
-    .concat(al(3, function (k) { return k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }))
-    .concat(al(3, function (k) { return !k.panel && k.yas >= YENI_SAAT && k.yas < TAZE_SAAT; }));
-  var yedek = function () { return dengeliYedekler(s).map(function (k) { k.sira = 4; return k; }); };
-  // Önce gelenler (Serhat, 3 Aralık 2026): o günün özel gün duyurusu, sonra pazar günkü Tarihimizden Notlar.
-  // Not o günün (İstanbul) ilk paylaşımıdır (özel gün varsa ondan sonraki) ve günlük haber/duyuru sınırına bakılmadan paylaşılır.
-  var gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(now));
-  var ozel = out.filter(function (k) { return k.sira === 1 && k.x.tur === 'Özel Gün'; });
-  var notu = acik.filter(function (k) { return k.key === 'd' && k.x.tarih_notu && C.normIso(k.x.tarih) === gun; })
-    .map(function (k) { k.sira = 1; k.neden = 'Tarihimizden Notlar: pazarın ilk paylaşımı, günlük sınıra sayılmaz'; return k; });
-  var once = ozel.concat(notu);
-  if (once.length) out = once.concat(out.filter(function (k) { return once.indexOf(k) < 0; }));
-  if (out.length && out[0] !== notu[0] && out[0] !== ozel[0] && bugunHaberSayisi(s, now) >= HABER_GUNLUK) {   // günlük haber/duyuru sınırı doldu: başka tür varsa o
-    var y = yedek();
-    if (y.length) return y.map(function (k) { k.neden = 'bugün ' + bugunHaberSayisi(s, now) + ' haber/duyuru paylaşıldı (sınır ' + HABER_GUNLUK + '); ' + (k.neden || ''); return k; });
+  var sl = slotArg || slotBilgisi(now), gun = istGun(now), yil = gun.slice(0, 4);
+  // 1) adaylar
+  var adaylar = all.filter(function (k) { return !s.paylasilan[k.kimlik]; });
+  adaylar.forEach(function (k) { k.yas = (now - Date.parse(s.gorulen[k.kimlik])) / 36e5; });
+  adaylar = adaylar.concat(yedekler(s).map(function (k) { k.yas = 0; return k; }));
+  adaylar.forEach(function (k) { k.sinif = sinifi(k); k.yerel = k.key === 'd' ? yerellik(k.x) : { puan: 0, yer: '' }; });
+  // 2) sert filtreler
+  var haberBugun = bugunHaberSayisi(s, now), elenen = [], sinirdaKalan = [];
+  var kalan = adaylar.filter(function (k) {
+    var c = k.sinif, n = '';
+    if ((c === 'haber' || c === 'acil') && k.yas >= HABER_MAX_SAAT) n = 'haber 48 saatten eski';
+    else if ((c === 'panel' || c === 'vefat' || c === 'tarihnotu') && k.key === 'd' && k.yas >= PANEL_MAX_SAAT) n = 'duyuru 72 saatten eski';
+    else if (c === 'ozel' && C.normIso(k.x.tarih) !== gun && k.yas >= YENI_SAAT) n = 'özel gün geçti';
+    else if ((c === 'haber' || c === 'acil' || c === 'panel') && k.key === 'd') { var bt = baslikTarihi(k.x, yil); if (bt && bt < gun) n = 'başlıktaki tarih geçti (' + bt + ')'; }
+    if (!n && c === 'tarihnotu' && C.normIso(k.x.tarih) !== gun) k.sinif = c = 'panel';   // gününde paylaşılamayan not sıradan duyuru gibi
+    if (!n && sl.durum === 'sabah') {
+      var sabahUygun = c === 'ozel' || c === 'tarihnotu' || ((c === 'panel' || c === 'vefat') && k.yas < YENI_SAAT) || (c === 'acil' && k.yerel.puan >= 15 && k.yas < YENI_SAAT);
+      if (!sabahUygun) n = 'sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir';
+    }
+    if (!n && sl.durum !== 'sabah' && HABER_SINIF[c] && haberBugun >= HABER_GUNLUK) { n = 'bugün ' + haberBugun + ' haber/duyuru paylaşıldı (sınır ' + HABER_GUNLUK + ')'; sinirdaKalan.push(k); }
+    if (n) elenen.push({ kimlik: k.kimlik, neden: n });
+    return !n;
+  });
+  var gunluk = { zaman: new Date(now).toISOString(), slot: sl.slot || '', slot_turu: sl.durum, aday: adaylar.length, elenen: elenen.length,
+    elenme_nedenleri: elenen.reduce(function (o, e) { var r = e.neden.replace(/ \(.*\)$/, ''); o[r] = (o[r] || 0) + 1; return o; }, {}) };
+  SON_SECIM = gunluk;
+  // 3) zorunlu sıra
+  var zorunlu = kalan.filter(function (k) { return k.sinif === 'ozel'; }).concat(kalan.filter(function (k) { return k.sinif === 'tarihnotu'; }));
+  if (zorunlu.length) {
+    zorunlu.forEach(function (k) { k.sira = 1; k.neden = k.sinif === 'ozel' ? 'özel gün: günün ilk paylaşımı (kural), günlük sınıra sayılmaz' : 'Tarihimizden Notlar: pazarın ilk paylaşımı (kural), günlük sınıra sayılmaz'; });
+    gunluk.secilen = zorunlu[0].kimlik; gunluk.neden = zorunlu[0].neden;
+    return zorunlu;
   }
-  return out.length ? out : yedek();
+  // 4) puan
+  var perf = performans(), gecmis = Object.keys(s.paylasilan).map(function (id) { return { id: id, t: Date.parse(s.paylasilan[id]) || 0 }; }).sort(function (a, b) { return b.t - a.t; });
+  var grubu = grupHaritasi(), sonGrup = gecmis.length ? grubu(gecmis[0].id) : '';
+  var stok = {}; kalan.forEach(function (k) { stok[k.sinif] = (stok[k.sinif] || 0) + 1; });
+  function puanla(k) {
+    var c = k.sinif, g = GRUP[c], p = {};
+    p.taban = TABAN[c] || 0;
+    if (g === 'haber' || (g === 'panel' && k.key === 'd')) p.tazelik = Math.round(15 * Math.max(0, 1 - k.yas / 48));
+    if (g === 'haber' && k.yerel.puan) p.yerellik = k.yerel.puan;
+    if (c === 'acil') p.aciliyet = 20;
+    var son = gecmis.filter(function (h) { return grubu(h.id) === g; });
+    var gunGecti = son.length ? Math.min(7, (now - son[0].t) / 864e5) : 7;
+    var haftaSay = son.filter(function (h) { return now - h.t < 7 * 864e5; }).length;
+    var bugunVar = g !== 'haber' && g !== 'panel' && son.some(function (h) { return istGun(h.t) === gun; });   // haber için günlük sınır zaten var
+    p.denge = Math.round(gunGecti * 2 - Math.min(12, 3 * haftaSay) - (bugunVar ? 15 : 0));
+    if (g === sonGrup) p.ust_uste = -20;
+    if ((SAAT_UYUM[sl.slot] || {})[c]) p.saat = SAAT_UYUM[sl.slot][c];
+    if (perf[c]) p.performans = perf[c];
+    if (stok[c] <= 2 && { video: 1, foto: 1, sizden: 1, market: 1 }[c]) p.stok = -6;   // azalan tür bir günde tükenmesin
+    if (c === 'esnaf' && stok.esnaf >= 15) p.stok = 2;
+    // Sizden Gelenler kalitesi: uzun yazı +0..5, Köyümüzün Büyükleri +8; 150 harften kısa teşekkür notu −5 (paylaşılır ama sona kalır; Serhat, 5 Aralık 2026)
+    if (c === 'sizden') { var u = yaziUzunlugu(k.x), buyuk = k.x.kategori === 'Köyümüzün Büyükleri', fotolu = !!(k.x.foto || C.fotolar(k.x).length); p.kalite = (u < 150 && !buyuk && !fotolu ? -5 : Math.min(5, Math.round(u / 100))) + (buyuk ? 8 : 0); }
+    k.parca = p;
+    k.puan = Math.round(Object.keys(p).reduce(function (a, b) { return a + p[b]; }, 0) * 10) / 10;
+    k.sira = 2;
+    k.neden = Object.keys(p).map(function (b) { return b + ' ' + (p[b] > 0 ? '+' : '') + p[b]; }).join(', ') + (k.yerel.yer ? ' (' + k.yerel.yer + ')' : '');
+    return k;
+  }
+  // tür içi sıra korunur: yedeklerde aynı türün kayıtları turIciSira sırasıyla, sonrakiler 0,01 eksik
+  var sirali = [];
+  var haberler = kalan.filter(function (k) { return !SINIF_ONEK[k.key]; }).map(puanla);
+  Object.keys(SINIF_ONEK).forEach(function (key) {
+    var l = kalan.filter(function (k) { return k.key === key; });
+    if (!l.length) return;
+    turIciSira(key, l, s).forEach(function (k, i) { puanla(k); k.puan = Math.round((k.puan - i * 0.01) * 100) / 100; sirali.push(k); });
+  });
+  // ÖNCELİK (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük sınır dolmadıkça haber/duyuru her zaman
+  // yedeklerden (video, foto, esnaf, Sizden, market) önce gelir; puan yalnız haberleri kendi aralarında ve yedekleri kendi aralarında sıralar.
+  haberler.sort(function (a, b) { return b.puan - a.puan; });
+  sirali = haberler.concat(sirali.sort(function (a, b) { return b.puan - a.puan; }));
+  gunluk.ilk3 = sirali.slice(0, 3).map(function (k) { return { kimlik: k.kimlik, sinif: k.sinif, puan: k.puan, neden: k.neden }; });
+  // eşik ve günde en az 2: bu slot dahil kalan öğleden sonra slotları ancak yetiyorsa eşik uygulanmaz
+  var t = istanbul(now), ogledenSonra = bugunPaylasimlar(s, now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
+  var kalanSlot = SAATLER.normal.filter(function (x) { return dakika(x) + GECIKME_DK > t.dk; }).length;
+  var tabanGerek = sl.durum !== 'sabah' && ogledenSonra < GUNLUK_EN_AZ && kalanSlot <= GUNLUK_EN_AZ - ogledenSonra;
+  if (sirali.length && SINIF_ONEK[sirali[0].key] && sirali[0].puan < ESIK && !tabanGerek) {   // eşik yalnız yedeklere: haber her zaman paylaşılır
+    gunluk.secilen = null; gunluk.neden = 'en iyi aday eşiğin altında (' + sirali[0].puan + ' < ' + ESIK + '): zayıf içerik paylaşılmadı, slot boş geçti';
+    return [];
+  }
+  if (!sirali.length && sl.durum !== 'sabah' && sinirdaKalan.length) {   // paylaşılacak başka tür hiç yok: sınırı dolmuş haber yine paylaşılır
+    sirali = sinirdaKalan.map(function (k) { k.sinif = k.sinif || 'haber'; return puanla(k); }).sort(function (a, b) { return b.puan - a.puan; });
+    sirali.forEach(function (k) { k.neden = 'başka tür yok, günlük sınıra rağmen; ' + k.neden; });
+  }
+  if (!sirali.length) { gunluk.secilen = null; gunluk.neden = sl.durum === 'sabah' ? 'sabah slotuna uygun kayıt yok' : 'uygun kayıt yok'; return []; }
+  if (tabanGerek && sirali[0].puan < ESIK) sirali[0].neden = 'günde en az ' + GUNLUK_EN_AZ + ' paylaşım için eşik uygulanmadı; ' + sirali[0].neden;
+  gunluk.secilen = sirali[0].kimlik; gunluk.puan = sirali[0].puan; gunluk.neden = sirali[0].neden;
+  return sirali;
+}
+function gunlukYaz(ek) {
+  if (!SON_SECIM) return;
+  var s = state(); s.gunluk = (s.gunluk || []).concat([Object.assign({}, SON_SECIM, ek || {})]).slice(-60); kaydet(s);
+}
+// Son kaydı okunur bir cümleyle
+function nedenYazi(g) {
+  if (!g) return 'Henüz seçim günlüğü yok.';
+  var z = new Date(g.zaman).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  var a = z + (g.slot ? ' (' + g.slot + ' slotu)' : '') + ': ';
+  a += g.secilen ? g.secilen + ' seçildi, puan ' + g.puan + ' (' + g.neden + ').' : 'paylaşım yapılmadı: ' + g.neden + '.';
+  if (g.ilk3 && g.ilk3.length > 1) a += ' Sonrakiler: ' + g.ilk3.slice(1).map(function (o) { return o.kimlik + ' ' + o.puan; }).join(', ') + '.';
+  if (g.elenen) a += ' Elenen ' + g.elenen + ' aday: ' + Object.keys(g.elenme_nedenleri || {}).map(function (r) { return r + ' ' + g.elenme_nedenleri[r]; }).join('; ') + '.';
+  return a;
+}
+// Stok uyarıları günde bir kez: bugün öğleden sonra henüz paylaşım yapılmadıysa (günün ilk öğleden sonra çalışması)
+function gununUyarilari(nowArg) {
+  var now = nowArg || Date.now();
+  var ogleden = bugunPaylasimlar(state(), now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
+  return ogleden || saat(now).durum !== 'normal' ? [] : stokRaporu().uyari;
+}
+/* PERFORMANS (Windsor). Instagram görevi haftada bir (pazartesi ilk öğleden sonra çalışmasında) Windsor'dan son 30 günün akış
+   gönderilerini okur (timestamp, media_caption, media_reach, media_like_count) ve `performans <dosya>` ile bu dosyayı yazar.
+   Tür, açıklamanın başından bulunur (HABER:/DUYURU: + "Kaynak" = bölge haberi, VİDEO:, ESNAF REHBERİ:, SİZDEN GELENLER:,
+   başlıksız = fotoğraf…). Puan = türün beğeni/erişim oranının türler ortancasına göre farkı × 10, az gönderide n/(n+5) ile küçültülür,
+   ±8 ile sınırlı. Saat dilimi istatistiği yalnız bilgi içindir (veri birikince SAAT_UYUM elle güncellenir). */
+function igSinifi(c) {
+  c = String(c || '');
+  if (/^SİZDEN GELENLER:/.test(c)) return 'sizden';
+  if (/^ESNAF REHBERİ:/.test(c)) return 'esnaf';
+  if (/^VİDEO:/.test(c)) return 'video';
+  if (/^İLAN:/.test(c)) return 'market';
+  if (/^BAŞIMIZ SAĞ OLSUN/.test(c)) return 'vefat';
+  if (/^(HABER|DUYURU):/.test(c) && /\nKaynak: /.test(c)) { var x = { baslik: c.split('\n')[0].replace(/^[^:]+: /, ''), metin: c }; return acilMi(x) && yerellik(x).puan >= 5 ? 'acil' : 'haber'; }
+  if (/^[A-ZÇĞİÖŞÜ ]{3,}[:\n]/.test(c)) return 'panel';   // DUYURU: (kaynaksız), DÜĞÜN:, TOPLANTI DUYURUSU, özel gün…
+  return 'foto';
+}
+function performansHesapla(satirlar) {
+  var tur = {}, slot = {};
+  satirlar.forEach(function (r) {
+    var reach = +r.media_reach || 0, like = +r.media_like_count || 0;
+    if (!reach || !r.timestamp) return;
+    var c = igSinifi(r.media_caption), t = istanbul(Date.parse(String(r.timestamp).replace(/\+0000$/, 'Z')));
+    var sl = SAATLER.normal.concat([SAATLER.sabah[t.hg]]).reduce(function (a, b) { return Math.abs(dakika(b) - t.dk) < Math.abs(dakika(a) - t.dk) ? b : a; });
+    [[tur, c], [slot, sl]].forEach(function (h) { var o = h[0][h[1]] = h[0][h[1]] || { n: 0, erisim: 0, begeni: 0 }; o.n++; o.erisim += reach; o.begeni += like; });
+  });
+  function oran(o) { return o.erisim ? o.begeni / o.erisim : 0; }
+  var oranlar = Object.keys(tur).map(function (c) { return oran(tur[c]); }).sort(function (a, b) { return a - b; });
+  var ort = oranlar.length ? oranlar[Math.floor(oranlar.length / 2)] : 0, puan = {};
+  Object.keys(tur).forEach(function (c) {
+    var o = tur[c]; o.begeni_orani = Math.round(oran(o) * 1000) / 10; o.ort_erisim = Math.round(o.erisim / o.n);
+    puan[c] = ort ? Math.max(-8, Math.min(8, Math.round(10 * (oran(o) / ort - 1) * o.n / (o.n + 5) * 10) / 10)) : 0;
+  });
+  Object.keys(slot).forEach(function (k) { var o = slot[k]; o.begeni_orani = Math.round(oran(o) * 1000) / 10; o.ort_erisim = Math.round(o.erisim / o.n); });
+  return { guncellendi: new Date().toISOString(), gonderi: satirlar.length, ortanca_begeni_orani: Math.round(ort * 1000) / 10, puan: puan, tur: tur, slot: slot };
+}
+// Stok: türlere göre paylaşılabilir yedek sayısı ve uyarılar
+function stokRaporu() {
+  var s = state(), say = {};
+  yedekler(s).forEach(function (k) { var c = SINIF_ONEK[k.key]; say[c] = (say[c] || 0) + 1; });
+  var uzunSizden = yedekler(s).filter(function (k) { return k.key === 's' && (yaziUzunlugu(k.x) >= 150 || k.x.kategori === 'Köyümüzün Büyükleri'); }).length;
+  var uyari = [];
+  if ((say.foto || 0) < 2) uyari.push('onaylı fotoğraf ' + (say.foto || 0) + ' kaldı (foto-aday ile onaya sunulur)');
+  if ((say.video || 0) < 2) uyari.push('video ' + (say.video || 0) + ' kaldı: panelden yeni video linki eklenebilir');
+  if (!uzunSizden) uyari.push('Sizden Gelenler\'de uzun yazı yok (yalnız kısa notlar): köylülerden yazı istemek iyi olur');
+  if (!say.market) uyari.push('Market\'te paylaşılacak ilan yok');
+  var dolgu = Object.keys(say).reduce(function (a, b) { return a + say[b]; }, 0) - (say.esnaf || 0);
+  if (dolgu < 5) uyari.push('esnaf dışında ' + dolgu + ' yedek içerik kaldı');
+  return { stok: say, uyari: uyari };
 }
 // PAYLAŞIM SAATLERİ (Serhat, 4 Aralık 2026): otomatik paylaşımlar öğlen bölge haberleri (14:00) siteye girdikten sonra başlar.
 // Sabah slotu yalnız "öncelikli" kayıtlar içindir: özel gün tebriği, panelden girilen duyuru/ilan/etkinlik (son 24 saat) ve pazar günkü
@@ -343,15 +511,13 @@ function saat(nowArg) {
   if (aktif.tur === 'normal' && kota >= GUNLUK_TOPLAM) return { durum: 'yok', slot: aktif.ad, neden: 'bugün öğleden sonra ' + kota + ' paylaşım yapıldı (günlük ' + GUNLUK_TOPLAM + ')' };
   return { durum: aktif.tur, slot: aktif.ad, neden: aktif.tur === 'sabah' ? 'sabah: yalnız özel gün, panel duyurusu ve Tarihimizden Notlar' : 'öğleden sonra: bütün türler' };
 }
-// Sabah slotunda paylaşılabilecekler: özel gün, Tarihimizden Notlar, son 24 saatte panelden girilenler
-function sabahFiltre(b) { return b.filter(function (k) { return k.sira === 1 && (k.panel || (k.x && k.x.tarih_notu)); }); }
+// Sabah slotu süzgeci artık bekleyen() içindedir (slotu kendisi bilir); eski çağrılar için olduğu gibi döndürür.
+function sabahFiltre(b) { return b; }
+// Tek kayıt: puanı en yüksek olan. Seçim günlüğe yazılır.
 function sec() {
   var b = bekleyen();
-  if (saat().durum === 'sabah') b = sabahFiltre(b);
-  if (!b.length) return [];
-  var ilk = b.filter(function (k) { return k.sira === b[0].sira && k.panel === b[0].panel && k.yedek === b[0].yedek; });
-  // panel kayıtları ve yedekler sırayla, haberler rastgele
-  return [b[0].sira < 4 && !b[0].panel ? ilk[Math.floor(Math.random() * ilk.length)] : ilk[0]];
+  gunlukYaz(b.length ? {} : { secilen: null });
+  return b.length ? [b[0]] : [];
 }
 
 function etiketler(k) {
@@ -364,7 +530,8 @@ function etiketler(k) {
 var DETAY = 'Ayrıntılar profildeki linkte 👉 cesnigirder.org';         // etkinlik, pazar ilanı
 var DETAY_VIDEO = 'Videoyu izlemek için profildeki linkte 👉 cesnigirder.org (Fotoğraf & Video)';
 var DETAY_FOTO = 'Daha fazla fotoğraf profildeki linkte 👉 cesnigirder.org (Fotoğraf & Video)';
-var DETAY_SIZDEN = 'Yazının tamamı profildeki linkte 👉 cesnigirder.org (Sizden Gelenler)';
+var DETAY_SIZDEN = 'Sizden Gelenler sayfamızda 👉 cesnigirder.org (profildeki linkte)';
+var DEVAMI_SIZDEN = 'Devamı sayfamızda 👉 cesnigirder.org (Sizden Gelenler, profildeki linkte)';
 var DETAY_HABER = 'Haberin tamamı profildeki linkte 👉 cesnigirder.org';   // duyuru, haber, vefat…
 // Esnaf paylaşımlarında açıkça yazılır (Serhat, 3 Aralık 2026): dernek esnaftan reklam ücreti almaz.
 var UCR_KART = 'Ücretsiz paylaşımdır · Derneğimiz köylülerimizi desteklemek için reklam ücreti almaz.';
@@ -415,9 +582,11 @@ function metinGovde(k) {
     a.push(UCRETSIZ);
   } else if (k.key === 's') {
     a.push('SİZDEN GELENLER: ' + x.baslik);
-    if (x.metin) a.push(kisalt(x.metin, 520));
+    var ozet = x.metin ? kisalt(x.metin, 520) : '';
+    if (ozet) a.push(ozet);
     if (x.ad) a.push('Yazan: ' + x.ad);
-    a.push(DETAY_SIZDEN);
+    // önizleme (Serhat, 5 Aralık 2026): yazı kısaltıldıysa "Devamı sayfamızda", tamamı sığdıysa sayfaya davet
+    a.push(ozet && ozet.replace(/…$/, '').length < String(x.metin).replace(/\s+/g, ' ').trim().length - 5 ? DEVAMI_SIZDEN : DETAY_SIZDEN);
   } else if (C.ilanVar(x.tur) && x.ilan) {
     // hazır ilan (vefat, toplantı, mevlit): satırları korunur (başsağlığı mesajları Instagram'da paylaşılmaz)
     if (x.tur === 'Özel Gün') {   // özel gün tebriği/anması (araclar/ozel-gun.js): görseldeki metnin aynısı, "ayrıntılar" satırı yok
@@ -587,6 +756,8 @@ async function hazirla(kimlik) {
   await br.close();
   console.log(JSON.stringify({
     aciklama: aciklama(list),
+    secim: kimlik ? 'elle seçildi' : nedenYazi(SON_SECIM),   // neden bu kayıt (günlükteki son kayıt)
+    uyari: kimlik ? [] : gununUyarilari(),                  // stok uyarıları: günün ilk öğleden sonra paylaşımında, yoksa boş
     kayitlar: list.map(function (k) {
       return { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', sira: k.sira || 0, neden: k.neden || '', baslik: ad(k), gonderi: k.gonderi, hikaye: k.hikaye,
         dosyalar: ['images/instagram/' + k.kimlik + '-gonderi.jpg', 'images/instagram/' + k.kimlik + '-hikaye.jpg'] };
@@ -594,14 +765,26 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, metin: metin, state: state };
+module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'saat') {
   console.log(JSON.stringify(saat(), null, 2));
 } else if (cmd === 'bekleyen') {
-  var bk = bekleyen();
-  if (saat().durum === 'sabah') bk = sabahFiltre(bk);   // sabah slotunda yalnız öncelikli kayıtlar
-  console.log(JSON.stringify(bk.map(function (k) { var o = { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', baslik: ad(k), panel: k.panel, sira: k.sira }; if (k.puan != null) { o.puan = k.puan; o.neden = k.neden; } return o; }), null, 2));
+  var bk = bekleyen();   // sabah slotunda kendiliğinden yalnız öncelikli kayıtlar
+  if (!bk.length) gunlukYaz({ secilen: null });   // boş geçiş de günlüğe (neden: eşik, sınır, uygun kayıt yok)
+  console.log(JSON.stringify(bk.map(function (k) { var o = { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', sinif: k.sinif, baslik: ad(k), panel: k.panel, sira: k.sira }; if (k.puan != null) o.puan = k.puan; if (k.neden) o.neden = k.neden; return o; }), null, 2));
+  if (!bk.length && SON_SECIM) console.error(nedenYazi(SON_SECIM));
+} else if (cmd === 'neden') {
+  var gl = state().gunluk || [];
+  console.log(nedenYazi(gl[gl.length - 1]));
+} else if (cmd === 'stok') {
+  console.log(JSON.stringify(stokRaporu(), null, 2));
+} else if (cmd === 'performans') {
+  // Windsor get_data çıktısını (data dizisi ya da {data: […]}) okur, data/instagram-performans.json'u yazar
+  var ham = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), satirlar = Array.isArray(ham) ? ham : ham.data || [];
+  var pf = performansHesapla(satirlar);
+  fs.writeFileSync(path.join(root, 'data', 'instagram-performans.json'), JSON.stringify(pf, null, 2) + '\n');
+  console.log(JSON.stringify(pf.puan));
 } else if (cmd === 'hazirla') {
   hazirla(process.argv[3]).catch(function (e) { console.error(e); process.exit(1); });
 } else if (cmd === 'isaretle') {
@@ -631,5 +814,5 @@ if (cmd === 'saat') {
   kaydet(s);
   console.log(Object.keys(s.foto_onay).length + ' onaylı, ' + Object.keys(s.foto_red).length + ' reddedilmiş fotoğraf');
 } else if (cmd !== null) {
-  console.log('Kullanım: node araclar/instagram.js saat | bekleyen | hazirla [kimlik] | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>…');
+  console.log('Kullanım: node araclar/instagram.js saat | bekleyen | hazirla [kimlik] | neden | stok | performans <windsor.json> | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>…');
 }

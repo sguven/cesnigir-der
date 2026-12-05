@@ -211,32 +211,45 @@ Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır; zamanla
 Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz.
 
 **Paylaşım saatleri (Serhat, 4 Aralık 2026)** — otomatik paylaşımlar öğlen bölge haberleri (14.00) siteye girdikten sonra başlar:
-- Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki sıra).
+- Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki puanlı seçim).
 - **Sabah slotu** (hafta içi 08.40, hafta sonu 09.40) yalnız öncelikli kayıtlar içindir: özel gün tebriği, son 24 saatte panelden girilen
-  duyuru/ilan/etkinlik (vefat, düğün, mevlit dahil) ve pazar günkü Tarihimizden Notlar. Bunlardan biri yoksa sabah paylaşım yapılmaz.
+  duyuru/ilan/etkinlik (vefat, düğün, mevlit dahil), pazar günkü Tarihimizden Notlar ve son 24 saatteki Keskin/Köprüköy acil haberi. Bunlardan biri yoksa sabah paylaşım yapılmaz.
 - Sabah paylaşımları günlük kotaya sayılmaz (Serhat, 4 Aralık 2026): öğleden sonra yine 3 paylaşım yapılır, en fazla 2'si haber/duyuru.
 - Saatler `araclar/instagram.js` içindeki `SAATLER`'dedir. Görev bu saatlerde uyanır ve önce `node araclar/instagram.js saat` çalıştırır
   (`durum`: `sabah` | `normal` | `yok`; `yok` ise hiçbir şey yapmaz). `bekleyen` ve `hazirla` sabah slotunda kendiliğinden yalnız öncelikli kayıtları verir.
   Saat değişince görevin uyanma saatleri de (cron) buna uymalıdır.
 
-Sıra (ilk dolu basamaktan seçilir):
+**Seçim: puanlı (Serhat onayı, 5 Aralık 2026).** Eski "yaşa göre basamak" sırası (24 saat, 72 saat, dolgu) kaldırıldı. Tasarım ve veriler:
+proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
 
-1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
-2. Son 24 saatte haber görevinin (14:00) eklediği bölge haberleri (rastgele biri).
-3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
-4. Bunlar yoksa günü doldurmak için **dengeli seçim** (Serhat, 2 Aralık 2026; eski sabit sıra "önce bütün videolar, sonra bütün fotoğraflar" kaldırıldı):
-   video, fotoğraf, market ilanı, esnaf rehberi ve Sizden Gelenler yazısı türlerinin her biri puanlanır, en yüksek puanlı türün sıradaki kaydı paylaşılır.
-   - Türün son paylaşımından beri geçen her gün +1 (en çok 30; hiç paylaşılmadıysa 30): uzun süredir görünmeyen türün sırası gelir.
-   - Bekleyen (paylaşılmamış) kayıt sayısı: +3 × log2(1 + sayı). Son 7 günde siteye eklenmiş bekleyen kayıt varsa +6. Sizden Gelenler +2.
-   - Son 7 günde bu türden yapılan her paylaşım −3; bugün bu türden paylaşım yapıldıysa −20.
-   - Instagram'daki en son paylaşım hangi türdense (duyuru/haber de sayılır) o tür bu sefer seçilmez: aynı tür üst üste gelmez (başka tür kalmadıysa gelir).
-   - Tür içinde: video ve market en yenisi; fotoğraf onaylılar arasından en kalitelisi (kısa kenarı 800 pikselden küçükler paylaşılmaz); Sizden Gelenler paylaşılmamışlardan en uzun yazı;
-     esnaf kategoriye göre dağıtılır: son 30 günde en az çıkan kategori (en son paylaşılanın kategorisi üst üste gelmez), içinden rastgele bir esnaf.
-     Esnaf paylaşımlarında açıklamada ve görselde "ücretsiz paylaşım, derneğimiz reklam ücreti almaz" yazar.
-   - `bekleyen` çıktısında her kaydın `puan`ı ve `neden`i (ör. "son paylaşım 12 gün önce, 27 bekleyen") yazar.
-   - **Sizden Gelenler yazısı** sitedeki yazı sayfasının ekran görüntüsü gibi çizilir: yazanın adı, tarihi, konusu, başlık, metin, varsa fotoğrafı ve ilk cevap.
-     Bulut görevi Supabase'e erişemediği için yayındaki yazılar GitHub'daki **Sizden Gelenler özeti** görevinde (`araclar/sizden-ozet.js`, günde 4 kez)
-     `data/sizden.json`'a, fotoğrafları `images/sizden/`'e alınır. Onay bekleyen yazılar alınmaz; silinen yazı bir sonraki çalışmada dosyadan çıkar.
+1. **Sert kurallar** (puan bunları delmez): paylaşılmış kayıt bir daha paylaşılmaz; araba ilanı, onaysız fotoğraf, kapaksız video paylaşılmaz;
+   bölge haberi en çok **48 saat**, panel duyurusu 72 saat; **başlığındaki tarih geçmiş** haber paylaşılmaz ("son gün 4 Aralık");
+   öğleden sonra günde en çok **2 haber/duyuru**; sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu/vefat ve
+   **Keskin/Köprüköy acil haberi** (kar tatili, kapanan yol, kesinti; Serhat, 5 Aralık 2026) içindir ve kotaya sayılmaz.
+2. **Zorunlu sıra:** o günün özel gün duyurusu, sonra pazar günkü Tarihimizden Notlar.
+3. **Puan** (bileşenleri `bekleyen` çıktısındaki `neden`de yazar):
+   - Taban: vefat 60, panel duyurusu/etkinlik 50, acil haber 45, video/fotoğraf 30, Sizden/market 25, bölge haberi/esnaf 20.
+   - Tazelik (haber/duyuru): 0-15, 48 saatte sıfırlanır. Yerellik (haber): Köprüköy/Çeşnigir +25, Keskin +15, Kırıkkale ili +5. Aciliyet +20.
+   - Tür dengesi: son paylaşımdan beri gün × 2 (en çok 14) − bu hafta paylaşım × 3 (en çok 12) − bugün aynı tür (yedeklerde) 15; en son paylaşımla aynı grup −20.
+   - Saat uyumu: 15.40 acil +10, haber +8, panel +5; 18.40 video +5, foto/Sizden/market/panel +3; 20.40 foto/video +8, Sizden +5, haber −8.
+   - Performans: `data/instagram-performans.json` (Windsor'dan, `performans` komutu): türün beğeni/erişim oranı ortancaya göre, az gönderide küçültülür.
+   - Stok: türde 2 ya da daha az kayıt kaldıysa −6 (bir günde tükenmesin); esnaf 15+ ise +2.
+   - Kalite (Sizden Gelenler): uzun yazı +0..5, Köyümüzün Büyükleri +8, 150 harften kısa not −5 (paylaşılır ama sona kalır).
+   - Tür içinde sıra eskisi gibi: video ve market en yeni, fotoğraf en kaliteli, Sizden en uzun yazı, esnaf kategori dengesi (`ilk_olmasin` dahil).
+4. **Önce haber** (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük 2 sınırı dolmadıkça haber/duyuru her zaman
+   video, foto, esnaf, Sizden ve market'ten önce paylaşılır; puan haberleri kendi aralarında sıralar (Köprüköy/Keskin/acil önce).
+   Haber yoksa ya da sınır dolduysa yedeklerden en yüksek puanlı olan.
+5. **Eşik** (Serhat, 5 Aralık 2026): en iyi yedek 12 puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde **en az 2** paylaşım yapılır
+   (kalan slotlar ancak yetiyorsa eşik uygulanmaz). Hiç başka tür yoksa sınırı dolmuş haber yine paylaşılır.
+- Sizden Gelenler açıklaması önizlemedir: yazı kısaltıldıysa "Devamı sayfamızda 👉 cesnigirder.org" yazar.
+- **Seçim günlüğü:** her seçim ve boş geçiş `data/instagram.json` içindeki `gunluk`a (son 60) yazılır: puan, bileşenler, en iyi 3 aday,
+  elenenler ve nedenleri. `node araclar/instagram.js neden` sonuncuyu cümleyle yazar. `hazirla` çıktısında `secim` (neden) ve
+  `uyari` (stok uyarıları, yalnız günün ilk öğleden sonra paylaşımında) alanları vardır.
+- `node araclar/instagram.js stok` paylaşılabilir yedek stoğunu ve uyarıları (onaylı foto < 2, video < 2, uzun Sizden yazısı yok, Market boş) verir.
+- **Sizden Gelenler yazısı** sitedeki yazı sayfasının ekran görüntüsü gibi çizilir: yazanın adı, tarihi, konusu, başlık, metin, varsa fotoğrafı ve ilk cevap.
+  Bulut görevi Supabase'e erişemediği için yayındaki yazılar GitHub'daki **Sizden Gelenler özeti** görevinde (`araclar/sizden-ozet.js`, günde 4 kez)
+  `data/sizden.json`'a, fotoğrafları `images/sizden/`'e alınır. Onay bekleyen yazılar alınmaz; silinen yazı bir sonraki çalışmada dosyadan çıkar.
+- Esnaf paylaşımlarında açıklamada ve görselde "ücretsiz paylaşım, derneğimiz reklam ücreti almaz" yazar.
 
 "Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
 
