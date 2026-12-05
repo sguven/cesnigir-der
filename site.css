@@ -2062,3 +2062,42 @@ button.ok3-yer:not(:disabled):active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){ .oo2-oyun,.oo2-masa{transition:none} }
 #okeyKutu .kh-kural{margin-top:10px;padding:4px 18px;border:0;border-radius:18px;box-shadow:0 1px 6px rgba(90,60,30,.06)}
 #okeyKutu .kh-kural summary{min-height:52px;display:flex;align-items:center;font-size:18px}
+
+/* Oyun masasındayken (html.ok-modu): uzun basınca yazı/düğme seçilmesin, iOS "Kopyala/Paylaş" balonu ve resim menüsü çıkmasın,
+   çift dokunuşta büyümesin, sayfa esneyip kaymasın, Android'de aşağı çekince yenilenmesin.
+   Sohbet mesajları ve yazı kutuları seçilebilir kalır. Ekranın kaydırılmasını okey.js (kaymaKilidi) de engeller. */
+html.ok-modu,html.ok-modu body{overscroll-behavior:none}
+html.ok-modu body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ok-modu .ok-sec,.ok-modu .khm-kutu,.ok-modu .khm-balon{touch-action:manipulation}
+.ok-modu img{-webkit-user-drag:none;user-drag:none}
+.ok-modu input,.ok-modu textarea,.ok-modu [contenteditable],.ok-modu .kh-liste{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* Oyun Odası'nda Keskin FM: lobide bir şerit, masada üst çubukta küçük düğme (aynı yayın; dokununca başlar, kendiliğinden başlamaz).
+   Masadayken sağ alttaki yüzen radyo düğmesi gizlenir (ıstaka/el üstüne binmesin), yerine üst çubuktaki düğme kullanılır. */
+.ok-modu .radyo-pill{display:none!important}
+.ok2-radyo{gap:5px}
+.ok2-radyo svg{width:18px;height:18px;flex:none;color:var(--bordo)}
+.ok2-radyo .r-play{display:none!important}
+.ok2-radyo[data-st="play"] .r-radyo,.ok2-radyo[data-st="load"] .r-radyo{display:none}
+.ok2-radyo .r-bars{display:none;height:12px}
+.ok2-radyo .r-bars i{background:#fff}
+.ok2-radyo[data-st="play"],.ok2-radyo[data-st="load"]{background:var(--bordo);border-color:var(--bordo);color:#fff}
+.ok2-radyo[data-st="play"] svg,.ok2-radyo[data-st="load"] svg{color:#fff}
+.ok2-radyo[data-st="play"] .r-bars,.ok2-radyo[data-st="load"] .r-bars{display:flex}
+.ok2-radyo[data-st="load"] .r-bars{opacity:.5}
+.ok2-radyo[data-st="err"]{border-color:#B3261E;color:#B3261E}
+@media (max-width:600px){ .ok2-radyo span{display:none} .ok2-radyo{padding:0 10px!important} .ok2-radyo .r-bars{display:none!important} }
+.oo2-radyo{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;margin:4px 0 22px;min-height:62px;padding:8px 16px 8px 8px;border:0;border-radius:20px;
+  background:var(--white);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 12px rgba(35,26,20,.10)}
+.oo2-radyo-ic{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--bordo);color:#fff}
+.oo2-radyo-ic svg{width:24px;height:24px}
+.oo2-radyo-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.oo2-radyo-tx b{font-size:19px;color:var(--bordo-dark)}
+.oo2-radyo-tx small{font-size:16px;color:var(--ink2)}
+.oo2-radyo .r-bars{display:none;height:18px}
+.oo2-radyo .r-bars i{background:var(--green);width:4px}
+.oo2-radyo[data-st="play"] .oo2-radyo-ic{background:var(--green)}
+.oo2-radyo[data-st="play"] .r-bars,.oo2-radyo[data-st="load"] .r-bars{display:flex}
+.oo2-radyo[data-st="load"] .r-bars{opacity:.5}
+.oo2-radyo[data-st="err"] small{color:#B3261E;font-weight:600}
+.oo2-radyo:active{transform:scale(.98)}
