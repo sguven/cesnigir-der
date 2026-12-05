@@ -1060,7 +1060,7 @@
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
      Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261205o1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261205r1', okeyIndi = null;
   function pageOkey() {
     return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';
@@ -2746,6 +2746,7 @@
   var RADYO_GOSTER = true;
   var RADYO = 'https://keskinfm.com/api/stream', rAudio = null, rSt = 'idle', rNo = 0;
   var R_TX = { idle: 'Canlı radyo · dinlemek için dokunun', load: 'Bağlanıyor…', play: 'Çalıyor · durdurmak için dokunun', err: 'Yayına şu an ulaşılamıyor, biraz sonra deneyin' };
+  var R_KISA = { idle: 'Dinlemek için dokunun', load: 'Bağlanıyor…', play: 'Çalıyor · durdurmak için dokunun', err: 'Ulaşılamadı · yeniden deneyin' };
   var R_IC = '<svg class="r-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg>' +
     '<svg class="r-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>';
   function radyoOn() { return rSt === 'play' || rSt === 'load'; }
@@ -2766,7 +2767,16 @@
     if (p) { p.setAttribute('data-st', rSt); p.setAttribute('aria-pressed', String(on));
       p.setAttribute('aria-label', 'Keskin FM radyo: ' + (rSt === 'play' ? 'çalıyor, durdurmak için dokunun' : rSt === 'load' ? 'bağlanıyor' : rSt === 'err' ? 'yayına ulaşılamadı, yeniden denemek için dokunun' : 'dinlemek için dokunun')); }
     document.body.classList.toggle('radyo-acik', rSeen);
+    // Oyun Odası'ndaki küçük radyo düğmeleri (lobi ve masa üst çubuğu): aynı yayın, aynı ses nesnesi
+    var ds = document.querySelectorAll('[data-radyo]');
+    for (var i = 0; i < ds.length; i++) {
+      ds[i].setAttribute('data-st', rSt); ds[i].setAttribute('aria-pressed', String(on));
+      ds[i].setAttribute('aria-label', 'Keskin FM radyo: ' + (rSt === 'play' ? 'çalıyor, durdurmak için dokunun' : rSt === 'load' ? 'bağlanıyor' : rSt === 'err' ? 'yayına ulaşılamadı, yeniden denemek için dokunun' : 'dinlemek için dokunun'));
+      var dy = ds[i].querySelector('[data-radyo-yazi]'); if (dy) dy.textContent = R_KISA[rSt];
+    }
   }
+  // Oyun Odası (okey.js) radyoyu buradan kullanır: düğmeyi çizer, durumunu radyoSync günceller. Ses yalnız dokununca başlar.
+  if (RADYO_GOSTER) window.CD_RADYO = { ikon: R_IC, guncelle: function () { radyoSync(); } };
   function radyoStop(st) {
     rSt = st || 'idle'; rNo++;
     if (rAudio) { try { rAudio.pause(); rAudio.removeAttribute('src'); rAudio.load(); } catch (e) { /* yok say */ } }
@@ -3004,6 +3014,7 @@
       if (e.target.closest('#liveOpen')) { liveBig(true); return; }
       if (e.target.closest('#radyoBtn')) { radyoToggle(); return; }
       if (e.target.closest('#radyoPill')) { radyoToggle(); return; }
+      if (e.target.closest('[data-radyo]')) { radyoToggle(); return; }
       // büyükken Kapat'a ya da oynatıcının dışındaki karanlık alana dokunmak küçültür
       if (e.target.closest('#liveClose') || (e.target.id === 'liveBox' && e.target.classList.contains('big'))) { liveBig(false); return; }
       if (e.target.closest('a[href^="#/"]')) { tapped = true; setTimeout(function () { tapped = false; }, 600); }

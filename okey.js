@@ -256,6 +256,19 @@
     return '<nav class="kh-sekme" aria-label="Oyun Odası bölümleri"><a href="#/oyun"' + (hangi === 'okey' ? ' aria-current="page"' : '') + '>Oyun masaları</a>' +
       '<a href="#/oyun/sohbet"' + (hangi === 'sohbet' ? ' aria-current="page"' : '') + '>Genel sohbet</a></nav>';
   }
+  // Keskin FM: sitedeki aynı radyo (app.js CD_RADYO). Masada gezinirken / masaya girip çıkarken kesilmez, kendiliğinden başlamaz.
+  // Düğmenin durumu (data-st) çizimden sonra radyoGuncelle ile yazılır; böylece tavlada üst çubuk değişmiş sayılmaz.
+  var R_SVG = '<svg class="r-radyo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5 17 4"/><rect x="3" y="9" width="18" height="12" rx="2.5"/><circle cx="15.5" cy="15" r="2.6"/><path d="M6.5 13.5h4M6.5 16.5h4"/></svg>';
+  function radyoDugme() {
+    if (!window.CD_RADYO) return '';
+    return '<button type="button" class="ok2-kucuk ok2-radyo" data-radyo aria-label="Keskin FM radyo">' + R_SVG + window.CD_RADYO.ikon + '<span>Radyo</span><i class="r-bars" aria-hidden="true"><i></i><i></i><i></i></i></button>';
+  }
+  function radyoSerit() {
+    if (!window.CD_RADYO) return '';
+    return '<button type="button" class="oo2-radyo" data-radyo aria-label="Keskin FM radyo"><span class="oo2-radyo-ic">' + window.CD_RADYO.ikon + '</span>' +
+      '<span class="oo2-radyo-tx"><b>Keskin FM 102.1</b><small data-radyo-yazi>Dinlemek için dokunun</small></span><i class="r-bars" aria-hidden="true"><i></i><i></i><i></i></i></button>';
+  }
+  function radyoGuncelle() { if (window.CD_RADYO) window.CD_RADYO.guncelle(); }
   function adFormu(hata) {
     return '<form class="m-form kh-katil ok2-ad oo2-ad" data-ok-ad novalidate>' + (hata ? '<p class="m-err">' + esc(hata) + '</p>' : '') +
       '<label class="m-l">Adınızı yazın<input name="ad" maxlength="20" autocomplete="nickname" placeholder="Örnek: Ahmet Amca"></label>' +
@@ -283,6 +296,7 @@
             '<b>' + x[1] + '</b><small>' + (bu ? 'Masa açılıyor…' : x[2]) + '</small></button>';
         }).join('') + '</div></section>';
     }
+    h += radyoSerit();
     h += '<section class="oo2-bolum"><h2 class="oo2-h">Açık masalar' + (masalar.length ? ' <small>' + masalar.length + '</small>' : '') + '</h2>';
     if (!masalar.length) h += '<p class="oo2-bos">Şu an açık masa yok. Yukarıdan bir oyun seçin, ilk masayı siz açın.</p>';
     h += '<div class="oo2-masalar">' + masalar.map(function (m) {
@@ -294,7 +308,7 @@
         '<span class="oo2-durum">' + durumY + '</span></span>' +
         '<span class="oo2-git' + (bos ? '' : ' izle') + '">' + (bos ? 'Katıl' : 'İzle') + '</span></a>';
     }).join('') + '</div></section>' + kurallar();
-    kutu.innerHTML = h;
+    kutu.innerHTML = h; radyoGuncelle();
     lobiVeri = masalar;
     if (bekleyenTur && !ben) { var g = kutu.querySelector('.oo2-adsor input'); if (g) try { g.focus(); } catch (e) { /* yok */ } }
   }
@@ -353,6 +367,7 @@
     h += '<div class="ok2-ust"><a class="ok2-geri" href="#/oyun" aria-label="Masalara dön">‹<span>Masalar</span></a>' +
       '<div class="ok2-baslik"><b>' + turAdi(v.tur) + '</b><small>' + (elYazi ? elYazi + '<span class="oo-no"> · </span>' : '') + '<span class="oo-no">Masa ' + v.no + '</span></small></div>' +
       (!kartMi() && o && o.el ? '<button type="button" class="ok2-kucuk" data-ok="puan">Puan<span>lar</span></button>' : '') +
+      radyoDugme() +
       '<button type="button" class="ok2-kucuk ok2-sohbet" data-sohbet aria-label="Masa sohbeti">💬<span> Sohbet</span><i' + (ok ? '' : ' hidden') + '>' + (ok ? (ok > 9 ? '9+' : ok) : '') + '</i></button>' +
       (v.ben >= 0 ? '<button type="button" class="ok2-kucuk" data-ok="kalk">Kalk</button>' : '') + '</div>';
     if (o && o.el && v.ben < 0 && !o.oyunBitti) {   // izleyen: bilgisayarın yerine geçebilir
@@ -367,7 +382,7 @@
     // tavlada tahta kalıcıdır: çevresi (üst çubuk) değişmediyse sayfa yeniden kurulmaz, pulların hareketi kesilmez
     var tavlaAyni = tavlaMi() && o && o.el && kabuk === h && $('tvKok');
     kabuk = tavlaMi() && o && o.el ? h : null;
-    if (!tavlaAyni) kutu.innerHTML = h;
+    if (!tavlaAyni) { kutu.innerHTML = h; radyoGuncelle(); }
     var yeniP = kutu.querySelector('.ok3-perler'); if (yeniP && eskiKay) yeniP.scrollTop = eskiKay;
     // oyun sürerken davet düğmeleri sohbet penceresinde (oyun ekranı kalabalıklaşmasın)
     var dv = $('khDavet');
