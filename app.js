@@ -791,7 +791,7 @@
       (dtel ? '<p style="margin:14px 0 0"><a class="btn" href="tel:' + esc(dtel) + '">' + icon('phone') + 'Derneği Ara</a></p>' : '') + '</span></div>';
     if (!E) setTimeout(function () { iHazirla('ilan'); }, 0);
     return band('Market ve Yardımlaşma', 'Köyümüzden satılık ürünler, aranan şeyler ve yardım istekleri.') +
-      '<section class="section"><div class="container"' + ed('ekle:pazar') + '>' + (E ? '' : '<div id="iYeni" hidden></div>') + body + sorumluluk('pazar') + '</div></section>';
+      '<section class="section"><div class="container"' + ed('ekle:pazar') + '>' + sorumluluk('pazar') + body + (E ? '' : '<div id="iYeni" class="yeni-alt" hidden></div>') + '</div></section>';
   }
 
   /* ---------- Esnaf Rehberi: dükkân, restoran, sanayi, okul gibi işletmelerin kartları ----------
@@ -829,7 +829,7 @@
       '<div class="box empty"><b>Henüz kayıtlı işletme yok</b><span id="rBos">Yakında burada köylülerimizin işletmeleri yer alacak.</span></div>';
     if (!E) setTimeout(function () { iHazirla('rehber'); }, 0);
     return band('Esnaf Rehberi', 'Köylülerimizin dükkânları, lokantaları, sanayi ve hizmet işletmeleri. Alışverişte önce kendi esnafımız. Rehbere kayıt ücretsizdir; derneğimiz reklam ücreti almaz.') +
-      '<section class="section"><div class="container"' + ed('ekle:rehber') + '>' + (E ? '' : '<div id="rYeni" hidden></div>') + body + sorumluluk('rehber') + '</div></section>';
+      '<section class="section"><div class="container"' + ed('ekle:rehber') + '>' + sorumluluk('rehber') + body + (E ? '' : '<div id="rYeni" class="yeni-alt" hidden></div>') + '</div></section>';
   }
   function pageIsletme(id) {
     var x = data.rehber.filter(function (v) { return rid(v) === id; })[0];
@@ -869,13 +869,13 @@
       baslikL: 'Ne satıyorsunuz / arıyorsunuz?', baslikP: 'Örnek: Köy yumurtası', baslikH: 'Lütfen ne sattığınızı ya da aradığınızı yazın.',
       aciklamaL: 'Açıklama', aciklamaP: 'Örnek: Günlük taze, köyde elden teslim.', telY: 'İlanı görenler sizi bu numaradan arar.', gonder: 'İlanı gönder',
       not: 'İlanınız dernek yönetimi onayladıktan sonra sitede görünür. Adınız ve telefon numaranız ilanda herkese açık olur.',
-      ilk: 'İlk ilanı siz verin: yukarıdaki "İlan ver" düğmesine dokunun.', tamam: 'Teşekkürler, ilanınız alındı.', nerede: 'Market sayfasında', yine: 'Bir ilan daha ver', fotosuz: 'ilanınızı' },
+      ilk: 'İlk ilanı siz verin: aşağıdaki "İlan ver" düğmesine dokunun.', tamam: 'Teşekkürler, ilanınız alındı.', nerede: 'Market sayfasında', yine: 'Bir ilan daha ver', fotosuz: 'ilanınızı' },
     rehber: { tablo: '/rehber_istekleri', kutu: 'rYeni', bos: 'rBos', dugme: 'İşletmenizi ekleyin', turler: C.REHBER_TURLERI, turL: 'İşletmenin türü',
       baslikL: 'İşletmenin adı', baslikP: 'Örnek: Köprü Lokantası', baslikH: 'Lütfen işletmenizin adını yazın.',
       aciklamaL: 'Ne iş yapıyorsunuz?', aciklamaP: 'Örnek: Ev yemekleri, gözleme, kahvaltı. Her gün 08.00-22.00 arası açık.', telY: 'Müşteriler sizi bu numaradan arar.', gonder: 'Gönder',
       fotoL: 'Kartvizitinizin ya da dükkânınızın fotoğrafı',
       not: 'Kaydınız dernek yönetimi onayladıktan sonra sitede görünür. Yazdığınız bütün bilgiler (ad, telefon, adres) herkese açık olur. Yayın ücretsizdir.',
-      ilk: 'İlk kaydı siz ekleyin: yukarıdaki "İşletmenizi ekleyin" düğmesine dokunun.', tamam: 'Teşekkürler, kaydınız alındı.', nerede: 'Esnaf Rehberi sayfasında', yine: 'Bir işletme daha ekle', fotosuz: 'kaydınızı' },
+      ilk: 'İlk kaydı siz ekleyin: aşağıdaki "İşletmenizi ekleyin" düğmesine dokunun.', tamam: 'Teşekkürler, kaydınız alındı.', nerede: 'Esnaf Rehberi sayfasında', yine: 'Bir işletme daha ekle', fotosuz: 'kaydınızı' },
     // Etkinlik: düğün, nişan, mevlit… Ziyaretçi kendi gününü bildirir; onaylanınca data/etkinlikler.json'a yazılır ve takvimde görünür.
     etkinlik: { tablo: '/etkinlik_istekleri', kutu: 'eYeni', bos: 'eBos', dugme: 'Etkinliğinizi ekleyin', baslikH: 'Lütfen kimin ya da neyin olduğunu yazın. Örnek: Ali ile Ayşe\'nin düğünü',
       telY: 'Yalnız dernek yönetimi görür, sitede yayınlanmaz. Gerekirse sizi arayıp sorarız.', gonder: 'Gönder',
