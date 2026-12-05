@@ -73,7 +73,7 @@ KAYNAKLAR = kaynaklari_yukle()
 
 
 ILGILI = re.compile(r"k[ıi]r[ıi]kkale|keskin|k[öo]pr[üu]k[öo]y|[çc]e[şs]nigir|kapulukaya", re.I)
-ELE = re.compile(r"vefat|eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralandı|hayatını kaybetti|"
+ELE = re.compile(r"vefat|eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralan|hayatını kaybetti|"
                  r"cinayet|gözaltı|tutuklandı|operasyon|dolandırıc|yandı|alev|yangın|çarpış|devril|kaçtı|"
                  r"altın piyasası|altın fiyat|saatlik hava|günlük hava|birbirine girdi|kavga|darp|şiddet|silahlı|bıçak|"
                  r"\bCHP\b|AK Parti|\bMHP\b|İYİ Parti|\bDEM\b|Yeniden Refah|Zafer Partisi|milletvekili .*tepki", re.I)
@@ -240,6 +240,35 @@ def anahtar(baslik):
     return " ".join(s.split()[:7])
 
 
+DOLGU = set("için ile olan oldu yeni büyük önemli kırıkkale kırıkkalede keskin keskinde haber haberi açıklama "
+            "gerçekleştirildi düzenlendi yapıldı başladı devam".split())
+
+
+def kelimeler(baslik):
+    s = unicodedata.normalize("NFKD", baslik.lower().replace("’", "'"))
+    s = "".join(c if c.isalnum() else " " for c in s if not unicodedata.combining(c))
+    return {w[:5] for w in s.split() if len(w) >= 4 and w not in DOLGU}
+
+
+def benzerleri_grupla(liste):
+    """Aynı olayı anlatan haberleri (başlığı farklı yazılmış olsa da) tek grupta toplar."""
+    gruplar = []
+    for a in liste:
+        ka, ta = kelimeler(a["baslik"]), a["yayin"]
+        for g in gruplar:
+            b = g[0]
+            kb = kelimeler(b["baslik"])
+            ortak = len(ka & kb)
+            yakin = not (ta and b["yayin"]) or abs((ta - b["yayin"]).total_seconds()) < 36 * 3600
+            if yakin and (anahtar(a["baslik"]) == anahtar(b["baslik"])
+                          or (ortak >= 3 and ortak / max(1, len(ka | kb)) >= 0.4)):
+                g.append(a)
+                break
+        else:
+            gruplar.append([a])
+    return gruplar
+
+
 def link_anahtar(link):
     u = urllib.parse.urlparse(link or "")
     return (u.netloc.lower().removeprefix("www.") + u.path.rstrip("/")).lower()
@@ -251,7 +280,7 @@ R_KESKIN = re.compile(r"keskin", re.I)
 R_KIRIKKALE = re.compile(r"k[ıi]r[ıi]kkale|yahşihan|delice|sulakyurt|bahşılı|balışeyh|çelebi|karakeçili", re.I)
 R_ANKARA = re.compile(r"ankara", re.I)
 # Köylüye doğrudan yararı olan konular aynı saat diliminde ve bölgede öne alınır
-R_FAYDALI = re.compile(r"son gün|başvuru|kesinti|kesilecek|uyarı|ödeme|destek|hibe|çiftçi|tarım|hayvancılık|köy|"
+R_FAYDALI = re.compile(r"son gün|başvuru|kesinti|kesilecek|uyarı|ödeme|destek|hibe|(?<!Bakan )(?<!Mustafa )çiftçi(?!['’]den)|tarım|hayvancılık|köy|"
                        r"yol çalışması|asfalt|\bsu\b|sulama|baraj|\bkar\b|kar yağış|\bdon\b|zirai don|fırtına|sağlık|hastane|okul|tatil|festival|"
                        r"etkinlik|ihale|proje|fidan", re.I)
 R_ISTISNA = re.compile(r"son gün|son başvuru|başvuru|kesinti|kesilecek|uyarı|ödeme|destek", re.I)
@@ -278,10 +307,15 @@ def google_coz(a):
     Bulunursa görev bu haber için ayrıca WebSearch yapmak zorunda kalmaz."""
     try:
         kod = urllib.parse.urlparse(a["link"]).path.rstrip("/").split("/")[-1]
-        sayfa, _ = fetch("https://news.google.com/articles/" + kod + "?hl=tr&gl=TR&ceid=TR:tr", limit=600_000, timeout=15)
-        imza = re.search(r'data-n-a-sg="([^"]+)"', sayfa)
-        zaman = re.search(r'data-n-a-ts="([^"]+)"', sayfa)
+        imza = zaman = None
+        for adres in ("https://news.google.com/rss/articles/", "https://news.google.com/articles/"):
+            sayfa, son = fetch(adres + kod + "?hl=tr&gl=TR&ceid=TR:tr", limit=600_000, timeout=15)
+            imza = re.search(r'data-n-a-sg="([^"]+)"', sayfa)
+            zaman = re.search(r'data-n-a-ts="([^"]+)"', sayfa)
+            if imza and zaman:
+                break
         if not (imza and zaman):
+            a["google_cozme_hatasi"] = "imza yok: " + son[:60]
             return a
         istek = [[["Fbv4je", json.dumps(["garturlreq", [["X", "X", ["X", "X"], None, None, 1, 1, "TR:tr", None, 1,
                   None, None, None, None, None, 0, 1], "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0],
@@ -371,14 +405,15 @@ def main():
 
     # 2) Aynı haber birden çok yerden geldiyse tek kayıt: doğrudan (Google olmayan) adres tercih edilir,
     #    diğer kaynaklar "ayni_baslik_diger_kaynaklar"a yazılır (iki kaynak kuralı için).
-    gruplar = {}
-    for a in temiz_liste:
-        gruplar.setdefault(anahtar(a["baslik"]), []).append(a)
+    gruplar = benzerleri_grupla(temiz_liste)
     secilen = []
-    for grup in gruplar.values():
+    for grup in gruplar:
         grup.sort(key=lambda x: ("news.google.com" in x["link"], x["tur"] not in ("rss", "resmi")))
         ana = grup[0]
         ana["ayni_baslik_diger_kaynaklar"] = sorted({x["kaynak"] for x in grup[1:]} - {ana["kaynak"]})
+        # Görev ikinci kaynağın gerçekten aynı olayı anlattığını başlığından görebilsin
+        ana["benzer_haberler"] = [{"kaynak": x["kaynak"], "baslik": x["baslik"], "link": x["link"]}
+                                  for x in grup[1:] if x["kaynak"] != ana["kaynak"]][:4]
         say["tekrar_birlesti"] += len(grup) - 1
         secilen.append(ana)
 
