@@ -1,4 +1,6 @@
 # Haber görevi (her gün 14:00 İstanbul) için haber adaylarını toplar (araclar/haber-tara.py).
+# Kaynaklar sabit listeden gelir: data/haber-kaynaklari.json. Görevin daha önce incelediği haberler
+# (haber-islenmis dalı, araclar/haber-islenmis.py) listeye tekrar girmez.
 # Haber görevi bulutta çalışıyor ve haber sitelerine bağlanamıyor; GitHub'ın sunucuları bağlanabiliyor.
 # Sonuç "haber-adaylari" dalına haber-adaylari.json olarak yazılır; site (main dalı) DEĞİŞMEZ.
 name: Haber adayları
@@ -29,8 +31,13 @@ jobs:
           ref: main
           fetch-depth: 1
 
+      - name: Daha önce incelenen haberler
+        run: |
+          git fetch -q --depth=1 origin haber-islenmis && git show FETCH_HEAD:islenmis.json > /tmp/islenmis.json \
+            || echo '{"kayitlar": []}' > /tmp/islenmis.json
+
       - name: Haberleri topla
-        run: python3 araclar/haber-tara.py /tmp/haber-adaylari.json
+        run: python3 araclar/haber-tara.py /tmp/haber-adaylari.json /tmp/islenmis.json
 
       - name: haber-adaylari dalına yaz
         run: |
