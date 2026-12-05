@@ -1,5 +1,23 @@
 [
   {
+    "tur": "Duyuru",
+    "tarih": "2026-12-05",
+    "baslik": "Kırıkkale'de kar uyarısı: 6 Aralık Pazar'dan itibaren kar",
+    "metin": "Kırıkkale'de 6 Aralık Pazar gününden itibaren kar yağışı bekleniyor. Meteoroloji Genel Müdürlüğü verilerine dayanan haberlere göre kar 6 ve 7 Aralık'ta etkili olacak, gece sıcaklıkları sıfırın altına düşecek.\n\nKöy yollarına çıkacak hemşehrilerimizin araçlarını kışa hazırlaması, gece ve sabah saatlerinde buzlanmaya karşı dikkatli olması iyi olur.",
+    "foto": "images/gorsel-kar-uyarisi-kirikkale-6-aralik.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkalede-termometreler-eksi-5-dereceyi-gorecek-kar-yagisi-3-gun-daha-devam-edecek-337557h.htm"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-04",
+    "baslik": "Kapulukaya Barajı kıyısına 3 bin sedir fidanı dikildi",
+    "metin": "Kırıkkale'nin Karakeçili ilçesinde, Kapulukaya Barajı kıyısındaki Tepreş mevkisinde ilk etapta 3 bin sedir fidanı toprakla buluşturuldu.\n\nKöprüköy'ün de kıyısında olduğu Kapulukaya Barajı çevresinin yeşillenmesi, bölgemiz için sevindirici bir gelişme.",
+    "foto": "images/gorsel-fidan-kapulukaya-karakecili.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkale-kapulukaya-baraji-kiyisi-ormana-donusuyor-karakecilide-ilk-etapta-3-bin-337542h.htm"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-03",
     "baslik": "Kırıkkale'de hissedilen 5,5'lik Çorum depremi",
