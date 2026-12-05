@@ -265,6 +265,39 @@
      data/videolar.json'a yazılır (yonetim/duzen.js: videoYayinla). Tablo henüz kurulmadıysa form hiç gösterilmez. */
   var vVar = null;   // null: henüz bakılmadı · true: istek alınabiliyor · false: kurulum yok
   var VIDEO_I = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3V9Z"/></svg>';
+  /* ---------- Sorumluluk notları ve gönderim onayı ----------
+     Ziyaretçi formlarında işaretlenmesi zorunlu bir onay kutusu; Market ve Esnaf Rehberi'nde kısa sorumluluk notu.
+     Metinlerin hepsi tek yerde (avukata gösterilebilsin diye): /mnt/project-files/sorumluluk/sorumluluk-metinleri.md */
+  var KALDIR = 'Yayınlanan bir içeriğin kaldırılmasını isterseniz <a href="#/bize-ulasin">bize yazın</a>.';
+  var ONAY_H = 'Göndermek için lütfen onay kutusunu işaretleyin.';
+  var ONAY = {
+    ilan: ['Adınız, telefonunuz, ilan yazısı ve fotoğraflar onaylandıktan sonra sitede herkese açık yayınlanır.',
+      'Bilgilerin ve fotoğrafların bana ait olduğunu ya da paylaşma iznim olduğunu, başkasına ait telefon numarası ya da fotoğraf göndermediğimi onaylıyorum.'],
+    rehber: ['İşletmenin adı, adresi, telefonu ve fotoğraflar onaylandıktan sonra sitede herkese açık yayınlanır.',
+      'Bu işletmenin sahibi ya da yetkilisi olduğumu (veya yetkilinin izni olduğunu), bilgilerin doğru olduğunu ve başkasına ait telefon numarası ya da fotoğraf göndermediğimi onaylıyorum.'],
+    etkinlik: ['Etkinlik bilgileri ve fotoğraf onaylandıktan sonra takvimde herkese açık görünür. Telefon numaranız yayınlanmaz.',
+      'Bilgilerin doğru olduğunu ve fotoğrafı paylaşma iznim olduğunu onaylıyorum.'],
+    foto: ['Fotoğraflar ve adınız onaylandıktan sonra sitede herkese açık yayınlanır.',
+      'Fotoğrafları kendim çektiğimi ya da paylaşma iznim olduğunu onaylıyorum.'],
+    video: ['Video bağlantısı ve adınız onaylandıktan sonra sitede herkese açık yayınlanır.',
+      'Videoyu kendim çektiğimi ya da paylaşma iznim olduğunu onaylıyorum.'],
+    yazi: ['Yazınız, adınız ve fotoğraflar onaylandıktan sonra sitede herkese açık yayınlanır.',
+      'Yazının ve fotoğrafların bana ait olduğunu ya da paylaşma iznim olduğunu, başkasına ait telefon numarası ya da fotoğraf göndermediğimi onaylıyorum.']
+  };
+  function onayAlan(k) {
+    return '<div class="onay"><p class="onay-bilgi">' + ONAY[k][0] + '</p>' +
+      '<label class="onay-l"><input type="checkbox" name="onay" value="1"><span>' + ONAY[k][1] + '</span></label>' +
+      '<p class="muted small onay-kaldir">' + KALDIR + '</p></div>';
+  }
+  function onayYok(f) { return f.elements.onay && !f.elements.onay.checked; }
+  var SORUMLULUK = {
+    pazar: 'İlanlar, ilanı verenlere aittir. Derneğimiz alım satımda taraf ya da aracı değildir; ürünü, fiyatı ve ödemeyi garanti etmez. Anlaşma ve ödeme ilan sahibi ile alıcı arasındadır. Ürünü görmeden para göndermemenizi öneririz.',
+    rehber: 'İşletme bilgileri, işletme sahiplerinin verdiği bilgilerdir. Derneğimiz bu işletmelerin ortağı ya da temsilcisi değildir; hizmeti, fiyatı ve ödemeyi garanti etmez. Alışveriş ve ödeme müşteri ile işletme arasındadır.'
+  };
+  function sorumluluk(k, kisa) {
+    return '<p class="sorumluluk">' + (kisa ? '' : '<b>Sorumluluk notu:</b> ') + (kisa ? (k === 'pazar' ? 'İlan, sahibine aittir; derneğimiz alım satımda taraf değildir.' : 'Bilgiler işletme sahibine aittir; derneğimiz alışverişte taraf değildir.') : SORUMLULUK[k]) +
+      ' ' + (k === 'rehber' && !kisa ? 'Bilgi yanlışsa ya da kaydın kaldırılmasını istiyorsanız <a href="#/bize-ulasin">bize yazın</a>.' : 'Kaldırılmasını istiyorsanız <a href="#/bize-ulasin">bize yazın</a>.') + '</p>';
+  }
   function vForm() {
     return '<form class="m-form" data-v-form novalidate>' +
       '<label class="m-l">Videonun bağlantısı<input name="link" maxlength="300" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="https://youtu.be/…">' +
@@ -272,7 +305,7 @@
       '<label class="m-l">Videoda ne var?<input name="baslik" maxlength="120" placeholder="Örnek: 1990 yılında köy düğünü"></label>' +
       '<label class="m-l">Açıklama<textarea name="aciklama" rows="3" maxlength="500"></textarea><span class="i-yardim">İsterseniz boş bırakın.</span></label>' +
       '<label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value="' + esc(mAd()) + '"></label>' +
-      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' +
+      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' + onayAlan('video') +
       '<p class="m-err" role="alert" hidden></p>' +
       '<button type="submit" class="btn">' + VIDEO_I + 'Videoyu gönder</button>' +
       '<p class="muted small m-note">Video dernek yönetimi onayladıktan sonra sitede görünür. Adınız videonun altında yazar. Lütfen yalnız kendi çektiğiniz ya da paylaşmaya izniniz olan videoları gönderin.</p></form>';
@@ -307,6 +340,7 @@
     if (!link) return hata('Bu bağlantı kabul edilmedi. Yalnız YouTube, Instagram, Facebook ya da TikTok videolarının bağlantısı gönderilebilir.', 'link');
     if (v.baslik.length < 3) return hata('Lütfen videoda ne olduğunu kısaca yazın. Örnek: 1990 yılında köy düğünü', 'baslik');
     if (v.ad.length < 3) return hata('Lütfen adınızı ve soyadınızı yazın.', 'ad');
+    if (onayYok(f)) return hata(ONAY_H, 'onay');
     err.hidden = true;
     mAdKaydet(v.ad);
     var done = function () {
@@ -661,7 +695,7 @@
       mFotoAlan(true) +
       '<label class="m-l">Fotoğrafta ne var?<input name="aciklama" maxlength="200" placeholder="Örnek: 1985 yılında köy meydanı">' + '<span class="i-yardim">İsterseniz boş bırakın.</span></label>' +
       '<label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value="' + esc(mAd()) + '"></label>' +
-      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' +
+      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' + onayAlan('foto') +
       '<p class="m-err" role="alert" hidden></p>' +
       '<button type="submit" class="btn">' + KAMERA + 'Fotoğrafları gönder</button>' +
       '<p class="muted small m-note">Fotoğraflarınız dernek yönetimi onayladıktan sonra sitede görünür. Adınız fotoğrafın altında yazar. Lütfen yalnız kendi çektiğiniz ya da paylaşmaya izniniz olan fotoğrafları gönderin.</p></form>';
@@ -684,6 +718,7 @@
     function hata(t, el) { err.textContent = t; err.hidden = false; if (el) el.focus(); }
     if (!fotos.length) return hata('Lütfen önce "Fotoğraf ekle" düğmesiyle en az bir fotoğraf seçin.', f.querySelector('.m-file'));
     if (ad.length < 3) return hata('Lütfen adınızı ve soyadınızı yazın.', f.elements.ad);
+    if (onayYok(f)) return hata(ONAY_H, f.elements.onay);
     err.hidden = true;
     mAdKaydet(ad);
     var label = btn.innerHTML;
@@ -738,7 +773,7 @@
       }).join('') + '</div>' : '') +
       '<div class="article-text">' + (x.aciklama ? mParas(x.aciklama) : '') + (x.kisi ? '<p class="muted">İlan sahibi: ' + esc(x.kisi) + '</p>' : '') + '</div>' +
       mkContact(x) +
-      '<div class="btn-row">' + shareButtons(mkShare(x), true) + '<a class="btn btn-light" href="#/pazar">‹ Tüm ilanlar</a></div>' +
+      '<div class="btn-row">' + shareButtons(mkShare(x), true) + '<a class="btn btn-light" href="#/pazar">‹ Tüm ilanlar</a></div>' + sorumluluk('pazar', true) +
       '</article></div></section>';
   }
 
@@ -756,7 +791,7 @@
       (dtel ? '<p style="margin:14px 0 0"><a class="btn" href="tel:' + esc(dtel) + '">' + icon('phone') + 'Derneği Ara</a></p>' : '') + '</span></div>';
     if (!E) setTimeout(function () { iHazirla('ilan'); }, 0);
     return band('Market ve Yardımlaşma', 'Köyümüzden satılık ürünler, aranan şeyler ve yardım istekleri.') +
-      '<section class="section"><div class="container"' + ed('ekle:pazar') + '>' + (E ? '' : '<div id="iYeni" hidden></div>') + body + '</div></section>';
+      '<section class="section"><div class="container"' + ed('ekle:pazar') + '>' + (E ? '' : '<div id="iYeni" hidden></div>') + body + sorumluluk('pazar') + '</div></section>';
   }
 
   /* ---------- Esnaf Rehberi: dükkân, restoran, sanayi, okul gibi işletmelerin kartları ----------
@@ -794,7 +829,7 @@
       '<div class="box empty"><b>Henüz kayıtlı işletme yok</b><span id="rBos">Yakında burada köylülerimizin işletmeleri yer alacak.</span></div>';
     if (!E) setTimeout(function () { iHazirla('rehber'); }, 0);
     return band('Esnaf Rehberi', 'Köylülerimizin dükkânları, lokantaları, sanayi ve hizmet işletmeleri. Alışverişte önce kendi esnafımız. Rehbere kayıt ücretsizdir; derneğimiz reklam ücreti almaz.') +
-      '<section class="section"><div class="container"' + ed('ekle:rehber') + '>' + (E ? '' : '<div id="rYeni" hidden></div>') + body + '</div></section>';
+      '<section class="section"><div class="container"' + ed('ekle:rehber') + '>' + (E ? '' : '<div id="rYeni" hidden></div>') + body + sorumluluk('rehber') + '</div></section>';
   }
   function pageIsletme(id) {
     var x = data.rehber.filter(function (v) { return rid(v) === id; })[0];
@@ -813,7 +848,7 @@
       (x.adres ? '<p class="rh-adres">' + icon('pin') + '<span>' + esc(x.adres) + ' · <a href="' + esc(harita) + '" target="_blank" rel="noopener">Haritada aç</a></span></p>' : '') +
       (x.kisi ? '<p class="muted">Yetkili: ' + esc(x.kisi) + '</p>' : '') + '</div>' +
       mkContact(x, rMesaj(x)) + (C.linkUrl(x.link) ? '<div class="btn-row" style="margin-top:10px">' + rLink(x, true) + '</div>' : '') +
-      '<div class="btn-row">' + shareButtons(rShare(x), true) + '<a class="btn btn-light" href="#/rehber">‹ Esnaf Rehberi</a></div>' +
+      '<div class="btn-row">' + shareButtons(rShare(x), true) + '<a class="btn btn-light" href="#/rehber">‹ Esnaf Rehberi</a></div>' + sorumluluk('rehber', true) +
       '</article></div></section>';
   }
   document.addEventListener('click', function (e) {
@@ -861,7 +896,7 @@
       '<p class="m-l" style="margin:0 0 -6px">Davetiye ya da afiş fotoğrafı</p>' + mFotoAlan(false, 1) +
       '<label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value="' + esc(mAd()) + '"></label>' +
       '<label class="m-l">Telefon numaranız<input name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="0555 123 45 67">' + y(K.telY) + '</label>' +
-      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' +
+      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' + onayAlan(tur) +
       '<p class="m-err" role="alert" hidden></p>' +
       '<button type="submit" class="btn">' + icon('pen') + K.gonder + '</button>' +
       '<p class="muted small m-note">' + K.not + '</p></form>';
@@ -875,7 +910,7 @@
       '<label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value="' + esc(mAd()) + '"></label>' +
       '<label class="m-l">Telefon numaranız<input name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="0555 123 45 67">' + y(K.telY) + '</label>' +
       (tur === 'rehber' ? '<label class="m-l">Web siteniz ya da Instagram adresiniz<input name="link" maxlength="200" inputmode="url" autocapitalize="none" autocomplete="off" placeholder="Örnek: instagram.com/koprulokantasi">' + y('Yoksa boş bırakın.') + '</label>' : '') +
-      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' +
+      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' + onayAlan(tur) +
       '<p class="m-err" role="alert" hidden></p>' +
       '<button type="submit" class="btn">' + icon('pen') + K.gonder + '</button>' +
       '<p class="muted small m-note">' + K.not + '</p></form>';
@@ -917,6 +952,7 @@
     if (!/^[0-9+ ()\-]+$/.test(v.telefon) || v.telefon.replace(/\D/g, '').length < 10 || !C.telHref(v.telefon)) return hata('Lütfen telefon numaranızı başında 0 ile yazın. Örnek: 0555 123 45 67', 'telefon');
     var link = iLink(v.link);
     if (v.link && !link) return hata('Web adresi anlaşılamadı. Örnek: instagram.com/koprulokantasi. Emin değilseniz boş bırakın.', 'link');
+    if (onayYok(f)) return hata(ONAY_H, 'onay');
     err.hidden = true;
     mAdKaydet(v.ad);
     var label = btn.innerHTML, fotos = (f._fotos || []).slice();
@@ -1847,7 +1883,7 @@
         '<label class="m-l">Başlık<input name="baslik" maxlength="120" placeholder="' + (mYeniKat === C.MEYDAN.buyukler ? MB_ORNEK : 'Örnek: Eski düğünlerimizden bir hatıra') + '"></label>' : '') +
       '<label class="m-l">' + (yeni ? 'Yazınız' : L ? L.l : 'Cevabınız') + '<textarea name="metin" rows="' + (yeni ? 6 : 4) + '" maxlength="' + (yeni ? 4000 : 2000) + '"></textarea></label>' +
       (L ? '' : mFotoAlan()) +
-      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' +
+      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' + (L ? '' : onayAlan('yazi')) +
       '<p class="m-err" role="alert" hidden></p>' +
       '<button type="submit" class="btn">' + icon(yeni ? 'pen' : 'chat') + (yeni ? 'Gönder' : L ? L.b : 'Cevabı gönder') + '</button>' +
       '<p class="muted small m-note">Yazdıklarınız dernek yönetimi onayladıktan sonra sitede görünür.</p></form>';
@@ -1995,6 +2031,7 @@
     if (v.ad.length < 3) return hata('Lütfen adınızı ve soyadınızı yazın.', 'ad');
     if (tur === 'konu' && v.baslik.length < 3) return hata('Lütfen yazınıza bir başlık yazın.', 'baslik');
     if (v.metin.length < 2) return hata(tur === 'konu' ? 'Lütfen yazınızı yazın.' : tur === 'cevap' ? 'Lütfen cevabınızı yazın.' : 'Lütfen mesajınızı yazın.', 'metin');
+    if (onayYok(f)) return hata(ONAY_H, 'onay');
     err.hidden = true;
     mAdKaydet(v.ad);
     var label = btn.innerHTML;
