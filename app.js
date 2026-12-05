@@ -135,7 +135,7 @@
     var src = img(p.foto);
     // hazır ilan (vefat, toplantı, mevlit): listede de fotoğraf yerine ilanın kendisi (ortak.js ilanKart) küçük hâliyle görünür
     var gorsel = ilanli(p) ? '<div class="news-img ilan"><div class="ni-ilan">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div></div>' :
-      '<div class="news-img' + (src ? '' : ' noimg') + '">' + (src ? '<img ' + kSrc(src) + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
+      '<div class="news-img' + (src ? '' : ' noimg') + '"' + (src ? ' style="--ni:url(\'' + esc(kucuk(src) || src) + '\')"' : '') + '>' + (src ? '<img ' + kSrc(src) + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
     return '<a class="news' + (isTarih(p) ? ' tarih' : '') + '" href="#/duyuru/' + esc(pid(p)) + '" data-yc="duyuru:' + esc(pid(p)) + '"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' + gorsel +
       '<div class="news-body"><div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') +
       dateSpan(p) + '</div>' +
