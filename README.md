@@ -62,6 +62,7 @@ panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referr
 | `style.css`, `ortak.js` | Site ve panelin ortak görünümü ve yardımcıları |
 | `yonetim/` | Yönetim paneli (sitenin düzenleme modu) |
 | `data/duyurular.json` | Duyurular, vefat/düğün ilanları, haberler ve "Tarihten" yazıları (sitede dosyadaki sırayla görünür: en son eklenen en üstte). Tarihten yazılarında `olay_tarihi` kartta yayın tarihinin yerine gösterilir; `fotolar` ek fotoğraflardır (`ust: true` olan kapağın altında çıkar) |
+| `data/haber-kaynaklari.json` | Bölge haberleri taramasının sabit kaynak listesi (yerel gazetelerin RSS adresleri, resmî kurumlar, kaçırmama aramaları); bkz. "Bölge haberleri" |
 | `data/etkinlikler.json` | Takvimdeki köy etkinlikleri |
 | `data/resmi-gunler.json` | Resmî bayramlar ve dinî günler (2026-2027) |
 | `data/galeri.json` | Fotoğraflar |
@@ -268,31 +269,47 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
 
-**Haber adayları listesi (2 Aralık 2026) — gece görevi ARAŞTIRMAYA BUNUNLA BAŞLAR:**
-Gece görevi bulutta çalıştığı için haber sitelerini açamıyor ve WebSearch çoğu zaman yayın tarihini göstermiyor.
-Bu yüzden GitHub Actions'taki **Haber adayları** iş akışı (`.github/workflows/haber-tara.yml`, `araclar/haber-tara.py`) her gün
-12:50 civarı (İstanbul; haber görevi 14:00'te çalışır) Google Haberler ve Bing Haberler beslemelerini, yerel gazetelerin RSS'lerini ve resmî kurum sayfalarını okur ve
-son 4 günün haberlerini **haber-adaylari** dalındaki `haber-adaylari.json` dosyasına yazar (site değişmez). Gece görevi:
+**Sabit kaynaklar ve arama sınırı (Serhat, 5 Aralık 2026) — haber görevi ARAŞTIRMAYI BÖYLE YAPAR:**
+Serhat: "Belli başlı sitelerden alıyorsak hep oradan alalım, boşu boşuna fazladan arama yapmayalım."
+Sitedeki bölge haberlerinin çoğu aynı birkaç yerel siteden geliyor (İl Gazetesi, Yeni Gün, Gazete Kale, Haber Kale, Haber 71, Kırıkkale Haber...).
+Bu siteler ve resmî kurum sayfaları **`data/haber-kaynaklari.json`** dosyasında sabit listedir. GitHub Actions'taki **Haber adayları** iş akışı
+(`.github/workflows/haber-tara.yml`, `araclar/haber-tara.py`) bu listeyi okur (yerel gazetelerin RSS'i doğrudan, RSS'i olmayanlar Google Haberler üzerinden,
+ayrıca Köprüköy/Keskin/Kırıkkale için kaçırmama aramaları), sitede zaten olan ve görevin daha önce incelediği haberleri çıkarır, kalanları
+Serhat'ın kurallarına göre sıralar ve **haber-adaylari** dalındaki `haber-adaylari.json` dosyasına yazar (site değişmez). Haber görevi:
 
-1. Depoyu klonlar klonlamaz taramayı **kendisi başlatır** (GitHub'ın zamanlanmış çalıştırması güvenilir değil; 3 Aralık'ta hiç çalışmadı).
+1. Depoyu klonlar klonlamaz taramayı **kendisi başlatır** (GitHub'ın zamanlanmış çalıştırması güvenilir değil).
    Depo klasöründe şunu çalıştırır (yalnız boş bir istek dalı gönderir, main'e dokunmaz):
    `git checkout -q --orphan istek && git commit -q --allow-empty -m "Tarama isteği" && git push -q -f origin istek:haber-tara-istek; git checkout -q main; git branch -q -D istek`
-   Push reddedilirse bunu raporda tek satırla yazar ve devam eder. Tarama 1-2 dakika sürer; görev bu sırada README'yi ve data/duyurular.json'u okur.
+   Push reddedilirse bunu raporda tek satırla yazar ve devam eder. Tarama 1-3 dakika sürer; görev bu sırada README'yi ve data/duyurular.json'u okur.
    Sonra listeyi alır, gerekirse hazır olana kadar bekler (en fazla 5 dakika; bekleme döngüsünü arka planda, `run_in_background` ile çalıştırır):
    `for i in $(seq 1 30); do git fetch -q --depth=1 origin haber-adaylari && git show FETCH_HEAD:haber-adaylari.json > /tmp/haber-adaylari.json && python3 -c "import json,datetime as d;t=d.datetime.fromisoformat(json.load(open('/tmp/haber-adaylari.json'))['olusturuldu']);exit(0 if (d.datetime.now(d.timezone.utc)-t).total_seconds()<1200 else 1)" && echo HAZIR && break; sleep 10; done`
-   Dosyadaki `olusturuldu` 12 saatten eskiyse ya da dal yoksa listeyi kullanmaz, eskisi gibi yalnız WebSearch ile devam eder ve raporda tek satırla belirtir.
-2. Adayları `adaylar` listesinden seçer (en yeniler başta). Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum
-   sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin` (haber sayfasının meta etiketindeki yayın tarihi), `ozet`, `sayfa_aciklama`,
-   `sayfa_metni` (haber metninin başı), `ayni_baslik_diger_kaynaklar`, `elenebilir` (vefat, kaza, asayiş gibi; bunlar eklenmez).
-3. Görevin kuralları aynen geçerlidir. Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı**
-   sayılır (beslemenin/sayfanın kendi tarihi, tahmin değil). İkisi de boşsa tarih belli değildir, eklenmez. İkisi farklı günü gösteriyorsa eskisi esas alınır.
-4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` ve WebSearch sonuçlarında açıkça yazan bilgilerden yazılır.
-   İki kaynak kuralı: `ayni_baslik_diger_kaynaklar` doluysa ya da listede aynı olayı anlatan başka siteden bir aday varsa ya da
-   WebSearch'te başka bir site aynı bilgiyi veriyorsa sağlanmış sayılır; `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter.
-   `link` news.google.com ile başlıyorsa bu bir yönlendirmedir: haberin gerçek adresini başlığı tırnak içinde WebSearch'te arayarak bulur
-   ve sitedeki `link` alanına onu yazar (bulamazsa haberi eklemez).
-5. Listeden 2 haber çıkmazsa görev talimatındaki WebSearch aramalarıyla ve bölge genişletmeyle devam eder.
-6. Raporun sonuna tek satır ekler: "Aday listesi: X aday, Y kaynak çalıştı" (dosyadaki `kaynak_durumu`ndan).
+   Dosyadaki `olusturuldu` 12 saatten eskiyse ya da dal yoksa listeyi kullanmaz, aşağıdaki 6. maddedeki sınırlı WebSearch ile devam eder ve raporda tek satırla belirtir.
+2. **Önce `oncelikli` listesine bakar** (en fazla 15 haber, zaten sıralı: önce son 24 saat, sonra 48 saat, sonra "son gün/kesinti/uyarı" istisnası;
+   her dilimde Köprüköy → Keskin → Kırıkkale → Ankara → İç Anadolu; aynı yerde köylüye yararlı konular önde). Sitede zaten olan haberler ve
+   daha önceki günlerde incelenmiş haberler bu listeye hiç girmez; onları tekrar kontrol etmez. `adaylar` listesine yalnız `oncelikli`den 2 haber çıkmazsa bakar.
+   Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin`
+   (haber sayfasının meta etiketindeki yayın tarihi), `saat_once`, `dilim`, `bolge`, `ozet`, `sayfa_aciklama`, `sayfa_metni` (haber metninin başı),
+   `ayni_baslik_diger_kaynaklar`, `elenebilir` (vefat, kaza, asayiş, parti siyaseti gibi; bunlar eklenmez).
+3. Görevin kuralları aynen geçerlidir (günde 2 haber; 3.sü yalnız son 24 saatte doğrudan Köprüköy/Keskin'le ilgili doğrulanmış ayrı bir haber varsa;
+   önce 24 saat, en fazla 48 saat geriye; kıtlıkta Kırıkkale geneli → Ankara → İç Anadolu; yayın tarihi açıkça yazmayan haber eklenmez).
+   Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı** sayılır (beslemenin/sayfanın kendi tarihi,
+   tahmin değil). İkisi de boşsa tarih belli değildir, eklenmez. İkisi farklı günü gösteriyorsa eskisi esas alınır.
+4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` (ve yapıldıysa WebSearch sonuçlarında) açıkça yazan bilgilerden yazılır.
+   İki kaynak kuralı: `ayni_baslik_diger_kaynaklar` doluysa ya da listede aynı olayı anlatan başka siteden bir aday varsa sağlanmış sayılır;
+   `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter. Bu durumda doğrulama için ayrıca arama YAPILMAZ.
+5. **Arama sınırı (boşa arama yok):** Listeden doğrulanmış 2 haber çıktıysa görev **hiç WebSearch yapmaz** (görev talimatında "en az 10-12 arama"
+   yazsa bile; bu kural onun yerine geçer). WebSearch yalnız şu durumlarda ve **toplam en fazla 4 kez** yapılır, önce `mode: "standard"`:
+   (a) seçilen haberin `link`i hâlâ news.google.com ise gerçek adresi bulmak için başlığı tırnak içinde bir kez aramak (bulunamazsa haber eklenmez);
+   (b) tek kaynaklı bir haberin ikinci kaynağını bulmak için bir kez aramak; (c) listeden 2 haber çıkmadıysa bölge genişletme için aramak.
+   Aynı sorguyu ya da aynı haberi iki kez aramaz; sabit listede olan bir sitenin ana sayfasını aramaz (o zaten tarandı).
+6. **Çalışmanın sonunda** incelediği adayları (eklediklerini ve elediklerini, nedeniyle) hatırlatır ki ertesi gün tekrar araştırılmasın:
+   `/tmp/kararlar.json` dosyasına `[{"link": "...", "baslik": "...", "sonuc": "eklendi" ya da "elendi", "neden": "tarih yok / 48 saati geçmiş / konu dışı / tek kaynak / sitede var..."}]`
+   yazar ve depo klasöründe `python3 araclar/haber-islenmis.py /tmp/kararlar.json` çalıştırır (yalnız `haber-islenmis` dalına yazar, main'e dokunmaz).
+   Bir haber "tek kaynak" ya da "henüz 2. kaynak yok" nedeniyle elendiyse onu kararlar dosyasına YAZMAZ (ertesi gün ikinci kaynak çıkabilir).
+7. Raporun sonuna tek satır ekler: "Aday listesi: X öncelikli / Y aday, Z kaynak çalıştı, N web araması" (dosyadaki `istatistik` ve `kaynak_durumu`ndan).
+
+Kaynak eklemek ya da çıkarmak: yalnız `data/haber-kaynaklari.json` düzenlenir (görevin talimatı değişmez). Bir yerel gazetenin RSS'i bozulursa
+`kaynak_durumu`nda "hata" görünür; doğru adres bulunup dosyaya yazılır.
 
 Elle çalıştırmak: GitHub → Actions → Haber adayları → Run workflow.
 

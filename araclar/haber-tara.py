@@ -14,9 +14,15 @@ ve son ~4 günün haberlerini AÇIK yayın tarihi, kaynak adı, özet ve (açıl
 metninin başıyla birlikte haber-adaylari.json dosyasına yazar. İş akışı bu dosyayı ayrı bir dala
 (haber-adaylari) koyar; sitenin kendisi değişmez. Gece görevi dosyayı okur, doğrular ve seçer.
 
-Bilgisayarda denemek:  python3 araclar/haber-tara.py  (çıktı: haber-adaylari.json)
+Kaynaklar SABİT listeden gelir: data/haber-kaynaklari.json (Serhat, 5 Aralık 2026: "belli başlı sitelerden
+alıyorsak hep oradan alalım, boşu boşuna fazladan arama yapmayalım"). Sitede zaten olan ve görevin daha önce
+incelediği (haber-islenmis dalı) haberler listeden atılır; kalanlar Serhat'ın kurallarına göre sıralanıp
+"oncelikli" listesine konur, böylece görev çoğu gün hiç web araması yapmadan 2 haberini seçer.
+
+Bilgisayarda denemek:  python3 araclar/haber-tara.py [çıktı.json] [islenmis.json]
 """
 import concurrent.futures as cf
+import os
 import email.utils
 import html
 import json
@@ -35,6 +41,10 @@ NOW = datetime.now(timezone.utc)
 GERI_SAAT = 96          # bu kadar saatten eski haberler listeye girmez
 MAKS_METIN = 40         # en fazla bu kadar haberin sayfası açılıp metni alınır
 CIKTI = sys.argv[1] if len(sys.argv) > 1 else "haber-adaylari.json"
+ISLENMIS = sys.argv[2] if len(sys.argv) > 2 else ""
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ONCELIKLI_SAYI = 15    # görevin önce bakacağı en iyi aday sayısı
+GOOGLE_COZ = 40        # gerçek adresi çözülmeye çalışılacak en fazla Google yönlendirmesi
 
 
 def gn(q):
@@ -46,42 +56,27 @@ def bing(q):
     return "https://www.bing.com/news/search?format=rss&q=" + urllib.parse.quote(q)
 
 
-# (ad, adres, tür) — tür: "arama" (Google/Bing), "rss" (yerel gazete), "resmi" (kurum sayfası)
-KAYNAKLAR = [
-    ("Google Haberler: Köprüköy", gn('Köprüköy Keskin when:4d'), "arama"),
-    ("Google Haberler: Çeşnigir/Kapulukaya", gn('Çeşnigir OR Kapulukaya when:4d'), "arama"),
-    ("Google Haberler: Keskin", gn('Keskin Kırıkkale when:4d'), "arama"),
-    ("Google Haberler: Kırıkkale", gn('Kırıkkale when:2d'), "arama"),
-    ("Google Haberler: Kırıkkale duyuru", gn('Kırıkkale (duyuru OR kesinti OR başvuru OR "son gün") when:4d'), "arama"),
-    ("Google Haberler: Kırıkkale tarım", gn('Kırıkkale (çiftçi OR tarım OR hayvancılık OR destek) when:4d'), "arama"),
-    ("Google Haberler: Kırıkkale Valiliği", gn('"Kırıkkale Valiliği" OR "Vali Sarıibrahim" when:4d'), "arama"),
-    ("Google Haberler: Ankara köy/tarım", gn('Ankara (çiftçi OR köy OR tarım OR hayvancılık) when:2d'), "arama"),
-    ("Google Haberler: İç Anadolu hava", gn('"İç Anadolu" (kar OR don OR uyarı OR fırtına) when:2d'), "arama"),
-    ("Bing Haberler: Kırıkkale", bing("Kırıkkale"), "arama"),
-    ("Bing Haberler: Keskin", bing("Keskin Kırıkkale"), "arama"),
-    ("İl Gazetesi", "https://www.ilgazetesi.com.tr/rss", "rss"),
-    ("Haber 71", "https://www.haber71.net/rss", "rss"),
-    ("Haber 71", "https://www.haber71.net/feed/", "rss"),
-    ("Gazete Kale", "https://www.gazetekale.com/rss", "rss"),
-    ("Haberkale", "https://www.haberkale.com/rss", "rss"),
-    ("Yeni Gün", "https://www.yenigungazetesi.com.tr/rss", "rss"),
-    ("Kırıkkale Haber", "https://www.kirikkalehaber.com.tr/rss", "rss"),
-    ("Kale Haber", "https://www.kalehaber.net/rss", "rss"),
-    ("Kırıkkale Valiliği", "https://www.kirikkale.gov.tr/haberler", "resmi"),
-    ("Kırıkkale Valiliği", "https://www.kirikkale.gov.tr/duyurular", "resmi"),
-    ("Keskin Kaymakamlığı", "https://www.keskin.gov.tr/haberler", "resmi"),
-    ("Keskin Kaymakamlığı", "https://www.keskin.gov.tr/duyurular", "resmi"),
-    ("Keskin Belediyesi", "https://www.keskin.bel.tr/", "resmi"),
-    ("Kırıkkale Belediyesi", "https://www.kirikkale.bel.tr/", "resmi"),
-    ("Kırıkkale İl Milli Eğitim", "https://kirikkale.meb.gov.tr/", "resmi"),
-    ("Kırıkkale İl Tarım ve Orman", "https://kirikkale.tarimorman.gov.tr/Haberler", "resmi"),
-    ("Kırıkkale İl Sağlık", "https://kirikkaleism.saglik.gov.tr/", "resmi"),
-]
+def kaynaklari_yukle():
+    """data/haber-kaynaklari.json'dan (ad, adres, tür, bölge) listesi. tür: rss / resmi / arama / genisletme."""
+    k = json.load(open(os.path.join(KOK, "data", "haber-kaynaklari.json"), encoding="utf-8"))
+    out = [(x["ad"], x["besleme"], "rss", x.get("bolge")) for x in k["yerel"]]
+    out += [(x["ad"], gn(f"site:{x['site']} when:3d"), "arama", None) for x in k["google_site"]]
+    out += [(x["ad"], x["adres"], "resmi", x.get("bolge")) for x in k["resmi"]]
+    out += [("Google Haberler: " + x["ad"], gn(x["sorgu"]), "arama", None) for x in k["kacirmama_agi"]["google"]]
+    out += [("Bing Haberler: " + x["ad"], bing(x["sorgu"]), "arama", None) for x in k["kacirmama_agi"].get("bing", [])]
+    out += [("Google Haberler: " + x["ad"], gn(x["sorgu"]), "genisletme", x.get("bolge"))
+            for x in k["genisletme"]["google"]]
+    return out
+
+
+KAYNAKLAR = kaynaklari_yukle()
+
 
 ILGILI = re.compile(r"k[ıi]r[ıi]kkale|keskin|k[öo]pr[üu]k[öo]y|[çc]e[şs]nigir|kapulukaya", re.I)
 ELE = re.compile(r"vefat|eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralandı|hayatını kaybetti|"
                  r"cinayet|gözaltı|tutuklandı|operasyon|dolandırıc|yandı|alev|yangın|çarpış|devril|kaçtı|"
-                 r"altın piyasası|altın fiyat|saatlik hava|günlük hava", re.I)
+                 r"altın piyasası|altın fiyat|saatlik hava|günlük hava|birbirine girdi|kavga|darp|şiddet|silahlı|bıçak|"
+                 r"\bCHP\b|AK Parti|\bMHP\b|İYİ Parti|\bDEM\b|Yeniden Refah|Zafer Partisi|milletvekili .*tepki", re.I)
 BOLGE = re.compile(r"ankara|iç anadolu|kırşehir|yozgat|çorum|çankırı|kayseri|nevşehir|aksaray|niğde|"
                    r"sivas|konya|karaman|eskişehir", re.I)
 AYLAR = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
@@ -245,26 +240,114 @@ def anahtar(baslik):
     return " ".join(s.split()[:7])
 
 
+def link_anahtar(link):
+    u = urllib.parse.urlparse(link or "")
+    return (u.netloc.lower().removeprefix("www.") + u.path.rstrip("/")).lower()
+
+
+BOLGE_SIRASI = ["koprukoy", "keskin", "kirikkale", "ankara", "ic_anadolu", "diger"]
+R_KOPRUKOY = re.compile(r"k[öo]pr[üu]k[öo]y|[çc]e[şs]nigir|kapulukaya", re.I)
+R_KESKIN = re.compile(r"keskin", re.I)
+R_KIRIKKALE = re.compile(r"k[ıi]r[ıi]kkale|yahşihan|delice|sulakyurt|bahşılı|balışeyh|çelebi|karakeçili", re.I)
+R_ANKARA = re.compile(r"ankara", re.I)
+# Köylüye doğrudan yararı olan konular aynı saat diliminde ve bölgede öne alınır
+R_FAYDALI = re.compile(r"son gün|başvuru|kesinti|kesilecek|uyarı|ödeme|destek|hibe|çiftçi|tarım|hayvancılık|köy|"
+                       r"yol çalışması|asfalt|\bsu\b|sulama|baraj|\bkar\b|kar yağış|\bdon\b|zirai don|fırtına|sağlık|hastane|okul|tatil|festival|"
+                       r"etkinlik|ihale|proje|fidan", re.I)
+R_ISTISNA = re.compile(r"son gün|son başvuru|başvuru|kesinti|kesilecek|uyarı|ödeme|destek", re.I)
+
+
+def bolge_bul(a):
+    m = a["baslik"] + " " + (a.get("ozet") or "")[:300]
+    if R_KOPRUKOY.search(m):
+        return "koprukoy"
+    if R_KESKIN.search(m):
+        return "keskin"
+    if R_KIRIKKALE.search(m):
+        return "kirikkale"
+    if R_ANKARA.search(m):
+        return "ankara"
+    if BOLGE.search(m):
+        return "ic_anadolu"
+    # resmî kurumun (valilik, kaymakamlık...) haberi, yer adı geçmese de o bölgenin sayılır
+    return (a.get("kaynak_bolge") if a["tur"] == "resmi" else None) or "diger"
+
+
+def google_coz(a):
+    """news.google.com yönlendirmesinin gerçek haber adresini bulur (Google'ın kendi çözme isteğiyle).
+    Bulunursa görev bu haber için ayrıca WebSearch yapmak zorunda kalmaz."""
+    try:
+        kod = urllib.parse.urlparse(a["link"]).path.rstrip("/").split("/")[-1]
+        sayfa, _ = fetch("https://news.google.com/articles/" + kod + "?hl=tr&gl=TR&ceid=TR:tr", limit=600_000, timeout=15)
+        imza = re.search(r'data-n-a-sg="([^"]+)"', sayfa)
+        zaman = re.search(r'data-n-a-ts="([^"]+)"', sayfa)
+        if not (imza and zaman):
+            return a
+        istek = [[["Fbv4je", json.dumps(["garturlreq", [["X", "X", ["X", "X"], None, None, 1, 1, "TR:tr", None, 1,
+                  None, None, None, None, None, 0, 1], "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0],
+                  kod, int(zaman[1]), imza[1]])]]]
+        govde = urllib.parse.urlencode({"f.req": json.dumps(istek)}).encode()
+        req = urllib.request.Request("https://news.google.com/_/DotsSplashUi/data/batchexecute", data=govde, headers={
+            "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            yanit = r.read(200_000).decode("utf-8", "replace")
+        url = json.loads(json.loads(yanit.split("\n\n")[1])[0][2])[1]
+        if url.startswith("http") and "news.google.com" not in url:
+            a["google_link"] = a["link"]
+            a["link"] = url
+    except Exception as e:  # noqa: BLE001
+        a["google_cozme_hatasi"] = str(e)[:80]
+    return a
+
+
+def sitedekiler():
+    """data/duyurular.json'daki haberlerin link ve başlık anahtarları (zaten sitede olanı tekrar önermemek için)."""
+    try:
+        d = json.load(open(os.path.join(KOK, "data", "duyurular.json"), encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return set(), set()
+    return ({link_anahtar(x["link"]) for x in d if x.get("link")},
+            {anahtar(x.get("baslik") or "") for x in d if x.get("baslik")})
+
+
+def islenmisler():
+    """Görevin önceki günlerde incelediği haberler (haber-islenmis dalı; araclar/haber-islenmis.py yazar)."""
+    if not ISLENMIS or not os.path.exists(ISLENMIS):
+        return {}
+    try:
+        return {link_anahtar(x["link"]): x for x in json.load(open(ISLENMIS, encoding="utf-8")).get("kayitlar", [])}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def main():
     durum, adaylar = [], []
 
     def oku(k):
-        ad, url, tur = k
+        ad, url, tur, bolge = k
         try:
             liste = rss_oku(ad, url, tur) if tur != "resmi" else resmi_oku(ad, url, tur)
+            for x in liste:
+                x["kaynak_bolge"] = bolge
             return k, liste, None
         except Exception as e:  # noqa: BLE001
             return k, [], f"{type(e).__name__}: {str(e)[:120]}"
 
     with cf.ThreadPoolExecutor(8) as ex:
-        for (ad, url, tur), liste, hata in ex.map(oku, KAYNAKLAR):
+        for (ad, url, tur, _), liste, hata in ex.map(oku, KAYNAKLAR):
             durum.append({"kaynak": ad, "adres": url, "tur": tur,
                           "durum": "hata" if hata else "çalıştı", "haber_sayisi": len(liste),
                           **({"hata": hata} if hata else {})})
             adaylar += liste
 
     sinir = NOW - timedelta(hours=GERI_SAAT)
-    secilen, gorulen = [], {}
+    site_link, site_baslik = sitedekiler()
+    islenmis = islenmisler()
+    say = {"toplanan": len(adaylar), "sitede_var": 0, "daha_once_incelendi": 0, "tekrar_birlesti": 0,
+           "google_cozuldu": 0, "google_cozulemedi": 0}
+
+    # 1) Eleme: tarihsiz, eski, ilgisiz, sitede olan, daha önce incelenen
+    temiz_liste = []
     for a in adaylar:
         if not a["baslik"] or not a["link"]:
             continue
@@ -273,44 +356,98 @@ def main():
         if a["yayin"] and a["yayin"] < sinir:
             continue
         ilgili = bool(ILGILI.search(a["baslik"] + " " + a["ozet"])) or a["tur"] == "resmi" \
-            or bool(BOLGE.search(a["baslik"]))
+            or bool(BOLGE.search(a["baslik"])) or (a["tur"] == "genisletme")
         if not ilgili:
             continue
-        a["elenebilir"] = bool(ELE.search(a["baslik"]))
-        k = anahtar(a["baslik"])
-        if a["link"] in {x["link"] for x in secilen}:
+        if link_anahtar(a["link"]) in site_link or anahtar(a["baslik"]) in site_baslik:
+            say["sitede_var"] += 1
             continue
-        gorulen.setdefault(k, []).append(a)
-        secilen.append(a)
+        if link_anahtar(a["link"]) in islenmis:
+            say["daha_once_incelendi"] += 1
+            continue
+        a["elenebilir"] = bool(ELE.search(a["baslik"]))
+        a["bolge"] = bolge_bul(a)
+        temiz_liste.append(a)
 
-    # Aynı başlık birden çok kaynakta geçiyorsa birbirine bağla (2 kaynak kuralı için ipucu)
+    # 2) Aynı haber birden çok yerden geldiyse tek kayıt: doğrudan (Google olmayan) adres tercih edilir,
+    #    diğer kaynaklar "ayni_baslik_diger_kaynaklar"a yazılır (iki kaynak kuralı için).
+    gruplar = {}
+    for a in temiz_liste:
+        gruplar.setdefault(anahtar(a["baslik"]), []).append(a)
+    secilen = []
+    for grup in gruplar.values():
+        grup.sort(key=lambda x: ("news.google.com" in x["link"], x["tur"] not in ("rss", "resmi")))
+        ana = grup[0]
+        ana["ayni_baslik_diger_kaynaklar"] = sorted({x["kaynak"] for x in grup[1:]} - {ana["kaynak"]})
+        say["tekrar_birlesti"] += len(grup) - 1
+        secilen.append(ana)
+
+    # 3) Kalan Google yönlendirmelerinin gerçek adresini çöz (önce en yeni ve en yakın bölge)
+    def sira(a):
+        saat = (NOW - a["yayin"]).total_seconds() / 3600 if a["yayin"] else 999
+        dilim = 0 if saat <= 24 else 1 if saat <= 48 else 2
+        faydali = bool(R_FAYDALI.search(a["baslik"]))
+        return (a["elenebilir"], dilim, BOLGE_SIRASI.index(a["bolge"]), not faydali, saat)
+
+    secilen.sort(key=sira)
+    coz = [a for a in secilen if "news.google.com" in a["link"] and not a["elenebilir"]
+           and a["bolge"] != "diger"][:GOOGLE_COZ]
+    with cf.ThreadPoolExecutor(6) as ex:
+        list(ex.map(google_coz, coz))
+    for a in coz:
+        if "news.google.com" in a["link"]:
+            say["google_cozulemedi"] += 1
+        else:
+            say["google_cozuldu"] += 1
+            if link_anahtar(a["link"]) in site_link or link_anahtar(a["link"]) in islenmis:
+                a["_at"] = True
+    secilen = [a for a in secilen if not a.pop("_at", False)]
+
+    # 4) Öncelikli liste: Serhat'ın kuralları (son 24 saat → 48 saat; Köprüköy → Keskin → Kırıkkale → Ankara → İç Anadolu).
+    #    48-96 saat yalnızca "son gün / kesinti / uyarı" içeren duyurular için (görevin tek istisnası), en sona.
     for a in secilen:
-        diger = {x["kaynak"] for x in gorulen[anahtar(a["baslik"])] if x is not a}
-        a["ayni_baslik_diger_kaynaklar"] = sorted(diger - {a["kaynak"]})
+        a["saat_once"] = round((NOW - a["yayin"]).total_seconds() / 3600, 1) if a["yayin"] else None
+    oncelikli = []
+    for a in secilen:
+        if a["elenebilir"] or a["bolge"] == "diger" or a["saat_once"] is None:
+            continue
+        if a["saat_once"] <= 48 or R_ISTISNA.search(a["baslik"]):
+            a["dilim"] = "24 saat" if a["saat_once"] <= 24 else "48 saat" if a["saat_once"] <= 48 else "istisna (48-96 saat)"
+            oncelikli.append(a)
+    oncelikli = oncelikli[:ONCELIKLI_SAYI]
 
-    secilen.sort(key=lambda a: a["yayin"] or datetime(1970, 1, 1, tzinfo=timezone.utc), reverse=True)
-
-    # Sayfası açılacaklar: Google yönlendirmeleri hariç, elenmeyecek, en yeni MAKS_METIN haber
-    acilacak = [a for a in secilen if "news.google.com" not in a["link"] and not a["elenebilir"]][:MAKS_METIN]
+    # Sayfası açılacaklar: önce öncelikliler, sonra diğer en yeni haberler (Google yönlendirmeleri hariç)
+    acilacak = [a for a in oncelikli if "news.google.com" not in a["link"]]
+    acilacak += [a for a in secilen if a not in acilacak and "news.google.com" not in a["link"]
+                 and not a["elenebilir"]][:max(0, MAKS_METIN - len(acilacak))]
     with cf.ThreadPoolExecutor(8) as ex:
         list(ex.map(sayfa_ac, acilacak))
 
     secilen = secilen[:250]
-    for a in secilen:
+    for a in {id(x): x for x in secilen + oncelikli}.values():
         a.pop("_sayfa_ilk_tarih", None)
-        a["yayin"] = iso(a["yayin"])
-        a["saat_once"] = (round((NOW - datetime.fromisoformat(a["yayin"])).total_seconds() / 3600, 1)
-                          if a["yayin"] else None)
+        a.pop("kaynak_bolge", None)
+        if isinstance(a["yayin"], datetime):
+            a["yayin"] = iso(a["yayin"])
+    oncelikli_linkler = [a["link"] for a in oncelikli]
 
     json.dump({"olusturuldu": iso(NOW), "geri_saat": GERI_SAAT,
-               "aciklama": "Gece haber görevinin aday listesi (araclar/haber-tara.py). Yayın tarihleri "
-                           "beslemenin ya da haber sayfasının kendi yazdığı tarihtir; tahmin değildir.",
-               "kaynak_durumu": durum, "adaylar": secilen},
+               "aciklama": "Haber görevinin aday listesi (araclar/haber-tara.py, kaynaklar data/haber-kaynaklari.json). "
+                           "Yayın tarihleri beslemenin ya da haber sayfasının kendi yazdığı tarihtir; tahmin değildir. "
+                           "Görev ÖNCE 'oncelikli' listesine bakar; sitede olan ve daha önce incelenen haberler zaten çıkarıldı.",
+               "istatistik": say,
+               "oncelikli": oncelikli,
+               "kaynak_durumu": durum,
+               "adaylar": [a for a in secilen if a["link"] not in oncelikli_linkler]},
               open(CIKTI, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     ok = sum(1 for d in durum if d["durum"] == "çalıştı")
-    print(f"{ok}/{len(durum)} kaynak çalıştı, {len(secilen)} aday, {len(acilacak)} sayfa açıldı -> {CIKTI}")
+    print(f"{ok}/{len(durum)} kaynak çalıştı, {len(oncelikli)} öncelikli, {len(secilen)} aday, "
+          f"{len(acilacak)} sayfa açıldı -> {CIKTI}")
+    print("  " + json.dumps(say, ensure_ascii=False))
     for d in durum:
         print(f"  {d['durum']:8} {d['haber_sayisi']:3}  {d['kaynak']}  {d.get('hata', '')}")
+    for a in oncelikli:
+        print(f"  * [{a['dilim']}/{a['bolge']}] {a['baslik'][:70]} · {a['kaynak']}")
 
 
 if __name__ == "__main__":

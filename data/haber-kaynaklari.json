@@ -1,0 +1,44 @@
+{
+  "aciklama": "Bölge haberleri görevinin SABİT kaynak listesi (Serhat, 5 Aralık 2026: 'belli başlı sitelerden alıyorsak hep oradan alalım, boşu boşuna fazladan arama yapmayalım'). araclar/haber-tara.py her gün bu listeyi okur. 'gecmis_haber': 5 Aralık 2026'ya kadar sitedeki bölge haberlerinden kaçının bu kaynaktan geldiği. Yeni kaynak eklemek ya da çıkarmak için yalnız bu dosya düzenlenir.",
+  "guncellendi": "2026-12-05",
+  "yerel": [
+    {"ad": "İl Gazetesi", "site": "ilgazetesi.com.tr", "besleme": "https://www.ilgazetesi.com.tr/service/rss.php", "bolge": "kirikkale", "gecmis_haber": 14},
+    {"ad": "Yeni Gün Gazetesi", "site": "yenigungazetesi.com.tr", "besleme": "https://www.yenigungazetesi.com.tr/service/rss.php", "bolge": "kirikkale", "gecmis_haber": 7},
+    {"ad": "Gazete Kale", "site": "gazetekale.com", "besleme": "https://www.gazetekale.com/service/rss.php", "bolge": "kirikkale", "gecmis_haber": 6},
+    {"ad": "Haber Kale", "site": "haberkale.com", "besleme": "https://www.haberkale.com/rss.xml", "bolge": "kirikkale", "gecmis_haber": 4},
+    {"ad": "Haber 71", "site": "haber71.net", "besleme": "https://www.haber71.net/feed/", "bolge": "kirikkale", "gecmis_haber": 4},
+    {"ad": "Kırıkkale Haber", "site": "kirikkalehaber.com.tr", "besleme": "https://kirikkalehaber.com.tr/rss.xml", "bolge": "kirikkale", "gecmis_haber": 2},
+    {"ad": "Kırıkkale TV", "site": "kirikkaletv.com.tr", "besleme": "https://kirikkaletv.com.tr/feed/", "bolge": "kirikkale", "gecmis_haber": 1},
+    {"ad": "Manşet Gazetesi", "site": "mansetgazetesi.net", "besleme": "https://mansetgazetesi.net/rss/haberler", "bolge": "kirikkale", "gecmis_haber": 1}
+  ],
+  "google_site": [
+    {"ad": "Kale Haber", "site": "kalehaber.net", "not": "RSS'i GitHub'a 403 veriyor; Google Haberler üzerinden okunur", "gecmis_haber": 2},
+    {"ad": "Sabah (Kırıkkale)", "site": "sabah.com.tr/kirikkale", "not": "Adreste tarih var (/kirikkale/YYYY/MM/DD/)", "gecmis_haber": 3}
+  ],
+  "resmi": [
+    {"ad": "Kırıkkale Valiliği", "adres": "https://www.kirikkale.gov.tr/haberler", "bolge": "kirikkale"},
+    {"ad": "Keskin Kaymakamlığı", "adres": "https://www.keskin.gov.tr/haberler", "bolge": "keskin"},
+    {"ad": "Kırıkkale Belediyesi", "adres": "https://www.kirikkale.bel.tr/", "bolge": "kirikkale"},
+    {"ad": "Kırıkkale İl Milli Eğitim", "adres": "https://kirikkale.meb.gov.tr/", "bolge": "kirikkale"}
+  ],
+  "kacirmama_agi": {
+    "aciklama": "Sabit listede olmayan bir sitede çıkan önemli haberi kaçırmamak için GitHub'da her gün çalışan geniş aramalar. Göreve maliyeti yoktur (görev web araması yapmaz, sadece listeyi okur).",
+    "google": [
+      {"ad": "Köprüköy", "sorgu": "Köprüköy Keskin when:3d"},
+      {"ad": "Çeşnigir/Kapulukaya", "sorgu": "Çeşnigir OR Kapulukaya when:3d"},
+      {"ad": "Keskin", "sorgu": "Keskin Kırıkkale when:3d"},
+      {"ad": "Kırıkkale duyuru", "sorgu": "Kırıkkale (duyuru OR kesinti OR başvuru OR \"son gün\" OR destek) when:3d"},
+      {"ad": "Kırıkkale Valiliği", "sorgu": "\"Kırıkkale Valiliği\" when:3d"}
+    ],
+    "bing": [
+      {"ad": "Keskin", "sorgu": "Keskin Kırıkkale"}
+    ]
+  },
+  "genisletme": {
+    "aciklama": "Yalnız Köprüköy/Keskin/Kırıkkale'den 2 haber çıkmadığında kullanılır (bölge genişletme: Ankara, sonra İç Anadolu).",
+    "google": [
+      {"ad": "Ankara köy/tarım", "bolge": "ankara", "sorgu": "Ankara (çiftçi OR köy OR tarım OR hayvancılık OR \"Kırıkkale yolu\") when:2d"},
+      {"ad": "İç Anadolu uyarı", "bolge": "ic_anadolu", "sorgu": "\"İç Anadolu\" (kar OR don OR uyarı OR fırtına OR çiftçi) when:2d"}
+    ]
+  }
+}
