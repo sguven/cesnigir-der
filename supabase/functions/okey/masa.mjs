@@ -108,18 +108,19 @@ export function islem(row, kisi, g, simdi, rastgele) {
       zamanla(row, simdi);
       return true;
     }
-    case "cek": case "at": case "bitir": case "goster": case "ac": case "isle": case "geri": {
+    case "cek": case "at": case "bitir": case "goster": case "ac": case "isle": case "degis": case "geri": {
       if (ben < 0) throw new Hata("Bu masada oturmuyorsunuz.");
       if (!oyunda(row)) throw new Hata("Oyun başlamadı.");
       const s = row.koltuk[ben], M = motor(o);
       if (M.KART) throw new Hata("Bu masa kart masası.");
-      if ((g.islem === "ac" || g.islem === "isle" || g.islem === "geri") && M !== Yuz) throw new Hata("Bu işlem yalnız 101'de var.");
+      if ((g.islem === "ac" || g.islem === "isle" || g.islem === "degis" || g.islem === "geri") && M !== Yuz) throw new Hata("Bu işlem yalnız 101'de var.");
       try {
         if (g.islem === "cek") M.cek(o, ben, g.kaynak === "yer" ? "yer" : "deste");
         else if (g.islem === "at") M.at(o, ben, tasNo(g.tas));
         else if (g.islem === "bitir") M.bitir(o, ben, tasNo(g.tas));
         else if (g.islem === "ac") M.ac(o, ben, gruplar(g.gruplar));
         else if (g.islem === "isle") M.isle(o, ben, tasNo(g.tas), Number(g.per));
+        else if (g.islem === "degis") M.degis(o, ben, tasNo(g.tas), Number(g.per));
         else if (g.islem === "geri") M.geriVer(o, ben);
         else M.goster(o, ben);
       } catch (e) {

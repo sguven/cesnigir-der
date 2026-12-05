@@ -73,6 +73,21 @@ export function isleyebilir(t, per, okv) {
   if (d.s === per.bas - 1) return "bas";
   return null;
 }
+// Masadaki perde duran okeyin yerine asıl taşı koyup okeyi almak (Türkiye'de yaygın oynanış; Pagat'ta yok,
+// Serhat istedi, 5 Ara 2026). t okeyin yerine geçtiği taşsa okeyin per içindeki sırasını, değilse -1 döndürür.
+export function degisebilir(t, per, okv) {
+  const d = deger(t, okv);
+  if (d.joker || per.tip === "cift") return -1;
+  const dl = per.taslar.map((x) => deger(x, okv));
+  if (per.tip === "seri") {
+    if (d.r !== per.r) return -1;
+    const i = d.s - per.bas;
+    return i >= 0 && i < per.taslar.length && dl[i].joker ? i : -1;
+  }
+  if (d.s !== per.s) return -1;
+  if (dl.some((x) => !x.joker && x.r === d.r)) return -1;   // bu renk zaten var
+  return dl.findIndex((x) => x.joker);
+}
 function herhangiPereIsler(t, perler, okv) { return perler.some((p) => isleyebilir(t, p, okv)); }
 // Elde kalan taşların puanı (okey 101)
 export function elDegeri(el, okv) {
@@ -259,6 +274,21 @@ export function isle(o, p, t, perId) {
   else per.taslar.push(t);
   if (per.tip === "seri") per.deger = per.taslar.length * per.bas + (per.taslar.length * (per.taslar.length - 1)) / 2;
   else if (per.tip === "grup") per.deger = per.s * per.taslar.length;
+  if (o.zorunlu === t) o.zorunlu = null;
+}
+// Perdeki okeyi asıl taşla değiştir: asıl taş pere girer, okey ele gelir
+export function degis(o, p, t, perId) {
+  siraKontrol(o, p, "at");
+  if (!o.acti[p]) hata("Okeyi almak için önce elinizi açmalısınız.");
+  if (!o.eller[p].includes(t)) hata("Bu taş elinizde yok.");
+  const per = o.perler.find((x) => x.id === Number(perId));
+  if (!per) hata("Per yok.");
+  const i = degisebilir(t, per, okv(o));
+  if (i < 0) hata("Bu taş o perdeki okeyin yerine geçmiyor.");
+  const okey = per.taslar[i];
+  eldenAl(o, p, [t]);
+  per.taslar[i] = t;
+  o.eller[p].push(okey);
   if (o.zorunlu === t) o.zorunlu = null;
 }
 // Taş at. Elde tek taş varsa atınca el biter.
