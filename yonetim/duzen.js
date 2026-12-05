@@ -362,6 +362,7 @@
     uyeAdmin(page);
     kahveAdmin(page);
     if (window.CD_ARSIV) window.CD_ARSIV.after(page);   // Dernek Arşivi: yonetim/arsiv.js
+    if (window.CD_TRAFIK) window.CD_TRAFIK.after(page);   // Ziyaretçi trafiği kutusu (ana sayfada en üstte): yonetim/trafik.js
     var ab = $('edArsivBtn'); if (ab) ab.classList.toggle('on', page === 'arsiv');
     document.documentElement.classList.toggle('ed-arsiv', page === 'arsiv');   // arşivde sitenin "Ekle" düğmesi görünmesin
   }
