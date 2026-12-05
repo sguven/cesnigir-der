@@ -853,6 +853,40 @@
     }).catch(function () { btn.disabled = false; });
   });
 
+  /* Masadayken ekran kaymasın: tek parmakla sürükleyince sayfa esnemesin/kaymasın (iOS lastik etkisi, Android aşağı çekip yenileme).
+     Kendi içinde kayan yerler (sohbet listesi, 101 perleri, seçim kutusu, yazı kutusu) ve sayfa ekrana sığmıyorsa sayfanın kendisi kayar.
+     İki parmakla büyütme serbest. Uzun basınca çıkan menü de yazı kutusu ve sohbet dışında açılmaz. */
+  function kayabilir(el, dy) {
+    for (; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return true;
+      var oy = getComputedStyle(el).overflowY;
+      if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+        if (dy > 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;   // ucuna gelmişse sayfaya geçmesin
+        if (dy === 0) return true;
+      }
+    }
+    return document.documentElement.scrollHeight > window.innerHeight + 2;
+  }
+  var kilitY = 0, kilitli = false;
+  function kilitBas(e) { kilitY = e.touches.length ? e.touches[0].clientY : 0; }
+  function kilitKay(e) {
+    if (!e.cancelable || e.touches.length !== 1) return;
+    var dy = e.touches[0].clientY - kilitY;
+    if (!kayabilir(e.target, dy)) e.preventDefault();
+  }
+  function kilitMenu(e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('input,textarea,[contenteditable],.kh-liste')) return;
+    e.preventDefault();
+  }
+  function kaymaKilidi(ac) {
+    if (ac === kilitli) return; kilitli = ac;
+    var f = ac ? 'addEventListener' : 'removeEventListener';
+    document[f]('touchstart', kilitBas, { passive: true });
+    document[f]('touchmove', kilitKay, { passive: false });
+    document[f]('contextmenu', kilitMenu);
+  }
+
   var kahveYuk = null;
   function sohbetAc(no) {   // masa sohbeti (kahve.js)
     var ac = function () { if (masaNo === no && window.CD_KAHVE) { window.CD_KAHVE.masaAc(no); } };
@@ -865,6 +899,7 @@
     ac: function (el, no) {
       kutu = el; masaNo = no || 0; v = null; secili = null; ben = kimlik(); oncekiEl = null; oncekiAtilan = null; puanAcik = false; gonderiliyor = false;
       document.documentElement.classList.toggle('ok-modu', !!masaNo);   // masada site başlığı gizlenir (site.css)
+      kaymaKilidi(!!masaNo);
       clearTimeout(zam);
       motorYukle();
       bekleyenTur = null; aciliyor = null; otoOtur = !!masaNo;
@@ -879,7 +914,7 @@
       if (window.CD_TAVLA) window.CD_TAVLA.kapat();
       kabuk = null;
       clearTimeout(lobiT); lobiT = 0;
-      document.documentElement.classList.remove('ok-modu'); kutu = null; masaNo = 0; v = null; clearTimeout(zam); clearInterval(sayT); kes(); var t = $('okToast'); if (t) t.remove(); },
+      document.documentElement.classList.remove('ok-modu'); kaymaKilidi(false); kutu = null; masaNo = 0; v = null; clearTimeout(zam); clearInterval(sayT); kes(); var t = $('okToast'); if (t) t.remove(); },
     sekmeler: sekmeler
   };
 })();

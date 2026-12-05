@@ -2062,3 +2062,12 @@ button.ok3-yer:not(:disabled):active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){ .oo2-oyun,.oo2-masa{transition:none} }
 #okeyKutu .kh-kural{margin-top:10px;padding:4px 18px;border:0;border-radius:18px;box-shadow:0 1px 6px rgba(90,60,30,.06)}
 #okeyKutu .kh-kural summary{min-height:52px;display:flex;align-items:center;font-size:18px}
+
+/* Oyun masasındayken (html.ok-modu): uzun basınca yazı/düğme seçilmesin, iOS "Kopyala/Paylaş" balonu ve resim menüsü çıkmasın,
+   çift dokunuşta büyümesin, sayfa esneyip kaymasın, Android'de aşağı çekince yenilenmesin.
+   Sohbet mesajları ve yazı kutuları seçilebilir kalır. Ekranın kaydırılmasını okey.js (kaymaKilidi) de engeller. */
+html.ok-modu,html.ok-modu body{overscroll-behavior:none}
+html.ok-modu body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.ok-modu .ok-sec,.ok-modu .khm-kutu,.ok-modu .khm-balon{touch-action:manipulation}
+.ok-modu img{-webkit-user-drag:none;user-drag:none}
+.ok-modu input,.ok-modu textarea,.ok-modu [contenteditable],.ok-modu .kh-liste{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
