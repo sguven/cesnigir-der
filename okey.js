@@ -314,47 +314,7 @@
   }
   var lobiVeri = [], sonraDiz = false;   // açınca kalan taşlar yeniden dizilsin
   function kurallar() {
-    return '<details class="kh-kural"><summary>Düz okey nasıl oynanır?</summary><ul>' +
-      '<li>Sıra size gelince ortadan bir taş çekin (ya da soldakinin attığını alın), sonra bir taş atın.</li>' +
-      '<li>Ortadaki göstergenin aynı renkte bir üstü <b>okey</b>dir (sarı zeminli taş); her taşın yerine geçer.</li>' +
-      '<li>Taşlarınızın hepsi per olunca (aynı renk sıralı 3+ taş ya da aynı sayı farklı renk 3-4 taş) ya da 7 çift olunca ekranda yeşil <b>BİTİR</b> çıkar.</li>' +
-      '<li>Herkes 20 puanla başlar; biten olunca öbürleri 2 (okeyle ya da çiftle bitince 4) puan kaybeder. 0\'a inen olunca oyun biter.</li>' +
-      '<li>Kaynak: <a href="https://www.pagat.com/rummy/okey.html" target="_blank" rel="noopener">Pagat, Okey kuralları</a>.</li></ul></details>' +
-      '<details class="kh-kural"><summary>101 okey nasıl oynanır?</summary><ul>' +
-      '<li>21 taşla oynanır. Perlerinizin toplamı 101\'i geçince (ya da 5 çiftiniz olunca) ekranda <b>Elimi aç</b> çıkar; perleri program seçer.</li>' +
-      '<li>Açtıktan sonra taşınızı masadaki bir pere sürükleyip işleyebilirsiniz. Pere gidecek taşı ya da okeyi atmak 101 cezadır; program sizi uyarır.</li>' +
-      '<li>Elinizde tek taş kalınca onu atıp bitersiniz. 5 el oynanır, puanı en az olan kazanır.</li>' +
-      '<li>Kaynak: <a href="https://www.pagat.com/rummy/okey101.html" target="_blank" rel="noopener">Pagat, 101 Okey kuralları</a>.</li></ul></details>' +
-      '<details class="kh-kural"><summary>Pişti nasıl oynanır?</summary><ul>' +
-      '<li>Karşınızdaki ortağınızdır. Sıra size gelince elinizdeki 4 karttan birine dokunun, yere atılır.</li>' +
-      '<li>Yerdeki üst kartla aynı kartı ya da vale (J) atarsanız yerdekilerin hepsini alırsınız; bu kartlar ekranda yeşil yanar.</li>' +
-      '<li>Yerde tek kart varken aynısını atmak <b>pişti</b>dir: 10 puan (vale üstüne vale 20).</li>' +
-      '<li>As ve vale 1, sinek 2\'li 2, karo 10\'lu 3 puan; en çok kartı alan taraf 3 puan alır. 151 puana ilk ulaşan taraf kazanır.</li>' +
-      '<li>Kaynak: <a href="https://www.pagat.com/fishing/pishti.html" target="_blank" rel="noopener">Pagat, Pişti kuralları</a>.</li></ul></details>' +
-      '<details class="kh-kural"><summary>Batak nasıl oynanır?</summary><ul>' +
-      '<li>Herkes kendi için oynar, 13 kart alır. Önce ihale: kaç el alacağınızı söylersiniz (en az 4). Yeşil düğmedeki öneriye basmanız yeterli.</li>' +
-      '<li>İhaleyi alan kozu seçer ve ilk kartı atar. Koz kırılmadan koz açılmaz.</li>' +
-      '<li>Açılan renge uymalı, büyüğünüz varsa büyüğünü atmalısınız; renk yoksa koz atarsınız. Atabileceğiniz kartlar parlar.</li>' +
-      '<li>Aldığınız her el 1 puan. İhaleyi alan tutturamazsa ihalesi kadar eksi yazar. 10 el oynanır.</li>' +
-      '<li>Ana hatlar: <a href="https://gamerules.com/rules/batak/" target="_blank" rel="noopener">gamerules.com, Batak</a>; kahvehanelerde yaygın ihaleli batak kuralları.</li></ul></details>' +
-      '<details class="kh-kural"><summary>King nasıl oynanır?</summary><ul>' +
-      '<li>Herkes kendi için oynar, 20 el sürer. Her elde sırası gelen oyunu seçer: koz ya da cezalardan biri. Herkes 2 koz, 3 ceza seçer.</li>' +
-      '<li>Cezalar: El almaz (−50), Kupa almaz (−30), Erkek almaz (K ve J, −60), Kız almaz (Q, −100), Rıfkı (K♥, −320), Son iki (−180). Kozda her el +50.</li>' +
-      '<li>Renge uymalısınız. Ekranda atabileceğiniz kartlar parlar; seçerken önerilen oyun yeşildir.</li>' +
-      '<li>Kaynak: <a href="https://www.pagat.com/compendium/rifki.html" target="_blank" rel="noopener">Pagat, Rıfkı (King)</a>.</li></ul></details>' +
-      '<details class="kh-kural"><summary>Briç nasıl oynanır?</summary><ul>' +
-      '<li>Karşınızdaki ortağınızdır. Önce ihale yapılır: sıra size gelince yeşil düğmedeki önerilen teklife basmanız yeterli.</li>' +
-      '<li>İhaleyi alan taraf söylediği kadar levye (el) almaya çalışır; örneğin 4♠ demek 13 levyenin 10\'unu almak demektir ve maça kozdur.</li>' +
-      '<li>Oynarken açılan renkten kartınız varsa ondan atmalısınız; atabileceğiniz kartlar parlar, ötekiler soluktur.</li>' +
-      '<li>İhaleyi kazananın ortağının eli açılır, o eli de ihaleyi kazanan oynar. 4 el oynanır, puanı çok olan taraf kazanır.</li>' +
-      '<li>Kaynak: <a href="https://www.pagat.com/auctionwhist/bridge.html" target="_blank" rel="noopener">Pagat, Contract Bridge</a>.</li></ul></details>' +
-      '<details class="kh-kural"><summary>Tavla nasıl oynanır?</summary><ul>' +
-      '<li>İki kişi oynanır. Sıra size gelince <b>ZAR AT</b>\'a basın. Oynayabileceğiniz pullar parlar; pula dokununca gidebileceği haneler yeşil yanar.</li>' +
-      '<li>Çift zar gelirse 4 kez oynanır. Rakibin tek pulunun üstüne gelirseniz o pul kırılır; kırık pul önce oyuna girmek zorundadır.</li>' +
-      '<li>Bütün pullarınız sağ alttaki evinize girince toplamaya başlarsınız. Pullarını önce toplayan oyunu alır (1 sayı).</li>' +
-      '<li>Rakip hiç pul toplayamadıysa <b>mars</b> olur: 2 sayı. 5 sayıya ulaşan maçı kazanır.</li>' +
-      '<li>Yanlış oynadıysanız <b>Geri al</b>\'a basın. Kaynak: <a href="https://www.pagat.com/tables/backgammon.html" target="_blank" rel="noopener">Pagat, Backgammon (tavla) kuralları</a>.</li></ul></details>' +
-      '<p class="ok2-lobi-not">Para, bahis, ödül yok; puanlar yalnız eğlence içindir.</p>';
+    return '<p class="ok2-lobi-not">Para, bahis, ödül yok; puanlar yalnız eğlence içindir.</p>';
   }
 
   var kabuk = null;
