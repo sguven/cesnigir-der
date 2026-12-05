@@ -23,7 +23,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205v1', KONU = 'realtime:okey', SURUM = '20261205v1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205k1', KONU = 'realtime:okey', SURUM = '20261205k1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -216,6 +216,14 @@
     var o = v.oyun, ok = okeyBilgi(), r = {};
     (o.perler || []).forEach(function (p) { if (Y101 ? Y101.isleyebilir(t, p, ok) : p.tip !== 'cift') r[p.id] = 1; });
     return r;
+  }
+  function perNeden(t) {   // taş bu pere neden konamıyor (sessiz kalmasın)
+    var o = v.oyun;
+    if (!siradaMi()) return 'Sıra sizde değil.';
+    if (o.asama !== 'at') return 'Önce ortadan ya da soldan bir taş çekin.';
+    if (!o.acti[v.ben]) return 'Masadaki perlere taş koymak için önce elinizi açmalısınız.';
+    if (o.elim.length <= 1) return 'Son taşınızı atarak bitirin.';
+    return (okeyMi(t) ? 'Okey' : 'Bu taş') + ' bu pere gitmiyor. Yeşil çerçeveli bir pere koyun.';
   }
   function cezali(t) {
     var o = v.oyun; if (!yuzMu() || !Y101 || o.elim.length <= 1) return false;
@@ -650,7 +658,8 @@
   // Taşı at: sunucu cevabını beklemeden ıstakadan kaldır (akıcı görünsün)
   function tasAt(t) {
     if (!atmaAsamasi()) return;
-    if (cezali(t) && cezaOnay !== t) { secili = t; cezaOnay = t; cizEl(); toast('Bu taşı atarsanız 101 ceza yazılır (' + cezali(t) + '). Yine de atmak için AT\'a tekrar basın.', true); return; }
+    var o0 = v.oyun;
+    if (cezali(t) && cezaOnay !== t) { secili = t; cezaOnay = t; cizEl(); toast(cezali(t) === 'okey' ? (o0.acti[v.ben] && Object.keys(isleyenler(t)).length ? 'Okeyi atarsanız 101 ceza yazılır. Masadaki yeşil çerçeveli pere sürükleyip koyabilirsiniz. Yine de atmak için bir daha atın.' : 'Okeyi atarsanız 101 ceza yazılır. Yine de atmak için bir daha atın.') : 'Bu taş masadaki bir pere gidiyor; atarsanız 101 ceza yazılır. Yeşil çerçeveli pere sürükleyin ya da yine de atmak için bir daha atın.', true); return; }
     var o = v.oyun, j = istaka.yer.indexOf(t);
     if (j >= 0) istaka.yer[j] = null;
     o.elim = o.elim.filter(function (x) { return x !== t; }); o.atilan[v.ben].push(t);
@@ -722,6 +731,8 @@
     if (y) { yuvaDokun(+y.getAttribute('data-yuva')); return; }
     var pb = e.target.closest('[data-per]');
     if (pb && secili != null) { var st = secili; gonderiliyor = true; hamle({ islem: 'isle', tas: st, per: +pb.getAttribute('data-per') }, function () { secili = null; }); return; }
+    var pd = yuzMu() && secili != null && e.target.closest('[data-pid]');
+    if (pd) { toast(perNeden(secili), true); return; }
     var b = e.target.closest('[data-ok]'); if (!b || b.disabled) return;
     var n = b.getAttribute('data-ok');
     if (n === 'puan-kapat') { if (e.target === b) { puanAcik = false; masaCiz(); cizEl(); } return; }
@@ -794,8 +805,8 @@
     if (!s_.el) return;   // sürüklenmedi: normal dokunma
     s_.el.remove(); s_.kaynak.classList.remove('kaynak'); hedefTemizle(); surBitti = Date.now();
     if (iptal) { cizEl(); return; }
-    sur = s_; var b = birak(noktadaki(e.clientX, e.clientY)); sur = null;
-    if (!b) { cizEl(); return; }
+    sur = s_; var bel = noktadaki(e.clientX, e.clientY), b = birak(bel); sur = null;
+    if (!b) { if (yuzMu() && bel && bel.closest('[data-pid]')) toast(perNeden(s_.t), true); cizEl(); return; }
     if (b.yuva != null) { arayaKoy(s_.t, b.yuva); secili = null; istakaKaydet(); cizEl(); return; }
     if (b.per != null) { gonderiliyor = true; hamle({ islem: 'isle', tas: s_.t, per: b.per }, function () { secili = null; }); return; }
     if (b.at) tasAt(s_.t);
