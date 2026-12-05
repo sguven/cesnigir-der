@@ -244,8 +244,10 @@ function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
       2 haber/duyuru (Serhat, 3 Aralık 2026; sabah paylaşımları sayılmaz).
    3) ZORUNLU SIRA: o günün özel gün duyurusu, sonra pazar günkü Tarihimizden Notlar: puansız, ilk paylaşım.
    4) PUAN = taban + tazelik + yerellik + aciliyet + tür dengesi + üst üste cezası + saat uyumu + performans + stok + kalite (aşağıdaki tablolar).
+      ÖNCELİK (Serhat, 5 Aralık 2026): günlük 2 sınırı dolmadıkça haber/duyuru her zaman yedeklerden önce paylaşılır; puan haberleri
+      kendi aralarında (Köprüköy/Keskin/acil önce) ve yedekleri kendi aralarında sıralar. Haber yoksa ya da sınır dolduysa yedek.
       Tür içinde sıra turIciSira'dan gelir (esnaf kategori dengesi, en kaliteli fotoğraf, en uzun Sizden yazısı, video/market en yeni).
-      EŞİK (Serhat, 5 Aralık 2026): en iyi aday ESIK puanın altındaysa slot boş geçer; ama öğleden sonra günde en az GUNLUK_EN_AZ paylaşım
+      EŞİK (Serhat, 5 Aralık 2026): en iyi YEDEK ESIK puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde en az GUNLUK_EN_AZ paylaşım
       yapılır: kalan slotlar ancak yetecekse eşik uygulanmaz. Hiç başka tür yoksa sınırı dolmuş haber yine paylaşılır (eski kural).
    Her seçim ve her boş geçiş data/instagram.json "gunluk"a yazılır (son 60); `node araclar/instagram.js neden` sonuncuyu okunur yazar. */
 var ESIK = 12, GUNLUK_EN_AZ = 2;
@@ -380,13 +382,16 @@ function bekleyen(nowArg, slotArg) {
     if (!l.length) return;
     turIciSira(key, l, s).forEach(function (k, i) { puanla(k); k.puan = Math.round((k.puan - i * 0.01) * 100) / 100; sirali.push(k); });
   });
-  sirali = sirali.concat(haberler).sort(function (a, b) { return b.puan - a.puan; });
+  // ÖNCELİK (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük sınır dolmadıkça haber/duyuru her zaman
+  // yedeklerden (video, foto, esnaf, Sizden, market) önce gelir; puan yalnız haberleri kendi aralarında ve yedekleri kendi aralarında sıralar.
+  haberler.sort(function (a, b) { return b.puan - a.puan; });
+  sirali = haberler.concat(sirali.sort(function (a, b) { return b.puan - a.puan; }));
   gunluk.ilk3 = sirali.slice(0, 3).map(function (k) { return { kimlik: k.kimlik, sinif: k.sinif, puan: k.puan, neden: k.neden }; });
   // eşik ve günde en az 2: bu slot dahil kalan öğleden sonra slotları ancak yetiyorsa eşik uygulanmaz
   var t = istanbul(now), ogledenSonra = bugunPaylasimlar(s, now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
   var kalanSlot = SAATLER.normal.filter(function (x) { return dakika(x) + GECIKME_DK > t.dk; }).length;
   var tabanGerek = sl.durum !== 'sabah' && ogledenSonra < GUNLUK_EN_AZ && kalanSlot <= GUNLUK_EN_AZ - ogledenSonra;
-  if (sirali.length && sirali[0].puan < ESIK && !tabanGerek) {
+  if (sirali.length && SINIF_ONEK[sirali[0].key] && sirali[0].puan < ESIK && !tabanGerek) {   // eşik yalnız yedeklere: haber her zaman paylaşılır
     gunluk.secilen = null; gunluk.neden = 'en iyi aday eşiğin altında (' + sirali[0].puan + ' < ' + ESIK + '): zayıf içerik paylaşılmadı, slot boş geçti';
     return [];
   }

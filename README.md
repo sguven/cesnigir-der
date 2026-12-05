@@ -235,7 +235,10 @@ proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
    - Stok: türde 2 ya da daha az kayıt kaldıysa −6 (bir günde tükenmesin); esnaf 15+ ise +2.
    - Kalite (Sizden Gelenler): uzun yazı +0..5, Köyümüzün Büyükleri +8, 150 harften kısa not −5 (paylaşılır ama sona kalır).
    - Tür içinde sıra eskisi gibi: video ve market en yeni, fotoğraf en kaliteli, Sizden en uzun yazı, esnaf kategori dengesi (`ilk_olmasin` dahil).
-4. **Eşik** (Serhat, 5 Aralık 2026): en iyi aday 12 puanın altındaysa slot boş geçer; ama öğleden sonra günde **en az 2** paylaşım yapılır
+4. **Önce haber** (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük 2 sınırı dolmadıkça haber/duyuru her zaman
+   video, foto, esnaf, Sizden ve market'ten önce paylaşılır; puan haberleri kendi aralarında sıralar (Köprüköy/Keskin/acil önce).
+   Haber yoksa ya da sınır dolduysa yedeklerden en yüksek puanlı olan.
+5. **Eşik** (Serhat, 5 Aralık 2026): en iyi yedek 12 puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde **en az 2** paylaşım yapılır
    (kalan slotlar ancak yetiyorsa eşik uygulanmaz). Hiç başka tür yoksa sınırı dolmuş haber yine paylaşılır.
 - Sizden Gelenler açıklaması önizlemedir: yazı kısaltıldıysa "Devamı sayfamızda 👉 cesnigirder.org" yazar.
 - **Seçim günlüğü:** her seçim ve boş geçiş `data/instagram.json` içindeki `gunluk`a (son 60) yazılır: puan, bileşenler, en iyi 3 aday,
