@@ -1076,11 +1076,11 @@
   }
   function pageUye() {
     var ic;
-    if (E) ic = '<div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
+    if (E) ic = '<div id="bilYonetim"></div><div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
     else if (!uyeOturum()) ic = uyeGirisForm('');
     else if (uyeVeri) { ic = uyeSayfaHtml(uyeVeri); setTimeout(uyeEkYukle, 0); }
     else { ic = '<p class="muted" style="font-size:19px">Yükleniyor…</p>'; uyeYukle(); }
-    return band(E ? 'Üyeler' : 'Üye Girişi', E ? 'Üye hesapları ve üyelere özel duyurular' : 'Derneğimizin üyelerine özel bölüm') +
+    return band(E ? 'Üyeler' : 'Üye Girişi', E ? 'Üye hesapları, telefon bildirimleri ve üyelere özel duyurular' : 'Derneğimizin üyelerine özel bölüm') +
       '<section class="section"><div class="container uye-in"><div class="box box-pad" id="uyeKutu">' + ic + '</div></div></section>';
   }
   function uyeGirisForm(msg) {

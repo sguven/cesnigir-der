@@ -11,6 +11,11 @@
 //                      https://cesnigirder.org/data/duyurular.json okunur, yeni kayıtlar için kurallara göre bildirim gider.
 //  * islem "sayi"    : kaç kişinin bildirim aldığı (yalnız sayı).
 //  * islem "deneme"  : yönetici denemesi (veritabanındaki deneme_anahtar ile; SQL'den çağrılır).
+//  * islem "panel"   : yönetim paneli "Üyeler" sayfası: abone (cihaz) sayıları ve son gönderimler. Yetki: panelin giriş kodu (forum_yetki).
+//  * islem "ozel"    : yönetim panelinden özel bildirim (başlık + yazı + isteğe bağlı site linki). Yetki: forum_yetki.
+//                      "deneme: true" ile yalnız paneli açan cihazın kendi aboneliğine gider (herkese göndermeden önce bakmak için).
+//                      Kurallar: 08.00-22.00 arası, günde en çok 2 özel bildirim ve bunlar günlük 5 sınırına sayılır,
+//                      aynı başlık 10 dakika içinde ikinci kez gitmez, link yalnız cesnigirder.org içine olabilir.
 //
 // Kurallar (Türkiye saati):
 //  * Vefat ilanı: hemen (07.00-23.00 arası; gece gelirse sabah 07.00'de). Günlük sınıra takılmaz.
@@ -33,6 +38,8 @@ const IZINLI_KOKENLER = ["https://cesnigirder.org", "https://www.cesnigirder.org
 const PUSH_SUNUCU = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com|wns2-[a-z0-9-]+\.notify\.windows\.com)\//i;
 const GUNLUK_SINIR = 5;
 const ESKI_GUN = 2;
+const OZEL_GUNLUK = 2;        // panelden özel bildirim: günde en çok
+const DENEME_GUNLUK = 15;     // panelden "önce bana gönder" denemesi: günde en çok
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -167,7 +174,7 @@ async function kontrol() {
   const taze = yeni.filter((x) => !eski.includes(x));
   if (!taze.length) return { yeni: 0 };
 
-  const { count: bugun } = await db.from("bildirim_kayit").select("id", { count: "exact", head: true }).neq("tur", "Vefat").gte("zaman", t.gunBasi.toISOString());
+  const { count: bugun } = await db.from("bildirim_kayit").select("id", { count: "exact", head: true }).not("tur", "in", "(Vefat,Deneme)").gte("zaman", t.gunBasi.toISOString());
   let sayac = bugun || 0;
   const sonuc: any[] = [];
 
@@ -200,6 +207,100 @@ async function kontrol() {
     }
   }
   return { gonderilen: sonuc };
+}
+
+
+// ---- yönetim paneli ----
+async function yonetici(anahtar: unknown): Promise<boolean> {
+  if (typeof anahtar !== "string" || anahtar.length < 20 || anahtar.length > 300) return false;
+  const { data, error } = await db.rpc("forum_yetki", { anahtar });
+  return !error && data === true;
+}
+function cihazTuru(ep: string) {
+  if (/push\.apple\.com/i.test(ep)) return "apple";
+  if (/fcm\.googleapis\.com/i.test(ep)) return "android";
+  return "diger";
+}
+async function panelOzet() {
+  const t = trSimdi();
+  const ab: any[] = [];
+  for (let s = 0; ; s += 1000) {
+    const { data, error } = await db.from("bildirim_aboneleri").select("endpoint,olusturma,son_basari,hata_sayisi").range(s, s + 999);
+    if (error) throw error;
+    ab.push(...(data || []));
+    if (!data || data.length < 1000) break;
+  }
+  const say = { apple: 0, android: 0, diger: 0 };
+  let sorunlu = 0, yeni7 = 0, sonBasari = "";
+  const yediGun = Date.now() - 7 * 864e5;
+  for (const a of ab) {
+    say[cihazTuru(a.endpoint) as keyof typeof say]++;
+    if (a.hata_sayisi > 0) sorunlu++;
+    if (Date.parse(a.olusturma) > yediGun) yeni7++;
+    if (a.son_basari && a.son_basari > sonBasari) sonBasari = a.son_basari;
+  }
+  const { data: son, error: e2 } = await db.from("bildirim_kayit").select("zaman,tur,baslik,kisi").neq("tur", "Deneme").order("zaman", { ascending: false }).limit(12);
+  if (e2) throw e2;
+  const { data: bugunK } = await db.from("bildirim_kayit").select("tur").gte("zaman", t.gunBasi.toISOString());
+  const bugun = (bugunK || []).filter((x: any) => x.tur !== "Vefat" && x.tur !== "Deneme").length;
+  const ozel = (bugunK || []).filter((x: any) => x.tur === "Özel").length;
+  return {
+    toplam: ab.length, ...say, sorunlu, yeni7, son_basari: sonBasari || null,
+    bugun, sinir: GUNLUK_SINIR, ozel_bugun: ozel, ozel_sinir: OZEL_GUNLUK,
+    saat_uygun: t.saat >= 8 && t.saat < 22,
+    son: son || [],
+  };
+}
+function temiz(v: unknown, n: number) {
+  return String(v ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+}
+// link: boş, sitenin tam adresi ya da site içi yol (#/takvim, /?d=…). Dış siteye link verilmez.
+function siteLink(v: unknown): string | null {
+  const l = temiz(v, 300);
+  if (!l) return SITE;
+  if (l.startsWith("#/")) return SITE + l;
+  if (/^\/[^/\\]/.test(l)) return SITE + l.slice(1);
+  try {
+    const u = new URL(l);
+    if (u.protocol === "https:" && /^(www\.)?cesnigirder\.org$/i.test(u.hostname)) return SITE + (u.pathname + u.search + u.hash).replace(/^\//, "");
+  } catch { /* geçersiz */ }
+  return null;
+}
+async function ozelGonder(b: any) {
+  const baslik = temiz(b.baslik, 50), metin = temiz(b.metin, 150);
+  if (baslik.length < 3) return { status: 400, hata: "Başlık en az 3 harf olmalı." };
+  if (metin.length < 5) return { status: 400, hata: "Bildirim yazısı en az 5 harf olmalı." };
+  const url = siteLink(b.link);
+  if (!url) return { status: 400, hata: "Link yalnız cesnigirder.org içindeki bir sayfa olabilir." };
+  const t = trSimdi();
+  const yuk = { baslik, metin, url, etiket: "ozel-" + Date.now().toString(36) };
+
+  if (b.deneme === true) {
+    const ep = String(b.endpoint || "");
+    if (!PUSH_SUNUCU.test(ep)) return { status: 400, hata: "Bu cihazda bildirim açık değil." };
+    const { data: a } = await db.from("bildirim_aboneleri").select("endpoint,p256dh,auth").eq("endpoint", ep).maybeSingle();
+    if (!a) return { status: 404, hata: "Bu cihaz bildirim listesinde yok. Önce sitede \"Yeni duyurularda bildirim al\" düğmesine dokunun." };
+    const { count } = await db.from("bildirim_kayit").select("id", { count: "exact", head: true }).eq("tur", "Deneme").gte("zaman", t.gunBasi.toISOString());
+    if ((count || 0) >= DENEME_GUNLUK) return { status: 429, hata: "Bugünlük deneme hakkı doldu. Yarın tekrar deneyin." };
+    const kisi = await yolla([a as Abone], { ...yuk, etiket: "ozel-deneme" }, true, 3600);
+    await db.from("bildirim_kayit").insert({ tur: "Deneme", baslik, kisi });
+    return { status: 200, kisi, deneme: true };
+  }
+
+  if (t.saat < 8 || t.saat >= 22) return { status: 409, hata: "Gece bildirim gönderilmez. Lütfen sabah 08.00 ile akşam 22.00 arasında gönderin." };
+  const { data: bugunK, error } = await db.from("bildirim_kayit").select("tur,baslik,zaman").gte("zaman", t.gunBasi.toISOString());
+  if (error) throw error;
+  const k = bugunK || [];
+  if (k.filter((x: any) => x.tur === "Özel").length >= OZEL_GUNLUK) return { status: 429, hata: "Bugün " + OZEL_GUNLUK + " özel bildirim gönderildi; günlük sınır doldu. Yarın tekrar gönderebilirsiniz." };
+  if (k.filter((x: any) => x.tur !== "Vefat" && x.tur !== "Deneme").length >= GUNLUK_SINIR) return { status: 429, hata: "Bugün " + GUNLUK_SINIR + " bildirim gitti; günlük sınır doldu. Yarın tekrar gönderebilirsiniz." };
+  if (k.some((x: any) => x.tur === "Özel" && x.baslik === baslik && Date.now() - Date.parse(x.zaman) < 600e3)) return { status: 409, hata: "Bu bildirim az önce gönderildi." };
+  // önce kayıt: iki kez basılırsa ikincisi yukarıdaki denetime takılır
+  const { data: kayit, error: e3 } = await db.from("bildirim_kayit").insert({ tur: "Özel", baslik, kisi: 0 }).select("id").single();
+  if (e3) throw e3;
+  const { count: toplam } = await db.from("bildirim_aboneleri").select("endpoint", { count: "exact", head: true });
+  const kisi = await herkese(yuk, false, 43200);
+  await db.from("bildirim_kayit").update({ kisi }).eq("id", (kayit as any).id);
+  return { status: 200, kisi, toplam: toplam || 0 };
 }
 
 Deno.serve(async (req) => {
@@ -238,6 +339,12 @@ Deno.serve(async (req) => {
       const url = typeof b.url === "string" && b.url.startsWith(SITE) && b.url.length < 300 ? b.url : SITE;   // elle gönderimde haberin linki
       const kisi = await herkese({ baslik: String(b.baslik || "Çeşnigir-Der").slice(0, 60), metin: String(b.metin || "Deneme bildirimi").slice(0, 160), url, etiket: "deneme" }, true, 3600);
       return cevap(origin, 200, { kisi });
+    }
+    if (b.islem === "panel" || b.islem === "ozel") {
+      if (!(await yonetici(b.anahtar))) return cevap(origin, 403, { hata: "yetki" });
+      if (b.islem === "panel") return cevap(origin, 200, await panelOzet());
+      const r = await ozelGonder(b);
+      return cevap(origin, r.status, r);
     }
     return cevap(origin, 400, { hata: "islem" });
   } catch (e) {
