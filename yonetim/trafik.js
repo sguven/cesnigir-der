@@ -121,6 +121,9 @@
     ]).then(function (r) {
       var top = r[0], duy = r[2];
       var v = { t: Date.now(), gun: gun, bugun: top[0], hafta: top[1], ay: top[2], toplam: top[3], bildirim: r[1], bolum: null, duyuru: null };
+      // GoatCounter her adresi ayrı ayrı 4 saate kadar bekletir; "toplam" eski kalıp "son 30 gün"den küçük görünebilir (5 Ara 2026'da oldu: 3.580 < 3.642).
+      // Toplam hiçbir zaman dönem sayılarından küçük olamayacağı için en büyüğü alınır.
+      if (v.toplam != null) v.toplam = Math.max(v.toplam, v.ay || 0, v.hafta || 0, v.bugun || 0);
       if (v.toplam == null) return v;   // sayaç hiç yanıt vermiyor: sayfa sayfa sormaya gerek yok
       var isler = [], yer = [];
       BOLUMLER.forEach(function (b, bi) { b[1].forEach(function (y) { yer.push(['b', bi]); isler.push(function () { return gcSor(y, 'month'); }); }); });
