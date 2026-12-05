@@ -144,6 +144,7 @@
 
   /* ---------------- küçük yardımcılar ---------------- */
   var ICONS = {
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
@@ -1606,6 +1607,7 @@
   function uyeAdmin(page) {
     if (page !== 'uye') return;
     var host = $('uyeYonetim'); if (!host) return;
+    bilYukle();
     mRpc('uye_yonetim', {}).then(function (v) {
       uyeV = v; var h = $('uyeYonetim'); if (h) { h.innerHTML = uyeHtml(v); uekSecCiz($('uyeIcerik')); uekPanelDoldur(); }
     }).catch(function (er) {
@@ -1614,6 +1616,157 @@
     });
   }
   function uyeYenile() { uyeAdmin('uye'); }
+
+  /* ---------------- Telefon bildirimleri (Üyeler sayfasının üstünde) ----------------
+     Kaç cihaz bildirim alıyor (iPhone/iPad, Android/Chrome), son gönderilenler ve panelden özel bildirim gönderme.
+     Sayılar kişi değil cihazdır. Abone adresleri hiç gösterilmez; sayıları "bildirim" Edge Function'ı panelin giriş koduyla verir.
+     Özel bildirim: 08.00-22.30 arası, günde en çok 2 ve günlük 5 sınırına sayılır; link yalnız site içi. Önce "Bu cihaza dene",
+     sonra "Herkese gönder" + onay penceresi. Kurallar fonksiyondadır: supabase/functions/bildirim (islem panel / ozel). */
+  var BIL_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/bildirim';
+  var BIL_SAYFA = [['', 'Ana sayfa'], ['#/duyurular', 'Duyurular'], ['#/etkinlikler', 'Takvim'], ['#/fotograflar', 'Fotoğraf & Video'],
+    ['#/meydan', 'Sizden Gelenler'], ['#/oyun', 'Oyun Odası'], ['#/pazar', 'Market'], ['#/rehber', 'Esnaf Rehberi'], ['#/tarihimiz', 'Tarihimiz']];
+  var bilV = null, bilDuy = [], bilEp = null;
+  function bilIstek(b) {
+    b.anahtar = getKey();
+    return fetch(BIL_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify(b), cache: 'no-store' })
+      .catch(function () { throw { status: 'net' }; })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { status: r.status, hata: j && j.hata }; return j; }); });
+  }
+  function bilHata(er) { return er && er.hata && er.hata.length > 8 ? er.hata : er && er.status === 403 ? 'Bu giriş kodunun bildirim gönderme izni yok.' : errText(er); }
+  // bu tarayıcının kendi aboneliği (sitede "bildirim al" demişse): "Bu cihaza dene" için
+  function bilBenim() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return Promise.resolve(null);
+    return navigator.serviceWorker.getRegistration('/').then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; })
+      .then(function (s) { return s ? s.endpoint : null; }).catch(function () { return null; });
+  }
+  function bilDuyId(x) { return (C.normIso(x.tarih) || 'x') + '-' + (C.slug(x.baslik).slice(0, 50) || 'duyuru'); }
+  function bilKisaZaman(z) {
+    var d = new Date(z), g = new Date(), dun = new Date(Date.now() - 864e5);
+    var s = C.pad(d.getHours()) + '.' + C.pad(d.getMinutes());
+    if (d.toDateString() === g.toDateString()) return 'Bugün ' + s;
+    if (d.toDateString() === dun.toDateString()) return 'Dün ' + s;
+    return d.getDate() + ' ' + ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][d.getMonth()] + ' ' + s;
+  }
+  var BIL_TUR = { 'Özel': 'Panelden', 'Vefat': 'Vefat', 'Duyuru': 'Duyuru', 'Haber': 'Haber', 'Tebrik': 'Tebrik', 'Tarihten': 'Tarihten' };
+  function bilHtml(v) {
+    var kalan = Math.max(0, Math.min(v.ozel_sinir - v.ozel_bugun, v.sinir - v.bugun));
+    var son = (v.son || []).map(function (k) {
+      return '<li><span class="bil-z">' + esc(bilKisaZaman(k.zaman)) + '</span><span class="bil-t">' + esc(BIL_TUR[k.tur] || k.tur) + '</span>' +
+        '<span class="bil-b">' + esc(k.baslik) + '</span><span class="bil-k">' + (+k.kisi || 0) + ' cihaz</span></li>';
+    }).join('');
+    var linkSec = '<select name="link">' + BIL_SAYFA.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>'; }).join('') +
+      (bilDuy.length ? '<optgroup label="Son duyurular">' + bilDuy.map(function (x) { return '<option value="/?d=' + esc(encodeURIComponent(bilDuyId(x))) + '">' + esc(String(x.baslik).length > 60 ? String(x.baslik).slice(0, 58) + '…' : x.baslik) + '</option>'; }).join('') + '</optgroup>' : '') +
+      '<option value="*">Başka bir site sayfası (link yapıştır)</option></select>';
+    return '<div class="ed-m-pend bil-p"><div class="sec-head" style="margin:0"><h2>' + icon('bell') + ' Telefon bildirimleri</h2>' +
+      '<button type="button" class="ed-btn" data-bilp="yenile">Yenile</button></div>' +
+      '<div class="bil-sayilar"><div><b>' + v.toplam + '</b><span>cihaz bildirim alıyor</span></div>' +
+      '<div><b>' + v.apple + '</b><span>iPhone / iPad</span></div><div><b>' + v.android + '</b><span>Android / Chrome</span></div>' +
+      (v.diger ? '<div><b>' + v.diger + '</b><span>bilgisayar / diğer</span></div>' : '') + '</div>' +
+      '<p class="small muted" style="margin:8px 0 0">Sayılar kişi değil <b>cihaz</b> sayısıdır: bir kişi hem telefonunda hem tabletinde açtıysa 2 sayılır. Kimin abone olduğu görünmez.</p>' +
+      '<ul class="bil-bilgi small">' +
+      '<li>Son 7 günde yeni abone: <b>' + v.yeni7 + '</b></li>' +
+      '<li>Bugün giden bildirim: <b>' + v.bugun + ' / ' + v.sinir + '</b> (vefat ilanları sayılmaz)</li>' +
+      '<li>Bugün panelden gönderilen: <b>' + v.ozel_bugun + ' / ' + v.ozel_sinir + '</b></li>' +
+      '<li>Son başarılı gönderim: <b>' + (v.son_basari ? esc(bilKisaZaman(v.son_basari)) : 'henüz yok') + '</b></li>' +
+      (v.sorunlu ? '<li>Son gönderimde ulaşılamayan cihaz: <b>' + v.sorunlu + '</b> <span class="muted">(telefon kapalı ya da bildirim kapatılmış olabilir; 10 kez ulaşılamazsa listeden kendiliğinden çıkar)</span></li>' : '') +
+      '</ul>' +
+      '<h3 class="bil-h3">Özel bildirim gönder</h3>' +
+      '<form class="m-form" id="bilForm" novalidate>' +
+      '<label class="m-l">Başlık<input name="baslik" maxlength="50" placeholder="ornek: Çeşnigir-Der duyurusu" value="Çeşnigir-Der duyurusu"><span class="i-yardim"><span data-bil-say="baslik">0</span> / 50</span></label>' +
+      '<label class="m-l">Yazı<textarea name="metin" rows="3" maxlength="150" placeholder="ornek: Cumartesi 14.00\'te dernek binasında toplantımız var. Ayrıntılar sitede."></textarea><span class="i-yardim"><span data-bil-say="metin">0</span> / 150</span></label>' +
+      '<label class="m-l">Bildirime dokununca ne açılsın' + linkSec + '</label>' +
+      '<label class="m-l" data-bil-link hidden>Site linki<input name="linkel" maxlength="300" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://cesnigirder.org/…"><span class="i-yardim">Yalnız cesnigirder.org içindeki bir sayfa olabilir.</span></label>' +
+      '<div class="m-l">Telefonda böyle görünecek<div class="bil-onizle"><img src="' + '../images/ikon-192.png" alt="" onerror="this.style.visibility=\'hidden\'"><div><small>cesnigirder.org · şimdi</small><b data-bil-on="baslik"></b><span data-bil-on="metin"></span></div></div></div>' +
+      '<p class="bil-uyari small" data-bil-uyari hidden></p>' +
+      '<p class="small muted" style="margin:0">Kısa ve sade yazın. BÜYÜK HARF, çok ünlem ve "tıklayın, kazanın" gibi sözler Android\'de bildirimin <b>"olası spam"</b> diye gizlenmesine yol açabilir. ' +
+      'Gece (22.30-08.00) gönderilmez. Bugün daha <b>' + kalan + '</b> özel bildirim gönderebilirsiniz.</p>' +
+      '<p class="m-err" role="alert" hidden></p>' +
+      '<div class="ed-bar big">' + (bilEp ? '<button type="button" class="ed-btn" data-bilp="dene">' + icon('bell') + 'Önce bu cihaza dene</button>' : '') +
+      '<button type="submit" class="ed-btn green"' + (kalan && v.saat_uygun && v.toplam ? '' : ' disabled') + '>' + icon('check') + 'Herkese gönder (' + v.toplam + ' cihaz)</button></div>' +
+      (!bilEp ? '<p class="small muted" style="margin:8px 0 0">Göndermeden önce kendi telefonunuzda görmek isterseniz: bu paneli bildirim açık olan telefonunuzdan açın; "Önce bu cihaza dene" düğmesi çıkar.</p>' : '') +
+      (!v.saat_uygun ? '<p class="small" style="margin:8px 0 0;color:#B42318">Şu an gece saatleri: herkese gönderim sabah 08.00\'de açılır.</p>' : '') +
+      '</form>' +
+      (son ? '<h3 class="bil-h3">Son gönderilen bildirimler</h3><ul class="bil-son">' + son + '</ul>' : '') + '</div>';
+  }
+  function bilFormOku(f) {
+    var sec = f.elements.link.value, link = sec === '*' ? f.elements.linkel.value.trim() : sec;
+    return { baslik: f.elements.baslik.value.replace(/\s+/g, ' ').trim(), metin: f.elements.metin.value.replace(/\s+/g, ' ').trim(), link: link, sec: sec };
+  }
+  function bilOnizle(f) {
+    var v = bilFormOku(f);
+    f.querySelector('[data-bil-on="baslik"]').textContent = v.baslik || 'Başlık';
+    f.querySelector('[data-bil-on="metin"]').textContent = v.metin || 'Bildirim yazısı';
+    f.querySelector('[data-bil-say="baslik"]').textContent = v.baslik.length;
+    f.querySelector('[data-bil-say="metin"]').textContent = v.metin.length;
+    f.querySelector('[data-bil-link]').hidden = v.sec !== '*';
+    var t = v.baslik + ' ' + v.metin, harf = t.replace(/[^A-Za-zÇĞİÖŞÜçğıöşü]/g, ''), buyuk = t.replace(/[^A-ZÇĞİÖŞÜ]/g, '').length;
+    var u = [];
+    if (harf.length > 12 && buyuk / harf.length > 0.5) u.push('Yazının çoğu BÜYÜK HARF. Normal yazım daha güvenilir görünür.');
+    if (/!{2,}/.test(t) || (t.match(/!/g) || []).length > 2) u.push('Çok ünlem var. Bir tane yeter.');
+    if (/https?:\/\/|www\./i.test(t)) u.push('Yazının içine link koymayın; linki "ne açılsın" kısmından seçin.');
+    var w = f.querySelector('[data-bil-uyari]'); w.hidden = !u.length; w.textContent = u.join(' ');
+  }
+  function bilDenetle(f) {
+    var v = bilFormOku(f), err = f.querySelector('.m-err');
+    function hata(t, n) { err.textContent = t; err.hidden = false; if (n) f.elements[n].focus(); return null; }
+    if (v.baslik.length < 3) return hata('Lütfen bir başlık yazın.', 'baslik');
+    if (v.metin.length < 5) return hata('Lütfen bildirim yazısını yazın.', 'metin');
+    if (v.sec === '*' && !/^https:\/\/(www\.)?cesnigirder\.org(\/|$)/i.test(v.link)) return hata('Link cesnigirder.org ile başlamalı (https://cesnigirder.org/…).', 'linkel');
+    err.hidden = true;
+    return v;
+  }
+  function bilYukle() {
+    var h = $('bilYonetim'); if (!h) return;
+    if (!bilV) h.innerHTML = '<div class="ed-m-pend"><p class="muted" style="margin:0">Bildirim bilgileri yükleniyor…</p></div>';
+    var duy = fetch('../' + 'data/duyurular.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .then(function (l) { bilDuy = C.arr(l).filter(function (x) { return x && x.baslik; }).slice(0, 8); }).catch(function () { bilDuy = []; });
+    Promise.all([bilIstek({ islem: 'panel' }), bilBenim(), duy]).then(function (r) {
+      bilV = r[0]; bilEp = r[1];
+      var h2 = $('bilYonetim'); if (!h2) return;
+      // yazılanı kaybetme (Yenile'ye basınca)
+      var f0 = $('bilForm'), eski = f0 ? { b: f0.elements.baslik.value, m: f0.elements.metin.value, l: f0.elements.link.value, e: f0.elements.linkel.value } : null;
+      h2.innerHTML = bilHtml(bilV);
+      var f = $('bilForm');
+      if (eski) { f.elements.baslik.value = eski.b; f.elements.metin.value = eski.m; f.elements.link.value = eski.l; f.elements.linkel.value = eski.e; if (f.elements.link.selectedIndex < 0) f.elements.link.selectedIndex = 0; }
+      bilOnizle(f);
+    }).catch(function (er) {
+      var h2 = $('bilYonetim'); if (!h2) return;
+      h2.innerHTML = '<div class="ed-m-pend"><h2>' + icon('bell') + ' Telefon bildirimleri</h2><p class="m-err">' +
+        esc(er && er.status === 400 ? 'Bildirim bilgileri için sunucu güncellemesi henüz yapılmadı.' : bilHata(er)) + '</p></div>';
+    });
+  }
+  document.addEventListener('input', function (e) { var f = e.target.form; if (f && f.id === 'bilForm') bilOnizle(f); });
+  document.addEventListener('change', function (e) { var f = e.target.form; if (f && f.id === 'bilForm') bilOnizle(f); });
+  function bilGonder(f, deneme) {
+    var v = bilDenetle(f); if (!v || !bilV) return;
+    var b = { islem: 'ozel', baslik: v.baslik, metin: v.metin, link: v.link };
+    var once = deneme ? Promise.resolve(true) : dialog('Bildirim herkese gönderilsin mi?',
+      v.baslik + '\n' + v.metin + '\n\nBu bildirim ' + bilV.toplam + ' cihaza hemen gidecek. Gönderildikten sonra geri alınamaz.', 'Evet, gönder');
+    once.then(function (ok) {
+      if (!ok) return;
+      if (deneme) { b.deneme = true; b.endpoint = bilEp; }
+      busy(deneme ? 'Bu cihaza gönderiliyor…' : 'Bildirim gönderiliyor…');
+      bilIstek(b).then(function (r) {
+        busy(false);
+        if (deneme) toast('Deneme gönderildi', 'Birkaç saniye içinde bu cihaza gelir.');
+        else {
+          dialog('Bildirim gönderildi', r.kisi + ' cihaza ulaştı' + (r.toplam > r.kisi ? ' (' + (r.toplam - r.kisi) + ' cihaza şu an ulaşılamadı; telefonu kapalı ya da bildirimi kapatmış olabilir).' : '.'), 'Tamam', { single: true });
+          f.elements.metin.value = '';
+        }
+        bilYukle();
+      }).catch(function (er) { busy(false); dialog('Gönderilemedi', bilHata(er), 'Tamam', { single: true }); bilYukle(); });
+    });
+  }
+  document.addEventListener('submit', function (e) {
+    if (!e.target || e.target.id !== 'bilForm' || !site) return;
+    e.preventDefault(); bilGonder(e.target, false);
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-bilp]'); if (!b || !site) return;
+    e.preventDefault();
+    if (b.getAttribute('data-bilp') === 'yenile') bilYukle();
+    else bilGonder($('bilForm'), true);
+  });
 
   /* ---------------- Oyun Odası sohbeti (#/oyun/sohbet, eski #/kahve): sohbet moderasyonu ----------------
      Genel sohbetin ve oyun masalarındaki sohbetlerin mesajları burada birlikte görünür ("Masa 57" etiketi masadan gelendir).

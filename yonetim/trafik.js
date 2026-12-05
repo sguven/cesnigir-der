@@ -252,7 +252,7 @@
         else h += '<p class="small muted">Bölüm bölüm sayılar alınamadı.</p>';
         if (v.duyuru && v.duyuru.length) h += liste('Son 30 günde en çok okunan duyurular', v.duyuru, true);
       }
-      h += '<p class="ed-tr-bil">' + (v.bildirim == null ? 'Bildirim alan telefon sayısı alınamadı.' : 'Bildirim alan telefon: <b>' + sayi(v.bildirim) + '</b>') + '</p>' +
+      h += '<p class="ed-tr-bil">' + (v.bildirim == null ? 'Bildirim alan cihaz sayısı alınamadı.' : 'Bildirim alan cihaz (telefon, tablet): <b>' + sayi(v.bildirim) + '</b>') + '</p>' +
         '<p class="small muted ed-tr-not">Ziyaret sayıları GoatCounter\'dan gelir ve 4 saate kadar geç güncellenir. ' +
         'Sayfa sayıları, sayfanın açıldığı adrese göre toplanır. Yönetim paneli sayılmaz. ' +
         'Daha ayrıntılı istatistik (hangi ülkeden, hangi telefondan, nereden gelmiş): <a href="' + GC_PANO + '" target="_blank" rel="noopener">GoatCounter</a> (giriş ister).' +

@@ -1044,7 +1044,7 @@
   var UYE_TUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
   /* Oyun Odası genel sohbeti (#/oyun/sohbet; eski #/kahve). Kodu ayrı dosyada (kahve.js), yalnız bu sayfa açılınca iner.
      Masa sohbeti de aynı dosyadadır (okey.js yükler). */
-  var KAHVE_JS = 'kahve.js?v=20261204m1', kahveIndi = null;
+  var KAHVE_JS = 'kahve.js?v=20261205d1', kahveIndi = null;
   function pageKahve() {
     return band('Oyun Odası', 'Genel sohbet: takma adınızla katılın, selam verin, hal hatır sorun.') +
       '<section class="section"><div class="container kahve-in"><div id="kahveKutu"><p class="muted" style="font-size:19px">Sohbet açılıyor…</p></div></div></section>';
@@ -1060,9 +1060,9 @@
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
      Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261204m1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261205d1', okeyIndi = null;
   function pageOkey() {
-    return band('Oyun Odası', 'Masanızı açın, oyunu seçin; arkadaşlarınızı çağırın ya da bilgisayarla oynayın. Masada sohbet de edebilirsiniz.') +
+    return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';
   }
   function okeyAc(no) {
@@ -1076,11 +1076,11 @@
   }
   function pageUye() {
     var ic;
-    if (E) ic = '<div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
+    if (E) ic = '<div id="bilYonetim"></div><div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
     else if (!uyeOturum()) ic = uyeGirisForm('');
     else if (uyeVeri) { ic = uyeSayfaHtml(uyeVeri); setTimeout(uyeEkYukle, 0); }
     else { ic = '<p class="muted" style="font-size:19px">Yükleniyor…</p>'; uyeYukle(); }
-    return band(E ? 'Üyeler' : 'Üye Girişi', E ? 'Üye hesapları ve üyelere özel duyurular' : 'Derneğimizin üyelerine özel bölüm') +
+    return band(E ? 'Üyeler' : 'Üye Girişi', E ? 'Üye hesapları, telefon bildirimleri ve üyelere özel duyurular' : 'Derneğimizin üyelerine özel bölüm') +
       '<section class="section"><div class="container uye-in"><div class="box box-pad" id="uyeKutu">' + ic + '</div></div></section>';
   }
   function uyeGirisForm(msg) {
@@ -2140,7 +2140,7 @@
   var ARA_SAYFA = [
     ['Hakkımızda', '#/hakkimizda', 'dernek yönetim kurulu başkan denetim kasa gelir gider adres iletişim harita konum dernek binası'],
     ['Bize Ulaşın', '#/bize-ulasin', 'mesaj gönder iletişim yaz öneri şikayet istek'],
-    ['Oyun Odası (okey, kart oyunları)', '#/oyun', 'oyun odası okey 101 pişti batak king briç kart masa taş istaka köy kahvesi kahvehane'],
+    ['Oyun Odası (okey, tavla, kart oyunları)', '#/oyun', 'oyun odası okey 101 tavla pişti batak king briç kart masa taş zar pul istaka köy kahvesi kahvehane'],
     ['Oyun Odası genel sohbet', '#/oyun/sohbet', 'sohbet kahve kahvehane canlı mesaj yazış'],
     ['Üye Girişi', '#/uye', 'üye üyelik giriş şifre aidat toplantı kararı'],
     ['Etkinlik takvimi', '#/etkinlikler', 'takvim düğün nişan mevlit toplantı bayram kandil özel gün etkinlik bildir'],
@@ -2448,7 +2448,7 @@
     'bize-ulasin': 'Bize Ulaşın: dernek yönetimine mesaj gönderin · Çeşnigir-Der',
     uye: 'Üye Girişi · Çeşnigir-Der',
     kahve: 'Oyun Odası · Genel sohbet · Çeşnigir-Der',
-    okey: 'Oyun Odası: okey, 101, pişti, batak, king, briç · Çeşnigir-Der',
+    okey: 'Oyun Odası: okey, 101, tavla, pişti, batak, king, briç · Çeşnigir-Der',
     arsiv: 'Arşiv · Çeşnigir-Der Yönetim',
     'telefona-ekle': 'Siteyi telefona ekle · Çeşnigir-Der',
     ara: 'Sitede Ara · Çeşnigir-Der'

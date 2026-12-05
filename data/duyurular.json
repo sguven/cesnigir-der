@@ -1,5 +1,23 @@
 [
   {
+    "tur": "Duyuru",
+    "tarih": "2026-12-05",
+    "baslik": "Kırıkkale'de kar uyarısı: 6 Aralık Pazar'dan itibaren kar",
+    "metin": "Kırıkkale'de 6 Aralık Pazar gününden itibaren kar yağışı bekleniyor. Meteoroloji Genel Müdürlüğü verilerine dayanan haberlere göre kar 6 ve 7 Aralık'ta etkili olacak, gece sıcaklıkları sıfırın altına düşecek.\n\nKöy yollarına çıkacak hemşehrilerimizin araçlarını kışa hazırlaması, gece ve sabah saatlerinde buzlanmaya karşı dikkatli olması iyi olur.",
+    "foto": "images/gorsel-kar-uyarisi-kirikkale-6-aralik.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkalede-termometreler-eksi-5-dereceyi-gorecek-kar-yagisi-3-gun-daha-devam-edecek-337557h.htm"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-04",
+    "baslik": "Kapulukaya Barajı kıyısına 3 bin sedir fidanı dikildi",
+    "metin": "Kırıkkale'nin Karakeçili ilçesinde, Kapulukaya Barajı kıyısındaki Tepreş mevkisinde ilk etapta 3 bin sedir fidanı toprakla buluşturuldu.\n\nKöprüköy'ün de kıyısında olduğu Kapulukaya Barajı çevresinin yeşillenmesi, bölgemiz için sevindirici bir gelişme.",
+    "foto": "images/gorsel-fidan-kapulukaya-karakecili.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkale-kapulukaya-baraji-kiyisi-ormana-donusuyor-karakecilide-ilk-etapta-3-bin-337542h.htm"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-03",
     "baslik": "Kırıkkale'de hissedilen 5,5'lik Çorum depremi",
@@ -23,6 +41,7 @@
     "baslik": "Sitemiz artık telefonunuzda: ekleyin, bildirim alın",
     "metin": "Değerli köylülerimiz ve hemşehrilerimiz,\n\nSitemizi artık telefonunuzun ana ekranına bir uygulama gibi ekleyebilirsiniz. Bir kez ekledikten sonra simgemize dokunmanız yeterli; her seferinde adres yazmanıza gerek kalmaz.\n\nDilerseniz yeni duyurularda telefonunuza bildirim de gelir: derneğimizin duyuruları, vefat haberleri ve bölge haberleri. Gece bildirim gönderilmez, istediğiniz zaman kapatabilirsiniz.\n\nNasıl yapılır?\n• Android telefonda: Sitemizi Chrome ile açın, ana sayfadaki \"Telefonuma ekle\" düğmesine dokunun.\n• iPhone'da: Sitemizi Safari ile açın, alttaki paylaş simgesine, sonra \"Ana Ekrana Ekle\"ye dokunun.\n• Bildirim için: \"Yeni duyurularda bildirim al\" düğmesine dokunup izin verin. iPhone'da bildirim, siteyi ana ekrana ekledikten sonra oradan açınca çalışır.\n\nÖnemli: Telefonunuz ilk bildirimlerde \"olası spam\" uyarısı gösterebilir. Bildirim derneğimizden gelir; uyarıdaki \"Bildirimi göster\" seçeneğine dokunun.\n\nAdım adım anlatım için aşağıdaki düğmeye dokunabilirsiniz.",
     "foto": "images/gorsel-telefona-ekle-bildirim.jpg",
+    "sabit": "Evet",
     "dugme_link": "#/telefona-ekle",
     "dugme_yazi": "Nasıl eklenir?"
   },

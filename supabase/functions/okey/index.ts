@@ -6,11 +6,12 @@
 //
 // İstek (POST JSON): { islem, masa, jeton, ... }
 //   lobi                         açık masaların özeti
-//   yeni {tur}                   yeni masa aç (oyun türü: duz|101|pisti|bric|batak|king) ve açan kişiyi otur; cevap masanın durumu
+//   yeni {tur}                   yeni masa aç (oyun türü: duz|101|pisti|bric|batak|king|tavla) ve açan kişiyi otur; cevap masanın durumu
 //   durum                        masanın durumu (zamanı gelmiş bot hamlesini / süre aşımını da uygular)
 //   otur {koltuk} | kalk | basla | dondum
 //   cek {kaynak: "deste"|"yer"} | at {tas} | bitir {tas} | goster
 //   101 için ayrıca: ac {gruplar: [[taş,...],...]} | isle {tas, per} | geri   (kurallar motor101.mjs)
+//   Tavla (tavla.mjs): kart {t:"zar"} | kart {t:"oyna", b:[[hane, zar], ...]}  (hane -1 = kırık pul)
 //   Kart masaları (pişti: pisti.mjs, briç: bric.mjs, batak: batak.mjs; batakta ihale {t:"ihale",b} / koz {t:"koz",b}): kart {kart} | briç ihalesi kart {t: "teklif"|"pas"|"kontr"|"rekontr", b}
 // Dağıtım: verify_jwt KAPALI (sitenin "sb_publishable_…" anahtarı JWT değil). Kurulum: araclar/supabase-okey.sql
 
