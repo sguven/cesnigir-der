@@ -369,7 +369,25 @@ var DETAY_HABER = 'Haberin tamamı profildeki linkte 👉 cesnigirder.org';   //
 // Esnaf paylaşımlarında açıkça yazılır (Serhat, 3 Aralık 2026): dernek esnaftan reklam ücreti almaz.
 var UCR_KART = 'Ücretsiz paylaşımdır · Derneğimiz köylülerimizi desteklemek için reklam ücreti almaz.';
 var UCRETSIZ = 'Bu paylaşım ücretsizdir. Derneğimiz köylülerimizi ve esnafımızı desteklemek amacıyla hiçbir reklam ücreti almaz.';
+// Ziyaretçi içeriği paylaşımlarında okuyanı kendi içeriğini göndermeye çağırırız (Serhat, 5 Aralık 2026).
+// Düğme adları sitedekiyle aynı; haber, duyuru, etkinlik ve Tarihten notlarında yoktur.
+var DAVET = {
+  f: '📷 Siz de köyümüzden fotoğraf göndermek isterseniz: cesnigirder.org › Fotoğraf & Video › "Fotoğraf gönderin"',
+  v: '🎬 Siz de video göndermek isterseniz: cesnigirder.org › Fotoğraf & Video › "Video gönderin"',
+  s: '✍️ Siz de yazmak isterseniz: cesnigirder.org › Sizden Gelenler › "Siz de yazın"',
+  r: '🏪 Siz de işletmenizi eklemek isterseniz: cesnigirder.org › Esnaf Rehberi › "İşletmenizi ekleyin"',
+  i: '🛒 Siz de ilan vermek isterseniz: cesnigirder.org › Market › "İlan ver"'
+};
+// Sitedeki kısa sorumluluk notunun aynısı (app.js SORUMLULUK, Serhat 5 Aralık 2026): yalnız Market ve Esnaf Rehberi.
+var SORUMLULUK_IG = {
+  i: 'ℹ️ İlan, sahibine aittir; derneğimiz alım satımda taraf değildir.',
+  r: 'ℹ️ Bilgiler işletme sahibine aittir; derneğimiz alışverişte taraf değildir.'
+};
 function metin(k) {
+  var m = metinGovde(k);
+  return [m, DAVET[k.key], SORUMLULUK_IG[k.key]].filter(Boolean).join('\n\n');
+}
+function metinGovde(k) {
   var x = k.x, tur = String(x.tur || (k.key === 'i' ? 'İlan' : '')).toLocaleUpperCase('tr'), a = [];
   if (k.key === 'e') {
     a.push((tur ? tur + ': ' : '') + x.ad);
