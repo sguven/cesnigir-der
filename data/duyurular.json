@@ -23,6 +23,7 @@
     "baslik": "Sitemiz artık telefonunuzda: ekleyin, bildirim alın",
     "metin": "Değerli köylülerimiz ve hemşehrilerimiz,\n\nSitemizi artık telefonunuzun ana ekranına bir uygulama gibi ekleyebilirsiniz. Bir kez ekledikten sonra simgemize dokunmanız yeterli; her seferinde adres yazmanıza gerek kalmaz.\n\nDilerseniz yeni duyurularda telefonunuza bildirim de gelir: derneğimizin duyuruları, vefat haberleri ve bölge haberleri. Gece bildirim gönderilmez, istediğiniz zaman kapatabilirsiniz.\n\nNasıl yapılır?\n• Android telefonda: Sitemizi Chrome ile açın, ana sayfadaki \"Telefonuma ekle\" düğmesine dokunun.\n• iPhone'da: Sitemizi Safari ile açın, alttaki paylaş simgesine, sonra \"Ana Ekrana Ekle\"ye dokunun.\n• Bildirim için: \"Yeni duyurularda bildirim al\" düğmesine dokunup izin verin. iPhone'da bildirim, siteyi ana ekrana ekledikten sonra oradan açınca çalışır.\n\nÖnemli: Telefonunuz ilk bildirimlerde \"olası spam\" uyarısı gösterebilir. Bildirim derneğimizden gelir; uyarıdaki \"Bildirimi göster\" seçeneğine dokunun.\n\nAdım adım anlatım için aşağıdaki düğmeye dokunabilirsiniz.",
     "foto": "images/gorsel-telefona-ekle-bildirim.jpg",
+    "sabit": "Evet",
     "dugme_link": "#/telefona-ekle",
     "dugme_yazi": "Nasıl eklenir?"
   },
