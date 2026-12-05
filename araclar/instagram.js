@@ -33,6 +33,7 @@
    Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir (Serhat, 30 Kasım 2026). Dikeyler tam ekran;
    yataylar kırpılmadan sığdırılır, boşluk fotoğrafın bulanık hâliyle dolar.
    Fotoğraflardan görüntü kalitesi en yüksek olan seçilir: kısa kenarı 800 pikselden küçükler atlanır, kalanlar çözünürlüğe göre sıralanır.
+   Market'teki araba/araç ilanları otomatik paylaşılmaz (Serhat, 5 Aralık 2026; aracIlani). Elle "hazirla <kimlik>" yine çalışır.
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..');
@@ -123,6 +124,17 @@ function duyurudaGecen(s) {
     });
   };
 }
+/* Market'teki araba/araç ilanı mı? (Serhat, 5 Aralık 2026: bu ilanlar Instagram'a otomatik gitmez.)
+   pazar.json'da kategori alanı yok; başlık ve açıklamadaki kelimelere bakılır. "araç gereç" gibi alet anlamı sayılmaz. */
+var ARAC_KELIME = /(^| )(araba\S*|otomobil\S*|oto|otom|vasıta\S*|binek|kamyonet\S*|pikap\S*|minibüs\S*|panelvan\S*|cip|suv|sedan|hatchback|station wagon|motosiklet\S*|motor ?bisiklet\S*|ruhsat\S*|plaka\S*|kilometre\S*|tramer\S*|hasar kayd\S*|boyasız|değişensiz|otomatik vites|manuel vites|dizel|benzinli|lpg ?li|renault|fiat|tofaş|toyota|volkswagen|vw|hyundai|opel|peugeot|citroen|dacia|skoda|honda|bmw|mercedes|audi|nissan|kia|ford|chevrolet|seat|suzuki|mitsubishi|isuzu|volvo|mazda|togg)( |$)/;
+var ARAC_SOZ = /(^| )(araç|aracı|aracım|aracımı|aracımız|araçlar\S*)( |$)(?!gereç)/;
+var KM_MODEL = /\b(19|20)\d\d model\b|\b\d{1,3}(\.\d{3})+ ?km\b|\b\d{4,} ?km\b|\b\d+ ?bin ?km\b/;   // yalnız binlerce km (araç kilometresi), "yola 2 km" değil
+function aracIlani(x) {
+  var t = String([x.baslik, x.aciklama, x.metin].join(' ')).toLocaleLowerCase('tr');
+  var y = t.replace(/[^a-z0-9çğıöşü]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return ARAC_KELIME.test(y) || ARAC_SOZ.test(y) || KM_MODEL.test(t);
+}
+
 function yedekler(s, tumFotolar) {
   var out = [], gecti = duyurudaGecen(s);
   function ekle(key, yedek, liste, kimlik) {
@@ -134,7 +146,8 @@ function yedekler(s, tumFotolar) {
   var f = kaliteliFotolar().map(function (o) { return o.x; })
     .filter(function (x) { return tumFotolar || (s.foto_onay || {})[fotoKimlik(x)]; });
   ekle('f', 'fotoğraf', f, function (x) { return fotoKimlik(x).slice(2); });
-  ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('i', x); });
+  // Araba/araç ilanları Instagram'da otomatik paylaşılmaz (Serhat, 5 Aralık 2026); sitede Market'te durur
+  ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik && !aracIlani(x); }), function (x) { return C.shareId('i', x); });
   ekle('r', 'esnaf', read('rehber.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('r', x); });
   ekle('s', 'sizden gelenler', sizden(), function (x) { return x.id; });
   return out;
@@ -563,7 +576,7 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, metin: metin, state: state };
+module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, denge: denge, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, metin: metin, state: state };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'saat') {
   console.log(JSON.stringify(saat(), null, 2));
