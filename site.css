@@ -2103,8 +2103,9 @@ html.ok-modu body{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .oo2-radyo:active{transform:scale(.98)}
 
 /* Sorumluluk notu ve gönderim onay kutusu */
-.sorumluluk{margin:22px 0 0;padding:12px 14px;border-left:4px solid var(--gold);background:var(--sand);border-radius:6px;font-size:16px;line-height:1.5;color:var(--ink2)}
-.article .sorumluluk{margin-top:16px}
+.sorumluluk{margin:0 0 20px;padding:12px 14px;border-left:4px solid var(--gold);background:var(--sand);border-radius:6px;font-size:16px;line-height:1.5;color:var(--ink2)}
+.article .sorumluluk{margin:16px 0 0}
+.yeni-alt{margin-top:24px}
 .onay{margin:4px 0 2px}
 .onay-bilgi{margin:0 0 8px;font-size:16px;color:var(--ink2)}
 .onay-l{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.45;cursor:pointer}
