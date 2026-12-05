@@ -1,0 +1,521 @@
+[
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-03",
+    "baslik": "Kırıkkale'de hissedilen 5,5'lik Çorum depremi",
+    "metin": "Çorum'un İskilip ilçesinde 3 Aralık Perşembe günü saat 15.01'de 5,5 büyüklüğünde bir deprem oldu ve sarsıntı Kırıkkale'de de hissedildi. AFAD kayıtlarına göre depremin derinliği yaklaşık 12,9 kilometre.\n\nKırıkkale Valiliği, depremin ardından il genelinde olumsuz bir durum olmadığını bildirdi. Deprem sonrası bilgiler için AFAD ve valiliğin resmî açıklamalarını takip etmek en doğrusu.",
+    "foto": "images/gorsel-deprem-corum-kirikkale.jpg",
+    "kaynak": "Haber71",
+    "link": "https://www.haber71.net/kirikkalede-hissedilen-deprem-corum-3-aralik-2026/"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-02",
+    "baslik": "Keskin'de karla mücadele: ana yollar ve hastane yolu öncelikli",
+    "metin": "Keskin Belediyesi, kar yağışının ardından ilçe merkezinde karla mücadele çalışması başlattı. Çalışmalarda ana yollara ve hastane güzergâhlarına öncelik veriliyor.\n\nKeskin'e yolu düşecek hemşehrilerimizin yola çıkmadan önce hava ve yol durumunu kontrol etmesinde fayda var.",
+    "foto": "images/gorsel-karla-mucadele-keskin.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/keskinde-karla-mucadele-basladi-ana-yollar-ve-hastane-guzergahlari-oncelikli-144431"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-04",
+    "baslik": "Sitemiz artık telefonunuzda: ekleyin, bildirim alın",
+    "metin": "Değerli köylülerimiz ve hemşehrilerimiz,\n\nSitemizi artık telefonunuzun ana ekranına bir uygulama gibi ekleyebilirsiniz. Bir kez ekledikten sonra simgemize dokunmanız yeterli; her seferinde adres yazmanıza gerek kalmaz.\n\nDilerseniz yeni duyurularda telefonunuza bildirim de gelir: derneğimizin duyuruları, vefat haberleri ve bölge haberleri. Gece bildirim gönderilmez, istediğiniz zaman kapatabilirsiniz.\n\nNasıl yapılır?\n• Android telefonda: Sitemizi Chrome ile açın, ana sayfadaki \"Telefonuma ekle\" düğmesine dokunun.\n• iPhone'da: Sitemizi Safari ile açın, alttaki paylaş simgesine, sonra \"Ana Ekrana Ekle\"ye dokunun.\n• Bildirim için: \"Yeni duyurularda bildirim al\" düğmesine dokunup izin verin. iPhone'da bildirim, siteyi ana ekrana ekledikten sonra oradan açınca çalışır.\n\nÖnemli: Telefonunuz ilk bildirimlerde \"olası spam\" uyarısı gösterebilir. Bildirim derneğimizden gelir; uyarıdaki \"Bildirimi göster\" seçeneğine dokunun.\n\nAdım adım anlatım için aşağıdaki düğmeye dokunabilirsiniz.",
+    "foto": "images/gorsel-telefona-ekle-bildirim.jpg",
+    "sabit": "Evet",
+    "dugme_link": "#/telefona-ekle",
+    "dugme_yazi": "Nasıl eklenir?"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-03",
+    "baslik": "Yahşihan'da yağış sonrası istinat duvarı yıkıldı, yol çöktü",
+    "metin": "Kırıkkale'nin Yahşihan ilçesinde yağışın ardından 10 katlı bir apartmanın istinat duvarı yola yıkıldı ve yolun bir bölümü çöktü.\n\nBölgeden geçecek olanların dikkatli olması ve yetkililerin uyarılarına uyması iyi olur.",
+    "foto": "images/gorsel-istinat-duvari-yahsihan.jpg",
+    "kaynak": "Sabah",
+    "link": "https://www.sabah.com.tr/kirikkale/2026/12/03/yahsihanda-yagmurun-ardindan-korkutan-cokus-istinat-duvari-yola-yikildi"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-02",
+    "baslik": "Kırıkkale'de kar nedeniyle kapanan köy yolları açılıyor",
+    "metin": "Kırıkkale'de kar yağışı nedeniyle bazı köy yolları ulaşıma kapandı; İl Özel İdaresi ekipleri bu yollarda karla mücadele çalışması yürütüyor.\n\nKöyüne gidecek olanların yola çıkmadan önce yolun açık olup olmadığını öğrenmesi ve kış lastiği ile zincir bulundurması iyi olur.",
+    "foto": "images/gorsel-kar-koy-yollari-kirikkale.jpg",
+    "kaynak": "Sabah",
+    "link": "https://www.sabah.com.tr/kirikkale/2026/12/02/kirikkalede-kar-yagisi-nedeniyle-kapanan-koy-yollarinda-karla-mucadele-calismasi-yurutuluyor"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-03",
+    "baslik": "Dünya Engelliler Günü",
+    "metin": "3 Aralık Dünya Engelliler Günü\nEngel olma, destek ol! Farkında ol, yanında ol!\nSevgi, saygı ve anlayışla engelsiz bir dünya dileğiyle. ❤️",
+    "foto": "images/yuklenen/2026-12-03-120009-1ce0q.jpg"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-02",
+    "baslik": "Kırıkkale Çelebi'de 3 Aralık'ta okullara kar tatili",
+    "metin": "Kırıkkale'nin Çelebi ilçesinde kar yağışı nedeniyle 3 Aralık 2026 günü okullarda eğitime bir gün ara verildi.\n\nÇelebi Kaymakamlığının açıklamasına göre ilçede kar yağışı etkili oldu ve yağışın ertesi gün öğle saatlerine kadar sürmesi bekleniyor. Yağıştan sonra oluşabilecek buzlanma nedeniyle ilçedeki resmi okullar ile Halk Eğitim Merkezi kurslarında bir gün ders yapılmayacak. Kamu kurumlarında çalışan hamile ve engelli personel de idari izinli sayılacak.\n\nKar yağışı nedeniyle Konya, Karaman, Aksaray, Çanakkale, Kırklareli ve Ordu'nun bazı ilçelerinde de eğitime ara verildi.\n\nBölgede yol kullanacak hemşehrilerimizin buzlanmaya karşı dikkatli olmaları faydalı olur.",
+    "foto": "images/yuklenen/2026-12-02-163724-10pdg.jpg",
+    "kaynak": "TRT Haber",
+    "link": "https://www.trthaber.com/haber/turkiye/bazi-il-ve-ilcelerde-egitime-kar-tatili-965242.html"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-02",
+    "baslik": "Ankara'da asgari ücret komisyonu 9 Aralık'ta toplanıyor",
+    "metin": "Ankara'da konuşan Çalışma ve Sosyal Güvenlik Bakanı Vedat Işıkhan, 2027 yılında geçerli olacak asgari ücreti belirleyecek komisyonun 9 Aralık'ta toplanacağını açıkladı.\n\nBakan Işıkhan, bu açıklamayı TİSK'in ATO Congresium'da düzenlediği Ortak Yarınlar Ödül Töreni'nde yaptı. Süreçte işçi ve işveren tarafları arasında diyalog ve uzlaşmanın esas alınacağını söyledi. Çalışanların refahının, işverenlerin üretim ve istihdam gücünün ve ülke ekonomisinin dengelerinin birlikte gözetileceğini belirtti.\n\nTörende yapay zeka, dijital dönüşüm, gençler, kadınlar ve sosyal uyum gibi alanlarda öne çıkan kurum ve şirketlere ödülleri verildi.\n\nYeni asgari ücretin ne kadar olacağı henüz belli değil; komisyon çalışmaları 9 Aralık'ta başlayacak.",
+    "foto": "images/haber/ankara-da-asgari-ucret-komisyonu-9-aralik-ta-topla.jpg",
+    "kaynak": "Anadolu Ajansı",
+    "link": "https://www.aa.com.tr/tr/ekonomi/bakan-isikhan-asgari-ucrette-ortak-akli-esas-alacagiz/4145918",
+    "foto_aciklama": "Fotoğraf: Anadolu Ajansı"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-02",
+    "baslik": "Kırıkkale'de kar yağışı: kent beyaza büründü",
+    "metin": "Kırıkkale'de 2 Aralık'ta kar yağışı etkili oldu ve kent beyaza büründü. Karla kaplanan kentte kartpostallık kış manzaraları oluştu.\n\nKar yağışının ardından karla mücadele ekipleri yollarda çalışmaya başladı.\n\nKöyümüzden Keskin'e ve Kırıkkale'ye yola çıkacak hemşehrilerimizin buzlanmaya karşı dikkatli olması, aracını kışa hazırlaması faydalı olur.",
+    "foto": "images/haber/kirikkale-kar-2-aralik.jpg",
+    "kaynak": "Kale Haber",
+    "link": "https://www.kalehaber.net/kirikkale-beyaza-burundu-kartpostallik-kis-manzaralari",
+    "foto_aciklama": "Fotoğraf: Kale Haber"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-01",
+    "baslik": "Köyümüzün büyüklerini birlikte yazalım",
+    "metin": "Değerli köylülerimiz, gençlerimiz ve gurbetteki hemşehrilerimiz,\n\nDerneğimiz bir sosyal yardımlaşma ve dayanışma derneği olduğu kadar bir kültür derneğidir. Köyümüzün kültürünü ve tarihini doğru ve temiz bir şekilde yazıya geçirip gelecek nesillere aktarmayı görevimiz biliyoruz. Sitemiz bu yolda köyümüzün arşivi olacaktır.\n\nBu yüzden sizden bir ricamız var: Köyümüzde yaşayan büyüklerimizi, rahmete kavuşmuş büyüklerimizi, köyümüze emeği geçenleri, gençlerimizin bilmesi ve öğrenmesi gereken kişileri ve olayları bizimle paylaşın.\n\nNeler yazabilirsiniz?\n• Büyüklerinizden dinlediğiniz hayat hikâyeleri\n• Köyümüze hizmet etmiş kişiler ve yaptıkları\n• Köyümüzde yaşanmış, unutulmaması gereken olaylar\n• Eski düğünler, bayramlar, gelenek ve göreneklerimiz\n• Varsa eski fotoğraflar\n\nNasıl paylaşılır? Aşağıdaki \"Büyüklerimizi anlatın\" düğmesine dokunun. Sizden Gelenler bölümünde \"Köyümüzün Büyükleri\" konusu seçili bir form açılır. Adınızı ve soyadınızı, anlatmak istediklerinizi yazın; varsa fotoğraf ekleyip gönderin.\n\nBildiklerinizi kimden duyduğunuzu ya da nereden bildiğinizi de yazarsanız köyümüzün tarihini daha doğru kayda geçiririz. Gönderilen her yazıyı dernek yönetimi okur ve onayladıktan sonra sitemizde yayınlar.\n\nBüyüklerimizin hatırası, onları anlattıkça yaşar.",
+    "foto": "images/gorsel-koyumuzun-buyukleri.jpg",
+    "dugme_link": "#/meydan/buyuklerimiz",
+    "dugme_yazi": "Büyüklerimizi anlatın"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-30",
+    "baslik": "Ankara–Kırıkkale yolunda trafik servis yoluna alındı",
+    "metin": "Ankara–Kırıkkale yolunda süren çalışma nedeniyle trafik servis yoluna aktarıldı. Bu bilgi Karayolları Genel Müdürlüğü'nün 30 Kasım tarihli yol durumu bülteninde yer aldı.\n\nAnkara'ya gidip gelen hemşehrilerimiz yolda yavaşlama ve şerit değişikliğine karşı dikkatli olmalı. Kar yağışı beklendiği için yola çıkmadan önce yol durumunu kontrol etmek faydalı olur.",
+    "foto": "images/gorsel-ankara-kirikkale-yolu-servis.jpg",
+    "kaynak": "Yeni Ankara (Karayolları bülteni)",
+    "link": "https://www.yeniankara.com.tr/guncel/30-kasim-2026-kara-yollarinda-durum-kgm-yol-calismalari-ve-kapali-yollar-192013"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-29",
+    "baslik": "Kırıkkale Hacılar'da 1.000 dekar merada ıslah başladı",
+    "metin": "Kırıkkale'nin Hacılar ilçesinde 1.000 dekarlık bir mera alanında ıslah çalışması başladı. Yerel gazetelerin haberine göre çalışmanın amacı hayvancılığa katkı sağlamak ve meradan daha verimli yararlanmak.\n\nMera ıslahı, otlakların yeniden güçlenmesi ve hayvanların daha iyi beslenmesi için yapılan bir çalışmadır.\n\nKöyümüzde hayvancılıkla uğraşan üreticiler, kendi meraları için benzer bir çalışma olup olamayacağını Keskin İlçe Tarım ve Orman Müdürlüğüne sorabilir.",
+    "foto": "images/gorsel-mera-islahi-hacilar.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkalede-hayvanciliga-dev-hamle-hacilarda-tam-1-000-dekar-alanda-mera-islahi-337397h.htm"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-29",
+    "baslik": "BİLSEM aday gösterme 30 Kasım'da başladı, son gün 4 Aralık",
+    "metin": "Bilim ve Sanat Merkezleri (BİLSEM) için 2026-2027 dönemi aday gösterme işlemleri 30 Kasım'da başladı. Süreç 4 Aralık'ta sona erecek.\n\nBİLSEM, özel yetenekli öğrencilerin okul dışında ek eğitim aldığı devlet kurumlarıdır. Aday gösterilen öğrenciler daha sonra değerlendirme sınavlarına girer.\n\nÇocuğu ya da torunu için bilgi almak isteyen ailelerimiz, öğrencinin okuluna ve öğretmenine 4 Aralık'tan önce danışabilir.",
+    "foto": "images/gorsel-bilsem-aday-gosterme.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/bilsem-aday-gosterme-2026/"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-28",
+    "baslik": "Kırıkkale'de iş kuracaklara KOSGEB ve İŞKUR destekleri anlatıldı",
+    "metin": "Kırıkkale Belediyesinde, kendi işini kurmak ya da işini büyütmek isteyenler için bir bilgilendirme toplantısı yapıldı. Toplantıda KOSGEB ve İŞKUR'un verdiği destekler ve teşvikler anlatıldı.\n\nBu destekler, yeni iş kuracak girişimcilere ve işini büyütmek isteyen esnafa yöneliktir.\n\nKöyümüzden ya da Kırıkkale'deki hemşehrilerimizden iş kurmayı düşünenler, destekler hakkında KOSGEB ve İŞKUR'un Kırıkkale birimlerinden bilgi alabilir.",
+    "foto": "images/gorsel-kosgeb-iskur-destek.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkalede-is-kurmak-ve-buyutmek-isteyenlere-firsat-belediyede-kosgeb-ve-iskur-337336h.htm"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-29",
+    "baslik": "Köyümüzü 3 boyutlu gezin, birlikte oyun oynayın",
+    "metin": "Köprüköy'ün 3 boyutlu modeli sitemizde. Köyümüzün sokaklarını, evlerini ve tarihi Çeşnigir Köprüsü'nü telefonunuzdan gezebilirsiniz.\n\nEkranın üstündeki düğmelerden birini seçin:\n• Bakış: Köye yukarıdan bakın.\n• Yürü: Sokaklarda yürüyün.\n• Uç: Köyün üzerinde uçun.\n• Toros: Toros'la köyün yollarında dolaşın.\n• Oyun: Köyün içinde nişan oyunu oynayın.\n\nOyunu birlikte de oynayabilirsiniz. Oyun bölümünde \"Birlikte oyna\" düğmesine dokunun. Herkes kendi telefonundan girer. İki oda var:\n• Takım: Hep birlikte botlara karşı oynarsınız.\n• Kapışma: Birbirinize karşı oynarsınız.\n\nAçmak için aşağıdaki \"Köyü 3D gezin\" düğmesine, sonra \"Başlat\"a dokunun. Model büyüktür, Wi-Fi'de açmanızı öneririz.",
+    "foto": "images/haber/koprukoy-3d.jpg",
+    "dugme_link": "3d/",
+    "dugme_yazi": "Köyü 3D gezin"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-28",
+    "baslik": "Kırıkkale'de zirai don uyarısı: sıcaklık eksi 2'ye iniyor",
+    "metin": "Kırıkkale Valiliği, il genelinde havaların soğuyacağını ve sıcaklığın eksi 2 dereceye kadar düşeceğini duyurdu.\n\nKırıkkale İl Tarım ve Orman Müdürlüğü de aynı gün üreticileri zirai dona karşı uyardı ve gerekli tedbirlerin alınmasını istedi.\n\nKöylerimizde seralardaki ve bahçedeki ürünleri örtmek, hayvanların barınaklarını soğuğa karşı kapatmak ve dışarıdaki su borularını korumak iyi olur.",
+    "foto": "images/gorsel-soguk-hava-don-kirikkale.jpg",
+    "kaynak": "Sabah",
+    "link": "https://www.sabah.com.tr/kirikkale/2026/11/28/valilikten-kirikkaleye-soguk-hava-uyarisi-sicakliklar-2-dereceye-dusecek"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-28",
+    "baslik": "Sitemize ilk videomuz eklendi: Köprüköy - Hacı Erbek belgeseli",
+    "metin": "Sitemizde artık videolar da var. Yeni Videolar bölümüne ilk olarak \"Köprüköy - Hacı Erbek belgeseli\"ni ekledik.\n\nYaklaşık 14 dakikalık bu belgesel, 2015 yılında YouTube'a yüklenmiştir (yükleyen: fatih seker). Videoya dokunduğunuzda sitemizin içinde oynar; ayrı bir uygulama açmanıza gerek yoktur.\n\nEn son eklenen videoları ana sayfamızdaki \"Videolardan\" bölümünde de görebilirsiniz.\n\nKöyümüzle ilgili bir videonuz varsa Videolar bölümündeki \"Video gönderin\" düğmesine dokunup bağlantısını gönderin. Dernek yönetimi onayladıktan sonra sitemizde yayınlanır.",
+    "foto": "images/haber/ilk-video.jpg",
+    "dugme_link": "#/fotograflar/video",
+    "dugme_yazi": "Videoyu izleyin"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-28",
+    "baslik": "Sitemizde Market bölümü: köyümüzün ürünleri burada",
+    "metin": "Sitemizin Market bölümünde köylülerimiz ve hemşehrilerimiz ilan verebilir. Bahçenizden çıkan sebze ve meyveyi, köy yumurtasını, peyniri, bulguru ya da satmak istediğiniz bir eşyayı burada duyurabilirsiniz.\n\nMarket'te üç tür ilan var:\nSatılık: satmak istediğiniz ürün ya da eşya.\nAranıyor: almak istediğiniz, aradığınız bir şey.\nYardım isteği: bir ihtiyacınız ya da yardım çağrınız.\n\nİlan vermek kolay. Market sayfasında \"İlan ver\" düğmesine dokunun. Ne sattığınızı ya da aradığınızı yazın; isterseniz fiyatını ve fotoğrafını ekleyin. Adınızı ve telefonunuzu yazıp gönderin. Dernek yönetimi onayladıktan sonra ilanınız sitede görünür. İlan vermek ücretsizdir.\n\nİlanda adınız ve telefonunuz görünür, ilgilenenler sizi doğrudan arar.\n\nİlk ilanı siz verin, köyümüzün ürünleri gurbetteki hemşehrilerimize de ulaşsın.",
+    "foto": "images/gorsel-market-bolumu.jpg",
+    "dugme_link": "#/pazar",
+    "dugme_yazi": "Market'e gidin"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-27",
+    "baslik": "Keskin Devlet Hastanesi'nin çalışmaları görüşüldü",
+    "metin": "Keskin Devlet Hastanesi Başhekimi Uzm. Dr. Salih Süha Çetin ile hastanenin İdari ve Mali İşler Müdürü İsmail Yıldırım, Kırıkkale İl Sağlık Müdürü Op. Dr. Osman Polat'ı makamında ziyaret etti.\n\nGörüşmede Keskin'deki sağlık hizmetlerinin bugünkü durumu, hastanede süren çalışmalar ve hizmetlerin nasıl daha iyi hale getirilebileceği konuşuldu. Kurumlar arasında iş birliğinin artırılması da ele alındı.\n\nKeskin Devlet Hastanesi, Köprüköy ve çevre köylerimizin en yakın hastanesi olduğu için buradaki gelişmeleri takip etmeye devam edeceğiz.",
+    "foto": "images/gorsel-keskin-devlet-hastanesi.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkalede-saglik-istisaresi-keskin-devlet-hastanesi-calismalari-gorusuldu-337327h.htm"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-27",
+    "baslik": "\"Köyde Hayat Var\" çekimi Çelebi Tilkili Köyü'nde",
+    "metin": "Kırıkkale Tanıtım Derneği'nin köyleri tanıtan \"Köyde Hayat Var\" projesinin bu ayki çekimi Çelebi ilçesine bağlı Tilkili Köyü'nde yapılacak. Dernek Başkanı Çağlar Yumuşak, bunun Çelebi'deki ilk köy çekimi olacağını duyurdu.\n\nÇekim köy muhtarıyla birlikte yapılacak. Köyün doğası, yöresel yemekleri ve yapılışı, gelenekleri ve günlük köy hayatı kayda alınacak. Amaç Kırıkkale'nin bütün köylerini tanıtmak ve gelecek nesillere kalıcı bir görüntü arşivi bırakmak.\n\nProje Kırıkkale köylerini sırayla dolaşıyor; ileride Köprüköy'ün de bu arşivde yer alması için derneğimiz olarak takipteyiz.",
+    "foto": "images/gorsel-tilkili-koyu-cekim.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/caglar-yumusak-duyurdu-tilkili-koyu-gelecek-nesillere-arsivlenecek-337325h.htm"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-27",
+    "baslik": "Derneğimizin Instagram hesabı açıldı",
+    "metin": "Derneğimizin Instagram hesabı yayında: @cesnigirder\n\nKöyümüzden haberleri, duyuruları, etkinlikleri ve fotoğrafları artık Instagram'da da paylaşıyoruz. Instagram'da \"cesnigirder\" yazarak bizi bulabilir, takip edebilirsiniz. Hesabımızın bağlantısı her sayfanın en altında, İletişim bölümünde de var.\n\nHesabımızı köylülerimizle, gurbetteki hemşehrilerimizle ve yakınlarınızla paylaşırsanız seviniriz.",
+    "foto": "images/gorsel-instagram-hesabimiz.jpg",
+    "kaynak": "Instagram",
+    "link": "https://www.instagram.com/cesnigirder/"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-27",
+    "baslik": "Kırıkkale'de terk edilmiş araçları muhtarlığa bildirin",
+    "metin": "Kırıkkale'de sokaklarda ve ortak alanlarda uzun süredir bırakılmış, artık kullanılamayan hurda araçların muhtarlıklara bildirilmesi istendi. Çağrı, İçişleri Bakanlığının 9 Kasım tarihli yazısına dayanıyor.\n\nKabahatler Kanunu'na göre kullanılamaz aracı ya da parçalarını sokakta, kamuya ait yerde bırakan kişiye idari para cezası verilebiliyor; aracın kaldırılma masrafı da sahibinden alınabiliyor. Bildirimlerin doğrudan muhtarlık gibi yetkili yerlere yapılması, aracın plakası ya da fotoğrafının sosyal medyada paylaşılmaması isteniyor.\n\nKöy yolunda, harman yerinde ya da köy meydanında yıllardır duran hurda bir araç varsa muhtarımıza haber vermek yeterli.",
+    "foto": "images/gorsel-hurda-arac-muhtarlik.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/kirikkale-hurda-araclar-muhtarliklara-bildirim-2026/"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-27",
+    "baslik": "Kuzu ve oğlak desteğinde son gün 1 Aralık",
+    "metin": "Kırıkkale İl Tarım ve Orman Müdürlüğünün takvimine göre 2026 yılı kuzu ve oğlak desteğinin birinci dönem başvuruları 1 Aralık Salı günü mesai bitiminde sona eriyor. Başvurular 1 Eylül'de başlamıştı. Aynı duyuru buzağı ve malak desteğinin birinci dönemini de kapsıyor.\n\nBakanlığın 24 Kasım'da yayımlanan tebliğine göre destek için hayvanın destek yılı içinde doğmuş olması, küpelenip TÜRKVET'e kaydedilmiş olması ve en az 120 günlük (dört aylık) olması gerekiyor. 1 Aralık tarihi yeni bir başvuru ya da süre uzatması değil; şartları sağlamak da ödemeyi tek başına garanti etmiyor.\n\nKuzusu, oğlağı ya da buzağısı olan üreticilerimiz kayıtlarını 1 Aralık mesai bitimine kadar tarım müdürlüğünden kontrol ettirmeli.",
+    "foto": "images/gorsel-kuzu-oglak-destegi.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/kuzu-oglak-destegi-kayit-120-gun-kirikkale-1-aralik-2026/"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-26",
+    "baslik": "Kırıkkale'ye 1 Aralık'ta kar bekleniyor",
+    "metin": "Meteoroloji Genel Müdürlüğünün 5 günlük tahminine göre Kırıkkale'de hava önümüzdeki günlerde belirgin şekilde soğuyacak. Hafta sonu parçalı bulutlu geçecek; cumartesi 4 ile 12, pazar 4 ile 11 derece arasında sıcaklık bekleniyor.\n\nPazartesi (30 Kasım) en yüksek sıcaklık 7 dereceye düşecek. Salı (1 Aralık) ise kar yağışı bekleniyor; sıcaklığın 0 ile 2 derece arasında olacağı tahmin ediliyor.\n\nKöyde hayvan barınaklarını, su borularını ve yakacağı şimdiden hazırlamak, 1 Aralık'ta yola çıkacakların da yol durumunu sorarak çıkması iyi olur.",
+    "foto": "images/gorsel-kar-uyarisi-kirikkale.jpg",
+    "kaynak": "Manşet Gazetesi",
+    "link": "https://mansetgazetesi.net/kirikkaleye-kar-geliyor-meteoroloji-tarih-verdi"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-26",
+    "baslik": "Keskin'de kış tedbirleri toplantısı yapıldı",
+    "metin": "Keskin Kaymakamı İlhan Kayatürk başkanlığında 26 Kasım'da Kış Tedbirleri Toplantısı yapıldı. Toplantıya Belediye Başkan Vekili Gürsel Demirel ile kurum müdürleri ve ilgili personel katıldı.\n\nToplantıda kış aylarında ulaşımın aksamaması, vatandaşların can ve mal güvenliğinin korunması için alınacak tedbirler ve kurumların kışta nasıl birlikte çalışacağı konuşuldu. Haberde alınan kararların ayrıntısı verilmedi.\n\nKarda kapanan köy yolu ya da acil bir durum olursa muhtarımız aracılığıyla kaymakamlığa ve ilgili kurumlara hemen haber vermek önemli.",
+    "foto": "images/gorsel-kis-hazirligi-keskin.jpg",
+    "kaynak": "Yeni Gün Gazetesi",
+    "link": "https://www.yenigungazetesi.com.tr/keskin-haberleri/keskinde-kis-hazirligi-icin-harekete-gecildi-onemli-kararlar-alindi-184779h"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-25",
+    "baslik": "Yahşihan'da yeni sağlık müdürlüğü binası yapılıyor",
+    "metin": "Kırıkkale İl Sağlık Müdürü Op. Dr. Osman Polat, 25 Kasım'da Yahşihan'ı ziyaret etti. Ziyarette Halk Sağlığı Hizmetleri Başkanı Uzm. Dr. Hasan Demirtaş da yanındaydı; Yahşihan İlçe Sağlık Müdürü Dr. Fatma Sönmez ile ilçenin sağlık ihtiyaçları ve koruyucu sağlık hizmetleri konuşuldu.\n\nHeyet daha sonra Yahşihan İlçe Sağlık Müdürlüğü için yapımı süren yeni hizmet binasını yerinde inceledi. Binanın ne zaman biteceği ve maliyeti haberde belirtilmedi.\n\nKırıkkale'nin ilçelerinde sağlık hizmetlerinin güçlenmesi, şehre inip doktora giden köylülerimiz için de iyi bir gelişme.",
+    "foto": "images/gorsel-saglik-binasi-yahsihan.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/yahsihanda-saglik-yatirimlari-mercek-altinda-144355"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-25",
+    "baslik": "Valiler Kararnamesi'nde iki Kırıkkaleli vali oldu",
+    "metin": "Resmî Gazete'de yayımlanan Valiler Kararnamesi ile 41 ilin valisi değişti. Kararnamede iki Kırıkkaleli hemşehrimiz de yer aldı.\n\nMülkiye Başmüfettişi Yusuf Güni Bayburt Valisi, İçişleri Bakanlığı hukuk müşaviri Ahmet Dilsiz ise Bitlis Valisi oldu. Bayburt Valisi Mustafa Eldivan Elazığ'a, Bitlis Valisi Ahmet Karakaya da Edirne'ye atandı.\n\nYeni görevlerinde hemşehrilerimize başarılar dileriz.",
+    "foto": "images/gorsel-kirikkaleli-valiler.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/kirikkalenin-gurur-gunu-valiler-kararnamesinde-iki-kirikkaleli-isim-144350"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-25",
+    "baslik": "Kırıkkale Yüksek İhtisas'ta akşam polikliniği açık",
+    "metin": "Kırıkkale Yüksek İhtisas Hastanesi, gündüz hastaneye gidemeyenler için akşam polikliniği uygulamasını sürdürüyor. 25 Kasım Çarşamba günü dahiliye ve fizik tedavi polikliniklerinde saat 17.00 ile 19.00 arasında hasta bakıldı.\n\nAkşam polikliniğinde hangi gün hangi bölümün açık olduğunu öğrenmek ve randevu almak için MHRS'ye (www.mhrs.gov.tr) bakılabilir ya da ALO 182 aranabilir.\n\nGündüz tarlada, işte ya da yolda olan köylülerimiz şehre inince akşam saatlerinde de doktora görünebilir; gitmeden önce randevu almayı unutmayın.",
+    "foto": "images/gorsel-aksam-poliklinigi-kirikkale.jpg",
+    "kaynak": "Yeni Gün Gazetesi",
+    "link": "https://www.yenigungazetesi.com.tr/saglik/kirikkalede-hastaneye-gidecekler-dikkat-bu-iki-poliklinik-aksam-da-acik-184716h"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-25",
+    "baslik": "Kırıkkale'de besi çiftliği projesine yüzde 60 hibe",
+    "metin": "Tarım ve Orman Bakanlığı'nın Kırsal Kalkınma Yatırımlarının Desteklenmesi Programı'nın 17. etabında, Kırıkkale'de hazırlanan 112 baş kapasiteli büyükbaş besi projesi destek kapsamına alındı. 24 Kasım'da Kırıkkale Tarım ve Orman İl Müdürü Fatih Ateş ile yetiştirici arasında hibe sözleşmesi imzalandı.\n\nKurulacak modern besi tesisinin yatırım tutarının yüzde 60'ını devlet hibe olarak karşılayacak. Amaç ilde kırmızı et üretimini artırmak ve çağdaş hayvancılık işletmelerini yaygınlaştırmak.\n\nBesicilik yapmak ya da ahırını büyütmek isteyen köylülerimiz, bu programın yeni dönemleri için İl veya İlçe Tarım Müdürlüğü'nden bilgi alabilir.",
+    "foto": "images/gorsel-besi-hibesi-kirikkale.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/tarim-bakanligindan-kirikkaleye-dev-yatirim-onayi-maliyetin-yuzde-60ini-devlet-337262h.htm"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-24",
+    "baslik": "Kırıkkale'de İŞKUR ile 100 kişiye iş: son gün 27 Kasım",
+    "metin": "İŞKUR ile Kırıkkale Üniversitesi, 100 kişilik İşgücü Uyum Programı başlatıyor. Katılanlar üniversiteye bağlı birimlerde temizlik, bakım ve onarım işlerinde çalışacak. Program 7 Aralık 2026'da başlayıp 30 Haziran 2027'de bitecek; ilk 4 hafta haftada 5 gün, sonra haftada 3 gün çalışılacak. Çalışılan her gün için net 1.375 lira harçlık ödenecek, sigorta primlerini İŞKUR yatıracak.\n\nBaşvurular 23–27 Kasım 2026 arasında İŞKUR hizmet merkezlerinden, e-Devlet'ten, esube.iskur.gov.tr adresinden ya da ALO 170 aranarak yapılabiliyor. 18 yaşını doldurmuş, İŞKUR'a kayıtlı, emekli ve işsizlik maaşı almayan, hane geliri iki asgari ücreti (56.150 lira) geçmeyen kişiler başvurabilir. Mülakat 30 Kasım saat 10.00'da üniversitede yapılacak.\n\nİş arayan gençlerimiz ya da yakınlarımız için son başvuru günü 27 Kasım Cuma.",
+    "foto": "images/gorsel-iskur-uyum-programi-kirikkale.jpg",
+    "kaynak": "Yeni Gün Gazetesi",
+    "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/kirikkale-universitesi-100-personel-alacak-iste-tum-detaylar-184652h"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-24",
+    "baslik": "Ankara–Kırıkkale–Delice otoyolunda çalışmalar hızlandı",
+    "metin": "Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Meclis Plan ve Bütçe Komisyonu'nda yaptığı konuşmada Ankara–Kırıkkale–Delice otoyolu çalışmalarının hızla sürdüğünü söyledi. Kuzey Marmara Otoyolu Ankara'ya bağlandığında İstanbul ile Ankara arasının kesintisiz otoyolla yaklaşık 3 saate ineceği belirtildi.\n\nAynı konuşmada 120 kilometrelik Delice–Çorum hızlı tren hattında işin yüzde 47'sinin bittiği açıklandı. Bakanlığın 2027 bütçe teklifi 867,9 milyar lira olarak verildi.\n\nOtoyol bittiğinde Kırıkkale ve Keskin'den Ankara'ya gidip gelmek daha kolay ve hızlı olacak.",
+    "foto": "images/gorsel-ankara-kirikkale-otoyolu.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/ankara-kirikkale-delice-otoyolunda-calismalar-hizlandi-istanbul-ankara-arasi-3-337243h.htm"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-24",
+    "baslik": "Kırıkkale Çalılıöz'de su ve kanal hattı yenileniyor",
+    "metin": "Kırıkkale Belediyesi, Çalılıöz Mahallesi 513. Sokak'ta içme suyu ve kanalizasyon hatlarını yeniliyor. 250 metrelik bölümde ana hat ve abone bağlantılarıyla birlikte toplam 400 metre içme suyu hattı değiştiriliyor.\n\nAltyapı işi bitince sokağa 600 ton sıcak asfalt dökülecek ve kilit parke döşenecek. Yenimahalle'de Plevne Caddesi'nde de elektrik hatlarının yer altına alınması sırasında bozulan yolda belediye ekiplerinin çalışması sürüyor.\n\nBu sokaklardan geçecek ya da oradaki yakınlarını ziyaret edecek hemşehrilerimiz çalışma süresince yolda aksama olabileceğini hesaba katmalı.",
+    "foto": "images/gorsel-altyapi-caliloz.jpg",
+    "kaynak": "Haber Kale",
+    "link": "https://www.haberkale.com/haber/kirikkalede-altyapi-calismasi-suruyor-51035"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-23",
+    "baslik": "Kulaksız ve Kösedurak köylerine kilit parke döşeniyor",
+    "metin": "Kırıkkale İl Özel İdaresi, Kulaksız ve Kösedurak köylerinde kilit parke çalışmasını sürdürüyor. İl Özel İdaresi'nin açıklamasına göre amaç, köy içinde yolları daha rahat hale getirmek ve kırsalda yaşam kalitesini yükseltmek.\n\nÇalışmaların devam edeceği bildirildi. Köy yolu ve köy içi düzenleme talebi olan köylerimiz, isteklerini muhtarlık aracılığıyla İl Özel İdaresi'ne iletebilir.",
+    "foto": "images/gorsel-kilit-parke-kulaksiz-kosedurak.jpg",
+    "kaynak": "Haber Kale",
+    "link": "https://www.haberkale.com/haber/kulaksiz-ve-kosedurakta-kilit-parke-calismalari-suruyor-51031"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-24",
+    "baslik": "Kırıkkale'de kamuya 11 personel alınacak",
+    "metin": "İçişleri Bakanlığı, Türkiye genelinde 1.170 sözleşmeli personel alacak. Bunun 11'i Kırıkkale'de çalışacak: Delice, Karakeçili ve Sulakyurt'ta birer büro personeli, il merkezinde 3 büro personeli ve 1 temizlik personeli, 112 Acil Çağrı Merkezi'nde de 4 çağrı karşılama personeli.\n\nKadroların 1'i lise, 6'sı ön lisans, 4'ü lisans mezunları için. Başvurular 7 Aralık Pazartesi başlayıp 11 Aralık Cuma günü bitecek ve yalnızca e-Devlet üzerinden yapılacak. Sözlü sınav Ankara'da yapılacak.\n\nBaşvurmadan önce KPSS puanı ve diğer şartlar Bakanlığın resmî ilanından mutlaka okunmalı. İş arayan gençlerimize ve yakınlarına duyurulur.",
+    "foto": "images/gorsel-personel-alimi-kirikkale.jpg",
+    "kaynak": "Yeni Gün Gazetesi",
+    "link": "https://www.yenigungazetesi.com.tr/gundem/kirikkalede-kamuya-personel-alinacak-iste-kadrolar-ve-basvuru-sartlari-184638h"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-24",
+    "baslik": "Yahşihan'da 25 ve 26 Kasım'da elektrik kesilecek",
+    "metin": "Başkent EDAŞ, şebekede yapacağı iyileştirme çalışması nedeniyle Yahşihan'da iki gün planlı elektrik kesintisi yapacak.\n\n25 Kasım Çarşamba günü bazı sokaklarda 09.00–12.00, bazı mahalle ve yerleşim yerlerinde ise 09.30–13.30 arasında elektrik olmayacak. Bu bölgeler arasında Karaburun, Tahtahüyük, Sarıhüyük, Yukarı ve Aşağı Hacıbekir, Eğribasan ve Suyüğzel de var. 26 Kasım Perşembe günü ise Fevzi Çakmak ve Millet gibi bazı sokaklarda 09.00–15.00 arasında kesinti olacak.\n\nO tarafta yakını olanlar, evinin kesinti listesinde olup olmadığını Başkent EDAŞ'ın internet sitesinden öğrenebilir.",
+    "foto": "images/gorsel-elektrik-kesintisi-yahsihan.jpg",
+    "kaynak": "Kırıkkale TV",
+    "link": "https://kirikkaletv.com.tr/yahsihanda-25-26-kasima-dikkat-cok-sayida-sokakta-elektrik-kesilecek/spor/"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-23",
+    "baslik": "Kırıkkale'de Kaletepe'ye 2.300 fidan dikildi",
+    "metin": "Millî Ağaçlandırma Günü etkinlikleri kapsamında Kırıkkale'de Kaletepe'de fidan dikim programı yapıldı. Makine ve Kimya Endüstrisi (MKE) A.Ş.'nin düzenlediği etkinlikte toplam 2.300 fidan toprağa kavuştu.\n\nProgramda Kırıkkale Valisi H. Engin Sarıibrahim ve MKE A.Ş. Genel Müdürü İlhami Keleş, kurum çalışanları ve aileleriyle birlikte fidan dikti. Kırıkkale Valiliği de etkinliği paylaşarak katılanlara teşekkür etti.\n\nAğaçlandırma, toprağın korunmasına ve ilimizin daha yeşil olmasına katkı sağlıyor; köylerimizde de bu mevsim fidan dikmek için uygun bir zaman.",
+    "foto": "images/gorsel-fidan-dikimi-kaletepe.jpg",
+    "kaynak": "Yeni Gün Gazetesi",
+    "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/kirikkalede-2-bin-300-fidan-toprakla-bulustu-184611h"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-23",
+    "baslik": "Tapuda 1 Aralık'tan itibaren güvenli ödeme zorunlu",
+    "metin": "1 Aralık 2026'dan itibaren Türkiye genelinde ev, arsa ve iş yeri satışlarında Güvenli Ödeme Sistemi zorunlu olacak. Nakit, havale ya da EFT ile yapılan satış ödemeleri artık bu sistem üzerinden yapılacak. Düzenleme Kırıkkale'de mal alıp satanları da kapsıyor.\n\nAlıcının yatırdığı para, tapu işlemi bitene kadar güvenli bir hesapta bekletilecek. Tapu devri onaylanınca para satıcıya geçecek; satış gerçekleşmezse para alıcıya iade edilecek. Sistemin kullanımı için bir hizmet bedeli alınacak, ancak tutarı haberde belirtilmedi.\n\nKöyde tarla, arsa ya da ev satmayı veya almayı düşünenler işlemden önce tapu müdürlüğüne danışarak yeni usulü öğrenmeli.",
+    "foto": "images/gorsel-tapu-guvenli-odeme.jpg",
+    "kaynak": "Yeni Gün Gazetesi",
+    "link": "https://www.yenigungazetesi.com.tr/gundem/ev-ve-arsa-alacaklar-dikkat-tapuda-1-aralikta-yeni-donem-basliyor-184604h"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-22",
+    "baslik": "Keskin'in tarihi ve doğası animasyon filmiyle tanıtıldı",
+    "metin": "Kırıkkale Tanıtım Derneği, Keskin ilçesini anlatan üç boyutlu yeni bir animasyon filmi hazırladı. Filmde ilçenin tarihi, kültürü ve doğal güzellikleri anlatılıyor; izleyiciye Keloğlan karakteri ile Çağlar Yumuşak rehberlik ediyor.\n\nSosyal medyada paylaşılan video ilgiyle karşılandı. Dernek, kentin değerlerini tanıtan çalışmalarını sürdüreceğini bildirdi.\n\nKeskin'i gurbetteki hemşehrilerimize ve gençlerimize tanıtmak için paylaşılabilecek güzel bir çalışma.",
+    "foto": "images/gorsel-keskin-animasyon-filmi.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkale-tanitim-derneginden-surpriz-proje-keskinin-tarihi-ve-dogasi-animasyonla-337172h.htm"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-22",
+    "baslik": "Kırıkkale'de bu hafta geceler dondurucu olacak",
+    "metin": "Kırıkkale'de gündüzleri güneşli hava sürse de geceleri hava iyice soğuyor. Tahmine göre pazartesi haftanın en sıcak günü olacak ve sıcaklık 15 dereceye çıkacak. Salı günü gündüz 13 derece beklenirken gece sıcaklık eksi 1 dereceye düşecek.\n\nÇarşamba günü gündüz sıcaklığı 8 dereceye kadar inecek. Hafta içinde gece sıcaklığının eksi 6 dereceye kadar düşmesi bekleniyor.\n\nSabah erken saatlerde yollarda buzlanmaya dikkat edin; su borularını, fideleri ve hayvan barınaklarını soğuğa karşı koruyun.",
+    "foto": "images/gorsel-don-uyarisi-kirikkale.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/gunes-aldatmasin-kirikkale-icin-dondurucu-gece-uyarisi-geldi-337173h.htm"
+  },
+  {
+    "tur": "Tarihten",
+    "tarih": "2026-11-22",
+    "baslik": "Atatürk'ün köyümüzden geçişi (1919)",
+    "metin": "Bundan 107 yıl önce, Millî Mücadele'nin ilk aylarında Mustafa Kemal Paşa köyümüzden geçti. Paşa ve Heyet-i Temsiliye, 18 Aralık 1919'da Sivas'tan Ankara'ya doğru yola çıkmıştı. Kayseri, Mucur, Hacıbektaş ve Kırşehir'den sonra 25 Aralık gecesini Kaman'da geçirdiler.\n\nYerel kaynaklara göre heyet, 26 Aralık Cuma günü Keskinlilerin koruma ve gözetiminde İğdebeli–Köprüköy yolunu kullanarak Bala'ya ulaştı. Geceyi Beynam köyünde geçirip 27 Aralık 1919'da Ankara'ya girdi. Irmağın muhtemelen köyümüzdeki Çeşnigir Köprüsü'nden geçildiği düşünülmektedir.\n\nKaman'da Paşa'yı ağırlayan Ali Çavuş'un yeğeni Mehmet Bektaş'ın anlattığına göre, Paşa yolda nerede kalabileceğini sorunca Ali Çavuş ona \"Köprü köyünde Hacı Ali Ağa'nın odasında kalırsınız\" demiştir.\n\nAyrıntılar Tarihimiz sayfasında. Hacı Ali Ağa'nın odasını ya da bu geçişe dair bir hatırayı bilen büyüklerimiz derneğimize ulaşırsa çok seviniriz.",
+    "foto": "images/ataturk-karsilama-1919.jpg",
+    "olay_tarihi": "26 Aralık 1919",
+    "kaynak": "Vikipedi (Balâ); Atatürk Ansiklopedisi; G. Çaykıran, ATAM Dergisi; Mehmet Bektaş'ın anıları (aktaran Adnan Yılmaz)",
+    "link": "https://ataturkansiklopedisi.gov.tr/detay/385/Mustafa-Kemal-Pa%C5%9Fa%E2%80%99n%C4%B1n-Ankara%E2%80%99ya-Geli%C5%9Fi-(27-Aral%C4%B1k-1919)",
+    "foto_aciklama": "Mustafa Kemal Paşa ve heyetin Millî Mücadele yıllarında karşılanışı, arşiv fotoğrafı",
+    "fotolar": [
+      {
+        "foto": "images/ataturk-yol-haritasi.jpg",
+        "aciklama": "Sivas'tan Ankara'ya yolculuk, 18–27 Aralık 1919. Köprüköy 26 Aralık'ta. Konumlar yaklaşıktır.",
+        "ust": true
+      },
+      {
+        "foto": "images/ataturk-karsilama-tablo.jpg",
+        "aciklama": "Heyetin halk tarafından karşılanışını canlandıran bir tablo."
+      }
+    ],
+    "eski_id": "2026-11-22-ataturk-koyumuzden-gecti-26-aralik-1919"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-22",
+    "baslik": "Kırıkkale'de safran ekim alanı 30 kat büyüdü",
+    "metin": "Kırıkkale İl Tarım ve Orman Müdürlüğü'nün \"Safran Kokulu Hayaller\" projesinde safran önce 200 metrekarelik bir deneme tarlasına ekildi. Üreticilerin ilgisiyle ekim alanı 6 dekara, yani ilk alanın 30 katına çıktı.\n\nProjeyle çiftçiye yeni bir gelir kapısı açılması ve kadın çiftçilerin üretime daha çok katılması amaçlanıyor. Müdürlüğün teknik ekipleri safran üreticilerini ziyaret edip tarlaları inceledi.\n\nYeni bir ürün arayan çiftçilerimiz için takip edilmeye değer bir gelişme.",
+    "foto": "images/gorsel-safran-kirikkale.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/kirikkalede-ciftcilerin-yeni-gozdesi-ekim-alani-30-katina-cikti-144324"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-19",
+    "baslik": "Kırsal kalkınma desteğinde 5 sözleşme imzalandı",
+    "metin": "Kırıkkale Tarım ve Orman İl Müdürlüğü, Kırsal Kalkınma Yatırımlarının Desteklenmesi Programı'nın 17. etabında sözleşmelere başladı. İl Müdürü Fatih Ateş, beş yatırımcıyla sözleşme imzaladı.\n\nToplam yatırım tutarı 37 milyon lira olan projeler arasında çelik silo kurulumu, küçükbaş hayvanlar için çadır ve üç büyükbaş besi işletmesi için makine-ekipman alımı var.\n\nMüdürlük, hak kazanan diğer üreticilerle de ilerleyen günlerde sözleşme imzalanacağını bildirdi.",
+    "foto": "images/gorsel-kirsal-kalkinma-sozlesme.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/kirikkaleye-37-milyon-tllik-yatirim-imzalar-atildi-144302"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-18",
+    "baslik": "Kızılırmak'ta su seviyesi aniden yükselebilir",
+    "metin": "Kırıkkale Valiliği, Kesikköprü ve Kapulukaya barajlarındaki hidroelektrik santrallerinde türbinler çalıştırılacağı için Kızılırmak'ta suyun aniden yükselebileceğini duyurdu.\n\nVatandaşların ırmak kenarına, ırmaktaki adacıklara, baraj göllerine ve köprü çevrelerine yaklaşmaması; balık tutma, yüzme gibi işler yapmaması isteniyor. Hayvan sahiplerinden de hayvanlarını ırmak yatağında ve kıyısında otlatmamaları ve ırmağa su içirmeye götürmemeleri isteniyor.\n\nKöprüköy ırmağın hemen kıyısında olduğu için hayvanlarını ırmağa indiren köylülerimizin dikkatli olması önemli.",
+    "foto": "images/gorsel-kizilirmak-su-uyarisi.jpg",
+    "kaynak": "Haber Kale",
+    "link": "https://www.haberkale.com/haber/su-seviyesi-aniden-yukselebilir-51019"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-17",
+    "baslik": "Keskin'de dere ıslahı projeleri onaylandı",
+    "metin": "Kırıkkale'de beş dere ıslahı projesi onaylandı. Bunlardan Danacıobası Taşkavak Deresi, Çipideresi ile Şarlak Deresi ve kolları Keskin'de; diğerleri Balışeyh'te Mera Deresi ve Merkez'e bağlı Aşağımahmutlar'da Evçayı Deresi. İhalelerin yakında yapılması planlanıyor.\n\nAynı haberde, Kesikköprü–Köprüköy Sulaması Yenileme Projesi'nin son aşamada olduğu ve yatırım programına alınması için çalışmanın sürdüğü belirtildi. Bilgiler, Kırıkkale Milletvekili Mustafa Kaplan'ın Tarım ve Orman Bakanı İbrahim Yumaklı ile görüşmesinin ardından paylaşıldı.\n\nSulama projesi yatırım programına girerse köyümüzün tarlaları da bundan doğrudan etkilenecek.",
+    "foto": "images/gorsel-dere-islahi-keskin.jpg",
+    "kaynak": "Haber Kale",
+    "link": "https://www.haberkale.com/haber/kirikkalede-5-dere-islahi-projesine-onay-51011"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-20",
+    "baslik": "Ankara–Kırıkkale yolunda çalışma var",
+    "metin": "Karayolları'na göre Ankara–Kırıkkale yolunda birkaç noktada çalışma sürüyor. 28–29. kilometrelerde otoyol inşaatı için kontrollü patlatma yapılıyor; 09.00–16.00 arasında yol iki yönde 15'er dakika kapanabiliyor.\n\n35–38. kilometrelerde demiryolu köprüsü çalışması nedeniyle Kırıkkale yönü servis yolundan veriliyor. Kırıkkale–Kırşehir yolunun 10–11. kilometrelerinde de 22 Ocak 2027'ye kadar banket kapalı.\n\nYola çıkacakların süreyi buna göre hesaplaması iyi olur.",
+    "foto": "images/gorsel-ankara-yolu.jpg",
+    "kaynak": "Karayolları Genel Müdürlüğü",
+    "link": "https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/YolDanisma/CalismaYapilanYollarYeni.aspx?Bolge=4"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-19",
+    "baslik": "ÇKS başvurusunda son gün 31 Aralık",
+    "metin": "Çiftçi Kayıt Sistemi (ÇKS) başvuruları 31 Aralık 2026'da sona eriyor.\n\nKırıkkale'de tarım ve su kurumlarının ortak toplantısında ayrıca ilçe ve köylerdeki gölet yapımları, taşkına karşı dere ıslahı ve sulama şebekelerinin bakımı ele alındı.\n\nEkimini yapan çiftçilerimizin kaydını son güne bırakmaması öneriliyor.",
+    "foto": "images/gorsel-cks-basvuru.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkalede-ureticinin-gozu-bu-tarihlerdeydi-tarim-ve-su-yatirimlari-icin-kritik-337106h.htm"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-17",
+    "baslik": "Nohut ve mercimekte destek 2027'de artıyor",
+    "metin": "Kırıkkale İl Tarım ve Orman Müdürlüğü 2026 ve 2027 destek tutarlarını açıkladı. Buğday ve arpada dekar başına temel destek 477,10 liradan 574,60 liraya çıkıyor.\n\nNohut ve mercimekte temel destek 367 liradan 442 liraya, planlı üretim yapanlarda ise 2027'de 884 liraya yükseliyor. Organik gübre kullanan çiftçiye dekar başına ek 117,44 lira (2027'de 141,44 lira) veriliyor.\n\nDestekler kayıt ve havza şartlarına bağlı.",
+    "foto": "images/gorsel-tarim-destekleri.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkale-ciftcisine-2026-2027-tarim-mujdesi-nohut-ve-mercimekte-destek-ikiye-337022h.htm"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-11-13",
+    "baslik": "Emlak vergisinde son gün 30 Kasım",
+    "metin": "Keskin Belediyesi, emlak vergisi borcu olanları uyardı: son ödeme günü 30 Kasım 2026. Belediye, birikmiş su borçlarının da ödenmesini istedi. Zamanında ödeyenler gecikme faizinden kurtuluyor.\n\nKeskin ilçe merkezinde evi ya da arsası olan hemşehrilerimizin borç durumuna bakmasında fayda var.",
+    "foto": "images/gorsel-emlak-vergisi.jpg",
+    "kaynak": "Yeni Gün Gazetesi",
+    "link": "https://www.yenigungazetesi.com.tr/keskin-haberleri/keskin-belediyesinden-odeme-uyarisi-emlak-vergisinde-son-gun-30-kasim-184250h"
+  },
+  {
+    "tur": "Vefat",
+    "tarih": "2026-11-08",
+    "baslik": "Halis ÖZBEK Hakk'ın rahmetine kavuşmuştur",
+    "metin": "Köylümüz Oğuzhan KÖPRÜLÜ ile Fuat ve Vural KÖPRÜLÜ'nün eniştesi, Binnaz ÖZBEK'in eşi Halis ÖZBEK Hakk'ın rahmetine kavuşmuştur.\n\nCenazesi 8 Kasım 2026 Pazar günü öğle namazından sonra Kırıkkale Çarşı Camii'nde kılınan cenaze namazının ardından Yahşihan Mezarlığı'nda defnedilmiştir.\n\nMerhuma Cenab-ı Allah'tan rahmet, ailesine ve sevenlerine sabır ve başsağlığı dileriz.",
+    "foto": "images/vefat.jpg"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-11-07",
+    "baslik": "Keskin Belediye Meclisi ilçe için yeni kararlar aldı",
+    "metin": "Meclis, ilçenin ihtiyaçlarını ve süren belediye çalışmalarını görüştü; kararların ayrıntısı henüz açıklanmadı.",
+    "foto": "",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/keskinde-onemli-kararlar-alindi-144239"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-09-25",
+    "baslik": "Köprüköy'de derneğimiz ziyaret edildi, talepler dinlendi",
+    "metin": "MHP Kırıkkale Milletvekili Halil Öztürk ve beraberindeki heyet Çeşnigir Derneği'ni ziyaret etti. Köylüler ve dernek üyeleri tarım, altyapı ve sosyal hizmetlerle ilgili taleplerini iletti; Öztürk konuların takip edileceğini söyledi.",
+    "foto": "images/haber-ziyaret.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/mhp-heyeti-keskine-cikarma-yapti-koprukoyde-talep-ve-beklentiler-dinlendi-335428h.htm"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-09-22",
+    "baslik": "Çipideresi yolunda sona yaklaşıldı",
+    "metin": "Milletvekili Mustafa Kaplan Keskin ziyaretinde 10,5 km'lik yoldaki çalışmaları inceledi; açılış tarihi verilmedi.",
+    "foto": "",
+    "kaynak": "Kırıkkale Haber",
+    "link": "https://kirikkalehaber.com.tr/milletvekili-mustafa-kaplan-dan-keskin-ziyareti-cipideresi-yolunda-son-asama/711/"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-09-19",
+    "baslik": "Keskin'de ilk Zurna Festivali düzenlendi",
+    "metin": "Abdal kültürünün simgesi zurna geleneğini yaşatmak için Cumhuriyet Meydanı'nda kortej, halk oyunları ve usta yarışması yapıldı.",
+    "foto": "",
+    "kaynak": "Kırıkkale Haber",
+    "link": "https://kirikkalehaber.com.tr/keskin-de-zurnanin-sesi-yukselecek-1-zurna-festivali-icin-geri-sayim/680/"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-09-02",
+    "baslik": "Çeşnigir-Der kapılarını açıyor: 6 Eylül'de açılış töreni",
+    "metin": "Dernek merkezi, 6 Eylül 2026 Pazar günü saat 14.00'te Köprüköy Çarşı Merkezi'nde düzenlenen törenle hizmete açıldı; tüm hemşehriler davet edildi.",
+    "foto": "",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/koprukoy-cesnigir-der-kapilarini-aciyor-6-eylul-pazar-gunu-buyuk-acilis-toreni-var-334738h.htm"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-09-01",
+    "baslik": "Derneğimiz açılış öncesi davet ziyaretleri yaptı",
+    "metin": "Derneğimiz Çeşnigir-Der, 6 Eylül 2026'daki açılış töreni öncesinde Kırıkkale'de bir dizi ziyaret gerçekleştirdi. Yönetim kurulu üyeleri, Araştırmacı Yazar Murat Çavuşoğlu ile birlikte Kalehaber.net'i ziyaret ederek açılış programına davet etti. Samimi geçen görüşmede derneğin kuruluş amacı ve önümüzdeki dönemde yapılması planlanan çalışmalar konuşuldu.\n\nHeyet, ziyaretler kapsamında SAMDER Başkanı Erol Tombak'ı ve CNR Organizasyon'un sahibi Murat Caner'i de ziyaret ederek onları Köprüköy'deki açılışa davet etti.\n\nDernek yönetimi, Köprüköy'ün kültürel değerlerini yaşatmak, hemşehriler arasındaki bağları güçlendirmek ve dayanışmayı artırmak için çalışacağını belirtti. Davette, birlik ve beraberlik mesajıyla tüm Köprüköylüler ve Kırıkkale halkı açılış gününe çağrıldı.",
+    "foto": "images/haber/cesnigir-der-acilis-ziyareti-kalehaber.jpg",
+    "foto_aciklama": "Dernek heyeti Kalehaber.net ziyaretinde (fotoğraf: Kalehaber.net)",
+    "fotolar": [
+      {
+        "foto": "images/haber/cesnigir-der-acilis-ziyareti-2.jpg",
+        "aciklama": "Açılış öncesi ziyaretlerden (fotoğraf: Kalehaber.net)"
+      },
+      {
+        "foto": "images/haber/cesnigir-der-acilis-ziyareti-cnr.jpg",
+        "aciklama": "CNR Organizasyon ziyareti (fotoğraf: Kalehaber.net)"
+      }
+    ],
+    "kaynak": "Kale Haber",
+    "link": "https://www.kalehaber.net/cesnigir-der-kapilarini-aciyor"
+  }
+]

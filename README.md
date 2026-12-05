@@ -1,0 +1,349 @@
+# Çeşnigir-Der web sitesi
+
+Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği'nin sitesi.
+Adres: https://cesnigirder.org/ (alan adı GoDaddy'den; eski https://sguven.github.io/cesnigir-der/ adresi buraya yönlenir)
+
+Sade, telefon öncelikli bir statik site. Alan adı ayarı kökteki `CNAME` dosyasında. GitHub Pages ile yayınlanır; sunucu yok.
+Tek veritabanı Sizden Gelenler (forum) ve yorumlar içindir: Supabase'de durur (aşağıda).
+
+## Tasarım
+
+Ana adreste Tasarım 3 yayında (klasik dernek sitesi, üstte menü, ayrı sayfalar): `index.html`, `site.css`, `app.js`.
+
+Denenen diğer iki tasarım `arsiv/` klasöründe saklanıyor (`arsiv/site1/`, `arsiv/site2/`); siteden bağlantı verilmez.
+Eski `site3/` adresi ana adrese yönlendirir, daha önce paylaşılan bağlantılar çalışmaya devam eder.
+
+## İçerik nasıl değişir?
+
+**Yönetim paneli:** https://cesnigirder.org/yonetim/
+
+- Panel sitenin kendisidir, düzenleme modunda: yönetici siteyi ziyaretçi gibi gezer. Her duyurunun, etkinliğin, market ilanının ve
+  fotoğrafın yanında **Düzenle** / **Sil**, her bölümün başında **Yeni … ekle** düğmesi vardır; sağ alttaki **Ekle** düğmesi de her yerden açılır.
+  Hakkımızda ve ana sayfadaki kutuların (dernek bilgileri, kurullar, kasa, canlı görüntü) köşesindeki **Düzenle** yalnız o kutunun bilgilerini açar.
+- Geçmiş etkinlikler sitede görünmez; düzenleme modunda Etkinlikler sayfasının sonunda listelenir.
+- Değişiklikler doğrudan bu depodaki `data/` dosyalarına kaydedilir ve sayfada hemen görünür; ziyaretçilere 1-2 dakika içinde yansır.
+- Telefondan yüklenen fotoğraflar otomatik küçültülür (en fazla 1600 piksel, 250 KB altı) ve `images/yuklenen/` klasörüne gider.
+- Kod: `yonetim/index.html` (sitenin iskeleti), `yonetim/duzen.js`, `yonetim/duzen.css`. `app.js`, `window.CD_EDIT` varsa düzenleme düğmelerinin
+  yerlerini işaretler (`data-ek`, `data-ed`); ziyaretçi sitesinde bu işaretler hiç yazılmaz.
+
+**Yedek:** Pages CMS (https://app.pagescms.org) aynı dosyaları düzenleyebilir. Ayarı `.pages.yml` içinde.
+
+## Panel için giriş
+
+Panel bir GitHub erişim anahtarıyla çalışır. Anahtar yöneticiye **giriş bağlantısı** olarak verilir:
+
+    https://cesnigirder.org/yonetim/?k=ANAHTAR
+
+Bağlantıya dokunan doğrudan girer. Anahtar adres çubuğunda durduğu için bu sayfa ana ekrana ya da yer imlerine eklenince anahtar da onunla gider;
+tarayıcı belleği silinse bile bir daha sorulmaz. (Eskiden anahtar yalnız tarayıcı belleğinde duruyordu. iPhone Safari bu belleği bir hafta
+girilmeyen sitelerde, gizli sekmede ve WhatsApp/Facebook içinden açılan tarayıcıda kapanınca siliyordu: anahtarın her girişte yeniden
+istenmesinin sebebi buydu.) Panelde üstteki **Giriş** düğmesinden bağlantı kopyalanabilir ya da çıkış yapılabilir.
+
+Birden fazla yönetici için her kişiye ayrı bağlantı verin; sonuna adını ekleyin: `…/yonetim/?k=ANAHTAR&ad=Sedat`.
+Ad, GitHub'daki değişiklik kaydına yazılır ("Panel (Sedat): duyuru eklendi"). En iyisi her kişiye ayrı anahtar oluşturmaktır
+(GitHub'da anahtarın adına kişinin adını yazın): biri bırakınca yalnız onun anahtarı silinir, diğerleri çalışmaya devam eder.
+
+Anahtar oluşturmak:
+
+1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
+2. Expiration: en uzun süreyi seçin (süresi dolunca panel "süresi dolmuş" der, yeni bağlantı gerekir)
+3. Repository access: **Only select repositories** → `sguven/cesnigir-der`
+4. Permissions → Repository permissions → **Contents: Read and write** (başka izin gerekmez)
+
+Bağlantı anahtarı taşır: yalnızca yöneticiye gönderin. Telefon kaybolursa ya da bağlantı başkasına gittiyse GitHub'dan anahtarı silmeniz yeterli;
+panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referrer` kapalı).
+
+## Dosyalar
+
+| Dosya | Ne işe yarar |
+|---|---|
+| `index.html`, `site.css`, `app.js` | Site |
+| `en.js` | Tarihimiz ve Gezilecek Yerler'in İngilizce hâli (sayfa başındaki Türkçe/English düğmesi; yalnız English seçilince iner). Türkçe metin değişince buradaki karşılığı da güncellenmeli |
+| `style.css`, `ortak.js` | Site ve panelin ortak görünümü ve yardımcıları |
+| `yonetim/` | Yönetim paneli (sitenin düzenleme modu) |
+| `data/duyurular.json` | Duyurular, vefat/düğün ilanları, haberler ve "Tarihten" yazıları (sitede dosyadaki sırayla görünür: en son eklenen en üstte). Tarihten yazılarında `olay_tarihi` kartta yayın tarihinin yerine gösterilir; `fotolar` ek fotoğraflardır (`ust: true` olan kapağın altında çıkar) |
+| `data/etkinlikler.json` | Takvimdeki köy etkinlikleri |
+| `data/resmi-gunler.json` | Resmî bayramlar ve dinî günler (2026-2027) |
+| `data/galeri.json` | Fotoğraflar |
+| `data/pazar.json` | Pazar ve yardımlaşma ilanları |
+| `data/rehber.json` | Esnaf Rehberi: işletme kartları |
+| `data/videolar.json` | Videolar (Fotoğraflar sayfasındaki "Videolar" sekmesi ve ana sayfadaki "Videolardan"). Video siteye yüklenmez, YouTube ya da Instagram/Facebook bağlantısı yazılır; YouTube'da yalnız küçük resim iner, oynatıcı dokununca açılır |
+| `data/dernek.json` | Hakkımızda, başkan, yönetim ve denetim kurulu, iletişim, kasa durumu |
+| `araclar/supabase-meydan.sql` | Sizden Gelenler, yorumlar, Market ve Esnaf Rehberi istekleri veritabanı (Supabase) kurulumu |
+| `araclar/supabase-video.sql` | Ziyaretçilerin video göndermesi (video_istekleri tablosu): bir kez SQL Editor'da çalıştırılır; kurulmadıkça "Video gönderin" düğmesi görünmez |
+
+## Sitede arama
+
+Başlıktaki **Ara** düğmesi `#/ara` sayfasını açar (`#/ara/köprü` gibi bağlantı da paylaşılabilir). Arama telefonun içinde yapılır, sunucu yoktur:
+duyurular, yaklaşan etkinlikler ve takvimdeki özel günler, fotoğraf ve video başlıkları, Market, Esnaf Rehberi (data/*.json), Hakkımızda (kurullardaki kişiler adı ve unvanıyla, telefon yok; tanıtım, adres), Sizden Gelenler'in yayındaki yazıları
+(data/sizden.json, yalnız arama açılınca iner), Tarihimiz ve Gezilecek Yerler metni (sık sorulan sorular dahil). Büyük-küçük harf ve ı/i, ş/s, ğ/g, ç/c, ö/o, ü/u farkı önemsizdir.
+Üyelere özel duyurular ve onay bekleyen gönderiler bu dosyalarda olmadığı için aramada hiç çıkmaz. Kod: app.js `araKayitlar` (yeni bölüm eklenince buraya bir grup eklenir).
+
+## Sizden Gelenler (forum)
+
+Sitedeki **Sizden Gelenler** sayfasında (`#/meydan`, yazı sayfası `#/konu/12`) ziyaretçiler adını ve soyadını yazarak yazı paylaşır,
+birbirlerinin yazısına cevap yazar. Konular: Genel Sohbet, Hatıralar, Köyümüzün Büyükleri, Gurbettekiler, Soru-Cevap.
+"Köyümüzün Büyükleri" köyün yaşayan ve rahmetli büyüklerini, köye emeği geçenleri, bilinmesi gereken kişi ve olayları toplar (arşiv);
+`#/meydan/buyuklerimiz` yazı formunu bu konu seçili ve ne yazılacağını anlatan kısa bilgiyle açar.
+
+- **Her yazı ve cevap önce onaya düşer.** Yönetim panelinde Sizden Gelenler sayfasının en üstünde "Onay bekleyenler" kutusu çıkar
+  (cevaplar ayrıca kendi yazısının sayfasında); menüde Sizden Gelenler'in yanında kırmızı sayı görünür. **Onayla, yayınla** ya da **Sil**.
+  Yayındaki yazılarda **En üste sabitle** ve **Yazıyı sil**, cevaplarda **Cevabı sil** düğmesi vardır.
+- Yazılar Supabase'de durur: proje `cesnigir-der` (https://supabase.com/dashboard/project/hdztvyindbhhpveukvox), ücretsiz plan.
+  Ücretsiz planda proje 7 gün hiç kullanılmazsa duraklatılır; panelden tek tıkla açılır, yazılar silinmez.
+- Veritabanı kurulumu ve kuralları: `araclar/supabase-meydan.sql` (Supabase → SQL Editor'de çalıştırılır; tekrar çalıştırmak zararsızdır).
+  Ziyaretçi yalnız yayındakileri okur ve yalnız "bekliyor" olarak yazabilir. Onay, silme ve sabitleme için panel yöneticinin GitHub giriş
+  anahtarını veritabanına gönderir; veritabanı GitHub'a bu anahtarın siteye yazma izni olup olmadığını sorar. Anahtar saklanmaz.
+- **Fotoğraf:** yazıya ve cevaba en çok 4 fotoğraf eklenebilir. Fotoğraf telefonda küçültülür (uzun kenar 1600, JPEG), Supabase deposundaki
+  herkese açık `meydan` kovasına yüklenir; tabloda yalnız dosya yolu durur (`fotolar` sütunu). Onay bekleyenler kutusunda fotoğraflar da görünür.
+  Yazı silinince dosyası depoda kalır (sitede görünmez); yer açmak gerekirse Supabase → Storage → meydan'dan elle silinir (ücretsiz plan 1 GB).
+  Kurulum çalıştırılmadıysa (sütun yoksa) site fotoğraf düğmesini gizler, bölüm fotoğrafsız çalışır.
+- Sitedeki bağlantı bilgisi (herkese açık "publishable" anahtar) `ortak.js` içinde `MEYDAN`. Supabase'in **secret** anahtarı hiçbir yere yazılmaz.
+- Paylaşılan bağlantı `https://cesnigirder.org/?m=12` yazının sayfasını açar.
+- Kod: `app.js` (Sizden Gelenler bölümü), panel tarafı `yonetim/duzen.js` (Sizden Gelenler: onay).
+
+## Yorumlar (haberler, etkinlikler, fotoğraflar)
+
+Her duyurunun/haberin, etkinliğin ve fotoğrafın sayfasının altında yorum bölümü vardır; ziyaretçi adını ve soyadını yazarak yorum bırakır.
+Vefat ilanlarında bölümün adı **Başsağlığı dilekleri**, düğün ve nişanda **Tebrik ve dilekler**dir.
+
+- Fotoğrafların kendi sayfası var: `#/foto/<dosya adı>` (örnek `#/foto/galeri-01`). Galeride fotoğrafı büyütünce üstteki **Yorumlar** düğmesi oraya götürür.
+- Yorumu olan haber kartlarında, etkinliklerde ve galeri fotoğraflarında küçük bir yorum sayısı görünür.
+- Yorumlar da önce onaya düşer. Panelde üst şeritte kırmızı **Onay bekleyen** sayısı çıkar; ana sayfanın en üstündeki "Onay bekleyenler"
+  kutusunda Sizden Gelenler yazıları, cevaplar ve bütün yorumlar birlikte listelenir (her kaydın kendi sayfasında da o kayda gelenler görünür).
+- Yorumlar `yorumlar` tablosunda; kaydın kimliğiyle (duyuru ve etkinlikte adresindeki kimlik, fotoğrafta dosya adı) bağlanır.
+  Bir duyurunun başlığı ya da tarihi değişirse adresi de değişir; eski yorumları o kayıtta görünmez olur (silinmez).
+
+## Market: ziyaretçinin ilan isteği
+
+Market sayfasındaki **İlan ver** düğmesiyle ziyaretçi kendi ilanını gönderir: tür, başlık, fiyat, açıklama, en çok 4 fotoğraf, adı ve telefonu.
+
+- İstek önce onaya düşer (Supabase, `pazar_istekleri` tablosu). Ziyaretçiler bu tabloyu okuyamaz; telefonlar onaydan önce yalnız yöneticiye görünür.
+- Panelde üst şeritteki **Onay bekleyen** sayısına ve menüde Market'in yanındaki kırmızı sayıya eklenir; ana sayfadaki ve Market sayfasındaki
+  "Onay bekleyenler" kutusunda **Onayla, yayınla** / **Sil** ile görünür.
+- Onaylanınca panel fotoğrafları `images/yuklenen/` klasörüne aktarır, ilanı öteki ilanlar gibi `data/pazar.json`'a yazar (ilk fotoğraf kapak,
+  kalanı `fotolar`; ilanın sayfasında küçük kareler olarak çıkar), paylaşım sayfasını üretir ve isteği veritabanından siler.
+  Yayınlanan ilan sıradan bir ilandır: **Düzenle** / **Sil** ile değiştirilir.
+- Kurulum `araclar/supabase-meydan.sql` içinde. Dosya Supabase'de çalıştırılmadıysa (tablo yoksa) site **İlan ver** düğmesini göstermez.
+- Kod: `app.js` (Market: ziyaretçinin ilan isteği), panel tarafı `yonetim/duzen.js` (`ilanYayinla`).
+
+## Esnaf Rehberi (işletme kartları)
+
+**Esnaf Rehberi** sayfasında (`#/rehber`, kaydın sayfası `#/isletme/<kimlik>`) köylülerin dükkân, restoran, sanayi, okul ve hizmet işletmeleri
+kartvizit ya da dükkân fotoğrafıyla, adresi, telefonu (Ara / WhatsApp) ve varsa web ya da Instagram adresiyle yer alır. Kayıtlar `data/rehber.json`'da durur.
+
+- Ziyaretçi sayfadaki **İşletmenizi ekleyin** formuyla kendi kaydını gönderir; düzen Market ilan isteğiyle aynıdır: istek Supabase'de
+  `rehber_istekleri` tablosunda bekler, panelde "Onay bekleyenler" kutusunda **Onayla, yayınla** / **Sil** ile görünür, onaylanınca `data/rehber.json`'a yazılır.
+- Yönetici panelden de doğrudan ekleyebilir (**Yeni işletme ekle**), yayındaki kaydı **Düzenle** / **Sil** ile değiştirir.
+- Paylaşım bağlantısı `https://cesnigirder.org/r/…` (WhatsApp ve Facebook önizlemesinde kartvizit çıkar).
+- Türler `ortak.js` içinde `REHBER_TURLERI`; değişirse `araclar/supabase-meydan.sql`'deki liste de değişmeli.
+  Kasım 2026'da türler işe göre yenilendi (Otomotiv, Sanayi & İnşaat, Tarım & Hayvancılık, Gıda & Yeme-İçme, Hizmetler, Diğer); eski türler `C.rehberTur` ile yenisine çevrilir.
+  Var olan veritabanında bir kez `araclar/supabase-rehber-turleri.sql` çalıştırılmalı.
+
+## Kısa paylaşım bağlantıları
+
+WhatsApp ve Facebook'ta paylaşılan bağlantı kısadır: `https://cesnigirder.org/d/k3f9xa` (duyuru), `/e/…` (etkinlik), `/i/…` (pazar ilanı), `/r/…` (Esnaf Rehberi kaydı).
+Her kodun dosyası (`d/k3f9xa.html`) önizleme başlığını ve fotoğrafını taşır, açanı doğrudan kayda götürür.
+Dosyaları panel kaydederken ve gece görevi (`node araclar/site-sayfalari.js`) yazar; eski kodlar silinmez.
+Dosyası henüz yazılmamış bir kod açılırsa `404.html` kaydı bulup ona gider.
+
+Telefonda "WhatsApp'ta paylaş": Android'de paylaşım ekranı fotoğraf ve yazıyla birlikte açılır. iPhone'da WhatsApp paylaşım ekranından tek mesajda ikisini birden almadığı için doğrudan WhatsApp açılır: başlık, bilgiler ve bağlantı tek mesajda gider, fotoğraf bağlantının önizlemesinde çıkar (kısa bağlantı sayfasındaki og:image; boyutu da yazılır). Önizleme fotoğrafları 300 KB'ı geçmemeli (WhatsApp sınırı); fotoğrafı olmayan kayıtlarda `images/kapak-paylasim.jpg` kullanılır.
+
+## Keskin FM canlı radyo
+
+Ana sayfada canlı görüntünün altındaki "Keskin FM 102.1" düğmesi, radyonun canlı yayınını çalar (`app.js` içinde `RADYO` adresi:
+`https://keskinfm.com/api/stream`). Ses yalnızca düğmeye basınca başlar; kaydırırken ve sayfalar arasında gezerken sürer; bir kez açıldıktan sonra sağ altta küçük bir düğme kalır: çalarken durdurur, durmuşken yeniden başlatır.
+Bu adres Keskin FM'in kendi sitesinin kullandığı adrestir; radyo adresi değiştirirse düğme "Yayına şu an ulaşılamıyor" der, `RADYO` değerini
+yeni adresle değiştirmek yeter. Düğmeyi kaldırmak için `pageHome` içindeki `radyoHtml()` çağrısını silin.
+
+## Telefon hızı
+
+- Listelerde ve kartlarda fotoğrafların küçük kopyaları (`images/kucuk/`, en uzun kenar 800 px) gösterilir; dokununca büyük hâli açılır.
+  Kopyaları `python3 araclar/kucuk-fotolar.py` üretir; panelden fotoğraf yüklenince GitHub'daki "Küçük fotoğraflar" görevi kendiliğinden çalıştırır.
+  Kopya henüz yoksa site büyük fotoğrafı gösterir.
+- `sw.js` (telefon hafızası) yalnız fotoğrafları ve yazı tiplerini telefonda saklar; sayfalara, `data/` dosyalarına, `app.js` ve `site.css`'e dokunmaz.
+  Kapatma yolu dosyanın başında yazılı.
+
+## Sürüm eki
+
+Sayfalardaki `site.css?v=…`, `app.js?v=…` gibi ekler, yeni sürüm yayınlanınca telefonda eski dosyanın kalmamasını sağlar.
+Bir `.js` ya da `.css` dosyası değişince o sayfanın `index.html` dosyasındaki `?v=` değerini de değiştirin.
+
+## Bilgisayarda denemek
+
+```
+python3 -m http.server 8000
+```
+
+Sonra tarayıcıda `http://localhost:8000` adresini açın.
+
+## Arama motorları (Google) ve paylaşım sayfaları
+
+Her bölümün ve her kaydın gerçek bir adresi vardır; arama motorları içeriği bu sayfalardan okur, WhatsApp ve Facebook da önizlemedeki
+fotoğrafı ve başlığı buradan alır:
+
+- `gezilecek-yerler/`, `tarihimiz/`, `hakkimizda/`, `duyurular/`, `etkinlikler/`, `fotograflar/`: bölüm sayfaları (`iletisim/` eski bağlantılar için Hakkımızda'ya yönlendirir)
+- `p/d-….html` duyuru ve haberler, `p/e-….html` etkinlikler (aramaya açık); `p/i-….html` pazar ilanları (telefon içerdiği için aramaya kapalı)
+- `sitemap.xml` sayfa ve fotoğraf listesi, `robots.txt` bu listeyi arama motorlarına gösterir
+
+Bu dosyalar elle düzenlenmez; hepsini şu komut üretir (içerik, `index.html`, `app.js` ya da `site.css` değişince çalıştırın):
+
+    node araclar/site-sayfalari.js
+
+Bölge haberleri görevi (her gün 14:00 İstanbul) komutu her gün çalıştırır. Yönetim paneli yeni bir kaydı yayınlarken yalnızca basit bir paylaşım
+sayfası yazar; kaydın aramaya açık tam sayfası haber görevi bir sonraki çalıştığında (14:00) üretilir.
+
+## Tarihimizden Notlar (iki haftada bir pazar)
+
+İki haftada bir pazar (10 Ocak 2027'den başlayarak; `baslangic`, `aralik_gun`) 08.30'da (İstanbul) `data/tarih-notlari.json` listesindeki sıradaki not "Tarihten" duyurusu olarak siteye eklenir
+(GitHub görevi "Tarihimizden Notlar", `araclar/tarih-notu.js`). Instagram görevi notu o günün ilk paylaşımı yapar (sabah slotu, pazar 09.40; özel gün
+duyurusu varsa ondan sonra), akışa ve hikâyeye; bu paylaşım günlük haber/duyuru sınırına sayılmaz.
+
+- Notlar yalnız Tarihimiz sayfasında doğrulanmış, kaynaklı bilgilerden yazılır; rivayetler başlıkta "Rivayet" diye işaretlenir.
+- Liste sırayla gider; hepsi çıkınca en eski yayınlanandan başa dönülür (eski kopyası siteden kalkar, yeni tarihle en üste gelir).
+- Yeni not eklemek: listenin sonuna aynı biçimde bir kayıt (`id`, `baslik`, `olay_tarihi`, `metin`, `kaynak`, `link`, `foto`).
+- Önümüzdeki not günlerini görmek: `node araclar/tarih-notu.js liste`. Kapatmak: dosyaya `"otomatik": false`.
+
+## Instagram paylaşımı
+
+Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır; zamanlanmış görev her seferinde **tek kaydı** akışa ve hikâyeye atar.
+Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz.
+
+**Paylaşım saatleri (Serhat, 4 Aralık 2026)** — otomatik paylaşımlar öğlen bölge haberleri (14.00) siteye girdikten sonra başlar:
+- Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki sıra).
+- **Sabah slotu** (hafta içi 08.40, hafta sonu 09.40) yalnız öncelikli kayıtlar içindir: özel gün tebriği, son 24 saatte panelden girilen
+  duyuru/ilan/etkinlik (vefat, düğün, mevlit dahil) ve pazar günkü Tarihimizden Notlar. Bunlardan biri yoksa sabah paylaşım yapılmaz.
+- Sabah paylaşımları günlük kotaya sayılmaz (Serhat, 4 Aralık 2026): öğleden sonra yine 3 paylaşım yapılır, en fazla 2'si haber/duyuru.
+- Saatler `araclar/instagram.js` içindeki `SAATLER`'dedir. Görev bu saatlerde uyanır ve önce `node araclar/instagram.js saat` çalıştırır
+  (`durum`: `sabah` | `normal` | `yok`; `yok` ise hiçbir şey yapmaz). `bekleyen` ve `hazirla` sabah slotunda kendiliğinden yalnız öncelikli kayıtları verir.
+  Saat değişince görevin uyanma saatleri de (cron) buna uymalıdır.
+
+Sıra (ilk dolu basamaktan seçilir):
+
+1. Son 24 saatte panelden girilen duyurular (vefat, düğün, etkinlik dahil).
+2. Son 24 saatte haber görevinin (14:00) eklediği bölge haberleri (rastgele biri).
+3. Son 72 saatte eklenmiş, sırası gelmemiş duyuru ya da haber (önce duyuru). 72 saati geçen kayıt paylaşılmaz.
+4. Bunlar yoksa günü doldurmak için **dengeli seçim** (Serhat, 2 Aralık 2026; eski sabit sıra "önce bütün videolar, sonra bütün fotoğraflar" kaldırıldı):
+   video, fotoğraf, market ilanı, esnaf rehberi ve Sizden Gelenler yazısı türlerinin her biri puanlanır, en yüksek puanlı türün sıradaki kaydı paylaşılır.
+   - Türün son paylaşımından beri geçen her gün +1 (en çok 30; hiç paylaşılmadıysa 30): uzun süredir görünmeyen türün sırası gelir.
+   - Bekleyen (paylaşılmamış) kayıt sayısı: +3 × log2(1 + sayı). Son 7 günde siteye eklenmiş bekleyen kayıt varsa +6. Sizden Gelenler +2.
+   - Son 7 günde bu türden yapılan her paylaşım −3; bugün bu türden paylaşım yapıldıysa −20.
+   - Instagram'daki en son paylaşım hangi türdense (duyuru/haber de sayılır) o tür bu sefer seçilmez: aynı tür üst üste gelmez (başka tür kalmadıysa gelir).
+   - Tür içinde: video ve market en yenisi; fotoğraf onaylılar arasından en kalitelisi (kısa kenarı 800 pikselden küçükler paylaşılmaz); Sizden Gelenler paylaşılmamışlardan en uzun yazı;
+     esnaf kategoriye göre dağıtılır: son 30 günde en az çıkan kategori (en son paylaşılanın kategorisi üst üste gelmez), içinden rastgele bir esnaf.
+     Esnaf paylaşımlarında açıklamada ve görselde "ücretsiz paylaşım, derneğimiz reklam ücreti almaz" yazar.
+   - `bekleyen` çıktısında her kaydın `puan`ı ve `neden`i (ör. "son paylaşım 12 gün önce, 27 bekleyen") yazar.
+   - **Sizden Gelenler yazısı** sitedeki yazı sayfasının ekran görüntüsü gibi çizilir: yazanın adı, tarihi, konusu, başlık, metin, varsa fotoğrafı ve ilk cevap.
+     Bulut görevi Supabase'e erişemediği için yayındaki yazılar GitHub'daki **Sizden Gelenler özeti** görevinde (`araclar/sizden-ozet.js`, günde 4 kez)
+     `data/sizden.json`'a, fotoğrafları `images/sizden/`'e alınır. Onay bekleyen yazılar alınmaz; silinen yazı bir sonraki çalışmada dosyadan çıkar.
+
+"Saat", kaydın aracın onu ilk gördüğü andan beri geçen süredir (`data/instagram.json` içindeki `gorulen`).
+
+- `node araclar/instagram.js bekleyen` o an paylaşılabilecekleri öncelik sırasıyla listeler; `hazirla` sıradaki kaydı seçip görsellerini (`images/instagram/`,
+  akış 1080x1350 ve hikâye 1080x1920) ve açıklamasını üretir (fotoğraf kayıtlarında şablon yoktur: yalnızca fotoğrafın kendisi; dikeyler tam ekran, yataylar kırpılmadan sığdırılır ve boşluk aynı fotoğrafın bulanık hâliyle dolar); `isaretle <kimlik>…` paylaşılanı `data/instagram.json`'a yazar.
+- **Fotoğraflar önceden onaylanır (Serhat, 30 Kasım 2026).** Fotoğraf basamağında yalnızca Serhat'ın onayladığı fotoğraflar paylaşılır
+  (`data/instagram.json` içindeki `foto_onay`). Onaylı fotoğraf kalmadıysa fotoğraf atlanır ve sıradaki yedeğe (market, esnaf, Sizden Gelenler) geçilir;
+  geç gelen onay bir sonraki çalışmada kullanılır. Duyuru, haber, video ve diğer yedekler onaysız paylaşılmaya devam eder.
+  - `node araclar/instagram.js foto-aday 5` onay bekleyen adayları (en kaliteli, paylaşılmamış, reddedilmemiş) linki ve çözünürlüğüyle listeler.
+  - `foto-onayla <kimlik>…` onaylı kuyruğa ekler, `foto-reddet <kimlik>…` bir daha sorulmamak üzere çıkarır; ardından `data/instagram.json` main'e gönderilir.
+  - Instagram görevi: onaylı ve henüz paylaşılmamış fotoğraf sayısı (`foto-aday` çıktısındaki `onayli_bekleyen`) 2'den azsa ve aday varsa,
+    günün **ilk** çalışmasında raporunda Serhat'a 3-5 adayı linkleriyle onaya sunar (aynı gün tekrar sormaz). Serhat'ın yanıtındaki onay ve retleri
+    `foto-onayla` / `foto-reddet` ile yazıp main'e gönderir. Onay beklemek için paylaşımı geciktirmez.
+- Bir kaydın paylaşılmasını istemiyorsanız kimliğini `isaretle` ile önceden işaretleyin. Başlığı ya da tarihi değişen kayıt yeni sayılır.
+- Paylaşım Windsor.ai bağlantısıyla yapılır (Instagram hesap kimliği `17841441974005717`).
+
+## Bölge haberleri ve kapak görselleri
+
+Her gün öğlen 14:00'te (İstanbul; 2 Aralık 2026'ya kadar sabah 07:17'deydi) bir zamanlanmış görev Köprüköy, Keskin, Kırıkkale ve Ankara'dan köylüyü ilgilendiren yeni haber ve duyuruları `data/duyurular.json`'a ekler
+(her birinde `kaynak` ve `link` alanı olur).
+
+**Başlık kuralı (Serhat, 30 Kasım 2026):** Google aramalarında haber sayfaları görünüyor ama tıklanmıyordu, Instagram açıklamasına da link konamıyor.
+Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimatındaki "mümkünse" ifadesine rağmen bu kural zorunludur):
+
+- Başlık MUTLAKA yer adını içerir, mümkünse yer adıyla başlar: Köprüköy, Keskin, Kırıkkale, Ankara ya da ilgili il
+  (ör. "Keskin'de su kesintisi: 2 Aralık Salı", "Kırıkkale'de çiftçiye mazot desteği ödeniyor").
+- Konu, insanların Google'a yazacağı sade kelimelerle söylenir ("su kesintisi", "destek ödemesi", "başvuru", "yol çalışması", "kar uyarısı");
+  varsa son gün ya da tarih başlıkta geçer ("son gün 5 Aralık").
+- En fazla ~60 karakter; "Son dakika", "Flaş", "Önemli", "Dikkat" gibi boş sözler, ünlem ve tamamen büyük harf yok. Başlık tek başına okunduğunda haber anlaşılır.
+- Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
+- Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
+
+**Haber adayları listesi (2 Aralık 2026) — gece görevi ARAŞTIRMAYA BUNUNLA BAŞLAR:**
+Gece görevi bulutta çalıştığı için haber sitelerini açamıyor ve WebSearch çoğu zaman yayın tarihini göstermiyor.
+Bu yüzden GitHub Actions'taki **Haber adayları** iş akışı (`.github/workflows/haber-tara.yml`, `araclar/haber-tara.py`) her gün
+12:50 civarı (İstanbul; haber görevi 14:00'te çalışır) Google Haberler ve Bing Haberler beslemelerini, yerel gazetelerin RSS'lerini ve resmî kurum sayfalarını okur ve
+son 4 günün haberlerini **haber-adaylari** dalındaki `haber-adaylari.json` dosyasına yazar (site değişmez). Gece görevi:
+
+1. Depoyu klonlar klonlamaz taramayı **kendisi başlatır** (GitHub'ın zamanlanmış çalıştırması güvenilir değil; 3 Aralık'ta hiç çalışmadı).
+   Depo klasöründe şunu çalıştırır (yalnız boş bir istek dalı gönderir, main'e dokunmaz):
+   `git checkout -q --orphan istek && git commit -q --allow-empty -m "Tarama isteği" && git push -q -f origin istek:haber-tara-istek; git checkout -q main; git branch -q -D istek`
+   Push reddedilirse bunu raporda tek satırla yazar ve devam eder. Tarama 1-2 dakika sürer; görev bu sırada README'yi ve data/duyurular.json'u okur.
+   Sonra listeyi alır, gerekirse hazır olana kadar bekler (en fazla 5 dakika; bekleme döngüsünü arka planda, `run_in_background` ile çalıştırır):
+   `for i in $(seq 1 30); do git fetch -q --depth=1 origin haber-adaylari && git show FETCH_HEAD:haber-adaylari.json > /tmp/haber-adaylari.json && python3 -c "import json,datetime as d;t=d.datetime.fromisoformat(json.load(open('/tmp/haber-adaylari.json'))['olusturuldu']);exit(0 if (d.datetime.now(d.timezone.utc)-t).total_seconds()<1200 else 1)" && echo HAZIR && break; sleep 10; done`
+   Dosyadaki `olusturuldu` 12 saatten eskiyse ya da dal yoksa listeyi kullanmaz, eskisi gibi yalnız WebSearch ile devam eder ve raporda tek satırla belirtir.
+2. Adayları `adaylar` listesinden seçer (en yeniler başta). Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum
+   sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin` (haber sayfasının meta etiketindeki yayın tarihi), `ozet`, `sayfa_aciklama`,
+   `sayfa_metni` (haber metninin başı), `ayni_baslik_diger_kaynaklar`, `elenebilir` (vefat, kaza, asayiş gibi; bunlar eklenmez).
+3. Görevin kuralları aynen geçerlidir. Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı**
+   sayılır (beslemenin/sayfanın kendi tarihi, tahmin değil). İkisi de boşsa tarih belli değildir, eklenmez. İkisi farklı günü gösteriyorsa eskisi esas alınır.
+4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` ve WebSearch sonuçlarında açıkça yazan bilgilerden yazılır.
+   İki kaynak kuralı: `ayni_baslik_diger_kaynaklar` doluysa ya da listede aynı olayı anlatan başka siteden bir aday varsa ya da
+   WebSearch'te başka bir site aynı bilgiyi veriyorsa sağlanmış sayılır; `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter.
+   `link` news.google.com ile başlıyorsa bu bir yönlendirmedir: haberin gerçek adresini başlığı tırnak içinde WebSearch'te arayarak bulur
+   ve sitedeki `link` alanına onu yazar (bulamazsa haberi eklemez).
+5. Listeden 2 haber çıkmazsa görev talimatındaki WebSearch aramalarıyla ve bölge genişletmeyle devam eder.
+6. Raporun sonuna tek satır ekler: "Aday listesi: X aday, Y kaynak çalıştı" (dosyadaki `kaynak_durumu`ndan).
+
+Elle çalıştırmak: GitHub → Actions → Haber adayları → Run workflow.
+
+**Haberin kendi fotoğrafı:** kayda `"foto_indir": true` yazılırsa (isteğe bağlı `"foto_url"` ile doğrudan fotoğraf adresi; yoksa haber sayfasındaki
+og:image alınır) GitHub Actions'taki **Haber fotoğrafları** iş akışı (`.github/workflows/haber-fotolari.yml`, `araclar/haber-foto-indir.py`)
+fotoğrafı indirir, küçültür (en fazla 1200 piksel, 250 KB altı), `images/haber/` klasörüne kaydeder, kaydın `foto` alanını ona çevirir,
+`foto_aciklama`ya "Fotoğraf: <kaynak>" yazar ve paylaşım sayfalarını yeniden üretip yayınlar (2-4 dakika). İndirilemezse eski kapak görseli kalır.
+Elle çalıştırmak: GitHub → Actions → Haber fotoğrafları → Run workflow.
+
+**Yedek kapak görseli** (her habere önce bu konur, fotoğraf indirilemezse o kalır) sitenin tarzında üretilir:
+
+    python3 araclar/haber-gorseli.py <ad> <tema> "<ETİKET>" "<alt satır>"
+
+Görsel `images/gorsel-<ad>.jpg` olarak kaydedilir. Temalar ve renkleri dosyanın başında yazılı (yol, tarim, belge, ev, su, elektrik, saglik, egitim, kultur, hava, duyuru).
+
+## Linkten haber hazırla (Claude)
+
+Panelde **Yeni duyuru ekle** formunun en üstünde "Haber linkinden hazırla" kutusu vardır: yönetici başka bir sitedeki haberin linkini yapıştırıp
+**Haberi hazırla**'ya basar; başlık, kısa özet, yayın tarihi, kaynak ve link formu kendiliğinden doldurur. Hiçbir şey kendiliğinden yayınlanmaz:
+yönetici okur, gerekirse düzeltir, **Yayınla**'ya basar. Fotoğraf seçilmezse kayda `foto_indir` yazılır ve haberin kendi fotoğrafını
+**Haber fotoğrafları** iş akışı indirir. Sayfada açık bir yayın tarihi yoksa tarih alanı boş gelir (tarihi belli olmayan haber eklenmez kuralı).
+
+- Kod: `supabase/functions/haber-hazirla/index.ts` (Supabase Edge Function), panel tarafı `yonetim/duzen.js` (`hzKutu`, `hzBagla`).
+- Claude anahtarı yalnız Supabase'de durur: Dashboard → Edge Functions → Secrets → `ANTHROPIC_API_KEY`. Tarayıcıya ya da depoya konmaz.
+- Yalnız panel yöneticisi çağırabilir: fonksiyon panelin GitHub anahtarıyla bu depoya yazma izni olup olmadığını GitHub'a sorar.
+- Dağıtım `verify_jwt` kapalı yapılır (sitenin `sb_publishable_…` anahtarı JWT değildir; yetkiyi GitHub denetimi yapar).
+- Bazı siteler sayfalarını okutmaz; o zaman panel "Bu haber sitesi sayfasını okumamıza izin vermiyor…" der, haber elle girilir.
+
+## Ziyaretçi istatistikleri
+
+Sayaç GoatCounter ile çalışır: https://cesnifirder.goatcounter.com (giriş Serhat'ın hesabıyla).
+Kod `app.js` dosyasının başında; yalnız cesnigirder.org adresinde sayar, yönetim paneli sayılmaz.
+Kısa paylaşım bağlantısından gelenler "Paylaşılan bağlantı (WhatsApp/Facebook)" kaynağıyla görünür.
+
+## Siteyi telefona ekleme (ana ekran)
+
+Site, telefona uygulama gibi eklenebilir (PWA): `manifest.webmanifest` (ad, bordo tema rengi, sarı logodan simgeler `images/ikon-*.png`, `apple-touch-icon.png`) ve `sw.js`.
+Ana sayfada "Siteyi telefonunuza ekleyin" kartı çıkar: Android'de "Telefonuma ekle" düğmesi telefonun kendi ekleme penceresini açar; iPhone'da Safari tarifi gösterilir;
+Instagram/Facebook içinden açılmışsa önce tarayıcıda açma tarifi. Eklenmişse ya da uygulama gibi açılmışsa kart görünmez; "Şimdi değil" denirse 7 gün çıkmaz.
+Herkese gönderilebilecek tarif sayfası: `cesnigirder.org/#/telefona-ekle` (sayfanın altında "Siteyi telefona ekle").
+İnternet yokken sayfa yerine `cevrimdisi.html` gösterilir; sayfalar, data/*.json, app.js, site.css ve 3D (/3d/) hiç saklanmaz, her zaman güncel gelir.
+
+## Telefon bildirimleri
+
+"Yeni duyurularda bildirim al" düğmesi (ana sayfa kartı ve `#/telefona-ekle` sayfası). İzin yalnız bu düğmeye dokununca istenir.
+- Gönderen: Supabase Edge Function `bildirim` (`supabase/functions/bildirim/index.ts`), kurulum SQL'i `araclar/supabase-bildirim.sql`.
+  Abone listesi tarayıcıdan okunamaz (RLS açık, kural yok). VAPID anahtarlarını fonksiyon ilk çalışmada kendisi üretir.
+- Tetikleyen: `.github/workflows/bildirim.yml`: duyurular.json değişince ve 07.05-22.05 arası saat başı fonksiyona "bak" der.
+- Kurallar: vefat 07.00-23.00 arası hemen; diğer her kayıt (dernek duyurusu, tebrik, bölge haberleri: otomatik ve panelden)
+  girildiği anda tek tek, 08.00-22.00 arası (gece girilen sabah gider); vefat dışında günde en çok 5 bildirim.
+  2 günden eski kayıt için bildirim gitmez. Üyelere özel duyurular bildirimle gitmez.
+- iPhone'da bildirim yalnız ana ekrana eklenmiş siteden açılabilir (iOS 16.4+).
+- Deneme bildirimi (saat kuralına bakmaz, herkese gider): Supabase SQL Editor'da
+  `select extensions.http_post('https://hdztvyindbhhpveukvox.supabase.co/functions/v1/bildirim', json_build_object('islem','deneme','anahtar',(select deger from public.bildirim_ayar where ad='deneme_anahtar'),'metin','Deneme')::text, 'application/json');`

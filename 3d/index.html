@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Köprüköy 3D: köyü ve Çeşnigir Köprüsü'nü 3 boyutlu gezin · Çeşnigir-Der</title>
+<link rel="canonical" href="https://cesnigirder.org/3d/">
+<meta name="description" content="Köprüköy (Keskin, Kırıkkale) ve tarihi Çeşnigir Köprüsü'nün 3 boyutlu modeli. Köyün sokaklarında yürüyün, yukarıdan uçun, Toros'la dolaşın ya da Çeşnigir Strike oyununu oynayın.">
+<meta name="theme-color" content="#7A2E1C">
+<meta property="og:title" content="Köprüköy 3D: köyü 3 boyutlu gezin">
+<meta property="og:description" content="Köprüköy ve Çeşnigir Köprüsü'nün 3 boyutlu modeli: yürüyün, uçun ya da Toros'la dolaşın.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Çeşnigir-Der">
+<meta property="og:url" content="https://cesnigirder.org/3d/">
+<meta property="og:image" content="https://cesnigirder.org/images/koprukoy-3d-buyuk.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../images/logo-160.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- iPhone'da sayfa tam ekran olamıyor; "Ana Ekrana Ekle" ile eklenince tarayıcı çubukları olmadan açılır -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Köprüköy 3D">
+<!--
+  Köprüköy 3D sayfası.
+  3D modelin kendisi bu sitenin içindedir (3d/app/) ve burada güncellenir; bu sayfa onu tam ekran açar.
+  (Kasım 2026'ya kadar ayrı depodan, sguven.github.io/koprukoy-3d adresinden açılıyordu; o depo artık arşivdir.)
+  Model büyük (yaklaşık 25 MB) olduğu için kendiliğinden yüklenmez: ziyaretçi "Başlat"a dokununca iner.
+  Sitenin diğer sayfalarına hiçbir yük eklemez.
+-->
+<style>
+  :root{--bordo:#7A2E1C;--bordo-dark:#5E2214;--cream:#FAF6EF;--ink:#231A14;--ink2:#5A4C40;--line:#E2D6C3}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#1b1410;color:var(--ink);font-family:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+  .bar{flex:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top));
+    padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));background:var(--bordo);color:#fff}
+  .bar a{color:#fff;text-decoration:none;font-weight:700;font-size:18px;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px;border-radius:8px}
+  .bar a:active{background:rgba(255,255,255,.15)}
+  .bar b{margin-left:auto;font-size:18px;white-space:nowrap}
+  .bar .tam{display:none;margin-left:6px;font-size:16px;border:1.5px solid rgba(255,255,255,.7)}
+  .bar.acik .tam{display:inline-flex}
+  main{position:relative;flex:1;min-height:0}
+  iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#cfc7b8}
+  .giris{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:18px;
+    background:#3a2e26 url(../images/koprukoy-3d-buyuk.jpg) center/cover no-repeat}
+  .kart{width:100%;max-width:520px;background:var(--cream);border-radius:14px;padding:22px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35);
+    margin-bottom:max(0px,env(safe-area-inset-bottom))}
+  .kart h1{font-family:Merriweather,Georgia,serif;font-size:25px;line-height:1.25;margin:0 0 10px;color:var(--bordo)}
+  .kart p{margin:0 0 12px;font-size:18px;line-height:1.5}
+  .kart .not{font-size:16px;color:var(--ink2)}
+  .basla{display:flex;width:100%;align-items:center;justify-content:center;min-height:58px;margin-top:6px;border:0;border-radius:10px;
+    background:var(--bordo);color:#fff;font:inherit;font-size:21px;font-weight:700;cursor:pointer}
+  .basla:active{background:var(--bordo-dark);transform:scale(.98)}
+  /* telefonda tam ekran: üst çubuk gizlenir, model bütün ekranı kaplar */
+  body.tamekran .bar{display:none}
+  /* tam ekrandan kazara çıkılınca (ekran kenarından kaydırma, geri tuşu): oyun sürer, üstte küçük bir "Tam ekran" düğmesi çıkar */
+  .geriTam{position:fixed;z-index:10;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;
+    min-height:40px;padding:0 16px;border:1.5px solid rgba(255,255,255,.8);border-radius:20px;background:rgba(122,46,28,.88);color:#fff;
+    font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+  .geriTam.acik{display:inline-flex}
+  .iphone{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#F1E7D6;font-size:16px;line-height:1.45;color:var(--ink)}
+  body.ios .iphone{display:block}
+  body.tamyok .bar .tam{display:none}
+  .yeni{display:block;text-align:center;margin-top:12px;color:var(--bordo);font-weight:700;font-size:16px}
+</style>
+</head>
+<body>
+<header class="bar" id="bar">
+  <a href="../" aria-label="Çeşnigir-Der ana sayfasına dön">‹ Siteye dön</a>
+  <b>Köprüköy 3D</b>
+  <a class="tam" id="tam" href="app/" target="_blank" rel="noopener">Tam ekran</a>
+</header>
+<main id="alan">
+  <div class="giris" id="giris">
+    <div class="kart">
+      <h1>Köyümüzü 3 boyutlu gezin</h1>
+      <p>Köprüköy'ün sokakları, evleri ve tarihi Çeşnigir Köprüsü. Köyün içinde yürüyün, yukarıdan uçun, Toros'la dolaşın ya da Çeşnigir Strike oyununu oynayın.</p>
+      <p class="not">Model büyüktür (yaklaşık 25 MB). Wi-Fi'de açmanızı öneririz. Açılması telefona göre yarım dakika kadar sürebilir.</p>
+      <button type="button" class="basla" id="basla">Başlat</button>
+      <p class="iphone"><b>iPhone ve iPad'de tam ekran için:</b> Safari'nin alttaki Paylaş düğmesine (kare ve yukarı ok) dokunun, "Ana Ekrana Ekle"yi seçin. Sonra ana ekrandaki Köprüköy 3D simgesinden açın; tarayıcı çubukları olmadan açılır.</p>
+      <a class="yeni" href="app/" target="_blank" rel="noopener">Yeni sekmede aç</a>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var ADRES = 'app/';   // model bu sitenin içinde: 3d/app/
+  var bar = document.getElementById('bar'), alan = document.getElementById('alan');
+  // Telefonda (dokunmatik ekran) "Başlat"a dokununca sayfa tam ekrana geçer: tarayıcının adres çubuğu ve sekmeler
+  // kaybolur. Tam ekrandan çıkınca (geri tuşu ya da modeldeki "Siteye dön") ana sayfaya dönülür.
+  var dokunmatik = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  var kok = document.documentElement, tamGirildi = false;
+  var tamVar = !!(kok.requestFullscreen || kok.webkitRequestFullscreen);   // iPhone Safari'de yok
+  var uygulama = (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) || navigator.standalone === true;
+  var ios = /iPhone|iPod/.test(navigator.userAgent);
+  // iPad (iPadOS kendini Mac diye tanıtır): tam ekran var ama ekranda aşağı kaydırınca Safari onu kendiliğinden kapatıyor;
+  // oyunda bakmak için hep kaydırıldığından "Tam ekrandan çıktınız" sürekli çıkıyordu. iPad'de de iPhone gibi yalnız
+  // sitenin üst çubuğu gizlenir.
+  var ipad = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (ipad) { tamVar = false; ios = true; }
+  if (!tamVar) document.body.classList.add('tamyok');
+  if (ios && !uygulama) document.body.classList.add('ios');
+  function tamEkranMi() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function tamEkranaGec() {
+    var f = tamVar && (kok.requestFullscreen || kok.webkitRequestFullscreen);
+    if (!f) return false;
+    try { var r = f.call(kok, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () { document.body.classList.remove('tamekran'); }); } catch (e) { return false; }
+    return true;
+  }
+  function siteyeDon() { location.href = '../'; }
+  var cikiyor = false, geriTam = null;
+  // Tam ekrandan çıkınca (ekranın kenarından kaydırma, geri tuşu) site açılmaz ve oyun durmaz: yalnız üstte küçük bir
+  // "Tam ekran" düğmesi çıkar. Siteye dönmek için modeldeki "‹ Site" düğmesi ya da telefonun geri tuşu yeter.
+  // (v1.35'e kadar ekranı kaplayan bir "Oyuna dön / Siteye dön" sorusu çıkıyordu; oyunda çok sık çıkıp oyunu bölüyordu.)
+  function geriTamGoster(ac) {
+    if (!geriTam) {
+      geriTam = document.createElement('button'); geriTam.type = 'button'; geriTam.className = 'geriTam'; geriTam.textContent = '⛶ Tam ekran';
+      geriTam.addEventListener('click', function () { geriTamGoster(false); tamEkranaGec(); });
+      document.body.appendChild(geriTam);
+    }
+    geriTam.classList.toggle('acik', ac);
+  }
+  function tamDegisti() {
+    if (tamEkranMi()) { tamGirildi = true; document.body.classList.add('tamekran'); if (geriTam) geriTamGoster(false); }
+    else if (cikiyor) siteyeDon();
+    else if (tamGirildi) geriTamGoster(true);   // model bütün ekranı kaplamaya devam eder
+    else document.body.classList.remove('tamekran');
+  }
+  document.addEventListener('fullscreenchange', tamDegisti);
+  document.addEventListener('webkitfullscreenchange', tamDegisti);
+  // modelin içindeki "Siteye dön" düğmesi
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.kk !== 'siteyeDon') return;
+    if (tamEkranMi()) { cikiyor = true; (document.exitFullscreen || document.webkitExitFullscreen).call(document); }   // tamDegisti siteye götürür
+    else siteyeDon();
+  });
+  function ac(e) {
+    var tam = !!e && dokunmatik && tamEkranaGec();
+    // tam ekran olamıyorsa (iPhone) ya da ana ekrandan açıldıysa: sitenin üst çubuğu gizlenir, model bütün alanı kaplar
+    if (!tam && (uygulama || (dokunmatik && !tamVar))) { document.body.classList.add('tamekran'); tam = true; }
+    var f = document.createElement('iframe');
+    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '');
+    f.title = 'Köprüköy 3D modeli';
+    f.allow = 'fullscreen; autoplay; gyroscope; accelerometer; xr-spatial-tracking';
+    f.setAttribute('allowfullscreen', '');
+    alan.innerHTML = '';
+    alan.appendChild(f);
+    bar.classList.add('acik');
+    f.addEventListener('load', function () { try { f.focus(); } catch (e) {} kenarGonder(); });
+  }
+  // Çentik (notch) ve ev çubuğu payı: model bir iframe içinde açılıyor ve tarayıcılar iframe'in içine
+  // env(safe-area-inset-*) değerini 0 verir. Tam ekranda (Android) ya da ana ekrandan açılınca (iPhone) model ekranın
+  // en üstüne kadar uzandığından menü çentiğin arkasında kalıyordu. Bu sayfa kendi payını ölçer, iframe'in ekrandaki
+  // yerine göre düşer ve modele bildirir; model menüyü, düğmeleri ve paneli bu payın içine yerleştirir.
+  var olcu = document.createElement('div');
+  olcu.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+    'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  document.body.appendChild(olcu);
+  function kenarGonder() {
+    var f = alan.querySelector('iframe'); if (!f || !f.contentWindow) return;
+    var cs = getComputedStyle(olcu), r = f.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    var p = function (v) { return parseFloat(v) || 0; };
+    var k = {
+      t: Math.max(0, p(cs.paddingTop) - r.top), r: Math.max(0, p(cs.paddingRight) - (W - r.right)),
+      b: Math.max(0, p(cs.paddingBottom) - (H - r.bottom)), l: Math.max(0, p(cs.paddingLeft) - r.left)
+    };
+    try { f.contentWindow.postMessage({ kk: 'kenar', t: k.t, r: k.r, b: k.b, l: k.l }, location.origin); } catch (e) {}
+  }
+  function kenarSonra() { kenarGonder(); setTimeout(kenarGonder, 150); setTimeout(kenarGonder, 600); }
+  window.addEventListener('resize', kenarSonra);
+  window.addEventListener('orientationchange', kenarSonra);
+  document.addEventListener('fullscreenchange', kenarSonra);
+  document.addEventListener('webkitfullscreenchange', kenarSonra);
+  // model hazır olunca kendisi de ister
+  window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.kk === 'kenarIste') kenarGonder(); });
+  document.getElementById('basla').addEventListener('click', ac);
+  if (/[?&]bas(la)?\b/.test(location.search)) ac();   // ?basla ile doğrudan açılır
+
+  // Ziyaretçi sayacı (yalnız gerçek adreste)
+  if (/(^|\.)cesnigirder\.org$/.test(location.hostname)) {
+    var s = document.createElement('script');
+    s.async = true; s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://cesnifirder.goatcounter.com/count');
+    document.head.appendChild(s);
+  }
+})();
+</script>
+</body></html>

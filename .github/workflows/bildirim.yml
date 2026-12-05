@@ -1,0 +1,39 @@
+# Telefon bildirimleri: sitede yeni duyuru var mı diye Supabase "bildirim" fonksiyonunu dürter.
+# Fonksiyon duyurular.json'u kendisi okur, kuralları (saat aralığı, günlük sınır, haber özeti) kendisi uygular
+# ve aynı duyuru için iki kez bildirim göndermez. Bu iş akışı yalnız "şimdi bak" der; hiçbir gizli bilgi kullanmaz.
+name: Bildirimler
+
+on:
+  push:
+    branches: [main]
+    paths: [data/duyurular.json]
+  schedule:
+    - cron: '5 4-19 * * *'   # Türkiye saatiyle 07.05-22.05 arası saat başı (gece girilip sabahı bekleyenler için)
+  workflow_dispatch:
+
+concurrency:
+  group: bildirim
+  cancel-in-progress: false
+
+jobs:
+  durt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Sitenin güncellenmesini bekle
+        if: github.event_name == 'push'
+        run: sleep 100   # GitHub Pages yeni duyurular.json'u 1-2 dakikada yayınlar
+      - name: Yeni duyuruları kontrol et
+        run: |
+          curl -sS --fail-with-body --max-time 120 -X POST \
+            -H 'Content-Type: application/json' \
+            -H 'apikey: sb_publishable_Ory-OQ3Xxt8Fzf8oq_P8BA_p3Loet-w' \
+            -d '{"islem":"kontrol"}' \
+            https://hdztvyindbhhpveukvox.supabase.co/functions/v1/bildirim
+      - name: Bir kez daha (site geç güncellendiyse)
+        if: github.event_name == 'push'
+        run: |
+          sleep 180
+          curl -sS --max-time 120 -X POST -H 'Content-Type: application/json' \
+            -H 'apikey: sb_publishable_Ory-OQ3Xxt8Fzf8oq_P8BA_p3Loet-w' \
+            -d '{"islem":"kontrol"}' https://hdztvyindbhhpveukvox.supabase.co/functions/v1/bildirim
