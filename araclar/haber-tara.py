@@ -74,7 +74,7 @@ KAYNAKLAR = kaynaklari_yukle()
 
 ILGILI = re.compile(r"k[ıi]r[ıi]kkale|keskin|k[öo]pr[üu]k[öo]y|[çc]e[şs]nigir|kapulukaya", re.I)
 ELE = re.compile(r"vefat|eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralan|hayatını kaybetti|"
-                 r"cinayet|gözaltı|tutuklandı|operasyon|dolandırıc|yandı|alev|yangın|çarpış|devril|kaçtı|"
+                 r"cinayet|gözaltı|tutuklandı|hapis|firari|aranan|operasyon|dolandırıc|yandı|alev|yangın|çarpış|devril|kaçtı|"
                  r"altın piyasası|altın fiyat|saatlik hava|günlük hava|birbirine girdi|kavga|darp|şiddet|silahlı|bıçak|"
                  r"\bCHP\b|AK Parti|\bMHP\b|İYİ Parti|\bDEM\b|Yeniden Refah|Zafer Partisi|milletvekili .*tepki", re.I)
 BOLGE = re.compile(r"ankara|iç anadolu|kırşehir|yozgat|çorum|çankırı|kayseri|nevşehir|aksaray|niğde|"
