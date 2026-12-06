@@ -15,6 +15,7 @@
    - Hepsi yayınlanınca en eski yayınlanandan başa dönülür. Tekrar çıkan notun eski duyurusu siteden kaldırılır
      (aynı yazı iki kez görünmesin), yeni tarihle en üste eklenir.
    - Bir günde en fazla bir not ("tarih_notu" alanı olan bir duyuru o gün varsa hiçbir şey eklenmez).
+   - "onay": false olan not hazırda bekler, sıraya girmez (Serhat onaylayınca alan silinir).
    - Kapatmak: data/tarih-notlari.json içine "otomatik": false.
    Ekledi ise "eklendi=1" yazar (GitHub Actions bunu okuyup sayfaları ürettirir). */
 var fs = require('fs'), path = require('path');
@@ -37,7 +38,7 @@ function notGunuMu(N, iso) {
 
 // sıradaki not: önce hiç yayınlanmamışlar (liste sırasıyla), hepsi yayınlandıysa en eski yayınlanan
 function siradaki(N, yayinlanan) {
-  var l = (N.notlar || []).filter(function (x) { return x && x.id && x.baslik && x.metin; });
+  var l = (N.notlar || []).filter(function (x) { return x && x.id && x.baslik && x.metin && x.onay !== false; });   // "onay": false = hazırda, Serhat onayı bekliyor
   if (!l.length) return null;
   var yeni = l.filter(function (x) { return !yayinlanan[x.id]; });
   if (yeni.length) return yeni[0];
