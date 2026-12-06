@@ -1,5 +1,5 @@
 {
-  "aciklama": "Tarihimizden Notlar (Serhat, 3 Aralık 2026): iki haftada bir pazar sabahı (baslangic gününden itibaren her aralik_gun günde bir) listedeki sıradaki not Tarihten duyurusu olarak eklenir (araclar/tarih-notu.js). Yalnız sitede doğrulanmış, kaynaklı bilgi; rivayetler 'Rivayet' diye yazılır. Notların hepsi yayınlanınca en eski yayınlanandan başa dönülür. Yeni not listenin sonuna eklenir. \"onay\": false olan notlar hazırda bekler, Serhat onaylayıp bu alanı kaldırana kadar otomatik sıraya girmez.",
+  "aciklama": "Tarihimizden Notlar (Serhat, 3 Aralık 2026): iki haftada bir pazar sabahı (baslangic gününden itibaren her aralik_gun günde bir) listedeki sıradaki not Tarihten duyurusu olarak eklenir (araclar/tarih-notu.js). Yalnız sitede doğrulanmış, kaynaklı bilgi; rivayetler 'Rivayet' diye yazılır. Notların hepsi yayınlanınca en eski yayınlanandan başa dönülür. Yeni not listenin sonuna eklenir. \"onay\": false olan notlar hazırda bekler, Serhat onaylayıp bu alanı kaldırana kadar otomatik sıraya girmez. Sıra konulara göre karıştırıldı (Serhat, 6 Aralık 2026): derbend, köy, köprü, Büklükale ve rivayet notları arka arkaya gelmesin.",
   "baslangic": "2027-01-10",
   "aralik_gun": 14,
   "notlar": [
@@ -9,6 +9,116 @@
       "olay_tarihi": "Temmuz 1852",
       "metin": "Osmanlı arşivinde köyümüzün köprüsüyle ilgili pek çok belge var. Bu notta bunlardan ikisini, 1852 yazında yapılan bir yazışmayı anlatıyoruz.\n\nO yıllarda Ankara Eyaleti'nde Kızılırmak üzerindeki Çaşnigir Köprüsü'nün zamanla çeşitli sebeplerle harap olduğu yazılır. Osmanlı döneminde köprülerin bakım ve onarımı genellikle onlara ayrılmış vakıf gelirleriyle yapılırdı. Fakat köprümüzün bir vakfı yoktu, bu yüzden onarım da yapılamamıştı.\n\nDurum İstanbul'a bildirilir. 6 Temmuz 1852 (18 Ramazan 1268) tarihli yazıda, onarım için gereken 5.900 kuruşun nereden ödeneceği sorulur.\n\nCevap 27 Temmuz 1852 (9 Şevval 1268) tarihli emirle gelir: Masrafın nafia (bayındırlık) gelirlerinden ödenmesi kanun gereğidir. İş, yerinde usulüne uygun biçimde, düşük fiyatla ve açık eksiltme yoluyla talip olana ihale edilmelidir.\n\nAynı belgede köprü şöyle anılır: \"Sultan Murad Han ... Hazretlerinin bina ve inşa buyurmuş oldukları Çaşnigir Köprüsü\". Belge hangi Sultan Murad olduğunu belirtmez. Belgeyi bulan tarihçi Prof. Dr. Hamit Pehlivanlı, o yıllarda köprünün üzerinde bugün kayıp olan bir kitabe bulunmuş olabileceğini düşünür.\n\nBelgeler onarımın ne zaman bittiğini ve işi kimin aldığını yazmaz. Bu konuda bilgisi olan ya da büyüklerinden bir şey dinlemiş hemşehrilerimiz bize yazarsa çok seviniriz. Köprümüzün tarihinin tamamı Tarihimiz sayfasında.",
       "kaynak": "Osmanlı Arşivi (BOA) belgeleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru-1972.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü, 1972. Baraj suları yükselmeden önce (Wikimedia Commons)"
+    },
+    {
+      "id": "derbend",
+      "baslik": "Tarihimizden Notlar: Köprümüzün bekçileri: derbendciler",
+      "olay_tarihi": "Osmanlı dönemi",
+      "metin": "Bugünkü jandarmanın olmadığı dönemlerde Osmanlı devleti, eşkıyanın sık görüldüğü geçitleri çevre köylerin halkına korutur, karşılığında onları bazı vergilerden muaf tutardı. Bu düzene derbend, bekçilere derbendci, başlarındaki kişiye derbend ağası denirdi.\n\nDerbendciler, korudukları yerde kimsenin canına ve malına zarar gelmeyeceğine söz verir, bir zarar olursa onu öderlerdi.\n\nKöprümüzün bulunduğu kayalık geçit eşkıya saldırılarına açıktı. Devlet bu yüzden köprüye 50 kadar derbendci atadı. Prof. Dr. Hamit Pehlivanlı'ya göre zamanla köprünün çevresinde nüfus çoğaldı, harap olan han onarıldı ve bir cami yapıldı.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü ve Kızılırmak"
+    },
+    {
+      "id": "casnigir-adi",
+      "baslik": "Tarihimizden Notlar: Köyümüzün adı nereden geliyor?",
+      "olay_tarihi": "1777",
+      "metin": "Köprümüzün ve eski köyümüzün adı olan \"Çaşnigir\" (bugün Çeşnigir), aslında bir saray görevinin adıdır.\n\nTDV İslâm Ansiklopedisi'ne göre kelime Farsça çâşnî (lezzet) ve gîr (tutan) sözlerinden oluşur. Çaşnigir, hükümdarın sofrasını hazırlayan ve yemekleri sultandan önce tadarak onu zehirlenmeye karşı koruyan görevliydi. Bu yüzden hükümdarın en güvendiği kişiler arasından seçilirdi.\n\nBu görev Büyük Selçuklular'dan itibaren pek çok devlette vardı. Anadolu Selçuklularının ünlü emirlerinden Mübârizüddin Çavlı da çaşnigirlik yapmıştı. Osmanlı sarayında çaşnigirler, saray mutfağında pişen yemekleri aşçıbaşından teslim alır, divan toplantılarında sadrazam ve vezirlerin yemeklerini dağıtırdı. 18. yüzyıl sonlarında sarayda elli çaşnigir bulunuyordu.\n\nKöyümüzün adı, bilinen en eski kayıtta, 1777'de \"Çaşnigir Köprüsü\" olarak geçer. Köprünün bu adı neden aldığını gösteren bir belge ise bilinmiyor. Bu adla ilgili köyde anlatılan bir hikâye duyduysanız bize yazın.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "A. Taneri, \"Çaşnigîr\", TDV İslâm Ansiklopedisi, c. 8, 1993, s. 232; Nişanyan Yeradları, Köprüköy (Keskin)",
+      "link": "https://islamansiklopedisi.org.tr/casnigir",
+      "foto": "images/kanyon-kopru.jpg",
+      "foto_aciklama": "Tarihi Çeşnigir Köprüsü ve Kızılırmak"
+    },
+    {
+      "id": "kim-yaptirdi",
+      "baslik": "Tarihimizden Notlar: Köprümüzü kim yaptırdı?",
+      "olay_tarihi": "13. yüzyıl mı, Osmanlı mı?",
+      "metin": "Köprümüzün kitabesi olmadığı için kimin, ne zaman yaptırdığı kesin bilinmiyor.\n\nSanat tarihçisi Fügen İlter'e göre köprü, İslam öncesi döneme ait eski bir köprünün temelleri üzerine Selçuklular devrinde yapılmış, Osmanlı döneminde yenilenmiştir. Resmî tanıtım kaynakları da 13. yüzyıl Selçuklu dönemini verir.\n\nBaşka bir görüşe göre köprü bugünkü hâliyle Osmanlı yapısıdır. 1936'da köprüyü iki kez gören Avusturyalı K. Ritter, yapının Osmanlı öncesi köprüler arasında sayılamayacağını yazar. 1852 tarihli bir Osmanlı belgesi de köprüyü \"Sultan Murad Han'ın bina ve inşa buyurduğu\" köprü diye anar; ama hangi Sultan Murad olduğunu belirtmez.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012; KÜRE Ansiklopedi; Kırıkkale Turizm ve Tanıtım Portalı",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru-eski-culpan.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü'nün baraj öncesi eski bir fotoğrafı (Cevdet Çulpan, Türk Taş Köprüleri)"
+    },
+    {
+      "id": "buklukale",
+      "baslik": "Tarihimizden Notlar: Köprünün karşısındaki 5.000 yıllık yerleşim",
+      "olay_tarihi": "MÖ 3000 civarı",
+      "metin": "Köprümüzün karşısındaki Büklükale tepesinde yaklaşık MÖ 3000'den beri insanlar yaşamıştır. Irmağın en dar yeri olan bu geçitte yerleşim Osmanlı dönemine kadar sürmüştür.\n\n2009'dan beri Japon arkeolog Kimiyoshi Matsumura başkanlığında kazılar yapılıyor. Kazılarda Hitit dönemine ait çivi yazılı tabletler bulundu.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Kırşehir Ahi Evran Üniversitesi; Hürriyet Daily News, 30 Haziran 2023",
+      "link": "https://ahievran.edu.tr/en/archive-news/7205-kaeu-faculty-member-discovered-a-palace-built-in-the-buklukale-area-in-the-20th-century-bc",
+      "foto": "images/buklukale.jpg",
+      "foto_aciklama": "Büklükale tepesi ve sağda Çeşnigir Köprüsü"
+    },
+    {
+      "id": "1791-agalik",
+      "baslik": "Tarihimizden Notlar: Babadan oğula geçmeyen ağalık",
+      "olay_tarihi": "29 Ağustos 1791",
+      "metin": "Derbend ağalığı, bir engel yoksa genellikle babadan oğula geçerdi. Köprümüzün derbendinde bu kural bir kez bozuldu.\n\nÇaşnigir Derbendi ağası Hacı Mehmed Ağa ölünce yerine oğlu Süleyman atandı. Fakat Cabbarzâde Süleyman Bey, \"Hacı Mehmed'in oğlu yoktur\" diyerek ağalığa kendini atattı. Bu durum 29 Ağustos 1791 (29 Zilhicce 1205) tarihli hatt-ı hümâyundan anlaşılıyor.\n\nHacı Mehmed Ağa'nın oğlu hakkını belgeleriyle ispat etti. Yine de Cabbarzâde nüfuzlu biri olduğu için ağalık ona bırakıldı. Ağanın oğlu mağdur olmasın diye ona gümrükten ya da başka bir yerden görev verilmesi emredildi.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Osmanlı Arşivi (BOA) belgeleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru-bugun.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü bugün"
+    },
+    {
+      "id": "kan-tasi-rivayet",
+      "baslik": "Tarihimizden Notlar: Rivayet: Köprümüzün Kan Taşı",
+      "olay_tarihi": "Halk anlatısı",
+      "metin": "Bu not bir rivayettir, kesin bilgi değildir.\n\nKöprümüzün büyük kemeri hakkında Karakeçili'de derlenen eski bir halk anlatısı vardır. Anlatıya göre o zamanlar ırmak sığ bir yerden geçilirmiş. Sefere çıkan bir hükümdar, dönene kadar köprünün bitirilmesini emretmiş.\n\nUstalar köprüyü sekiz kez yapmaya çalışmış, hiçbirinde büyük kemeri ayakta tutamamışlar. Ustabaşı rüyasında, köprünün ancak iki çocuğunun kanına bulanmış iki taş konursa duracağını görmüş. Rivayete göre bu taşlar büyük kemere konmuş ve köprü ayakta kalmış. Bugün kemerdeki bu taşlar \"Kan Taşı\" diye gösterilir.\n\nAnlatının sonunda hükümdar seferden döner, köprüyü över; ama ustabaşının bir sözüne kızar ve köprüden geçmeyip yine sığ yerden ırmağı aşar.\n\nSanat tarihçisi Aysu Ateş Özkan, bu tür \"kurban\" hikâyelerinin Anadolu'da ve Balkanlar'da pek çok köprü ve yapı için anlatıldığını gösterir. Yani bu bir tarih bilgisi değil, halkın köprümüze yakıştırdığı bir efsanedir.\n\nBu rivayeti büyüklerinden başka türlü dinleyen hemşehrilerimiz bize yazarsa çok seviniriz.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "A. Ateş Özkan, \"Anadolu ve Balkan Yapılarındaki Mimarlık Söylencelerinde İnsan Kurbanı Motifi\", Hacettepe Üniversitesi Türkiyat Araştırmaları Dergisi, sayı 44, 2026, s. 319-320 (B. Özçelik, Kırıkkale Karakeçilileri'nin Halkbilimi Derlemeleri, 1995, s. 141-142'den)",
+      "link": "https://dergipark.org.tr/tr/download/article-file/4744013",
+      "foto": "images/kopru-eski-culpan.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü'nün büyük kemeri, baraj öncesi eski bir fotoğraf (Cevdet Çulpan, Türk Taş Köprüleri)"
+    },
+    {
+      "id": "1845-temettuat",
+      "baslik": "Tarihimizden Notlar: 1840'larda köyümüzün nüfusu",
+      "olay_tarihi": "1840–1845",
+      "metin": "Osmanlı'nın 1840'lı yıllarda tuttuğu temettuat (vergi) defterleri, köyümüzün o günkü nüfusu hakkında bilgi verir.\n\n1845 tarihli deftere göre \"Çaşnigir Köprüsü Köyü\"nde 182 Müslüman hanesi vardı. 1840 tarihli defterde ayrıca 7 gayrimüslim hanesi kayıtlıdır. Adlarından bunların Rum oldukları anlaşılıyor.\n\nHer hanede ortalama beş kişi yaşadığı düşünülürse köyün nüfusu 945 dolayındaydı. Prof. Dr. Hamit Pehlivanlı'ya göre, başka yerlerde derbendlerin dağıldığı bu yıllarda köyde bu kadar hane olması, köprü derbendinin ne kadar önemli olduğunu gösterir.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Temettuat defterleri (BOA); aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/koprukoy-gol.jpg",
+      "foto_aciklama": "Kapulukaya Baraj Gölü kıyısında Köprüköy"
+    },
+    {
+      "id": "egri-kopru",
+      "baslik": "Tarihimizden Notlar: Köprümüz neden eğri?",
+      "olay_tarihi": "Köprünün yapısı",
+      "metin": "Çeşnigir Köprüsü düz bir çizgide değil, eğri olarak yapılmıştır. Prof. Dr. Hamit Pehlivanlı'ya göre bunun sebebi, köprünün ayaklarının sağlam zemine oturması için kayaları takip ederek kurulmasıdır.\n\nKöprü, ırmağın kayalıklar arasında daraldığı, en sağlam geçit verdiği yerdedir. Kesme taştan yapılmıştır; kitabesi ve süslemesi yoktur.\n\nUzunluğu 113,25 metre, genişliği korkuluklar hariç 5,80 metredir (Çulpan'a ve resmî tanıtım kaynaklarına göre uzunluk 110 metre). Ana kemerin açıklığı 18,60, yüksekliği 13,65 metredir. Gövdenin içinde dışarıdan görünmeyen üç sivri kemerli hafifletme gözü bulunur.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru-merdiven.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü"
+    },
+    {
+      "id": "1815-fazla-para",
+      "baslik": "Tarihimizden Notlar: Halktan fazla para isteyen ağalar",
+      "olay_tarihi": "22 Ekim 1815",
+      "metin": "Zamanla derbend düzeni bozuldu, köprümüzün derbendinde de görevini kötüye kullanan ağalar çıktı.\n\nArşiv belgelerine göre Cabbarzâde Süleyman'ın yerine Çaşnigir Derbendi ağalığına atanan Köprülü oğullarından Hacı Ali, Hüsrev Şir ve Mehmed Emin'in halktan kanuna aykırı olarak fazla para istedikleri şikâyet konusu oldu.\n\nBu şikâyetin araştırılıp açıklığa kavuşturulması için 22 Ekim 1815 (18 Zilkade 1230) tarihinde Kırşehir Mutasarrıfı Vezir Ali Paşa'ya emir verildi.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Osmanlı Arşivi (BOA) belgeleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru-bugun.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü bugün"
+    },
+    {
+      "id": "buklukale-saray",
+      "baslik": "Tarihimizden Notlar: Köprünün karşısındaki 4.000 yıllık saray",
+      "olay_tarihi": "MÖ 20. yüzyıl",
+      "metin": "Köprümüzün karşı kıyısındaki Büklükale'de, bugünden yaklaşık 4.000 yıl önce yapılmış büyük bir saray bulundu.\n\nKırşehir Ahi Evran Üniversitesi'nin 27 Mayıs 2022 tarihli duyurusuna göre kazı başkanı Doç. Dr. Kimiyoshi Matsumura'nın ekibi, iri taşlarla örülmüş ve saray olduğu düşünülen büyük bir yapı ortaya çıkardı. Karbon-14 incelemesine göre yapı MÖ 20. yüzyılda kurulmuştu ve Anadolu'nun en eski saraylarından biri sayılıyor.\n\nSarayın iki bodrum odasında her birinde yaklaşık üç bin içki kabı bulundu. Duyuruda ayrıca lacivert taştan (lapis lazuli) yapılmış ve Afganistan'dan getirildiği düşünülen bir pars başı ile ekibin dünyanın en eskisi olarak tanıttığı bir cam şişe anlatılıyor.\n\nÜniversiteye göre Büklükale, Kızılırmak'ın en dar yerinde, doğu ile batı arasındaki geçidin başında kurulmuş bir şehirdi. Yani köprümüzün bulunduğu geçit, binlerce yıl önce de önemli bir yoldu.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Kırşehir Ahi Evran Üniversitesi, haber duyurusu, 27 Mayıs 2022",
+      "link": "https://ahievran.edu.tr/en/archive-news/7205-kaeu-faculty-member-discovered-a-palace-built-in-the-buklukale-area-in-the-20th-century-bc",
+      "foto": "images/buklukale.jpg",
+      "foto_aciklama": "Büklükale ören yeri, Kızılırmak kıyısı"
+    },
+    {
+      "id": "1892-aslan",
+      "baslik": "Tarihimizden Notlar: Irmak kıyısındaki taş aslan",
+      "olay_tarihi": "1892",
+      "metin": "1892'de köprümüzden geçen Fransız gezgin Comte de Cholet, ırmağın sol kıyısında taştan yapılmış bir aslan heykeli görür. Gezginin yazdığına göre aslan adeta köprüyü koruyormuş gibi duruyordu.\n\nBu bilgiyi köprüler üzerine kitabı olan Cevdet Çulpan aktarır. Bugün köprünün üzerinde ya da çevresinde böyle bir heykel yoktur. Köprü yanındaki han ve caminin de bugün izi kalmamıştır.\n\nTaş aslanı ya da yerini büyüklerinden duyan hemşehrilerimiz bize yazarsa çok seviniriz.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Cevdet Çulpan, Türk Taş Köprüleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
       "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
       "foto": "images/kopru-1972.jpg",
       "foto_aciklama": "Çeşnigir Köprüsü, 1972. Baraj suları yükselmeden önce (Wikimedia Commons)"
@@ -24,36 +134,6 @@
       "foto_aciklama": "Çeşnigir Köprüsü'nün baraj öncesi eski bir fotoğrafı (Cevdet Çulpan, Türk Taş Köprüleri)"
     },
     {
-      "id": "derbend",
-      "baslik": "Tarihimizden Notlar: Köprümüzün bekçileri: derbendciler",
-      "olay_tarihi": "Osmanlı dönemi",
-      "metin": "Bugünkü jandarmanın olmadığı dönemlerde Osmanlı devleti, eşkıyanın sık görüldüğü geçitleri çevre köylerin halkına korutur, karşılığında onları bazı vergilerden muaf tutardı. Bu düzene derbend, bekçilere derbendci, başlarındaki kişiye derbend ağası denirdi.\n\nDerbendciler, korudukları yerde kimsenin canına ve malına zarar gelmeyeceğine söz verir, bir zarar olursa onu öderlerdi.\n\nKöprümüzün bulunduğu kayalık geçit eşkıya saldırılarına açıktı. Devlet bu yüzden köprüye 50 kadar derbendci atadı. Prof. Dr. Hamit Pehlivanlı'ya göre zamanla köprünün çevresinde nüfus çoğaldı, harap olan han onarıldı ve bir cami yapıldı.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü ve Kızılırmak"
-    },
-    {
-      "id": "1892-aslan",
-      "baslik": "Tarihimizden Notlar: Irmak kıyısındaki taş aslan",
-      "olay_tarihi": "1892",
-      "metin": "1892'de köprümüzden geçen Fransız gezgin Comte de Cholet, ırmağın sol kıyısında taştan yapılmış bir aslan heykeli görür. Gezginin yazdığına göre aslan adeta köprüyü koruyormuş gibi duruyordu.\n\nBu bilgiyi köprüler üzerine kitabı olan Cevdet Çulpan aktarır. Bugün köprünün üzerinde ya da çevresinde böyle bir heykel yoktur. Köprü yanındaki han ve caminin de bugün izi kalmamıştır.\n\nTaş aslanı ya da yerini büyüklerinden duyan hemşehrilerimiz bize yazarsa çok seviniriz.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Cevdet Çulpan, Türk Taş Köprüleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru-1972.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü, 1972. Baraj suları yükselmeden önce (Wikimedia Commons)"
-    },
-    {
-      "id": "1791-agalik",
-      "baslik": "Tarihimizden Notlar: Babadan oğula geçmeyen ağalık",
-      "olay_tarihi": "29 Ağustos 1791",
-      "metin": "Derbend ağalığı, bir engel yoksa genellikle babadan oğula geçerdi. Köprümüzün derbendinde bu kural bir kez bozuldu.\n\nÇaşnigir Derbendi ağası Hacı Mehmed Ağa ölünce yerine oğlu Süleyman atandı. Fakat Cabbarzâde Süleyman Bey, \"Hacı Mehmed'in oğlu yoktur\" diyerek ağalığa kendini atattı. Bu durum 29 Ağustos 1791 (29 Zilhicce 1205) tarihli hatt-ı hümâyundan anlaşılıyor.\n\nHacı Mehmed Ağa'nın oğlu hakkını belgeleriyle ispat etti. Yine de Cabbarzâde nüfuzlu biri olduğu için ağalık ona bırakıldı. Ağanın oğlu mağdur olmasın diye ona gümrükten ya da başka bir yerden görev verilmesi emredildi.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Osmanlı Arşivi (BOA) belgeleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru-bugun.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü bugün"
-    },
-    {
       "id": "1836-cami",
       "baslik": "Tarihimizden Notlar: Köyümüzün eski camisi",
       "olay_tarihi": "19 Mart 1836",
@@ -62,76 +142,6 @@
       "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
       "foto": "images/koprukoy-gol.jpg",
       "foto_aciklama": "Kapulukaya Baraj Gölü kıyısında Köprüköy"
-    },
-    {
-      "id": "1845-temettuat",
-      "baslik": "Tarihimizden Notlar: 1840'larda köyümüzün nüfusu",
-      "olay_tarihi": "1840–1845",
-      "metin": "Osmanlı'nın 1840'lı yıllarda tuttuğu temettuat (vergi) defterleri, köyümüzün o günkü nüfusu hakkında bilgi verir.\n\n1845 tarihli deftere göre \"Çaşnigir Köprüsü Köyü\"nde 182 Müslüman hanesi vardı. 1840 tarihli defterde ayrıca 7 gayrimüslim hanesi kayıtlıdır. Adlarından bunların Rum oldukları anlaşılıyor.\n\nHer hanede ortalama beş kişi yaşadığı düşünülürse köyün nüfusu 945 dolayındaydı. Prof. Dr. Hamit Pehlivanlı'ya göre, başka yerlerde derbendlerin dağıldığı bu yıllarda köyde bu kadar hane olması, köprü derbendinin ne kadar önemli olduğunu gösterir.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Temettuat defterleri (BOA); aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/koprukoy-gol.jpg",
-      "foto_aciklama": "Kapulukaya Baraj Gölü kıyısında Köprüköy"
-    },
-    {
-      "id": "kim-yaptirdi",
-      "baslik": "Tarihimizden Notlar: Köprümüzü kim yaptırdı?",
-      "olay_tarihi": "13. yüzyıl mı, Osmanlı mı?",
-      "metin": "Köprümüzün kitabesi olmadığı için kimin, ne zaman yaptırdığı kesin bilinmiyor.\n\nSanat tarihçisi Fügen İlter'e göre köprü, İslam öncesi döneme ait eski bir köprünün temelleri üzerine Selçuklular devrinde yapılmış, Osmanlı döneminde yenilenmiştir. Resmî tanıtım kaynakları da 13. yüzyıl Selçuklu dönemini verir.\n\nBaşka bir görüşe göre köprü bugünkü hâliyle Osmanlı yapısıdır. 1936'da köprüyü iki kez gören Avusturyalı K. Ritter, yapının Osmanlı öncesi köprüler arasında sayılamayacağını yazar. 1852 tarihli bir Osmanlı belgesi de köprüyü \"Sultan Murad Han'ın bina ve inşa buyurduğu\" köprü diye anar; ama hangi Sultan Murad olduğunu belirtmez.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012; KÜRE Ansiklopedi; Kırıkkale Turizm ve Tanıtım Portalı",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru-eski-culpan.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü'nün baraj öncesi eski bir fotoğrafı (Cevdet Çulpan, Türk Taş Köprüleri)"
-    },
-    {
-      "id": "1815-fazla-para",
-      "baslik": "Tarihimizden Notlar: Halktan fazla para isteyen ağalar",
-      "olay_tarihi": "22 Ekim 1815",
-      "metin": "Zamanla derbend düzeni bozuldu, köprümüzün derbendinde de görevini kötüye kullanan ağalar çıktı.\n\nArşiv belgelerine göre Cabbarzâde Süleyman'ın yerine Çaşnigir Derbendi ağalığına atanan Köprülü oğullarından Hacı Ali, Hüsrev Şir ve Mehmed Emin'in halktan kanuna aykırı olarak fazla para istedikleri şikâyet konusu oldu.\n\nBu şikâyetin araştırılıp açıklığa kavuşturulması için 22 Ekim 1815 (18 Zilkade 1230) tarihinde Kırşehir Mutasarrıfı Vezir Ali Paşa'ya emir verildi.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Osmanlı Arşivi (BOA) belgeleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru-bugun.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü bugün"
-    },
-    {
-      "id": "1831-muafiyet",
-      "baslik": "Tarihimizden Notlar: Derbendin sonu",
-      "olay_tarihi": "7 Eylül 1831",
-      "metin": "Derbendci köylüler, köprüyü korudukları için bazı vergilerden muaf tutulurdu. Bu ayrıcalık 1831'de sona erdi.\n\nÖnce Kırşehir Sancağı'na bağlıyken Keskin madenine bağlanan üç köyün halkı, Çaşnigir Derbendi'nde köprücü olduklarını söyleyerek vergilerden ve madenin masraflarından muaf tutulmak istedi.\n\n7 Eylül 1831 (29 Rebiülevvel 1247) tarihli cevapta bu istek reddedildi: Derbendin muafiyetleri kaldırılmış, köprünün korunması Gümüşkân madeni eminlerine verilmişti. Tanzimat'tan sonra yol güvenliği önce zaptiyeye, sonra jandarmaya geçti. O günlerden geriye bugün yalnızca köprü kaldı.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Osmanlı Arşivi (BOA) belgeleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü ve Kızılırmak"
-    },
-    {
-      "id": "egri-kopru",
-      "baslik": "Tarihimizden Notlar: Köprümüz neden eğri?",
-      "olay_tarihi": "Köprünün yapısı",
-      "metin": "Çeşnigir Köprüsü düz bir çizgide değil, eğri olarak yapılmıştır. Prof. Dr. Hamit Pehlivanlı'ya göre bunun sebebi, köprünün ayaklarının sağlam zemine oturması için kayaları takip ederek kurulmasıdır.\n\nKöprü, ırmağın kayalıklar arasında daraldığı, en sağlam geçit verdiği yerdedir. Kesme taştan yapılmıştır; kitabesi ve süslemesi yoktur.\n\nUzunluğu 113,25 metre, genişliği korkuluklar hariç 5,80 metredir (Çulpan'a ve resmî tanıtım kaynaklarına göre uzunluk 110 metre). Ana kemerin açıklığı 18,60, yüksekliği 13,65 metredir. Gövdenin içinde dışarıdan görünmeyen üç sivri kemerli hafifletme gözü bulunur.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru-merdiven.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü"
-    },
-    {
-      "id": "2010-onarim",
-      "baslik": "Tarihimizden Notlar: Köprümüzün taşları geri geldi",
-      "olay_tarihi": "2010",
-      "metin": "Köprümüz Cumhuriyet döneminde de onarım gördü. Cevdet Çulpan, 1970'li yıllarda köprünün döşemesinin betonla kaplandığını yazar.\n\n2010'da yapılan onarımda (Karayolları 4. Bölge Müdürlüğü) döşeme yeniden aslına uygun hâle getirildi; köprünün üzeri yeniden taşla kaplandı.\n\nKapulukaya Barajı yapılınca yakına yeni bir köprü yapıldı ve tarihi köprü araç trafiğine kapandı. Bugün köprü baraj gölünün içinde kalıyor, ayaklarının bir bölümü su altında. Köprü yayalara açıktır.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012; KÜRE Ansiklopedi",
-      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
-      "foto": "images/kopru-gol.jpg",
-      "foto_aciklama": "Baraj gölünde Çeşnigir Köprüsü"
-    },
-    {
-      "id": "buklukale",
-      "baslik": "Tarihimizden Notlar: Köprünün karşısındaki 5.000 yıllık yerleşim",
-      "olay_tarihi": "MÖ 3000 civarı",
-      "metin": "Köprümüzün karşısındaki Büklükale tepesinde yaklaşık MÖ 3000'den beri insanlar yaşamıştır. Irmağın en dar yeri olan bu geçitte yerleşim Osmanlı dönemine kadar sürmüştür.\n\n2009'dan beri Japon arkeolog Kimiyoshi Matsumura başkanlığında kazılar yapılıyor. Kazılarda Hitit dönemine ait çivi yazılı tabletler bulundu.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Kırşehir Ahi Evran Üniversitesi; Hürriyet Daily News, 30 Haziran 2023",
-      "link": "https://ahievran.edu.tr/en/archive-news/7205-kaeu-faculty-member-discovered-a-palace-built-in-the-buklukale-area-in-the-20th-century-bc",
-      "foto": "images/buklukale.jpg",
-      "foto_aciklama": "Büklükale tepesi ve sağda Çeşnigir Köprüsü"
     },
     {
       "id": "kroisos-rivayet",
@@ -144,34 +154,24 @@
       "foto_aciklama": "Çeşnigir Köprüsü, 1972. Baraj suları yükselmeden önce (Wikimedia Commons)"
     },
     {
-      "id": "casnigir-adi",
-      "baslik": "Tarihimizden Notlar: Köyümüzün adı nereden geliyor?",
-      "olay_tarihi": "1777",
-      "metin": "Köprümüzün ve eski köyümüzün adı olan \"Çaşnigir\" (bugün Çeşnigir), aslında bir saray görevinin adıdır.\n\nTDV İslâm Ansiklopedisi'ne göre kelime Farsça çâşnî (lezzet) ve gîr (tutan) sözlerinden oluşur. Çaşnigir, hükümdarın sofrasını hazırlayan ve yemekleri sultandan önce tadarak onu zehirlenmeye karşı koruyan görevliydi. Bu yüzden hükümdarın en güvendiği kişiler arasından seçilirdi.\n\nBu görev Büyük Selçuklular'dan itibaren pek çok devlette vardı. Anadolu Selçuklularının ünlü emirlerinden Mübârizüddin Çavlı da çaşnigirlik yapmıştı. Osmanlı sarayında çaşnigirler, saray mutfağında pişen yemekleri aşçıbaşından teslim alır, divan toplantılarında sadrazam ve vezirlerin yemeklerini dağıtırdı. 18. yüzyıl sonlarında sarayda elli çaşnigir bulunuyordu.\n\nKöyümüzün adı, bilinen en eski kayıtta, 1777'de \"Çaşnigir Köprüsü\" olarak geçer. Köprünün bu adı neden aldığını gösteren bir belge ise bilinmiyor. Bu adla ilgili köyde anlatılan bir hikâye duyduysanız bize yazın.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "A. Taneri, \"Çaşnigîr\", TDV İslâm Ansiklopedisi, c. 8, 1993, s. 232; Nişanyan Yeradları, Köprüköy (Keskin)",
-      "link": "https://islamansiklopedisi.org.tr/casnigir",
-      "foto": "images/kanyon-kopru.jpg",
-      "foto_aciklama": "Tarihi Çeşnigir Köprüsü ve Kızılırmak"
+      "id": "1831-muafiyet",
+      "baslik": "Tarihimizden Notlar: Derbendin sonu",
+      "olay_tarihi": "7 Eylül 1831",
+      "metin": "Derbendci köylüler, köprüyü korudukları için bazı vergilerden muaf tutulurdu. Bu ayrıcalık 1831'de sona erdi.\n\nÖnce Kırşehir Sancağı'na bağlıyken Keskin madenine bağlanan üç köyün halkı, Çaşnigir Derbendi'nde köprücü olduklarını söyleyerek vergilerden ve madenin masraflarından muaf tutulmak istedi.\n\n7 Eylül 1831 (29 Rebiülevvel 1247) tarihli cevapta bu istek reddedildi: Derbendin muafiyetleri kaldırılmış, köprünün korunması Gümüşkân madeni eminlerine verilmişti. Tanzimat'tan sonra yol güvenliği önce zaptiyeye, sonra jandarmaya geçti. O günlerden geriye bugün yalnızca köprü kaldı.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Osmanlı Arşivi (BOA) belgeleri; aktaran Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru.jpg",
+      "foto_aciklama": "Çeşnigir Köprüsü ve Kızılırmak"
     },
     {
-      "id": "kan-tasi-rivayet",
-      "baslik": "Tarihimizden Notlar: Rivayet: Köprümüzün Kan Taşı",
-      "olay_tarihi": "Halk anlatısı",
-      "metin": "Bu not bir rivayettir, kesin bilgi değildir.\n\nKöprümüzün büyük kemeri hakkında Karakeçili'de derlenen eski bir halk anlatısı vardır. Anlatıya göre o zamanlar ırmak sığ bir yerden geçilirmiş. Sefere çıkan bir hükümdar, dönene kadar köprünün bitirilmesini emretmiş.\n\nUstalar köprüyü sekiz kez yapmaya çalışmış, hiçbirinde büyük kemeri ayakta tutamamışlar. Ustabaşı rüyasında, köprünün ancak iki çocuğunun kanına bulanmış iki taş konursa duracağını görmüş. Rivayete göre bu taşlar büyük kemere konmuş ve köprü ayakta kalmış. Bugün kemerdeki bu taşlar \"Kan Taşı\" diye gösterilir.\n\nAnlatının sonunda hükümdar seferden döner, köprüyü över; ama ustabaşının bir sözüne kızar ve köprüden geçmeyip yine sığ yerden ırmağı aşar.\n\nSanat tarihçisi Aysu Ateş Özkan, bu tür \"kurban\" hikâyelerinin Anadolu'da ve Balkanlar'da pek çok köprü ve yapı için anlatıldığını gösterir. Yani bu bir tarih bilgisi değil, halkın köprümüze yakıştırdığı bir efsanedir.\n\nBu rivayeti büyüklerinden başka türlü dinleyen hemşehrilerimiz bize yazarsa çok seviniriz.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "A. Ateş Özkan, \"Anadolu ve Balkan Yapılarındaki Mimarlık Söylencelerinde İnsan Kurbanı Motifi\", Hacettepe Üniversitesi Türkiyat Araştırmaları Dergisi, sayı 44, 2026, s. 319-320 (B. Özçelik, Kırıkkale Karakeçilileri'nin Halkbilimi Derlemeleri, 1995, s. 141-142'den)",
-      "link": "https://dergipark.org.tr/tr/download/article-file/4744013",
-      "foto": "images/kopru-eski-culpan.jpg",
-      "foto_aciklama": "Çeşnigir Köprüsü'nün büyük kemeri, baraj öncesi eski bir fotoğraf (Cevdet Çulpan, Türk Taş Köprüleri)"
-    },
-    {
-      "id": "buklukale-saray",
-      "baslik": "Tarihimizden Notlar: Köprünün karşısındaki 4.000 yıllık saray",
-      "olay_tarihi": "MÖ 20. yüzyıl",
-      "metin": "Köprümüzün karşı kıyısındaki Büklükale'de, bugünden yaklaşık 4.000 yıl önce yapılmış büyük bir saray bulundu.\n\nKırşehir Ahi Evran Üniversitesi'nin 27 Mayıs 2022 tarihli duyurusuna göre kazı başkanı Doç. Dr. Kimiyoshi Matsumura'nın ekibi, iri taşlarla örülmüş ve saray olduğu düşünülen büyük bir yapı ortaya çıkardı. Karbon-14 incelemesine göre yapı MÖ 20. yüzyılda kurulmuştu ve Anadolu'nun en eski saraylarından biri sayılıyor.\n\nSarayın iki bodrum odasında her birinde yaklaşık üç bin içki kabı bulundu. Duyuruda ayrıca lacivert taştan (lapis lazuli) yapılmış ve Afganistan'dan getirildiği düşünülen bir pars başı ile ekibin dünyanın en eskisi olarak tanıttığı bir cam şişe anlatılıyor.\n\nÜniversiteye göre Büklükale, Kızılırmak'ın en dar yerinde, doğu ile batı arasındaki geçidin başında kurulmuş bir şehirdi. Yani köprümüzün bulunduğu geçit, binlerce yıl önce de önemli bir yoldu.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
-      "kaynak": "Kırşehir Ahi Evran Üniversitesi, haber duyurusu, 27 Mayıs 2022",
-      "link": "https://ahievran.edu.tr/en/archive-news/7205-kaeu-faculty-member-discovered-a-palace-built-in-the-buklukale-area-in-the-20th-century-bc",
-      "foto": "images/buklukale.jpg",
-      "foto_aciklama": "Büklükale ören yeri, Kızılırmak kıyısı"
+      "id": "2010-onarim",
+      "baslik": "Tarihimizden Notlar: Köprümüzün taşları geri geldi",
+      "olay_tarihi": "2010",
+      "metin": "Köprümüz Cumhuriyet döneminde de onarım gördü. Cevdet Çulpan, 1970'li yıllarda köprünün döşemesinin betonla kaplandığını yazar.\n\n2010'da yapılan onarımda (Karayolları 4. Bölge Müdürlüğü) döşeme yeniden aslına uygun hâle getirildi; köprünün üzeri yeniden taşla kaplandı.\n\nKapulukaya Barajı yapılınca yakına yeni bir köprü yapıldı ve tarihi köprü araç trafiğine kapandı. Bugün köprü baraj gölünün içinde kalıyor, ayaklarının bir bölümü su altında. Köprü yayalara açıktır.\n\nKöprümüzün ve köyümüzün tarihinin tamamı Tarihimiz sayfasında. İki haftada bir pazar günü yeni bir notla buradayız.",
+      "kaynak": "Prof. Dr. Hamit Pehlivanlı, Yedi Kıta dergisi, sayı 52, Aralık 2012; KÜRE Ansiklopedi",
+      "link": "https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242",
+      "foto": "images/kopru-gol.jpg",
+      "foto_aciklama": "Baraj gölünde Çeşnigir Köprüsü"
     }
   ],
   "yayinlanan": {
