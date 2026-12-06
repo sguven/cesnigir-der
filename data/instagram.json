@@ -194,6 +194,39 @@
       "secilen": "d-2026-12-06-kirikkale-de-tarim-arazisi-kayitlari-guncelleniyor",
       "puan": 1.2,
       "neden": "taban +20, tazelik +14, yerellik +5, denge -12, ust_uste -20, performans -5.8 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-06T17:41:05.319Z",
+      "slot": "20:40",
+      "slot_turu": "normal",
+      "aday": 63,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "v-CvBUBaehvnE",
+          "sinif": "video",
+          "puan": 36,
+          "neden": "taban +30, denge -3, saat +8, performans +1"
+        },
+        {
+          "kimlik": "v-zRRUPIYF5q4",
+          "sinif": "video",
+          "puan": 35.99,
+          "neden": "taban +30, denge -3, saat +8, performans +1"
+        },
+        {
+          "kimlik": "v-fTGISoHe3LQ",
+          "sinif": "video",
+          "puan": 35.98,
+          "neden": "taban +30, denge -3, saat +8, performans +1"
+        }
+      ],
+      "secilen": "v-CvBUBaehvnE",
+      "puan": 36,
+      "neden": "taban +30, denge -3, saat +8, performans +1"
     }
   ]
 }
