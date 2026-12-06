@@ -161,6 +161,39 @@
       "secilen": "d-2026-12-06-keskin-ve-kirikkale-den-cocuklar-anitkabir-i-gezdi",
       "puan": 42.2,
       "neden": "taban +20, tazelik +15, yerellik +15, denge -10, saat +8, performans -5.8 (Keskin)"
+    },
+    {
+      "zaman": "2026-12-06T15:41:13.963Z",
+      "slot": "18:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-06-kirikkale-de-tarim-arazisi-kayitlari-guncelleniyor",
+          "sinif": "haber",
+          "puan": 1.2,
+          "neden": "taban +20, tazelik +14, yerellik +5, denge -12, ust_uste -20, performans -5.8 (Kırıkkale)"
+        },
+        {
+          "kimlik": "v-CvBUBaehvnE",
+          "sinif": "video",
+          "puan": 33,
+          "neden": "taban +30, denge -3, saat +5, performans +1"
+        },
+        {
+          "kimlik": "v-zRRUPIYF5q4",
+          "sinif": "video",
+          "puan": 32.99,
+          "neden": "taban +30, denge -3, saat +5, performans +1"
+        }
+      ],
+      "secilen": "d-2026-12-06-kirikkale-de-tarim-arazisi-kayitlari-guncelleniyor",
+      "puan": 1.2,
+      "neden": "taban +20, tazelik +14, yerellik +5, denge -12, ust_uste -20, performans -5.8 (Kırıkkale)"
     }
   ]
 }
