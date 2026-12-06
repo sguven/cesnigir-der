@@ -21,7 +21,7 @@ const LOW = 2.6;                    // above this height over the terrain a samp
 const TALL_TO = 4.5;                // ... up to this height (higher: upper storeys, roofs, minarets: ignored)
 const SAMPLE = 0.2;                 // sample spacing on a triangle (m)
 // meshes that are not obstacles: ground and road surfaces, foliage and grass, glass, water, the car and the character
-const SKIP = /^(Arazi|Su_|Yol|Toprak_Yol|Otlar|Calilar|Gezi_Alani|Pencereler|Cim|Toros|V_road|V_lawn|V_csLawn|V_glass|Cam$|V_vine|V_grape|V_flagTR|V_canvas|V_csLampGlass|.*Yaprak)/;
+const SKIP = /^(Arazi|Su_|Yol|Toprak_Yol|Otlar|Calilar|Gezi_Alani|Pencereler|Cim|Toros|V_road|V_lawn|V_csLawn|V_glass|Cam$|V_vine|V_grape|V_flagTR|V_canvas|V_csLampGlass|V_csGraniteFar|.*Yaprak)/;
 
 // v1.22: heights are measured from `baseH` (the terrain, or the deck of the Çeşnigir Bridge where it stands over it).
 // Measured from the riverbed, the bridge's piers came out as tall solids right across the deck, so the walker could

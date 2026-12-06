@@ -242,7 +242,16 @@ function noiseTex(w, h, base, draw) {
   x.fillStyle = base; x.fillRect(0, 0, w, h); if (draw) draw(x, w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
 }
-function speckle(x, w, h, n, a, light) { for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${light ? '255,255,255' : '0,0,0'},${a * Math.random()})`; x.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 1.5, 1 + Math.random() * 1.5); } }
+// v1.41: written into the pixels directly (one fillStyle string and fillRect per speck was half a second of a phone's
+// loading); same look: n specks of 1–2 px, black or white, each with its own random opacity up to `a`
+function speckle(x, w, h, n, a, light) {
+  const img = x.getImageData(0, 0, w, h), d = img.data, v = light ? 255 : 0;
+  for (let i = 0; i < n; i++) {
+    const al = a * Math.random(), x0 = Math.floor(Math.random() * w), y0 = Math.floor(Math.random() * h), sx = Math.random() < 0.67 ? 1 : 2, sy = Math.random() < 0.67 ? 1 : 2;
+    for (let yy = y0; yy < Math.min(h, y0 + sy); yy++) for (let xx = x0; xx < Math.min(w, x0 + sx); xx++) { const o = (yy * w + xx) * 4; d[o] += (v - d[o]) * al; d[o + 1] += (v - d[o + 1]) * al; d[o + 2] += (v - d[o + 2]) * al; }
+  }
+  x.putImageData(img, 0, 0);
+}
 
 /** Mirror: the glass faces so the driver's line of sight reflects straight back along `out`. */
 function mirrorNormal(centre, out) { const d = centre.clone().sub(EYE).normalize(); return out.clone().normalize().sub(d).normalize(); }

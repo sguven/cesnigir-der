@@ -824,11 +824,23 @@ export function carsiBoxes(sites) {
 export const WALL_GAP = 5;
 export function wallBook(roadHit) {
   const segs = [], built = [];   // built: [ax, az, bx, bz, owner], read by tools/wall_audit.mjs
-  const reg = (ax, az, bx, bz, own) => { const L = Math.hypot(bx - ax, bz - az) || 1; segs.push([ax, az, bx, bz, own, (bx - ax) / L, (bz - az) / L, L]); built.push([ax, az, bx, bz, own]); };
+  // v1.41: the pieces are also kept in a 60 m grid by their start point, so alongside() looks only at the pieces that
+  // can pass its 60 m test (it went through all of them, thousands, for every new piece: 1.5 s of a phone's loading).
+  // Candidates are visited in the order they were entered, so the answer is exactly what the full loop gives.
+  const grid = new Map(), G = 60, gk = (i, j) => i * 65536 + j;
+  const reg = (ax, az, bx, bz, own) => {
+    const L = Math.hypot(bx - ax, bz - az) || 1; segs.push([ax, az, bx, bz, own, (bx - ax) / L, (bz - az) / L, L]); built.push([ax, az, bx, bz, own]);
+    const k = gk(Math.floor(ax / G), Math.floor(az / G)); let c = grid.get(k); if (!c) grid.set(k, c = []); c.push(segs.length - 1);
+  };
   const book = { segs, built, reg, roadHit, hit: null };
+  const near = [];
   book.alongside = (ax, az, bx, bz, own) => {
     const mx = (ax + bx) / 2, mz = (az + bz) / 2, L = Math.hypot(bx - ax, bz - az) || 1, ux = (bx - ax) / L, uz = (bz - az) / L; let best = -1;
-    for (const w of segs) {
+    near.length = 0;
+    for (let i = Math.floor((mx - 60) / G), i1 = Math.floor((mx + 60) / G); i <= i1; i++) for (let j = Math.floor((mz - 60) / G), j1 = Math.floor((mz + 60) / G); j <= j1; j++) { const c = grid.get(gk(i, j)); if (c) for (const n of c) near.push(n); }
+    near.sort((a, b) => a - b);
+    for (const n of near) {
+      const w = segs[n];
       if (w[4] === own || Math.abs(w[0] - mx) > 60 || Math.abs(w[1] - mz) > 60) continue;
       if (Math.abs(ux * w[5] + uz * w[6]) < 0.75) continue;
       const s = (mx - w[0]) * w[5] + (mz - w[1]) * w[6], s2 = ((w[0] + w[2]) / 2 - ax) * ux + ((w[1] + w[3]) / 2 - az) * uz;

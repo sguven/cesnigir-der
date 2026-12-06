@@ -115,7 +115,8 @@ export function buildVillage(ctx, layout, M) {
   // road, and not alongside a wall that belongs to something else (v1.16: see wallBook in village_layout.js).
   const liveRoads = roads.filter(r => !r.gone && r.line.length > 1);
   for (const r of liveRoads) if (!r.bb) { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const p of r.line) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); } r.bb = [x0, x1, z0, z1]; }
-  const roadAt = (x, z, m = 0.3) => { let worst = 0, hit = null; for (const r of liveRoads) { const h = r.w / 2 + m; if (x < r.bb[0] - h || x > r.bb[1] + h || z < r.bb[2] - h || z > r.bb[3] + h) continue; const q = distToPolyline(x, z, r.line); if (h - q.d > worst) { worst = h - q.d; hit = { r, i: q.i, over: worst }; } } return hit; };
+  // v1.41: a road is measured only as far as it could still beat the deepest hit so far (distToPolyline's limit)
+  const roadAt = (x, z, m = 0.3) => { let worst = 0, hit = null; for (const r of liveRoads) { const h = r.w / 2 + m; if (x < r.bb[0] - h || x > r.bb[1] + h || z < r.bb[2] - h || z > r.bb[3] + h) continue; const q = distToPolyline(x, z, r.line, h - worst); if (h - q.d > worst) { worst = h - q.d; hit = { r, i: q.i, over: worst }; } } return hit; };
   const roadHit = (x, z, m = 0.3) => !!roadAt(x, z, m);
   const offRoad = (x, z, m = 1.2) => {
     for (let it = 0; it < 5; it++) {

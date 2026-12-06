@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadGlb } from './gzfetch.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 // stride per cycle (two steps) of the clips, from src/avatar.js (walk 1.05 m/s, jog 4.0, sprint 7.0)
@@ -110,7 +111,7 @@ export function createBotCrowd({ url, guns, makeFlash, parent, prepare = null })
     if (loading) return loading;
     const base = new URL('.', url).href, tl = new THREE.TextureLoader();
     const ways = OUTFITS.flatMap(o => (o.ways || []).filter(Boolean));
-    loading = Promise.all([loader.loadAsync(url), ...ways.map(w => tl.loadAsync(base + w).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; wayTex[w] = t; }))]).then(([g]) => {
+    loading = Promise.all([loadGlb(loader, url), ...ways.map(w => tl.loadAsync(base + w).then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; wayTex[w] = t; }))]).then(([g]) => {
       gl = g;
       // split the full-body clips into a legs layer and a chest/arms layer
       const pick = (name, lower) => {
