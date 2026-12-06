@@ -1,0 +1,54 @@
+# Tarihimizden Notlar (Serhat, 3 Aralık 2026): her pazar 08.30'da (İstanbul) çalışır; not günüyse (iki haftada bir) data/tarih-notlari.json'daki sıradaki notu
+# "Tarihten" duyurusu olarak data/duyurular.json'a ekler (araclar/tarih-notu.js), paylaşım/arama sayfalarını üretir ve siteyi yayınlatır
+# (GitHub'ın kendi push'u Pages yayınını başlatmadığı için elle istenir).
+# Instagram görevi notu o pazarın ilk paylaşımı yapar (09.40). Kapatmak: data/tarih-notlari.json "otomatik": false
+name: Tarihimizden Notlar
+
+on:
+  schedule:
+    - cron: '30 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: haber-fotolari-tarih
+  cancel-in-progress: false
+
+jobs:
+  ekle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Sıradaki notu ekle
+        id: notu
+        run: node araclar/tarih-notu.js
+
+      - name: Yayınla
+        if: steps.notu.outputs.eklendi == '1'
+        run: |
+          git config user.name "Tarihimizden Notlar (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node araclar/site-sayfalari.js
+          for p in data/duyurular.json data/tarih-notlari.json p d e i hakkimizda duyurular etkinlikler fotograflar iletisim gezilecek-yerler tarihimiz r sitemap.xml; do
+            [ -e "$p" ] && git add -A -- "$p"
+          done
+          git commit -q -m "Tarihimizden Notlar: haftanın notu eklendi"
+          for i in 1 2 3; do
+            git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0
+            echo "Push denemesi $i başarısız, tekrar deneniyor"; sleep 5
+          done
+          exit 1
+
+      - name: Siteyi yeniden yayınlat
+        if: steps.notu.outputs.eklendi == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null && echo "Pages yeniden yayınlanıyor"
