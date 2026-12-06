@@ -194,7 +194,6 @@
     var a = who();
     try { history.replaceState(null, '', location.pathname + (k ? '?k=' + encodeURIComponent(k) + (a ? '&ad=' + encodeURIComponent(a) : '') : '') + location.hash); } catch (e) { /* yok say */ }
   }
-  function loginLink(k) { var a = who(); return location.href.split(/[?#]/)[0] + '?k=' + encodeURIComponent(k) + (a ? '&ad=' + encodeURIComponent(a) : ''); }
 
   /* ---------------- GitHub ---------------- */
   function api(method, path, body, key) {
@@ -310,8 +309,47 @@
   var ADD = { duyurular: 'Yeni duyuru ekle', etkinlikler: 'Yeni etkinlik ekle', pazar: 'Yeni market ilanı ekle', rehber: 'Yeni işletme ekle', galeri: 'Fotoğraf ekle', videolar: 'Video ekle' };
   var DERNEK_ADD = { kasa: 'Kasa durumu ekle', kurullar: 'Yönetim ve denetim kurulu ekle', canli: 'Canlı görüntü ekle' };
 
+  /* Ana sayfanın üstü (yalnız yönetici görür): sırası sabit kutular. Önce "Yönetim masası" (yapılacaklar ve hızlı ekle),
+     sonra onay bekleyenler, en sonda ziyaretçi trafiği. Kutular farklı zamanlarda yüklendiği için yerleri baştan ayrılır. */
+  var SLOTS = ['ozet', 'pend', 'trafik'];
+  function slot(name) {
+    var main = $('icerik'); if (!main) return null;
+    var w = $('edUst');
+    if (!w || w.parentNode !== main) {
+      w = el('<div id="edUst">' + SLOTS.map(function (n) { return '<div data-slot="' + n + '"></div>'; }).join('') + '</div>');
+      main.insertBefore(w, main.firstChild);
+    }
+    return w.querySelector('[data-slot="' + name + '"]');
+  }
+  function pendSay() {
+    if (!mPend) return null;
+    return mPend.konular.length + mPend.cevaplar.length + mPend.yorumlar.length + mPend.ilanlar.length + mPend.rehber.length + mPend.fotolar.length + mPend.etkinlikler.length + mPend.videolar.length;
+  }
+  function ozetCiz() {
+    if (curPage() !== '' || !getKey() || !site) return;
+    var s = slot('ozet'); if (!s) return;
+    var n = pendSay(), m = msj ? msjYeni() : 0, ad = who();
+    var onay = n == null ? '<div class="ed-oz-durum">' + icon('check') + '<span>Onay bekleyenler yükleniyor…</span></div>' :
+      n ? '<a href="#/" class="ed-oz-durum kirmizi" data-oz="pend">' + icon('warn') + '<span><b>' + n + '</b> kayıt onayınızı bekliyor</span><em>Göster ›</em></a>' :
+      '<div class="ed-oz-durum yesil">' + icon('check') + '<span>Onay bekleyen yok</span></div>';
+    var mesaj = m ? '<a href="#/bize-ulasin" class="ed-oz-durum kirmizi">' + icon('mail') + '<span><b>' + m + '</b> yeni mesaj var</span><em>Oku ›</em></a>' : '';
+    s.className = 'container'; s.style.paddingTop = '18px';
+    s.innerHTML = '<div class="ed-oz"><h2>' + (ad ? 'Hoş geldiniz, ' + esc(ad) : 'Yönetim masası') + '</h2>' + onay + mesaj +
+      '<div class="ed-oz-hizli">' +
+      '<button type="button" data-act="add" data-col="duyurular">' + icon('news') + '<span>Duyuru ekle</span></button>' +
+      '<button type="button" data-act="add" data-col="etkinlikler">' + icon('cal') + '<span>Etkinlik ekle</span></button>' +
+      '<button type="button" data-act="add" data-col="galeri">' + icon('photo') + '<span>Fotoğraf ekle</span></button>' +
+      '<a href="#/uye">' + icon('bell') + '<span>Bildirim gönder</span></a></div></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-oz="pend"]'); if (!b) return;
+    e.preventDefault();
+    var t = $('edMPend'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+
   function after(page) {
     var main = $('icerik');
+    if (page === '') ozetCiz();
     main.querySelectorAll('[data-ek]').forEach(function (t) {
       var col = t.getAttribute('data-ek'), ix = +t.getAttribute('data-ix');
       if (!COLS[col]) return;
@@ -402,6 +440,7 @@
     var a = document.querySelector('.nav [data-nav="meydan"]'), n = mPend ? mPend.konular.length + mPend.cevaplar.length : 0;
     var ni = mPend ? mPend.ilanlar.length : 0, nr = mPend ? mPend.rehber.length : 0, nf = mPend ? mPend.fotolar.length : 0, ne = mPend ? mPend.etkinlikler.length : 0, nv = mPend ? mPend.videolar.length : 0, all = mPend ? n + mPend.yorumlar.length + ni + nr + nf + ne + nv : 0, pill = $('edPendPill');
     if (pill) { pill.hidden = !all; pill.querySelector('b').textContent = all; }
+    ozetCiz();
     say(a, n, ' yazı onay bekliyor');
     say(document.querySelector('.nav [data-nav="pazar"]'), ni, ' ilan onay bekliyor');
     say(document.querySelector('.nav [data-nav="rehber"]'), nr, ' işletme onay bekliyor');
@@ -515,10 +554,9 @@
       if (oldW) oldW.remove();
       if (page === '') {
         if (!n) return;
-        var sec = main.querySelector('.section');
-        if (!sec) return;
-        host = el('<div class="container" id="edMPendWrap" style="padding-top:22px"></div>');
-        sec.parentNode.insertBefore(host, sec);
+        var sl = slot('pend'); if (!sl) return;
+        host = el('<div class="container" id="edMPendWrap" style="padding-top:18px"></div>');
+        sl.appendChild(host);
       }
       if (!host || (!n && page !== 'meydan')) return;
       var home = page === '';
@@ -572,7 +610,7 @@
     if (msjYok || !getKey()) return Promise.resolve(null);
     if (!force && msj && Date.now() - msjT < 15000) return Promise.resolve(msj);
     if (msjP) return msjP;
-    msjP = mRpc('mesaj_listesi', {}).then(function (r) { msj = C.arr(r); msjT = Date.now(); msjBadge(); return msj; },
+    msjP = mRpc('mesaj_listesi', {}).then(function (r) { msj = C.arr(r); msjT = Date.now(); msjBadgeOzet(); return msj; },
       function (e) { if (e && e.status === 404) msjYok = true; return null; })
       .then(function (x) { msjP = null; return x; });
     return msjP;
@@ -586,6 +624,7 @@
     if (!b) { b = el('<span class="ed-count"></span>'); a.appendChild(b); }
     b.textContent = n; b.title = n + ' okunmamış mesaj';
   }
+  function msjBadgeOzet() { msjBadge(); ozetCiz(); }
   function msjItem(m) {
     var c = String(m.iletisim || ''), tel = /@/.test(c) ? '' : C.telHref(c);
     var kim = !c ? '<span class="muted">İletişim bilgisi yazmamış</span>' : /@/.test(c) ? '<a href="mailto:' + esc(c) + '">' + esc(c) + '</a>' :
@@ -603,13 +642,7 @@
       if (!list || curPage() !== page) return;
       var main = $('icerik'), old = $('edMsj'); if (old) old.remove();
       var n = msjYeni();
-      if (page === '') {
-        if (!n) return;
-        var sec = main.querySelector('.section'); if (!sec) return;
-        sec.parentNode.insertBefore(el('<div class="container" id="edMsj" style="padding-top:22px"><div class="ed-m-pend"><h2>' + icon('mail') + ' ' + n + ' yeni mesaj var</h2>' +
-          '<p class="small muted" style="margin:0 0 10px">Ziyaretçiler "Bize Ulaşın" formuyla dernek yönetimine yazdı.</p><a class="ed-btn green" href="#/bize-ulasin">Mesajları oku</a></div></div>'), sec);
-        return;
-      }
+      if (page === '') { ozetCiz(); return; }   // ana sayfada yeni mesaj sayısı "Yönetim masası" kutusunda
       if (page !== 'hakkimizda' && page !== 'bize-ulasin') return;
       var host = main.querySelector('#bize-ulasin .container'); if (!host) return;
       var head = host.querySelector('.sec-head');
@@ -631,7 +664,7 @@
         busy(false);
         if (islem === 'sil') { msj = msj.filter(function (m) { return m.id !== id; }); toast('Mesaj silindi', ''); }
         else msj.forEach(function (m) { if (m.id === id) m.okundu = islem === 'okundu'; });
-        msjBadge(); msjAdmin(curPage());
+        msjBadgeOzet(); msjAdmin(curPage());
       }).catch(function (er) {
         busy(false);
         dialog('Yapılamadı', er && er.status === 'net' ? errText(er) : 'Bir sorun çıktı. Biraz sonra tekrar deneyin.', 'Tamam', { single: true });
@@ -1370,8 +1403,8 @@
     s.innerHTML = '<div class="ed-login-box"><img src="../images/logo-160.png" alt="" width="84" height="84">' +
       '<h1>Yönetici Girişi</h1>' +
       (msg ? '<p class="ed-login-msg">' + icon('warn') + '<span>' + esc(msg) + '</span></p>' : '') +
-      '<p class="muted">Lütfen giriş kodunu girin.</p>' +
-      '<div class="ed-login-form"><div class="ed-field"><label class="ed-label" for="edKey">Giriş kodu</label>' +
+      '<p class="muted">Size gönderilen <b>giriş bağlantısına</b> dokunursanız kod sormadan girer. Bağlantı elinizde yoksa giriş kodunu ya da bağlantının tamamını buraya yapıştırın.</p>' +
+      '<div class="ed-login-form"><div class="ed-field"><label class="ed-label" for="edKey">Giriş kodu ya da giriş bağlantısı</label>' +
       '<input id="edKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><span class="ed-err" hidden></span></div>' +
       '<button type="button" class="btn btn-wide" id="edKeyOk">Giriş Yap</button></div>' +
       '<p class="small" style="margin-top:22px"><a href="../">‹ Siteye dön</a></p></div>';
@@ -1649,6 +1682,7 @@
   }
   var BIL_TUR = { 'Özel': 'Panelden', 'Vefat': 'Vefat', 'Duyuru': 'Duyuru', 'Haber': 'Haber', 'Tebrik': 'Tebrik', 'Tarihten': 'Tarihten' };
   function bilHtml(v) {
+    ['toplam', 'apple', 'android', 'diger', 'yeni7', 'bugun', 'sinir', 'ozel_bugun', 'ozel_sinir', 'sorunlu'].forEach(function (k) { v[k] = +v[k] || 0; });
     var kalan = Math.max(0, Math.min(v.ozel_sinir - v.ozel_bugun, v.sinir - v.bugun));
     var son = (v.son || []).map(function (k) {
       return '<li><span class="bil-z">' + esc(bilKisaZaman(k.zaman)) + '</span><span class="bil-t">' + esc(BIL_TUR[k.tur] || k.tur) + '</span>' +
@@ -1916,7 +1950,7 @@
       '</span></div></div>');
     // giriş bağlantısı ve çıkış: üst şeritte değil, sayfanın en altında (az kullanılır)
     var fb = document.querySelector('.footer-bottom');
-    if (fb) fb.insertAdjacentHTML('beforeend', ' · <button type="button" class="ed-flink" id="edCopy">Giriş bağlantısını kopyala</button>' +
+    if (fb) fb.insertAdjacentHTML('beforeend', ' · <button type="button" class="ed-flink" id="edCopy">Başka bir yöneticiye giriş bağlantısı ver</button>' +
       ' · <button type="button" class="ed-flink" id="edLogout">Bu telefondan çıkış yap</button>');
 
     document.body.insertAdjacentHTML('beforeend',
@@ -1936,12 +1970,27 @@
       mScroll = true;
     };
     $('edCopy').onclick = function () {
-      var link = loginLink(getKey());
+      var root = openSheet('Yöneticiye giriş bağlantısı', '<p class="ed-help" style="margin-top:0">Bağlantıya dokunan kişi kod sormadan yönetim paneline girer. ' +
+        '<b>Yalnız güvendiğiniz, yönetici olacak kişiye gönderin:</b> bağlantıya sahip olan herkes siteyi değiştirebilir.</p>' +
+        '<div class="ed-field"><label class="ed-label" for="edLinkAd">Bağlantı kimin için?</label><input id="edLinkAd" type="text" maxlength="30" placeholder="Örnek: Bekir">' +
+        '<p class="ed-help">Adını yazarsanız yaptığı değişiklikler kayıtta adıyla görünür ("Panel (Bekir): duyuru eklendi").</p></div>' +
+        '<div class="ed-bar big"><button type="button" class="ed-btn green" id="edLinkWa">' + icon('link') + 'WhatsApp ile gönder</button>' +
+        '<button type="button" class="ed-btn" id="edLinkKop">Bağlantıyı kopyala</button></div>', '', null);
+      function link() {
+        var a = root.querySelector('#edLinkAd').value.trim();
+        return location.href.split(/[?#]/)[0] + '?k=' + encodeURIComponent(getKey()) + (a ? '&ad=' + encodeURIComponent(a) : '');
+      }
+      root.querySelector('#edLinkWa').onclick = function () {
+        window.open('https://wa.me/?text=' + encodeURIComponent('Çeşnigir-Der yönetim paneli giriş bağlantın (kimseyle paylaşma):\n' + link()), '_blank', 'noopener');
+      };
+      root.querySelector('#edLinkKop').onclick = function () { kopyala(link()); };
+    };
+    function kopyala(link) {
       (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link) : Promise.reject()).then(function () {
         dialog('Kopyalandı', 'Bu bağlantıyı yalnızca yönetici olacak kişiye gönderin: bağlantıya sahip olan herkes siteyi değiştirebilir.', 'Tamam', { single: true });
       })
         .catch(function () { window.prompt('Giriş bağlantısı:', link); });
-    };
+    }
     $('edLogout').onclick = function () {
       dialog('Çıkış yapılsın mı?', 'Tekrar girmek için giriş bağlantısına ihtiyacınız olacak.', 'Evet, çıkış yap', { danger: true }).then(function (ok) {
         if (!ok) return;
@@ -1973,7 +2022,7 @@
   }
 
   // yonetim/arsiv.js (Dernek Arşivi) bu yardımcıları kullanır
-  window.CD_PANEL = { busy: busy, dialog: dialog, toast: toast, icon: icon, mRpc: mRpc, getKey: getKey, errText: errText };
+  window.CD_PANEL = { slot: slot, busy: busy, dialog: dialog, toast: toast, icon: icon, mRpc: mRpc, getKey: getKey, errText: errText };
 
   /* ---------------- başlangıç ---------------- */
   var E = window.CD_EDIT = {
