@@ -1328,6 +1328,12 @@ button.ok2-yer:not(:disabled):active{transform:scale(.95)}
 /* uyarı balonu */
 .ok2-toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:90;max-width:min(92vw,520px);padding:12px 18px;border-radius:12px;background:#2A211B;color:#fff;font-size:17px;line-height:1.35;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translate(-50%,140%);opacity:0;transition:transform .25s ease,opacity .25s ease;pointer-events:none}
 .ok2-toast.acik{transform:translate(-50%,0);opacity:1}
+/* Bağlantı şeridi: istekler üst üste başarısız olunca ekranın üstünde çıkar (okey.js bagSerit) */
+.ok2-bag{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));z-index:95;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:94vw;white-space:nowrap;padding:10px 16px;border-radius:999px;background:#7A1F12;color:#fff;font-size:15px;font-weight:600;line-height:1.3;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+.ok2-bag i{flex:none;width:16px;height:16px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:ok2-don .9s linear infinite}
+@keyframes ok2-don{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ok2-bag i{animation:none}}
+.ok2-aciliyor{font-size:19px;padding:28px 8px;text-align:center}
 .ok2 .ok-perler{margin-top:0}
 .ok2 .ok-ceza{margin:0}
 .ok2 .ok-uzakta,.ok2 .ok-not{margin:0}

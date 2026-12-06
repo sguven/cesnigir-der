@@ -23,22 +23,36 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205d1', KONU = 'realtime:okey', SURUM = '20261205d1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205d1', KONU = 'realtime:okey', SURUM = '20261206a1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
   var kutu = null, masaNo = 0, v = null, secili = null, istaka = null, yuk = false, tekrarIste = false, zam = 0, sayT = 0, ben = null;
   var cezaOnay = null, dizSira = 0, puanAcik = false, gonderiliyor = false, yeniTas = {}, oncekiEl = null, oncekiAtilan = null, plan = null, toastT = 0;
   var ws = null, sira = 0, katil = '', nabiz = 0, wsT = 0, deneme = 0, acik = false;
+  var istekNo = 0, uygulanan = 0, hamleUcus = 0, sonImza = '', hataSay = 0, hazir = null;   // cevap sırası, bağlantı durumu
+  var parmak = 0, bekleyen = null, kilit = null;   // parmak ekrandayken ekran yeniden çizilmez (dokunuş boşa gitmesin)
 
   function $(id) { return document.getElementById(id); }
   function kimlik() { try { var j = JSON.parse(localStorage.getItem(K) || 'null'); return j && j.jeton ? j : null; } catch (e) { return null; } }
   function kaydet(j) { try { localStorage.setItem(K, JSON.stringify(j)); } catch (e) { /* yok say */ } }
+  /* Sunucuya istek. Hız için üç şey:
+     - Hakem, veritabanının olduğu bölgede (eu-west-1) çalıştırılır: her hamlede veritabanına 2-3 kez gidilir, uzak bölgede bu yarım saniyeyi buluyordu.
+       O bölge cevap vermezse 5 dakika boyunca en yakın bölge kullanılır (Supabase: "Regional Invocations", forceFunctionRegion).
+     - İstek "yalın" gider (text/plain, özel başlık yok): tarayıcı her hamleden önce ayrıca izin sorusu (OPTIONS) göndermez.
+     - 10 saniyede cevap gelmezse istek kesilir; yoksa zayıf internette oyun "Bekleyin…"de takılı kalırdı. */
+  var BOLGE = 'eu-west-1', bolgesiz = 0, ISTEK_SURE = 10000;
   function istek(body) {
     var b = ben || kimlik(); if (b) body.jeton = b.jeton;
-    return fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.MEYDAN.key }, body: JSON.stringify(body), cache: 'no-store' })
-      .catch(function () { throw { status: 'net' }; })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { status: r.status, hata: j && j.hata }; return j; }); });
+    var bolgeli = Date.now() > bolgesiz, kesici = window.AbortController ? new AbortController() : null;
+    var st = setTimeout(function () { if (kesici) kesici.abort(); }, ISTEK_SURE);
+    var kaydir = function () { if (bolgeli) bolgesiz = Date.now() + 300000; };
+    return fetch(URL_ + (bolgeli ? '?forceFunctionRegion=' + BOLGE : ''), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), cache: 'no-store', signal: kesici ? kesici.signal : undefined })
+      .catch(function () { clearTimeout(st); if (navigator.onLine !== false) kaydir(); throw { status: 'net' }; })
+      .then(function (r) {
+        clearTimeout(st); if (r.status >= 500) kaydir();
+        return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw { status: r.status, hata: j && j.hata }; return j; });
+      });
   }
   function duz(a) { return [].concat.apply([], a); }
   var TUR_AD = { duz: 'Düz okey', '101': '101 okey', pisti: 'Pişti', bric: 'Briç', batak: 'Batak', king: 'King', tavla: 'Tavla' }, KART_TUR = { pisti: 1, bric: 1, batak: 1, king: 1, tavla: 1 };
@@ -284,7 +298,7 @@
     if (!kutu) return;
     masalar = masalar || [];
     var h = sekmeler('okey');
-    if (hata) h += '<p class="m-err">' + esc(hata) + '</p>';
+    if (hata) h += '<p class="m-err" data-lobi-hata>' + esc(hata) + '</p>';
     if (bekleyenTur && !ben) {   // oyun seçildi, adı yok: yalnız adını sor, sonra masa kendiliğinden açılır
       h += '<div class="oo2-kutu oo2-adsor"><div class="oo2-secilen">' + ikon(bekleyenTur) + '<div><b>' + turAdi(bekleyenTur) + '</b><small>Masanız açılıyor. Masada hangi adla görünmek istersiniz?</small></div></div>' +
         adFormu() + '<button type="button" class="oo2-vazgec" data-ok="vazgec">Vazgeç</button></div>';
@@ -576,19 +590,46 @@
     if (!kutu || !masaNo) return;
     if (yuk) { tekrarIste = true; return; }
     yuk = true;
-    istek({ islem: 'durum', masa: masaNo }).then(function (r) { yuk = false; yeniDurum(r); if (tekrarIste) { tekrarIste = false; durum(); } })
-      .catch(function (er) { yuk = false; hataDurum(er); });
+    var n = ++istekNo, no = masaNo;
+    istek({ islem: 'durum', masa: masaNo }).then(function (r) {
+      yuk = false; if (no !== masaNo) return;
+      if (!hamleUcus) yeniDurum(r, n);   // hamle yoldayken gelen eski durum ekranı geri almasın; hamlenin cevabı gelince çizilir
+      if (tekrarIste) { tekrarIste = false; durum(); }
+    }).catch(function (er) { yuk = false; if (no === masaNo) hataDurum(er); });
+  }
+  // Bağlantı şeridi: istek üst üste başarısız olunca çıkar, ilk başarılı cevapta kalkar
+  function bagSerit(goster) {
+    var e = $('okBag');
+    if (!goster) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement('div'); e.id = 'okBag'; e.className = 'ok2-bag'; e.setAttribute('role', 'status'); e.innerHTML = '<i aria-hidden="true"></i><span>Bağlantı koptu, yeniden deneniyor…</span>'; document.body.appendChild(e); }
   }
   function hataDurum(er) {
     if (er && er.status === 404) {
       v = null;
       kutu.innerHTML = '<div class="box box-pad oo-kapali"><p>Masa ' + masaNo + ' kapanmış. Oyuncular kalkınca masa kapanır.</p><a class="btn" href="#/oyun">Açık masalara bak, yeni masa aç</a></div>';
+      bagSerit(false);
       return;
     }
-    zamanla(5000);
+    hataSay++;
+    if (!v && hataSay >= 2 && kutu) kutu.innerHTML = '<div class="box box-pad oo-kapali"><p>Masa açılamadı. İnternet bağlantınızı kontrol edin; bağlantı gelince masa kendiliğinden açılır.</p><button type="button" class="btn" data-ok="yenile">Tekrar dene</button> <a class="btn btn-light" href="#/oyun">Masalara dön</a></div>';
+    else if (v && hataSay >= 2) bagSerit(true);
+    clearTimeout(zam); zam = setTimeout(durum, hataSay < 3 ? 1500 : hataSay < 8 ? 3000 : 6000);
   }
-  function yeniDurum(r) {
+  // Cevabın özü (süre sayaçları hariç): aynıysa ekran yeniden kurulmaz
+  function imza(r) { return JSON.stringify(r, function (k, x) { return k === 'kalan' || k === 'sonraki' || k === 'sonra' ? undefined : x; }); }
+  function yeniDurum(r, n) {
     if (!kutu || !r || r.no !== masaNo) return;
+    n = n || ++istekNo;
+    if (n < uygulanan) return;   // daha yeni bir cevap çoktan çizildi
+    if (parmak && Date.now() - parmak < 15000 && v) { bekleyen = [r, n]; return; }   // parmak kalkınca çizilir
+    uygulanan = n; bekleyen = null;
+    if (hataSay) { hataSay = 0; bagSerit(false); }
+    var im = imza(r);
+    if (v && im === sonImza && !gonderiliyor && kutu.querySelector('.ok2')) {   // hiçbir şey değişmemiş: yalnız süreyi güncelle
+      v.kalan = r.kalan; v.sonraki = r.sonraki; v.sonra = r.sonra; sayacKur();
+      zamanla(v.sonra != null ? v.sonra : bostaAra()); return;
+    }
+    sonImza = im;
     var onceki = v; v = r; gonderiliyor = false;
     var o = v.oyun;
     if (o && o.elim && !kartMi()) {
@@ -615,25 +656,48 @@
         istek({ islem: 'otur', masa: masaNo, koltuk: by }).then(yeniDurum).catch(function () { durum(); });
       }
     }
-    masaCiz(); cizEl();
-    zamanla(v.sonra != null ? v.sonra : acik ? 20000 : 5000);
+    masaCiz(); cizEl(); uyanikTut();
+    zamanla(v.sonra != null ? v.sonra : bostaAra());
   }
-  function zamanla(ms) { clearTimeout(zam); if (!kutu || !masaNo) return; zam = setTimeout(durum, Math.max(400, Math.min(ms, acik ? 20000 : 5000))); }
+  // Canlı haber (Realtime) açıksa seyrek sor; kapalıysa ve masada başka insan varsa sık sor ki hamlesi geç görünmesin
+  function bostaAra() {
+    if (acik) return 20000;
+    return v && v.koltuk.some(function (s, i) { return s && !s.bot && i !== v.ben; }) ? 2500 : 5000;
+  }
+  function zamanla(ms) { clearTimeout(zam); if (!kutu || !masaNo) return; zam = setTimeout(durum, Math.max(400, Math.min(ms, bostaAra()))); }
+  // Oyun sürerken ekran kendiliğinden kararmasın (sıra beklerken telefon uyuyup oyuncu "uzakta" sayılmasın)
+  function uyanikTut() {
+    var gerek = !!(kutu && masaNo && v && v.ben >= 0 && v.oyun && v.oyun.el && !v.oyun.oyunBitti && !document.hidden);
+    if (!gerek) { if (kilit) { try { kilit.release(); } catch (e) { /* yok */ } kilit = null; } return; }
+    if (kilit || !navigator.wakeLock) return;
+    kilit = 1;
+    try { navigator.wakeLock.request('screen').then(function (k) { if (kilit !== 1) { k.release(); return; } kilit = k; k.addEventListener('release', function () { if (kilit === k) kilit = null; }); }, function () { kilit = null; }); } catch (e) { kilit = null; }
+  }
+  var lobiZ = 0;
   function lobi() {
+    clearTimeout(lobiZ);
+    var tekrar = function (ms) { clearTimeout(lobiZ); lobiZ = setTimeout(function () { if (kutu && !masaNo && !document.hidden) { if (bekleyenTur || aciliyor) tekrar(ms); else lobi(); } }, ms); };
     istek({ islem: 'lobi' }).then(function (r) {
       (r.masalar || []).forEach(function (m) { if (m.tur === 'tavla' && m.koltuk) m.koltuk = m.koltuk.slice(0, 2); });   // tavla 2 kişilik
-      if (kutu && !masaNo) lobiCiz(r.masalar);
+      if (!kutu || masaNo) return;
+      if (!bekleyenTur && !aciliyor && imza(r.masalar) !== imza(lobiVeri) || !kutu.querySelector('.oo2-bolum,.oo2-adsor')) lobiCiz(r.masalar); else lobiVeri = r.masalar || [];
+      var eh = kutu.querySelector('.m-err[data-lobi-hata]'); if (eh) eh.remove();
+      tekrar(acik ? 45000 : 10000);   // canlı haber gelmese de liste eskimesin
     })
       .catch(function () {
         if (!kutu || masaNo) return;
-        lobiCiz([], 'Masalar yüklenemedi. İnternet bağlantınızı kontrol edin.');
+        if (!kutu.querySelector('[data-lobi-hata]')) lobiCiz(lobiVeri, 'Masalar yüklenemedi. İnternet bağlantınızı kontrol edin; bağlantı gelince kendiliğinden yenilenir.');
+        tekrar(4000);
       });
   }
   function hamle(body, sonra) {
     body.masa = masaNo;
-    return istek(body).then(function (r) { if (sonra) sonra(); yeniDurum(r); }).catch(function (er) {
-      gonderiliyor = false;
+    var n = ++istekNo, no = masaNo; hamleUcus++; bekleyen = null;
+    return istek(body).then(function (r) { hamleUcus--; if (no !== masaNo) return; if (sonra) sonra(); yeniDurum(r, n); }).catch(function (er) {
+      hamleUcus--; if (no !== masaNo) return;
+      gonderiliyor = false; sonImza = '';   // ekranda öne alınmış hamle geri alınsın: sıradaki durum baştan çizilir
       if (window.CD_TAVLA) window.CD_TAVLA.hataSonrasi();
+      if (window.CD_KART) window.CD_KART.hataSonrasi();
       toast((er && er.hata) || (er && er.status === 'net' ? 'İnternet bağlantınızı kontrol edin.' : 'Bir sorun çıktı, tekrar deneyin.'));
       durum();
     });
@@ -666,7 +730,7 @@
     aciliyor = tur; lobiCiz(lobiVeri);
     istek({ islem: 'yeni', tur: tur }).then(function (r) {
       aciliyor = null;
-      if (r && r.no) location.hash = '#/oyun/' + r.no; else lobiCiz(lobiVeri);
+      if (r && r.no) { hazir = r; location.hash = '#/oyun/' + r.no; } else lobiCiz(lobiVeri);   // masanın durumu geldi: masa açılırken bir daha sorulmaz
     }).catch(function (er) {
       aciliyor = null;
       toast((er && er.hata) || (er && er.status === 'net' ? 'İnternet bağlantınızı kontrol edin.' : 'Masa açılamadı, tekrar deneyin.'));
@@ -693,16 +757,26 @@
       var m; try { m = JSON.parse(e.data); } catch (x) { return; }
       if (!m || m.topic !== KONU) return;
       var y = m.payload || {};
-      if (m.event === 'phx_reply' && m.ref === katil) { if (y.status === 'ok') { acik = true; deneme = 0; } else { deneme = 9; w.close(); } }
+      if (m.event === 'phx_reply' && m.ref === katil) { if (y.status === 'ok') { acik = true; deneme = 0; if (masaNo) durum(); } else { deneme = 9; w.close(); } }
       else if (m.event === 'broadcast' && y.event === 'masa') { var no = y.payload && +y.payload.masa; if (masaNo && no === masaNo) durum(); else if (!masaNo) lobiSonra(); }
       else if (m.event === 'phx_error' || m.event === 'phx_close') w.close();
     };
-    w.onclose = function () { if (ws !== w) return; kes(); if (!document.hidden && kutu && deneme < 4) wsT = setTimeout(bagla, [3000, 10000, 30000, 60000][deneme++]); };
+    w.onclose = function () { if (ws !== w) return; kes(); if (!document.hidden && kutu) wsT = setTimeout(bagla, [3000, 10000, 30000, 60000][Math.min(deneme++, 3)]); };
   }
   document.addEventListener('visibilitychange', function () {
     if (!kutu) return;
-    if (document.hidden) { kes(); clearTimeout(zam); } else { deneme = 0; bagla(); if (masaNo) durum(); else lobi(); }
+    if (document.hidden) { kes(); clearTimeout(zam); clearTimeout(lobiZ); uyanikTut(); } else { deneme = 0; bagla(); if (masaNo) durum(); else lobi(); uyanikTut(); }
   });
+  window.addEventListener('online', function () { if (!kutu || document.hidden) return; bolgesiz = 0; deneme = 0; if (!ws) bagla(); if (masaNo) durum(); else lobi(); });
+  window.addEventListener('offline', function () { if (kutu && masaNo && v) bagSerit(true); });
+  // Parmak ekrandayken gelen durum bekletilir: dokunulan taş/kart o anda yeniden çizilip dokunuş boşa gitmesin
+  function parmakBit() {
+    parmak = 0;
+    if (bekleyen) setTimeout(function () { var b = bekleyen; if (b && !parmak && !sur) { bekleyen = null; yeniDurum(b[0], b[1]); } }, 60);
+  }
+  document.addEventListener('pointerdown', function (e) { if (kutu && masaNo && kutu.contains(e.target)) parmak = Date.now(); }, true);
+  document.addEventListener('pointerup', parmakBit, true);
+  document.addEventListener('pointercancel', parmakBit, true);
 
   /* ---------- dokunmalar ---------- */
   document.addEventListener('click', function (e) {
@@ -722,6 +796,7 @@
     if (n === 'puan') { puanAcik = !puanAcik; masaCiz(); cizEl(); return; }
     if (n === 'diz') { dizSira = (dizSira + 1) % 2; diz(dizSira === 1 ? 1 : 0); toast(dizSira === 1 ? 'Çiftler yan yana dizildi.' : 'Perler yan yana dizildi.'); return; }
     if (n === 'hemen') { hemenOtur(); return; }
+    if (n === 'yenile') { b.disabled = true; hataSay = 0; durum(); return; }
     if (n === 'vazgec') { bekleyenTur = null; lobiCiz(lobiVeri); return; }
     if (n === 'davet') { davetPaylas(); return; }
     if (n === 'otur') { hamle({ islem: 'otur', koltuk: +b.getAttribute('data-k') }); return; }
@@ -825,7 +900,7 @@
       if (masaNo) { otoOtur = true; durum(); }
       else if (bekleyenTur) { var bt = bekleyenTur; bekleyenTur = null; yeniMasa(bt); }
       else lobi();
-    }).catch(function () { btn.disabled = false; });
+    }).catch(function () { btn.disabled = false; toast('Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar Devam\'a basın.', true); });
   });
 
   /* Masadayken ekran kaymasın: tek parmakla sürükleyince sayfa esnemesin/kaymasın (iOS lastik etkisi, Android aşağı çekip yenileme).
@@ -878,7 +953,10 @@
       clearTimeout(zam);
       motorYukle();
       bekleyenTur = null; aciliyor = null; otoOtur = !!masaNo;
-      if (masaNo) { kutu.innerHTML = '<p class="muted">Masa açılıyor…</p>'; durum(); sohbetAc(masaNo); }
+      istekNo++; uygulanan = 0; hamleUcus = 0; sonImza = ''; hataSay = 0; parmak = 0; bekleyen = null; yuk = false; tekrarIste = false; bagSerit(false);
+      var hz = hazir; hazir = null;
+      if (masaNo && hz && hz.no === masaNo) { yeniDurum(hz); sohbetAc(masaNo); }   // masayı az önce biz açtık: durumu elimizde
+      else if (masaNo) { kutu.innerHTML = '<p class="muted ok2-aciliyor">Masa açılıyor…</p>'; durum(); sohbetAc(masaNo); }
       else { kutu.innerHTML = sekmeler('okey') + '<p class="muted">Masalar yükleniyor…</p>'; lobi(); }
       deneme = 0; bagla();
     },
@@ -888,8 +966,8 @@
       if (window.CD_KAHVE) window.CD_KAHVE.masaKapat();
       if (window.CD_TAVLA) window.CD_TAVLA.kapat();
       kabuk = null;
-      clearTimeout(lobiT); lobiT = 0;
-      document.documentElement.classList.remove('ok-modu'); kaymaKilidi(false); kutu = null; masaNo = 0; v = null; clearTimeout(zam); clearInterval(sayT); kes(); var t = $('okToast'); if (t) t.remove(); },
+      clearTimeout(lobiT); lobiT = 0; clearTimeout(lobiZ); bagSerit(false); bekleyen = null; parmak = 0;
+      document.documentElement.classList.remove('ok-modu'); kaymaKilidi(false); kutu = null; masaNo = 0; v = null; uyanikTut(); clearTimeout(zam); clearInterval(sayT); kes(); var t = $('okToast'); if (t) t.remove(); },
     sekmeler: sekmeler
   };
 })();
