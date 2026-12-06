@@ -110,5 +110,21 @@
   "ilk_olmasin": {
     "r-2026-11-28-piyanist-muzik-produksiyon": "Serhat 3 Aralık 2026: ilk paylaşılan esnaf bu olmasın, sonra rastgele",
     "r-2026-11-28-piyanist-kotbank": "Serhat 3 Aralık 2026: ilk paylaşılan esnaf bu olmasın, sonra rastgele"
-  }
+  },
+  "gunluk": [
+    {
+      "zaman": "2026-12-06T06:41:07.336Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 63,
+      "elenen": 63,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 62
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
+    }
+  ]
 }
