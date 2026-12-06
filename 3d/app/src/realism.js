@@ -1,6 +1,6 @@
 // Orchestrates the realism upgrade of the loaded GLB scene: terrain, buildings, roads, bridge, rocks,
 // water, vegetation and lighting. Everything here works on the loaded scene graph; the model data
-// (model4.js / data4.js) is never modified, so the geographical layout stays exactly as surveyed.
+// (model/map.glb / data4.js) is never modified, so the geographical layout stays exactly as surveyed.
 import * as THREE from 'three';
 import { TexLib } from './pbr.js';
 import { terrainMaterial } from './terrain.js';
