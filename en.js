@@ -17,7 +17,7 @@ window.CD_EN = function (h) {
   /* Kaynak adları İngilizce; adresler Türkçe sayfayla aynı */
   var KE = {
     pehl: ['Pehlivanlı, Yedi Kıta 2012', u(K.pehl)],
-    kosan: ['O. Zengin Koşan, “Antik Çağ’da Kızılırmak”, Gaziantep University Journal of Social Sciences 20(3), 2021', u(K.kosan)],
+    kosan: ['O. Zengin Koşan, “Antik Çağ’da Kızılırmak”, Gaziantep University Journal of Social Sciences 20(3), 2021, pp. 1036-1037', u(K.kosan)],
     gg: 'J. Garstang and O. R. Gurney, The Geography of the Hittite Empire, 1959',
     vikiKoy: ['Turkish Wikipedia, Köprüköy (Keskin)', u(K.vikiKoy)],
     kure: ['KÜRE Encyclopedia, Çeşnigir Köprüsü', u(K.kure)],
@@ -33,9 +33,11 @@ window.CD_EN = function (h) {
     hdn23: ['Hürriyet Daily News, 30 June 2023', u(K.hdn23)],
     hdnIsk: ['Hürriyet Daily News, traces of the Alexander era at Büklükale', u(K.hdnIsk)],
     sabah23: ['Daily Sabah, 19 June 2023', u(K.sabah23)],
+    matsu: ['K. Matsumura and M. Weeden, “Büklükale in the Hittite Period”', u(K.matsu)],
+    tdv: ['A. Taneri, “Çaşnigîr”, TDV Encyclopedia of Islam 8, 1993', u(K.tdv)],
+    nisanyan: ['Nişanyan Place Names, Köprüköy (Keskin)', u(K.nisanyan)],
     kardes: ['Memoirs of Mehmet Bektaş, as told by Adnan Yılmaz', u(K.kardes)]
   };
-  var BOA = 'BOA (Ottoman Archives), ';
 
   function dilBand(crumb, h1, p) {
     return '<div class="page-band"><div class="container"><div class="crumb-satir"><div class="crumb"><a href="#/">Home</a> › ' + crumb + '</div>' + h.dilDugme('en') + '</div>' +
@@ -45,18 +47,15 @@ window.CD_EN = function (h) {
   /* ---------------- Our History (Tarihimiz) ---------------- */
   var TARIH = [
     ['c. 3000 BC', 'The first settlement is founded on Büklükale hill, across from the bridge. People live at this crossing, the narrowest point of the river, until the Ottoman period.', [KE.ahiEvran, KE.sabah23]],
-    ['Legend: 6th century BC', 'According to Herodotus, King Croesus of Lydia crossed the Kızılırmak by bridges; but Herodotus gives no place name. It has been suggested that this crossing may have been over an older bridge on the site of today’s bridge (O’Grady, 2002); no document confirms this.', [KE.kosan, KE.gg]],
+    ['Legend: 6th century BC', 'Herodotus writes that he believes King Croesus of Lydia crossed the Kızılırmak by bridges; but he gives no place name. It has been suggested that this crossing may have been over an older bridge on the site of today’s bridge (O’Grady, 2002); no document confirms this.', [KE.kosan, KE.gg]],
     ['13th century (estimate)', 'The construction date of the bridge is not known for certain; it is thought to have been built in the 13th century, in the Seljuk period, together with a nearby han (inn). According to Fügen İlter, it was built on the foundations of an older, pre-Islamic bridge. The han no longer stands.', [KE.pehl, KE.kure]],
-    ['1402', 'According to legend, Timur’s army crosses the bridge on its way to the Battle of Ankara.', [KE.kure]],
     ['16th century', 'According to legend, the bridge is rebuilt by Mimar Sinan during the Egyptian campaign of Sultan Selim I (Yavuz). No document confirming this is known.', [KE.kure, KE.kkTanitim]],
-    ['1609', 'Sultan Ahmed I orders, in two separate decrees, that the bandits around the bridge be investigated and cleared out.', [BOA + 'Mühimme Defteri 78/504 and 78/1234']],
     ['Ottoman period', 'About 50 derbendci (pass guards) are assigned to the bridge to protect the crossing. Over time, the population around the bridge grows.', [KE.pehl]],
-    ['1724', 'A decree of Sultan Ahmed III refers to the border of the Ankara sanjak as “Çaşnigir” and orders the roads to be protected against bandits.', [BOA + 'Mühimme Defteri 131/1456']],
-    ['1777', 'Our village’s name appears in the earliest known record as “Çaşnigir Köprüsü karyesi” (the village of the Çaşnigir Bridge). On behalf of the villagers, Köprülüzâde Osman Ağa complains about some nearby tribal groups (oymak) that damaged fields and vineyards and seized property.', [BOA + 'Cevdet Adliye 38/2270', KE.vikiKoy]],
+    ['1777', 'Our village’s name appears in the earliest known record as “Çaşnigir Köprüsü” (the Çaşnigir Bridge).', [KE.nisanyan]],
     ['1791', 'When the derbend ağası (head of the pass guards) Hacı Mehmed Ağa dies, his son Süleyman is appointed in his place. But the influential Cabbarzâde family intervenes, and the post is given to them.', [KE.pehl]],
     ['1815', 'Records name the village “Çaşnigir Derbendi”. In the same year, a decree concerning the post of derbend ağası is sent to the governor (mutasarrıf) of Kırşehir.', [KE.pehl, KE.vikiKoy]],
-    ['1818', 'According to one document, the people of the three villages charged with guarding the pass are asked to pay taxes even though they are exempt.', [KE.pehl]],
-    ['1822', 'Deli Battal, a derbend ağası who oppressed the people, is captured and punished by order of the Sultan.', [KE.pehl]],
+    ['1818', 'The people of the three villages charged with guarding the pass complain that the governors are demanding taxes from which they are exempt.', [KE.pehl]],
+    ['1822', 'Deli Battal, a derbend ağası who oppressed the people, is captured and punished by order of Sultan Mahmud II.', [KE.pehl]],
     ['1831', 'The pass’s tax exemption is abolished; the protection of the bridge is handed over to the superintendents (emin) of the Gümüşkân mine.', [KE.pehl]],
     ['1836', 'The preacher (hatib) of the village mosque dies and a new one is appointed. This record shows that the village had a mosque in those years.', [KE.pehl]],
     ['1840–1845', 'According to the tax (temettuat) registers, the village has 182 Muslim households (1845) and 7 non-Muslim households (1840) whose names show they were Rum (Ottoman Greeks). At five people per household, the population is around 945.', [KE.pehl]],
@@ -66,7 +65,7 @@ window.CD_EN = function (h) {
     ['1936', 'The Austrian K. Ritter, who saw the bridge twice, writes that in its present form the structure cannot be counted among the pre-Ottoman bridges.', [KE.pehl]],
     ['29 February 1972', 'A municipality is founded in Köprüköy; the village becomes a township (belde).', [KE.vikiKoy]],
     ['Dam years', 'The bridge ends up inside the Kapulukaya Dam Lake; part of its piers is under water. A new bridge is built nearby, and the historic bridge is closed to vehicles.', [KE.pehl, KE.kure]],
-    ['2009', 'Excavations at Büklükale begin, led by the Japanese archaeologist Kimiyoshi Matsumura; Hittite cuneiform tablets are found.', [KE.ahiEvran, KE.hdn23]],
+    ['2009', 'Excavations at Büklükale begin, led by the Japanese archaeologist Kimiyoshi Matsumura. A fragment of a Hittite tablet found the following year is the westernmost Hittite tablet find known.', [KE.matsu, KE.ahiEvran]],
     ['2010', 'The bridge is restored (Highways 4th Regional Directorate); its paving is returned to its original form. Today the bridge is open to pedestrians.', [KE.pehl, KE.kure]],
     ['2013', 'When the population falls below 2,000, the municipality is closed and Köprüköy becomes a village again.', [KE.vikiKoy]],
     ['2019–2020', 'The Kırıkkale Governorship opens the Çeşnigir Canyon to tourism with viewing terraces, walking paths and boat tours.', [KE.kure, KE.tekne]],
@@ -89,10 +88,9 @@ window.CD_EN = function (h) {
   }
   function biliyor() {
     return '<div class="container"><div class="box box-pad t-biliyor"><h3>Did you know?</h3><ul class="check-list">' +
-      ['Our village’s old names: “Çaşnigir Köprüsü karyesi” in the records of 1777 and “Çaşnigir Derbendi” in 1815. Locals still often call it simply “Köprü” (the Bridge).',
-        'According to legend, Timur’s army crossed our bridge in 1402 on its way to the Battle of Ankara.',
-        'In 1609, Sultan Ahmed I ordered in two separate decrees that the bandits around the bridge be cleared out.',
-        'In 1724, a decree of Sultan Ahmed III names the border of the Ankara sanjak as “Çaşnigir” and orders the roads to be protected against bandits.',
+      ['Our village’s old names: “Çaşnigir Köprüsü” in the records of 1777 and “Çaşnigir Derbendi” in 1815. Locals still often call it simply “Köprü” (the Bridge).',
+        'The “çaşnigir” who gave our bridge its name was the court official who tasted the ruler’s food beforehand against poison.',
+        'A fragment of a Hittite tablet found in 2010 at Büklükale, across from the bridge, is the westernmost Hittite tablet find known.',
         'According to legend, the bridge was rebuilt in the 16th century during the Egyptian campaign of Sultan Selim I (Yavuz); the work is said to be by Mimar Sinan.',
         'Deli Battal, head of the guards who protected the bridge, was punished in 1822 by order of Sultan Mahmud II for oppressing the people.',
         'The French traveller Comte de Cholet, who crossed the bridge in 1892, writes that he saw a stone lion statue on the bank.',
@@ -121,8 +119,8 @@ window.CD_EN = function (h) {
         para('The bridge is built of cut stone; it has neither an inscription nor decoration. It was built on a curve, following the line of the rocks, so that its piers would rest on solid rock. The river flows under the large pointed arch in the middle; water passes through the small side openings only in floods.') +
         '<div class="pair"><div class="box box-pad"><h3>The bridge in numbers</h3>' + OLCU + '</div>' +
         '<div class="box box-pad t-anlam"><h3>What does “Çeşnigir” mean?</h3>' +
-        '<p>It comes from the Persian words <i>çaşni</i> (taste) and <i>gir</i> (taker). At the Seljuk and Ottoman courts, the official who tasted the sultan’s food beforehand and was responsible for his safety was called the <b>çaşnigir</b> (food taster). It was one of the most respected posts at the palace.</p>' +
-        '<p>Why the bridge took this name is not known. Documents use both spellings, “Çaşnigir” and “Çeşnigir”.</p>' + src([KE.pehl, KE.kure]) + '</div></div>' +
+        '<p>It comes from the Persian words <i>çâşnî</i> (flavour) and <i>gîr</i> (holder). At the Seljuk and Ottoman courts, the official who oversaw the ruler’s table and tasted the dishes beforehand against poisoning was called the <b>çaşnigir</b> (food taster). He was chosen from among the ruler’s most trusted men.</p>' +
+        '<p>Why the bridge took this name is not known. Documents use both spellings, “Çaşnigir” and “Çeşnigir”.</p>' + src([KE.tdv, KE.pehl]) + '</div></div>' +
         '<h3 class="t-ara">Who built the bridge?</h3>' +
         para('As the bridge has no inscription, it is not known for certain who built it or when; the question is debated among historians. Official promotional sources describe it as a 13th-century Seljuk work. According to the art historian Fügen İlter, too, the bridge was built in the Seljuk period, together with a nearby han, on the foundations of an older, pre-Islamic bridge, and lost its original form when it was renovated in the Ottoman period.') +
         para('Another view holds that the bridge, as it stands today, is an Ottoman structure. The Austrian K. Ritter, who saw the bridge twice in 1936, writes that it cannot be counted among the pre-Ottoman bridges. A document found in the archives by the historian Prof. Dr. Hamit Pehlivanlı also supports this view:') +
@@ -138,10 +136,10 @@ window.CD_EN = function (h) {
         '<p class="t-giris">Our bridge is old, but the crossing is even older. People have lived on the rocky hill across the river for five thousand years.</p>' +
         figure('buklukale.jpg', 'The rocky hill of the Büklükale archaeological site on the Kızılırmak; the Çeşnigir Bridge on the right.', 'Büklükale hill, with the Çeşnigir Bridge on the right. ' + credit(h.IS, 'B%C3%BCkl%C3%BCkale_01.jpg')) +
         para('<b>Büklükale</b>, across the river from the bridge, is an ancient city founded at the narrowest point of the river. According to the excavation team, people lived here from around 3000 BC until the Ottoman period; this narrow crossing was an important passage in every age. The team also recorded the remains of a Roman bridge nearby.') +
-        para('Excavations have been under way since 2009, led by the Japanese archaeologist Kimiyoshi Matsumura. Traces of many periods, from the Hittites to the time of Alexander the Great, have come to light. The Hittite cuneiform tablets found here are the westernmost ever found.') +
+        para('Excavations have been under way since 2009, led by the Japanese archaeologist Kimiyoshi Matsumura. Traces of many periods, from the Hittites to the time of Alexander the Great, have come to light. The fragment of a Hittite cuneiform tablet found here in 2010 is the westernmost Hittite tablet find known.') +
         src([KE.ahiEvran, KE.hdn23, KE.hdnIsk, KE.sabah23]) +
         '<h3 class="t-ara">Did Croesus cross here?</h3>' +
-        para('According to Herodotus, King Croesus of Lydia crossed the Kızılırmak by bridges in the 6th century BC; but Herodotus gives no place name. As the archaeologist Olcay Zengin Koşan reports, it has been suggested that this crossing may have been over an older bridge on the site of today’s bridge (O’Grady, 2002). This view is based on Garstang and Gurney having seen bridge stones from the Roman period and earlier beneath the bridge. Still, it is only a possibility; no document confirms it.') +
+        para('Herodotus writes that he believes King Croesus of Lydia crossed the Kızılırmak by bridges in the 6th century BC (the Greeks said instead that Thales diverted the river with a ditch); but Herodotus gives no place name. As the archaeologist Olcay Zengin Koşan reports, it has been suggested that this crossing may have been over an older bridge on the site of today’s bridge (O’Grady, 2002). This view is based on Garstang and Gurney having seen bridge stones from the Roman period and earlier beneath the bridge. Still, it is only a possibility; no document confirms it.') +
         src([KE.kosan, KE.gg]) +
         tSonraki(2)) +
 
@@ -150,10 +148,10 @@ window.CD_EN = function (h) {
         '<p class="t-giris">Köprüköy grew up around a security post. Guards were assigned to protect the bridge, and over time the population around it grew.</p>' +
         figure('koprukoy-gol.jpg', 'Köprüköy on the shore of the Kapulukaya Dam Lake: red-roofed houses on the rocky slope, the Çeşnigir Bridge on the left.', 'Köprüköy and the Çeşnigir Bridge from the lakeshore. ' + credit(h.IS, '%C3%87e%C5%9Fnigir_K%C3%B6pr%C3%BCs%C3%BC_02.jpg')) +
         para('In the days before the gendarmerie, the Ottoman state had the people of nearby villages guard the passes where bandits were common, and in return exempted them from certain taxes. This system was called <b>derbend</b>, and the person in charge the <b>derbend ağası</b>. The guards were responsible for the lives and property of travellers; if any harm came to them, the guards paid for it.') +
-        para('About 50 derbendci were assigned to the Çeşnigir Bridge. Records name the village “Çaşnigir Köprüsü karyesi” in 1777 and “Çaşnigir Derbendi” in 1815. In the 1840s the village had 182 Muslim and 7 Rum (Ottoman Greek) households, a han and a mosque.') +
+        para('About 50 derbendci were assigned to the Çeşnigir Bridge. Records name the village “Çaşnigir Köprüsü” in 1777 and “Çaşnigir Derbendi” in 1815. In the 1840s the village had 182 Muslim households and 7 non-Muslim households whose names show they were Rum (Ottoman Greeks). There was also a han and a mosque near the bridge; neither stands today.') +
         tAlinti('Deli Battal, the derbend ağası who oppressed the people, was captured and punished in 1822 by order of Sultan Mahmud II.', 'Ottoman archive documents') +
-        para('Over time the system broke down; the archives record complaints about ağas who demanded too much money from the people. In 1831 the pass’s exemption was abolished; after the Tanzimat reforms, road security passed first to the zaptiye (Ottoman police) and then to the gendarmerie. Of those days, only the bridge remains today.') +
-        src([KE.pehl, BOA + 'Cevdet Adliye 38/2270', KE.vikiKoy]) +
+        para('Over time the system broke down; the archives record complaints that taxes were demanded unlawfully from exempt villagers. In 1831 the pass’s exemption was abolished; after the Tanzimat reforms, road security passed first to the zaptiye (Ottoman police) and then to the gendarmerie. Of those days, only the bridge remains today.') +
+        src([KE.pehl, KE.nisanyan, KE.vikiKoy]) +
         '<div class="box box-pad t-koybilgi"><h3>Köprüköy today</h3>' +
         rows([['Location', 'Keskin, Kırıkkale; on the eastern shore of the Kapulukaya Dam Lake'], ['Distance', 'Keskin 25 km, Kırıkkale 37 km, Ankara about 113 km'], ['Altitude', '803 m'], ['Population', '662 (2025, TurkStat)'],
           ['Livelihood', 'Farming (wheat, barley, chickpeas, potatoes), livestock and fishing']]) + src([KE.vikiKoy, ['TurkStat ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], KE.kure]) + '</div>' +
@@ -205,7 +203,7 @@ window.CD_EN = function (h) {
         '<div class="box box-pad"><h3>Mayors in the township years</h3>' +
         rows([['1972', 'Hacı Erbek (first mayor)'], ['1973', 'Mehmet Güven'], ['1977', 'M. Dede Köprülü'], ['1984', 'Şerafettin Güven'], ['1989', 'Şerafettin Güven'], ['1994', 'Muzaffer Büken'], ['1999', 'Selahattin Güven'], ['2004', 'Oğuzhan Köprülü'], ['2009', 'Hasan Taşpınar']]) +
         '<p class="muted small" style="margin:10px 0 0">Source: Turkish Wikipedia, Köprüköy (Keskin); the first mayor from association information</p></div></div>' +
-        '<p class="muted small" style="margin-top:20px">Main source: Prof. Dr. Hamit Pehlivanlı, <a href="' + u(K.pehl) + '" target="_blank" rel="noopener">“Osmanlılarda Yol Emniyetinin Sağlanmasında Derbendlerin Yeri ve Çaşnigir Köprüsü Derbendi”</a> (Yedi Kıta, December 2012; based on Ottoman archive documents and the work of Cevdet Çulpan and Fügen İlter). Other sources are given next to each item. This page is a translation of the Turkish original.</p>', 't-son');
+        '<p class="muted small" style="margin-top:20px">Main source: Prof. Dr. Hamit Pehlivanlı, <a href="' + u(K.pehl) + '" target="_blank" rel="noopener">“Osmanlılarda Yol Emniyetinin Sağlanmasında Derbendlerin Yeri ve Çaşnigir Köprüsü Derbendi”</a> (Yedi Kıta, no. 52, December 2012; based on Ottoman archive documents and the work of Cevdet Çulpan and Fügen İlter). Other sources are given next to each item. This page is a translation of the Turkish original.</p>', 't-son');
   }
 
   /* ---------------- Places to Visit (Gezilecek Yerler) ---------------- */
