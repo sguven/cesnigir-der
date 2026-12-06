@@ -3118,7 +3118,41 @@
     });
   })();
 
+  /* ---------- Yazı boyutu: A / A+ / A++ ----------
+     Yaşlı ziyaretçiler için sayfa içeriği ve alt bilgi büyütülür (site.css "Yazı boyutu": CSS zoom). Seçim telefonda saklanır.
+     Telefonda Menü açılınca en üstte; bilgisayarda başlıkta, Ara düğmesinin yanında "Aa" düğmesi. Oyun masasında ve sohbet penceresinde büyütme yok. */
+  var YB_KEY = 'cesnigir_yazi', YB = [['', 'A', 'Normal'], ['b', 'A+', 'Büyük'], ['c', 'A++', 'Çok büyük']];
+  function ybUygula(v) {
+    var h = document.documentElement;
+    h.classList.remove('yazi-b', 'yazi-c');
+    if (v) h.classList.add('yazi-' + v);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-yazi]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-yazi') === v ? 'true' : 'false'); });
+  }
+  function ybSatir(cls) {
+    return '<div class="yb ' + cls + '" role="group" aria-label="Yazı boyutu"><span class="yb-l">Yazı boyutu</span><span class="yb-d">' +
+      YB.map(function (y, i) { return '<button type="button" class="yb-b yb-' + i + '" data-yazi="' + y[0] + '" aria-label="Yazı boyutu: ' + y[2] + '">' + y[1] + '</button>'; }).join('') + '</span></div>';
+  }
+  function yaziBoyutu() {
+    var v = lsAl(YB_KEY) || '';
+    if (v !== 'b' && v !== 'c') v = '';
+    var nav = $('nav'), ara = $('araBtn');
+    if (nav && !nav.querySelector('.yb')) nav.insertAdjacentHTML('afterbegin', ybSatir('yb-menu'));
+    if (ara && !$('ybBtn')) ara.insertAdjacentHTML('beforebegin', '<div class="yb-wrap"><button type="button" class="yb-btn" id="ybBtn" aria-expanded="false" aria-controls="ybPop" aria-label="Yazı boyutu"><span aria-hidden="true">A<small>A</small></span></button>' +
+      '<div class="yb-pop" id="ybPop" hidden>' + ybSatir('yb-kutu') + '</div></div>');
+    ybUygula(v);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-yazi]');
+      if (b) { var y = b.getAttribute('data-yazi'); lsKoy(YB_KEY, y); ybUygula(y); return; }
+      var pop = $('ybPop'), btn = $('ybBtn');
+      if (!pop) return;
+      if (e.target.closest('#ybBtn')) { pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); return; }
+      if (!pop.hidden && !e.target.closest('#ybPop')) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    }, true);
+    document.addEventListener('keydown', function (e) { var pop = $('ybPop'); if (e.key === 'Escape' && pop && !pop.hidden) { pop.hidden = true; $('ybBtn').setAttribute('aria-expanded', 'false'); $('ybBtn').focus(); } });
+  }
+
   bind();
+  yaziBoyutu();
   Promise.all([load('duyurular', []), load('etkinlikler', []), load('resmi-gunler', {}), load('galeri', []), load('pazar', []), load('dernek', {}), load('rehber', []), load('videolar', [])])
     .then(function (r) {
       data = {
