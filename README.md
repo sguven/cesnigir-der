@@ -208,7 +208,7 @@ duyurusu varsa ondan sonra), akışa ve hikâyeye; bu paylaşım günlük haber/
 ## Instagram paylaşımı
 
 Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır; zamanlanmış görev her seferinde **tek kaydı** akışa ve hikâyeye atar.
-Günde en çok 3 paylaşım yapılır; sayı hedefi yoktur, paylaşacak güçlü içerik yoksa günde 1 paylaşım yeterlidir (Serhat, 6 Aralık 2026: "paylaşacak çok bir şey yoksa günde bir paylaşım bile yapabilir"). Paylaşılmış kayıt bir daha paylaşılmaz.
+Günde en çok 3 paylaşım yapılır; sayı hedefi yoktur, paylaşacak güçlü içerik yoksa günde 1 paylaşım yeterlidir, hiç olmayabilir (Serhat, 6 Aralık 2026). Paylaşılmış kayıt bir daha paylaşılmaz.
 
 **Paylaşım saatleri (Serhat, 4 Aralık 2026)** — otomatik paylaşımlar öğlen bölge haberleri (14.00) siteye girdikten sonra başlar:
 - Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki puanlı seçim).
@@ -239,8 +239,10 @@ proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
 4. **Önce haber** (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük 2 sınırı dolmadıkça haber/duyuru her zaman
    video, foto, esnaf, Sizden ve market'ten önce paylaşılır; puan haberleri kendi aralarında sıralar (Köprüköy/Keskin/acil önce).
    Haber yoksa ya da sınır dolduysa yedeklerden en yüksek puanlı olan.
-5. **Eşik** (Serhat, 5 Aralık 2026): en iyi yedek 12 puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde **en az 1** paylaşım yapılır (6 Aralık 2026; önce 2'ydi)
-   (kalan slotlar ancak yetiyorsa eşik uygulanmaz). Hiç başka tür yoksa sınırı dolmuş haber yine paylaşılır.
+5. **Eşik ve yedek sınırı** (Serhat, 6 Aralık 2026: "eğer haber yoksa tek gönderim yeter ... hiç çıkmasa bile olur, eşiği ona göre arttır"):
+   yedek (video, foto, esnaf, Sizden, market) **günde en çok 1** kez ve yalnız puanı **25**'i geçerse paylaşılır (önce eşik 12, günde en az 2 paylaşım garantisi vardı).
+   Garanti paylaşım yok: haber yoksa gün 1 paylaşımla, güçlü yedek de yoksa hiç paylaşımsız geçer. Haber eşiğe takılmaz (günde en çok 2).
+   Sınırı dolmuş haber artık "başka tür yok" diye paylaşılmaz.
 - Sizden Gelenler açıklaması önizlemedir: yazı kısaltıldıysa "Devamı sayfamızda 👉 cesnigirder.org" yazar.
 - **Seçim günlüğü:** her seçim ve boş geçiş `data/instagram.json` içindeki `gunluk`a (son 60) yazılır: puan, bileşenler, en iyi 3 aday,
   elenenler ve nedenleri. `node araclar/instagram.js neden` sonuncuyu cümleyle yazar. `hazirla` çıktısında `secim` (neden) ve
