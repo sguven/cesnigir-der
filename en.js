@@ -25,8 +25,8 @@ window.CD_EN = function (h) {
     tekne: ['Türkiye Gazetesi', u(K.tekne)],
     acilis: ['İl Gazetesi', u(K.acilis)],
     ataAns: ['Atatürk Encyclopedia, Mustafa Kemal Pasha’s arrival in Ankara', u(K.ataAns)],
-    atam: ['G. Çaykıran, ATAM Journal', u(K.atam)],
-    vikiBala: ['Turkish Wikipedia, Balâ', u(K.vikiBala)],
+    atam: ['G. Çaykıran, Journal of the Atatürk Research Centre 108, 2023, p. 337', u(K.atam)],
+    satan: ['Prof. Dr. A. Satan, “Millî Mücadelenin Kalpgâhı: Ankara’nın Millî Mücadele Merkezi Olma Süreci”, Turkish Academy of Sciences (TÜBA), pp. 115-117 (based on the memoirs of H. Gerede and M. M. Kansu)', u(K.satan)],
     ozkan: ['A. Ateş Özkan, “Anadolu ve Balkan Yapılarındaki Mimarlık Söylencelerinde İnsan Kurbanı Motifi”, Hacettepe University Journal of Turkish Studies 44, 2026, pp. 319-320', u(K.ozkan)],
     ozcelik: 'B. Özçelik, Kırıkkale Karakeçilileri’nin Halkbilimi Derlemeleri, 1995',
     ahiEvran: ['Kırşehir Ahi Evran University, Büklükale excavation', u(K.ahiEvran)],
@@ -61,7 +61,7 @@ window.CD_EN = function (h) {
     ['1840–1845', 'According to the tax (temettuat) registers, the village has 182 Muslim households (1845) and 7 non-Muslim households (1840) whose names show they were Rum (Ottoman Greeks). At five people per household, the population is around 945.', [KE.pehl]],
     ['1852', 'Letters are exchanged about repairing the dilapidated bridge; the work is ordered to be put out to open tender. In these letters, the bridge is described as the bridge built by Sultan Murad Han.', [KE.pehl]],
     ['1892', 'The French traveller Comte de Cholet, crossing the bridge, sees a stone lion statue on the left bank of the river. The statue is no longer there.', [KE.pehl, 'Cevdet Çulpan, Türk Taş Köprüleri']],
-    ['26 December 1919', 'Mustafa Kemal Pasha and the Representative Committee (Heyet-i Temsiliye), travelling from Sivas to Ankara, continue after Kaman, protected and escorted by the people of Keskin, along the İğdebeli–Köprüköy road to Bala, and from there to the village of Beynam, where they spend the night. The next day they enter Ankara.', [KE.vikiBala, KE.ataAns, KE.atam], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Pasha and the committee being welcomed, archive photograph'], ['ataturk-yol-haritasi.jpg', 'Map of the Sivas–Ankara journey; Köprüköy on 26 December']]],
+    ['26 December 1919', 'Mustafa Kemal Pasha and the Representative Committee (Heyet-i Temsiliye), travelling from Sivas to Ankara, set out from Kaman in the morning and stop in Köprüköy, a hundred kilometres from Ankara, where they drink coffee. After spending the night in the village of Beynam, they enter Ankara the next day.', [KE.satan, KE.atam], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Pasha and the committee being welcomed, archive photograph'], ['ataturk-yol-haritasi.jpg', 'Map of the Sivas–Ankara journey; Köprüköy on 26 December']]],
     ['1936', 'The Austrian K. Ritter, who saw the bridge twice, writes that in its present form the structure cannot be counted among the pre-Ottoman bridges.', [KE.pehl]],
     ['29 February 1972', 'A municipality is founded in Köprüköy; the village becomes a township (belde).', [KE.vikiKoy]],
     ['Dam years', 'The bridge ends up inside the Kapulukaya Dam Lake; part of its piers is under water. A new bridge is built nearby, and the historic bridge is closed to vehicles.', [KE.pehl, KE.kure]],
@@ -160,18 +160,18 @@ window.CD_EN = function (h) {
       /* 4. Atatürk */
       tBolum(3, 'Atatürk passed through our village',
         '<p class="t-giris">Friday, 26 December 1919. Mustafa Kemal Pasha and the Representative Committee passed through our village in the last days of their journey to Ankara.</p>' +
-        '<figure class="fig"><img ' + kSet(B + 'images/ataturk-yol-haritasi.jpg') + ' alt="Map: Mustafa Kemal Pasha’s journey of 18–27 December 1919 from Sivas to Ankara via Kayseri, Mucur, Hacıbektaş, Kırşehir, Kaman, Köprüköy, Bala and Beynam." loading="lazy" style="aspect-ratio:auto;object-fit:contain">' +
+        '<figure class="fig"><img ' + kSet(B + 'images/ataturk-yol-haritasi.jpg') + ' alt="Map: Mustafa Kemal Pasha’s journey of 18–27 December 1919 from Sivas to Ankara via Kayseri, Mucur, Hacıbektaş, Kırşehir, Kaman, Köprüköy and Beynam." loading="lazy" style="aspect-ratio:auto;object-fit:contain">' +
         '<figcaption>The journey from Sivas to Ankara, 18–27 December 1919. Locations are approximate; the map labels are in Turkish. <a href="' + B + 'images/ataturk-yol-haritasi.jpg" target="_blank" rel="noopener">Enlarge map</a></figcaption></figure>' +
-        para('The committee set out from Sivas on 18 December and, travelling via Kayseri, Hacıbektaş and Kırşehir, reached Kaman on 25 December. There the Pasha was hosted by Ali Çavuş. According to his nephew Mehmet Bektaş, when the Pasha asked where he could stay along the way, Ali Çavuş said:') +
+        para('The committee set out from Sivas on 18 December and, travelling via Kayseri, Hacıbektaş and Kırşehir, reached Kaman on 25 December. In Kaman the committee was met by Rıza Bey of Keskin, head of the local national forces (Kuvâ-yı Milliye), with his horsemen. The Pasha was hosted by Ali Çavuş, one of the notables of Kaman. According to his nephew Mehmet Bektaş, when the Pasha asked where he could stay along the way, Ali Çavuş said:') +
         tAlinti('“You can stay in Hacı Ali Ağa’s guest room in the village of Köprü.”', 'Ali Çavuş in Kaman, December 1919') +
-        para('The next day the committee, protected and escorted by the people of Keskin, reached Bala along the <b>İğdebeli–Köprüköy road</b>. The river was most likely crossed at the Çeşnigir Bridge, but the sources do not name the bridge. After spending the night in the village of Beynam, the committee entered Ankara on 27 December 1919.') +
+        para('Leaving Kaman at 10 in the morning on 26 December, the committee stopped in <b>Köprüköy</b>, exactly a hundred kilometres from Ankara, where coffee was served. The sources do not say where the river was crossed or name the bridge. The roads were muddy and the cars made slow progress; the committee spent the night in the village of Beynam, in the headman’s room, and entered Ankara on 27 December 1919.') +
         '<div class="pair">' +
         '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-1919.jpg') + ' alt="Mustafa Kemal Pasha and the committee walking through a crowd in fur caps and coats, an old archive photograph." loading="lazy" style="aspect-ratio:auto"><figcaption>A welcome from the years of the National Struggle. Archive photograph.</figcaption></figure>' +
         '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-tablo.jpg') + ' alt="A colourful painting of a crowd with drums and pipes welcoming the committee." loading="lazy" style="aspect-ratio:auto"><figcaption>A painting of the people welcoming the committee.</figcaption></figure></div>' +
         '<details class="box box-pad t-acilir"><summary>The journey day by day</summary>' +
         rows([['18 December', 'Departure from Sivas'], ['19–21 December', 'Kayseri'], ['21 December', 'Mucur'], ['22 December', 'Hacıbektaş'], ['23 December', 'Mucur again'], ['24 December', 'Kırşehir'], ['25 December', 'Kaman'],
-          ['26 December', '<b>Köprüköy</b>, Bala; night in the village of Beynam'], ['27 December', 'Ankara']]) + '</details>' +
-        src([KE.ataAns, KE.atam, KE.kardes, KE.vikiBala]) +
+          ['26 December', 'Departure from Kaman, stop in <b>Köprüköy</b>; night in the village of Beynam'], ['27 December', 'Ankara']]) + '</details>' +
+        src([KE.satan, KE.atam, KE.kardes]) +
         tSonraki(4), 't-koyu') +
 
       /* 5. Legends */
