@@ -16,12 +16,12 @@
    (data/instagram.json "foto_onay"). Onaylı fotoğraf yoksa fotoğraf basamağı atlanır, sıradaki yedeğe geçilir;
    geç gelen onay bir sonraki çalışmada kullanılır.
 
-   Kural (Serhat, 29 Kasım 2026): her çalışmada tek kayıt paylaşılır, hedef günde 3 paylaşım. Paylaşılmış kayıt bir daha paylaşılmaz.
+   Kural (Serhat, 29 Kasım 2026): her çalışmada tek kayıt paylaşılır, günde en çok 3 paylaşım; hedef sayı yok, zayıf içerikle slot doldurulmaz (Serhat, 6 Aralık 2026). Paylaşılmış kayıt bir daha paylaşılmaz.
    SEÇİM (Serhat onayı, 5 Aralık 2026): eski yaş basamakları (24 saat / 72 saat / dolgu) yerine PUANLI SEÇİM (aşağıda, bekleyen()):
    önce sert kurallar (araba yok, foto ön onayı, öğleden sonra en çok 2 haber/duyuru, bölge haberi en çok 48 saat, başlıktaki tarihi
    geçmiş haber yok, sabah slotu yalnız öncelikli kayıt), sonra özel gün ve Tarih notu, sonra puan: sınıf tabanı, tazelik, yerellik
    (Köprüköy > Keskin > Kırıkkale), aciliyet, tür dengesi, saat uyumu, Instagram performansı, stok, kalite. Zayıf aday (ESIK altı) varsa
-   slot boş geçer; öğleden sonra günde en az 2 paylaşım yapılır. Her seçim data/instagram.json "gunluk"a yazılır (`neden` komutu).
+   slot boş geçer; öğleden sonra günde en az 1 paylaşım yapılır (6 Aralık 2026; önce 2'ydi). Her seçim data/instagram.json "gunluk"a yazılır (`neden` komutu).
    Günlük sınır (Serhat, 3 Aralık 2026): günün öğleden sonra paylaşımlarından en fazla 2'si haber ya da duyuru (etkinlik, vefat, düğün ilanı dahil)
    olur; bekleyen haber/duyuru ertesi günün paylaşımlarına kalır (bölge haberi 48, panel duyurusu 72 saate kadar). Paylaşılacak başka tür
    hiç yoksa haber/duyuru yine paylaşılır.
@@ -250,7 +250,7 @@ function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
       EŞİK (Serhat, 5 Aralık 2026): en iyi YEDEK ESIK puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde en az GUNLUK_EN_AZ paylaşım
       yapılır: kalan slotlar ancak yetecekse eşik uygulanmaz. Hiç başka tür yoksa sınırı dolmuş haber yine paylaşılır (eski kural).
    Her seçim ve her boş geçiş data/instagram.json "gunluk"a yazılır (son 60); `node araclar/instagram.js neden` sonuncuyu okunur yazar. */
-var ESIK = 12, GUNLUK_EN_AZ = 2;
+var ESIK = 12, GUNLUK_EN_AZ = 1;   // Serhat, 6 Aralık 2026: "paylaşacak çok bir şey yoksa günde bir paylaşım bile yapabilir" (5 Aralık'ta 2'ydi)
 var TABAN = { vefat: 60, panel: 50, acil: 45, video: 30, foto: 30, sizden: 25, market: 25, haber: 20, esnaf: 20 };
 var YEREL = [[/köprüköy|çeşnigir|çaşnigir/, 25, 'Köprüköy'], [/keskin/, 15, 'Keskin'],
   [/kırıkkale|yahşihan|delice|sulakyurt|karakeçili|balışeyh|çelebi|bahşılı|bahşili|hacılar|kapulukaya/, 5, 'Kırıkkale']];
@@ -387,7 +387,7 @@ function bekleyen(nowArg, slotArg) {
   haberler.sort(function (a, b) { return b.puan - a.puan; });
   sirali = haberler.concat(sirali.sort(function (a, b) { return b.puan - a.puan; }));
   gunluk.ilk3 = sirali.slice(0, 3).map(function (k) { return { kimlik: k.kimlik, sinif: k.sinif, puan: k.puan, neden: k.neden }; });
-  // eşik ve günde en az 2: bu slot dahil kalan öğleden sonra slotları ancak yetiyorsa eşik uygulanmaz
+  // eşik ve günde en az GUNLUK_EN_AZ (1): bu slot dahil kalan öğleden sonra slotları ancak yetiyorsa eşik uygulanmaz
   var t = istanbul(now), ogledenSonra = bugunPaylasimlar(s, now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
   var kalanSlot = SAATLER.normal.filter(function (x) { return dakika(x) + GECIKME_DK > t.dk; }).length;
   var tabanGerek = sl.durum !== 'sabah' && ogledenSonra < GUNLUK_EN_AZ && kalanSlot <= GUNLUK_EN_AZ - ogledenSonra;

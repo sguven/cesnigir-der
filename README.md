@@ -208,7 +208,7 @@ duyurusu varsa ondan sonra), akışa ve hikâyeye; bu paylaşım günlük haber/
 ## Instagram paylaşımı
 
 Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır; zamanlanmış görev her seferinde **tek kaydı** akışa ve hikâyeye atar.
-Hedef günde 3 paylaşımdır; paylaşılmış kayıt bir daha paylaşılmaz.
+Günde en çok 3 paylaşım yapılır; sayı hedefi yoktur, paylaşacak güçlü içerik yoksa günde 1 paylaşım yeterlidir (Serhat, 6 Aralık 2026: "paylaşacak çok bir şey yoksa günde bir paylaşım bile yapabilir"). Paylaşılmış kayıt bir daha paylaşılmaz.
 
 **Paylaşım saatleri (Serhat, 4 Aralık 2026)** — otomatik paylaşımlar öğlen bölge haberleri (14.00) siteye girdikten sonra başlar:
 - Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki puanlı seçim).
@@ -239,7 +239,7 @@ proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
 4. **Önce haber** (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük 2 sınırı dolmadıkça haber/duyuru her zaman
    video, foto, esnaf, Sizden ve market'ten önce paylaşılır; puan haberleri kendi aralarında sıralar (Köprüköy/Keskin/acil önce).
    Haber yoksa ya da sınır dolduysa yedeklerden en yüksek puanlı olan.
-5. **Eşik** (Serhat, 5 Aralık 2026): en iyi yedek 12 puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde **en az 2** paylaşım yapılır
+5. **Eşik** (Serhat, 5 Aralık 2026): en iyi yedek 12 puanın altındaysa slot boş geçer (haber eşiğe takılmaz); ama öğleden sonra günde **en az 1** paylaşım yapılır (6 Aralık 2026; önce 2'ydi)
    (kalan slotlar ancak yetiyorsa eşik uygulanmaz). Hiç başka tür yoksa sınırı dolmuş haber yine paylaşılır.
 - Sizden Gelenler açıklaması önizlemedir: yazı kısaltıldıysa "Devamı sayfamızda 👉 cesnigirder.org" yazar.
 - **Seçim günlüğü:** her seçim ve boş geçiş `data/instagram.json` içindeki `gunluk`a (son 60) yazılır: puan, bileşenler, en iyi 3 aday,
@@ -282,6 +282,15 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
 
+**Sayı hedefi yok: kayda değer haber yoksa hiç haber girilmez (Serhat, 6 Aralık 2026: "eğer kayda değer güzel haber yoksa hiç haber girilmesin daha iyi") — bu kural görev talimatındaki "her gün 2 tane", "2'ye ulaşamazsan bölgeyi genişlet" ve "doğrulanmış 2 haber yoksa ne bulduysan onu ekle" sözlerinin yerine geçer:**
+Günlük haber sayısı için hedef yoktur; **0 haber olağan bir sonuçtur.** Görev yalnız aşağıdaki "haber değeri düşük" ölçüsünü geçen, köylünün hayatını
+gerçekten etkileyen, doğrulanmış haberleri ekler; en fazla 2 (3.sü yalnız son 24 saatte doğrudan Köprüköy/Keskin'le ilgili önemli ayrı bir haber varsa).
+Sayıyı tamamlamak için zayıf, sıradan ya da "idare eder" haber **eklenmez**; şüphedeyse eklenmez. Bölge genişletme yalnız aday listesinde zaten olan
+Ankara/İç Anadolu haberleri içindir ve yalnız Köprüköylüyü doğrudan ilgilendiriyorsa (ör. Kırıkkale'yi de kapsayan kar/fırtına uyarısı, Ankara-Kırıkkale yolu,
+köylünün yararlanacağı ülke çapında destek ve son başvuru günü); bölge genişletmek için WebSearch **yapılmaz**. Uygun haber yoksa görev yalnız sayfaları
+yeniden üretir ve raporda "Çeşnigir-Der: bugün kayda değer bölge haberi yoktu, haber eklenmedi." der. Instagram görevi o gün yedek içeriklerden (video, fotoğraf,
+Sizden Gelenler, Market/Esnaf) paylaşır.
+
 **Hafta sonu haber yok (Serhat, 6 Aralık 2026: "haftasonu haber girmeyelim") — bu kural görev talimatındaki "her gün 2 haber"in yerine geçer:**
 İstanbul saatine göre **cumartesi ve pazar** haber görevi **hiç haber eklemez** ve hiç WebSearch yapmaz. Aday listesinde `"hafta_sonu": true`
 yazar ve `oncelikli` boş gelir; liste alınamasa bile tarihe bakarak aynı kural uygulanır. O gün görev yalnız sayfaları yeniden üretir
@@ -317,22 +326,22 @@ Serhat'ın kurallarına göre sıralar ve **haber-adaylari** dalındaki `haber-a
    Dosyadaki `olusturuldu` 12 saatten eskiyse ya da dal yoksa listeyi kullanmaz, aşağıdaki 6. maddedeki sınırlı WebSearch ile devam eder ve raporda tek satırla belirtir.
 2. **Önce `oncelikli` listesine bakar** (en fazla 15 haber, zaten sıralı: önce son 24 saat, sonra 48 saat, sonra "son gün/kesinti/uyarı" istisnası;
    her dilimde Köprüköy → Keskin → Kırıkkale → Ankara → İç Anadolu; aynı yerde köylüye yararlı konular önde). Sitede zaten olan haberler ve
-   daha önceki günlerde incelenmiş haberler bu listeye hiç girmez; onları tekrar kontrol etmez. `adaylar` listesine yalnız `oncelikli`den 2 haber çıkmazsa bakar.
+   daha önceki günlerde incelenmiş haberler bu listeye hiç girmez; onları tekrar kontrol etmez. `adaylar` listesine yalnız `oncelikli`de kayda değer haber yoksa bakar (yine aynı ölçüyle; sayı tamamlamak için değil).
    Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin`
    (haber sayfasının meta etiketindeki yayın tarihi), `saat_once`, `dilim`, `bolge`, `ozet`, `sayfa_aciklama`, `sayfa_metni` (haber metninin başı),
    `ayni_baslik_diger_kaynaklar`, `benzer_haberler` (aynı olayı anlatan diğer sitelerin başlık ve linkleri), `elenebilir` (vefat, kaza, asayiş, parti siyaseti ve `haber_degeri_dusuk` olanlar: gezi, ziyaret, tebrik, buluşma, spor gibi; bunlar eklenmez).
-3. Görevin kuralları aynen geçerlidir (günde 2 haber; 3.sü yalnız son 24 saatte doğrudan Köprüköy/Keskin'le ilgili doğrulanmış ayrı bir haber varsa;
-   önce 24 saat, en fazla 48 saat geriye; kıtlıkta Kırıkkale geneli → Ankara → İç Anadolu; yayın tarihi açıkça yazmayan haber eklenmez).
+3. Görevin kuralları aynen geçerlidir (sayı hedefi yok, en fazla 2 haber, hiç olmayabilir; 3.sü yalnız son 24 saatte doğrudan Köprüköy/Keskin'le ilgili doğrulanmış ayrı bir haber varsa;
+   önce 24 saat, en fazla 48 saat geriye; Ankara/İç Anadolu yalnız köylüyü doğrudan ilgilendiriyorsa; yayın tarihi açıkça yazmayan haber eklenmez).
    Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı** sayılır (beslemenin/sayfanın kendi tarihi,
    tahmin değil). İkisi de boşsa tarih belli değildir, eklenmez. İkisi farklı günü gösteriyorsa eskisi esas alınır.
 4. Metin yalnız `ozet`, `sayfa_aciklama`, `sayfa_metni` (ve yapıldıysa WebSearch sonuçlarında) açıkça yazan bilgilerden yazılır.
    İki kaynak kuralı: `benzer_haberler` listesinde başka bir sitenin aynı olayı anlattığı başlığından açıkça görülüyorsa
    (tarama benzer başlıkları otomatik gruplar; görev başlığa bakıp gerçekten aynı olay olduğunu kontrol eder) ya da listede aynı olayı anlatan başka siteden bir aday varsa sağlanmış sayılır;
    `tur: "resmi"` (valilik, kaymakamlık, belediye, il müdürlüğü) tek başına yeter. Bu durumda doğrulama için ayrıca arama YAPILMAZ.
-5. **Arama sınırı (boşa arama yok):** Listeden doğrulanmış 2 haber çıktıysa görev **hiç WebSearch yapmaz** (görev talimatında "en az 10-12 arama"
+5. **Arama sınırı (boşa arama yok):** Görev normalde **hiç WebSearch yapmaz** (görev talimatında "en az 10-12 arama"
    yazsa bile; bu kural onun yerine geçer). WebSearch yalnız şu durumlarda ve **toplam en fazla 4 kez** yapılır, önce `mode: "standard"`:
    (a) seçilen haberin `link`i hâlâ news.google.com ise gerçek adresi bulmak için başlığı tırnak içinde bir kez aramak (bulunamazsa haber eklenmez);
-   (b) tek kaynaklı bir haberin ikinci kaynağını bulmak için bir kez aramak; (c) listeden 2 haber çıkmadıysa bölge genişletme için aramak.
+   (b) tek kaynaklı ama gerçekten önemli bir haberin ikinci kaynağını bulmak için bir kez aramak. Haber sayısını artırmak ya da bölge genişletmek için arama yapılmaz.
    Aynı sorguyu ya da aynı haberi iki kez aramaz; sabit listede olan bir sitenin ana sayfasını aramaz (o zaten tarandı).
 6. **Çalışmanın sonunda** incelediği adayları (eklediklerini ve elediklerini, nedeniyle) hatırlatır ki ertesi gün tekrar araştırılmasın:
    `/tmp/kararlar.json` dosyasına `[{"link": "...", "baslik": "...", "sonuc": "eklendi" ya da "elendi", "neden": "tarih yok / 48 saati geçmiş / konu dışı / tek kaynak / sitede var..."}]`
