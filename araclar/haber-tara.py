@@ -77,12 +77,31 @@ ELE = re.compile(r"vefat|eczane|namaz vakit|ezan|burç|kaza|yaralı|yaralan|haya
                  r"cinayet|gözaltı|tutuklandı|hapis|firari|aranan|operasyon|dolandırıc|yandı|alev|yangın|çarpış|devril|kaçtı|"
                  r"altın piyasası|altın fiyat|saatlik hava|günlük hava|birbirine girdi|kavga|darp|şiddet|silahlı|bıçak|"
                  r"\bCHP\b|AK Parti|\bMHP\b|İYİ Parti|\bDEM\b|Yeniden Refah|Zafer Partisi|milletvekili .*tepki", re.I)
+# Haber değeri düşük (Serhat, 6 Aralık 2026: "çocukların Anıtkabir gezmesi haber değeri olan bişi değil"):
+# okul/çocuk gezileri, rutin ziyaretler, tebrik/hayırlı olsun, törende sıradan katılım, buluşma/ikram gibi vitrin
+# haberleri ve spor maçları. Başlıkta köylüyü gerçekten ilgilendiren bir konu (ONEMLI) varsa elenmez (spor hariç).
+DUSUK_DEGER = re.compile(
+ r"gezi(si|sinde|ye|de)?\b|gezdi|gezisi|anıtkabir|ziyaret|ağırladı|makamında|hayırlı olsun|tebrik|kutladı|kutlama|"
+ r"çelenk|plaket|ödül(ler)? (töreni|dağıt|verildi)|ödüllerini aldı|mezuniyet|karne|piknik|kahvaltı|stres attı|eğlence|"
+ r"buluşma|buluştu|buluşturdu|bir araya geldi|gönül|unutulmaz|mutluluk|sevindirdi|sürpriz|ikram|doğum günü|hediye|"
+ r"moral|anlamlı|duygusal|duygulandır|tanıtıldı|farkındalık|söyleşi|konferans|panel düzenlendi|seminer|"
+ r"yanındayız|teşekkür etti|taziye|ilk 11|maç(ı|ında)? |deplasman|saat kaçta|yayın akışı|turnuva|şampiyon|madalya|"
+ r"yarışma|heyecan dolu", re.I)
+SPOR_MAC = re.compile(r"\bFK\b|\bFSK\b|spor kulübü|ilk 11|deplasman|derbi|maçı|maçına", re.I)
+ONEMLI_KONU = re.compile(
+ r"\byol\b|yolu|yolları|asfalt|köprü|\bsu\b|suyu|içme suyu|sulama|kanalizasyon|elektrik|kesinti|kesilecek|doğal ?gaz|"
+ r"destek|hibe|ödeme|avans|kredi|başvuru|son gün|müjde|yatırım|ihale|deprem|\bsel\b|afet|yangın|\bkar\b|kar yağış|\bdon\b|"
+ r"uyarı|fırtına|hastane|\başı\b|aşılama|okullar tatil|tatil mi|mera|çiftçi|tarım|hayvancılık|pazar yeri|ulaşım|otobüs|sefer|fidan|ağaçlandırma|sosyal hizmet|istihdam|personel alım|iş ilanı", re.I)
 BOLGE = re.compile(r"ankara|iç anadolu|kırşehir|yozgat|çorum|çankırı|kayseri|nevşehir|aksaray|niğde|"
                    r"sivas|konya|karaman|eskişehir", re.I)
 AYLAR = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6, "temmuz": 7,
          "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12,
          "oca": 1, "şub": 2, "mar": 3, "nis": 4, "may": 5, "haz": 6, "tem": 7, "ağu": 8, "eyl": 9,
          "eki": 10, "kas": 11, "ara": 12}
+
+
+def haber_degeri_dusuk(baslik):
+    return bool(SPOR_MAC.search(baslik)) or (bool(DUSUK_DEGER.search(baslik)) and not ONEMLI_KONU.search(baslik))
 
 
 def fetch(url, limit=4_000_000, timeout=25):
@@ -399,7 +418,8 @@ def main():
         if link_anahtar(a["link"]) in islenmis:
             say["daha_once_incelendi"] += 1
             continue
-        a["elenebilir"] = bool(ELE.search(a["baslik"]))
+        a["haber_degeri_dusuk"] = haber_degeri_dusuk(a["baslik"])
+        a["elenebilir"] = bool(ELE.search(a["baslik"])) or a["haber_degeri_dusuk"]
         a["bolge"] = bolge_bul(a)
         temiz_liste.append(a)
 
@@ -465,11 +485,19 @@ def main():
         if isinstance(a["yayin"], datetime):
             a["yayin"] = iso(a["yayin"])
     oncelikli_linkler = [a["link"] for a in oncelikli]
+    # Hafta sonu haber girilmez (Serhat, 6 Aralık 2026: "haftasonu haber girmeyelim"). İstanbul saatine göre
+    # cumartesi ve pazar öncelikli liste boş yazılır; görev README'deki kurala göre o gün hiç haber eklemez.
+    hafta_sonu = NOW.astimezone(TR).weekday() >= 5
+    if hafta_sonu:
+        oncelikli, oncelikli_linkler = [], []
 
     json.dump({"olusturuldu": iso(NOW), "geri_saat": GERI_SAAT,
                "aciklama": "Haber görevinin aday listesi (araclar/haber-tara.py, kaynaklar data/haber-kaynaklari.json). "
                            "Yayın tarihleri beslemenin ya da haber sayfasının kendi yazdığı tarihtir; tahmin değildir. "
                            "Görev ÖNCE 'oncelikli' listesine bakar; sitede olan ve daha önce incelenen haberler zaten çıkarıldı.",
+               "hafta_sonu": hafta_sonu,
+               "hafta_sonu_notu": ("Bugün hafta sonu (İstanbul saati): haber EKLENMEZ, WebSearch yapılmaz; görev yalnız sayfaları "
+                                   "yeniden üretir (Serhat, 6 Aralık 2026)." if hafta_sonu else ""),
                "istatistik": say,
                "oncelikli": oncelikli,
                "kaynak_durumu": durum,
