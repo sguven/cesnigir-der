@@ -1367,8 +1367,8 @@
     tekne: ['Türkiye Gazetesi', 'https://www.turkiyegazetesi.com.tr/gundem/bakan-kurumdan-tarihi-bolgede-tekne-turu-717166'],
     acilis: ['İl Gazetesi', 'https://www.ilgazetesi.com.tr/koprukoy-cesnigir-der-kapilarini-aciyor-6-eylul-pazar-gunu-buyuk-acilis-toreni-var-334738h.htm'],
     ataAns: ['Atatürk Ansiklopedisi, Mustafa Kemal Paşa\'nın Ankara\'ya Gelişi', 'https://ataturkansiklopedisi.gov.tr/detay/385/Mustafa-Kemal-Pa%C5%9Fa%E2%80%99n%C4%B1n-Ankara%E2%80%99ya-Geli%C5%9Fi-(27-Aral%C4%B1k-1919)'],
-    atam: ['G. Çaykıran, ATAM Dergisi', 'https://atamdergi.gov.tr/tam-metin/1101/tur'],
-    vikiBala: ['Vikipedi, Balâ', 'https://tr.wikipedia.org/wiki/Bal%C3%A2'],
+    atam: ['G. Çaykıran, Atatürk Araştırma Merkezi Dergisi 108, 2023, s. 337', 'https://atamdergi.gov.tr/tam-metin/1101/tur'],
+    satan: ['Prof. Dr. A. Satan, "Millî Mücadelenin Kalpgâhı: Ankara\'nın Millî Mücadele Merkezi Olma Süreci", TÜBA, s. 115-117 (H. Gerede ve M. M. Kansu\'nun anılarına dayanır)', 'https://www.tuba.gov.tr/files/yayinlar/tarih-serisi/TUBA-978-625-8352-74-0_ch03.pdf'],
     ozkan: ['A. Ateş Özkan, "Anadolu ve Balkan Yapılarındaki Mimarlık Söylencelerinde İnsan Kurbanı Motifi", Hacettepe Üniversitesi Türkiyat Araştırmaları Dergisi 44, 2026, s. 319-320', 'https://dergipark.org.tr/tr/download/article-file/4744013'],
     ozcelik: 'B. Özçelik, Kırıkkale Karakeçilileri\'nin Halkbilimi Derlemeleri, 1995',
     culpan: 'Cevdet Çulpan, Türk Taş Köprüleri, 2002',
@@ -1404,7 +1404,7 @@
     ['1840–1845', 'Vergi (temettuat) defterlerine göre köyde 182 Müslüman hanesi (1845) ve adlarından Rum oldukları anlaşılan 7 gayrimüslim hanesi (1840) vardır. Hane başına beş kişi hesabıyla nüfus 945 dolayındadır.', [K.pehl]],
     ['1852', 'Harap olan köprünün onarılması için yazışmalar yapılır; işin açık eksiltmeyle verilmesi emredilir. Yazışmalarda köprü, Sultan Murad Han\'ın yaptırdığı köprü olarak anılır.', [K.pehl]],
     ['1892', 'Köprüden geçen Fransız gezgin Comte de Cholet, ırmağın sol kıyısında taştan bir aslan heykeli görür. Heykel bugün yerinde değildir.', [K.pehl, 'Cevdet Çulpan, Türk Taş Köprüleri']],
-    ['26 Aralık 1919', 'Mustafa Kemal Paşa ve Heyet-i Temsiliye, Sivas\'tan Ankara\'ya giderken Kaman\'dan sonra Keskinlilerin koruma ve gözetiminde İğdebeli–Köprüköy yolundan Bala\'ya, oradan geceyi geçirdikleri Beynam köyüne varır. Ertesi gün Ankara\'ya girerler.', [K.vikiBala, K.ataAns, K.atam], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Paşa ve heyetin karşılanışı, arşiv fotoğrafı'], ['ataturk-yol-haritasi.jpg', 'Sivas–Ankara yolculuğunun haritası; Köprüköy 26 Aralık']]],
+    ['26 Aralık 1919', 'Mustafa Kemal Paşa ve Heyet-i Temsiliye, Sivas\'tan Ankara\'ya giderken sabah Kaman\'dan yola çıkar; Ankara\'ya yüz kilometre uzaklıktaki Köprüköy\'de mola verip birer kahve içer. Geceyi Beynam köyünde geçiren heyet, ertesi gün Ankara\'ya girer.', [K.satan, K.atam], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Paşa ve heyetin karşılanışı, arşiv fotoğrafı'], ['ataturk-yol-haritasi.jpg', 'Sivas–Ankara yolculuğunun haritası; Köprüköy 26 Aralık']]],
     ['1936', 'Köprüyü iki kez gören Avusturyalı K. Ritter, yapının bugünkü hâliyle Osmanlı öncesi köprüler arasında sayılamayacağını yazar.', [K.pehl]],
     ['29 Şubat 1972', 'Köprüköy\'de belediye kurulur, köy belde olur.', [K.vikiKoy]],
     ['Baraj yılları', 'Köprü, Kapulukaya Baraj Gölü\'nün içinde kalır; ayaklarının bir bölümü su altındadır. Yakına yeni bir köprü yapılır, tarihi köprü araç trafiğine kapanır.', [K.pehl, K.kure]],
@@ -1429,7 +1429,7 @@
   function enYukle() {
     if (enYuk) return enYuk;
     enYuk = new Promise(function (ok, hata) {
-      var j = document.createElement('script'); j.src = B + 'en.js?v=20261206t1';
+      var j = document.createElement('script'); j.src = B + 'en.js?v=20261206t2';
       j.onload = function () {
         try {
           EN = window.CD_EN({ B: B, MAP: MAP, K: K, EG: EG, IS: IS, VH: VH, esc: esc, kSet: kSet, kSrc: kSrc, credit: credit, rows: rows, para: para,
@@ -1538,18 +1538,18 @@
       /* 4. Atatürk */
       tBolum(3, 'Atatürk köyümüzden geçti',
         '<p class="t-giris">26 Aralık 1919, Cuma. Mustafa Kemal Paşa ve Heyet-i Temsiliye, Ankara\'ya giden yolun son günlerinde köyümüzden geçti.</p>' +
-        '<figure class="fig"><img ' + kSet(B + 'images/ataturk-yol-haritasi.jpg') + ' alt="Harita: Mustafa Kemal Paşa\'nın 18-27 Aralık 1919\'da Sivas\'tan Kayseri, Mucur, Hacıbektaş, Kırşehir, Kaman, Köprüköy, Bala ve Beynam üzerinden Ankara\'ya yolculuğu." loading="lazy" style="aspect-ratio:auto;object-fit:contain">' +
+        '<figure class="fig"><img ' + kSet(B + 'images/ataturk-yol-haritasi.jpg') + ' alt="Harita: Mustafa Kemal Paşa\'nın 18-27 Aralık 1919\'da Sivas\'tan Kayseri, Mucur, Hacıbektaş, Kırşehir, Kaman, Köprüköy ve Beynam üzerinden Ankara\'ya yolculuğu." loading="lazy" style="aspect-ratio:auto;object-fit:contain">' +
         '<figcaption>Sivas\'tan Ankara\'ya yolculuk, 18–27 Aralık 1919. Konumlar yaklaşıktır. <a href="' + B + 'images/ataturk-yol-haritasi.jpg" target="_blank" rel="noopener">Haritayı büyüt</a></figcaption></figure>' +
-        para('Heyet 18 Aralık\'ta Sivas\'tan yola çıktı ve Kayseri, Hacıbektaş ve Kırşehir üzerinden 25 Aralık\'ta Kaman\'a ulaştı. Orada Paşa\'yı Ali Çavuş ağırladı. Yeğeni Mehmet Bektaş\'ın anlattığına göre Paşa yolda nerede kalabileceğini sorunca Ali Çavuş şöyle dedi:') +
+        para('Heyet 18 Aralık\'ta Sivas\'tan yola çıktı ve Kayseri, Hacıbektaş ve Kırşehir üzerinden 25 Aralık\'ta Kaman\'a ulaştı. Kaman\'da heyeti, Kuvâ-yı Milliye başkanı Keskinli Rıza Bey atlı adamlarıyla karşıladı. Paşa\'yı Kaman\'ın ileri gelenlerinden Ali Çavuş evinde ağırladı. Yeğeni Mehmet Bektaş\'ın anlattığına göre Paşa yolda nerede kalabileceğini sorunca Ali Çavuş şöyle dedi:') +
         tAlinti('"Köprü köyünde Hacı Ali Ağa\'nın odasında kalırsınız."', 'Kaman\'da Ali Çavuş, Aralık 1919') +
-        para('Ertesi gün heyet, Keskinlilerin koruma ve gözetiminde <b>İğdebeli–Köprüköy yolundan</b> Bala\'ya ulaştı. Irmağın büyük ihtimalle Çeşnigir Köprüsü\'nden geçildiği düşünülür, ancak kaynaklar köprünün adını anmaz. Geceyi Beynam köyünde geçiren heyet, 27 Aralık 1919\'da Ankara\'ya girdi.') +
+        para('26 Aralık sabahı saat 10\'da Kaman\'dan çıkan heyet, Ankara\'ya tam yüz kilometre uzaklıktaki <b>Köprüköy\'de</b> mola verdi ve burada birer kahve içildi. Kaynaklar ırmağın nereden geçildiğini ve köprünün adını yazmaz. Yollar çamurluydu, otomobiller zor ilerledi; heyet geceyi Beynam köyünde, muhtarın odasında geçirdi ve 27 Aralık 1919\'da Ankara\'ya girdi.') +
         '<div class="pair">' +
         '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-1919.jpg') + ' alt="Kalpaklı ve paltolu kalabalık arasında yürüyen Mustafa Kemal Paşa ve heyet, eski bir arşiv fotoğrafı." loading="lazy" style="aspect-ratio:auto"><figcaption>Millî Mücadele yıllarından bir karşılama. Arşiv fotoğrafı.</figcaption></figure>' +
         '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-tablo.jpg') + ' alt="Davul zurna ve kalabalık bir halkın heyeti karşıladığı renkli bir tablo." loading="lazy" style="aspect-ratio:auto"><figcaption>Heyetin halk tarafından karşılanışını canlandıran bir tablo.</figcaption></figure></div>' +
         '<details class="box box-pad t-acilir"><summary>Yolculuk gün gün</summary>' +
         rows([['18 Aralık', 'Sivas\'tan hareket'], ['19–21 Aralık', 'Kayseri'], ['21 Aralık', 'Mucur'], ['22 Aralık', 'Hacıbektaş'], ['23 Aralık', 'Yeniden Mucur'], ['24 Aralık', 'Kırşehir'], ['25 Aralık', 'Kaman'],
-          ['26 Aralık', '<b>Köprüköy</b>, Bala; gece Beynam köyü'], ['27 Aralık', 'Ankara']]) + '</details>' +
-        srcHtml([K.ataAns, K.atam, K.kardes, K.vikiBala]) +
+          ['26 Aralık', 'Kaman\'dan hareket, <b>Köprüköy\'de</b> mola; gece Beynam köyü'], ['27 Aralık', 'Ankara']]) + '</details>' +
+        srcHtml([K.satan, K.atam, K.kardes]) +
         tSonraki(4), 't-koyu') +
 
       /* 5. Rivayetler */

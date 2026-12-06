@@ -109,8 +109,8 @@ def build():
     svg.append('<path d="M%.0f %.0f L%.0f %.0f" stroke="#5A1F12" stroke-width="4"/>' % (x + 20, y - 4, bx, by + 70))
     svg.append('<rect x="%.0f" y="%.0f" width="500" height="140" rx="14" fill="#5A1F12"/>' % (bx, by))
     svg.append('<text x="%.0f" y="%.0f" class="kb">KÖPRÜKÖY</text>' % (bx + 26, by + 50))
-    svg.append('<text x="%.0f" y="%.0f" class="ks">Çeşnigir Köprüsü · 26 Aralık 1919</text>' % (bx + 26, by + 90))
-    svg.append('<text x="%.0f" y="%.0f" class="kn">Keskinli süvarilerin korumasında</text>' % (bx + 26, by + 123))
+    svg.append('<text x="%.0f" y="%.0f" class="ks">26 Aralık 1919</text>' % (bx + 26, by + 90))
+    svg.append('<text x="%.0f" y="%.0f" class="kn">Kahve molası · Ankara\'ya 100 km</text>' % (bx + 26, by + 123))
 
     # kuzey oku
     nx, ny = W - 80, 330
@@ -142,8 +142,8 @@ svg{position:absolute;inset:0}
 </style></head><body><div class="map">
 <svg viewBox="0 0 %d %d" xmlns="http://www.w3.org/2000/svg">%s</svg>
 <div class="title"><h1>Mustafa Kemal Paşa'nın<br>Sivas'tan Ankara'ya yolculuğu</h1><p>18–27 Aralık 1919</p></div>
-<div class="foot"><b>Çeşnigir-Der</b> · Kaynak: Atatürk Ansiklopedisi; ATAM Dergisi (G. Çaykıran);
-yerel kaynaklar (İğdebeli–Köprüköy yolu). Konumlar yaklaşıktır.</div>
+<div class="foot"><b>Çeşnigir-Der</b> · Kaynak: G. Çaykıran, ATAM Dergisi (2023); A. Satan, TÜBA
+(Gerede ve Kansu'nun anılarına göre). Konumlar yaklaşıktır.</div>
 </div></body></html>''' % (W, H, W, H, build())
     with sync_playwright() as pw:
         b = pw.chromium.launch()
