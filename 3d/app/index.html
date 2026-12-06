@@ -351,7 +351,7 @@ if (window.parent !== window) {
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.40</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.41</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -494,6 +494,7 @@ import { createCarShadow } from './src/carshadow.js';
 import { createAvatar } from './src/avatar.js';
 import { createSolids } from './src/solids.js';
 import { parseBench, createBench } from './src/bench.js';
+import { fetchBin } from './src/gzfetch.js';
 
 const POIS = [{"id": "kopru", "label": "Çeşnigir Köprüsü", "kind": "tarihi", "pos": [-377, 16, -277]}, {"id": "viyaduk", "label": "D.260 viyadüğü", "kind": "yol", "pos": [-539, 22, -105]}, {"id": "d260a", "label": "D.260", "kind": "yon", "pos": [-951, 35, -319]}, {"id": "d260b", "label": "D.260", "kind": "yon", "pos": [154, 36, 568]}, {"id": "karakecili", "label": "Karakeçili yönü", "kind": "yon", "pos": [-825, 21, -209]}, {"id": "gezi", "label": "Gezi yolu", "kind": "yer", "pos": [-267, 14, -57]}, {"id": "seyir", "label": "Seyir kayası", "kind": "yer", "pos": [-292, 24, -338]}, {"id": "iskele", "label": "Tekne iskelesi", "kind": "yer", "pos": [-262, 9, -393]}, {"id": "cennet", "label": "Çeşnigir parkı", "kind": "yer", "pos": [-262, 12, -340]}, {"id": "kanyon", "label": "Çeşnigir Kanyonu", "kind": "yer", "pos": [-277, 55, -602]}, {"id": "nehir", "label": "Kızılırmak · Kapulukaya Barajı", "kind": "su", "pos": [-318, 8, 331]}];
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -711,8 +712,13 @@ function makeWaterNormals() {
   }
   ctx.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(160, 160); return t;
 }
+const MODEL_V = '20261206';
+const fetchModel = () => fetchBin(new URL(`./model/map.glb?v=${MODEL_V}`, import.meta.url).href);
 async function loadAll() {
-  const [{ default: b64 }, { default: data }] = await Promise.all([import('./model4.js'), import('./data4.js')]);
+  // v1.41: the map is a plain .glb (no longer a 9.5 MB base64 string in model4.js), with the old draft of the village
+  // already taken out (tools/bake_model.mjs). GitHub Pages sends a .glb uncompressed, so the gzipped copy is fetched and
+  // unpacked here (DecompressionStream: Chrome 80+, Safari 16.4+); older browsers get the uncompressed file.
+  const [buf, { default: data }] = await Promise.all([fetchModel(), import('./data4.js')]);
   D = data; CS_EDIT = editCesnigirTerrain(D.grid);   // v1.10: the park east of the tor is dry land, not water
   editRoadbedTerrain(D.grid, CS_EDIT);   // v1.23: no ground above the D.260 deck (src/roadbed.js)
   // v1.21: the survey's outermost row of heights was pinned to ~40 m, so the map stood on a slab with walls up to 70 m high
@@ -740,9 +746,8 @@ async function loadAll() {
   D.buildings = keepB.concat(buildingBoxes(VILLAGE.buildings), carsiBoxes(VILLAGE.sites), cesnigirBoxes(), bridgeParapetBoxes());
   buildHashes();
   controls.heightAt = (x, z, y) => surfaceAt(x, z, y).y; controls.bounds = { x0: X0 + 20, z0: Z0 + 20, x1: X0 + TSZ - 20, z1: Z0 + TSZ - 20 };
-  const bin = atob(b64), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
   const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
-  return new Promise((res, rej) => ld.parse(buf.buffer, '', res, rej));
+  return new Promise((res, rej) => ld.parse(buf, '', res, rej));
 }
 loadAll().then(gltf => {
   const m = gltf.scene;

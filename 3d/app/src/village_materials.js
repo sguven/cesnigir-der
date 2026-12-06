@@ -217,9 +217,11 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       albedo = mix(albedo, dustC * 1.3, shoulder);
       rough = mix(rough, 0.95, shoulder);` });
   // v0.9.5: pale, dusty worn asphalt as in Street View 02/15/17
-  M.road_asphalt = roadMat('rd_asphalt', { set: asphalt, ns: 0.6, tint: 0xc6c1b6, rough: 0.97 }, /* glsl */`
+  M.road_asphalt = roadMat('rd_asphalt', { set: asphalt, ns: 0.6, tint: 0xebe7df, rough: 0.97 }, /* glsl */`
       // old village asphalt: dust creeping in from the edges, tyre-polished tracks, faded patches
-      albedo *= 1.35;
+      // v1.41: much paler. The owner's 24 drone photos (Dec 2026) show the village's asphalt faded to a light dusty grey,
+      // hardly darker than the concrete lanes; here it was a near-black charcoal (the texture averages ~25 % grey)
+      albedo = mix(albedo * 7.0, vec3(0.70, 0.68, 0.64) * (0.85 + 0.3 * kk_tri(tSoilR, vWPos * 0.031, kkW).r), 0.5);
       float edgeDust = smoothstep(0.55, 0.98, au) * (0.5 + 0.5 * wear);
       albedo = mix(albedo, dustC * 1.05, edgeDust * 0.6 + wear * 0.25);
       albedo *= 1.0 - 0.14 * track;
@@ -228,8 +230,8 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       float patchN = kk_tri(tSoilR, vWPos * 0.05 + 7.0, kkW).r;
       albedo *= 1.0 - 0.18 * smoothstep(0.7, 0.75, patchN);
       rough = mix(rough, 0.6, track * 0.5);`);
-  M.road_concrete = roadMat('rd_conc', { set: concrete, ns: 0.6, tint: 0xb9b3a6, rough: 0.95 }, /* glsl */`
-      // concrete slabs with 4 m joints, dust at the edges and in the tracks
+  M.road_concrete = roadMat('rd_conc', { set: concrete, ns: 0.6, tint: 0xddd8cc, rough: 0.95 }, /* glsl */`
+      // concrete slabs with 4 m joints, dust at the edges and in the tracks (v1.41: paler tint, as in the drone photos)
       float joint = 1.0 - smoothstep(0.004, 0.012, abs(fract(vRuv.y / 4.0) - 0.5) * 4.0 * 0.5);
       joint = max(joint, 1.0 - smoothstep(0.02, 0.05, abs(au - 0.0)) * 0.0);
       albedo *= 1.0 - 0.4 * joint;

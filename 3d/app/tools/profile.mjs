@@ -14,7 +14,7 @@ import { chromium } from 'playwright';
 const env = process.env, REPO = env.REPO || new URL('..', import.meta.url).pathname, THREE_DIR = env.THREE_DIR || path.join(REPO, 'node_modules/three');
 const W = +(env.W || 390), H = +(env.H || 844), DPR = +(env.DPR || 3), THROTTLE = +(env.CPU_THROTTLE || 4), SECS = +(env.SECS || 12);
 const MODES = (env.MODES || 'orbit,walk,fly,car,game').split(',');
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp', '.m4a': 'audio/mp4', '.bin': 'application/octet-stream' };
+const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp', '.m4a': 'audio/mp4', '.bin': 'application/octet-stream', '.gz': 'application/gzip' };
 const reqs = [];
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(req.url.split('?')[0]);

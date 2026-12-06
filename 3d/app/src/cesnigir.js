@@ -279,7 +279,7 @@ function cesnigirMaterials(lib, M) {
   const grass = lib.set('grass_dry');
   const lawn = triplanarMaterial({ set: grass, scale: 1.1, normalScale: 0.5, antiTile: 0.5, sharp: 8, tint: new THREE.Color(0x86b048), roughBase: 1.0, cacheKey: 'cs_lawn',
     extraFrag: 'albedo = mix(albedo, vec3(dot(albedo, vec3(0.33))), 0.5) * vec3(0.85, 1.25, 0.55); albedo *= 0.85 + 0.25 * kk_tri(tRgh, vWPos * 0.21, kkW).r;' });
-  return { ...M, csGranite: granite, csStone: cutStone, csPine: pine, csDeck: deckWood, csRail: greenRail, csLampBlack: lampBlack, csLampGlass: lampGlass, csHull: hull, csCanopy: canopy, csPavers: pavers, csLawn: lawn };
+  return { ...M, csGranite: granite, csGraniteFar: granite, csStone: cutStone, csPine: pine, csDeck: deckWood, csRail: greenRail, csLampBlack: lampBlack, csLampGlass: lampGlass, csHull: hull, csCanopy: canopy, csPavers: pavers, csLawn: lawn };
 }
 
 // ------------------------------------------------------------------------------------------------ build
@@ -290,10 +290,18 @@ export function buildCesnigir(ctx, M0) {
   const bat = new GeoBatch(), rnd = mulberry32(1903);
   const yAt = (x, z) => terrH(x, z);
   const BLK = blockVariants(6, 4, 0.2), BLK_LO = blockVariants(6, 3, 0.1);
+  // v1.41: the granite was ~160 k triangles (a third of the whole view in Bakış) and stayed fully drawn from anywhere on
+  // the map, 500 m away in the village too. Each block now also goes into a far copy made of the same block cut into
+  // 2×2 faces (48 triangles instead of 192 / 108); near the camera the full blocks are drawn, further away the far
+  // copy (same position, size and turn; the switch is per map cell, see LOD in src/perf.js).
+  const FAR = blockVariants(6, 2, 0.2), FAR_LO = blockVariants(6, 2, 0.1);
   const addBlock = (variants, x, y0, y1, z, sx, sz, yaw, tilt = 0) => {
-    const g = variants[Math.floor(rnd() * variants.length)].clone();
-    g.scale(sx, y1 - y0, sz); if (tilt) g.rotateX(tilt); g.rotateY(yaw); g.translate(x, (y0 + y1) / 2, z);
-    bat.add('csGranite', g);
+    const vi = Math.floor(rnd() * variants.length);
+    for (const [key, set] of [['csGranite', variants], ['csGraniteFar', variants === BLK ? FAR : FAR_LO]]) {
+      const g = set[vi].clone();
+      g.scale(sx, y1 - y0, sz); if (tilt) g.rotateX(tilt); g.rotateY(yaw); g.translate(x, (y0 + y1) / 2, z);
+      bat.add(key, g);
+    }
   };
   const inDeck = (x, z, P, m) => { const c = Math.cos(P.yaw), s = Math.sin(P.yaw), dx = x - P.x, dz = z - P.z, lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < P.w / 2 + m && Math.abs(lz) < P.d / 2 + m; };
 

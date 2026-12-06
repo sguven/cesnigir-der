@@ -113,9 +113,15 @@ export function splitInstancedByCell(mesh, size) {
 const DETAIL = /^(trim|metal|metalDark|railing|railBlue|step|garden|glass|chimney|lead|greenPaint|whitePlastic|redPlastic|woodRaw|wood|vine|grape|orange|bronze|door|pole|pvc|pilaster|coping|tableGrey|mudBase|flag|flagTR|yellowTank|canvas|voidDark|navy|sign\w*|plaque|kerb\w*|lines|plinth|chainLink|donkey\w*|leather|kilim)$/;
 /** Maximum view distance (m) for a village material key, or Infinity. */
 export function viewDistance(key, quality = PERF.quality) {
+  if (LOD[key]) return LOD[key][1];
   if (DETAIL.test(key)) return quality >= 2 ? 260 : 170;
   return Infinity;
 }
+// v1.41: near / far pairs. A key listed here is merged on its own fixed grid (the near and the far copy must cover the
+// same cells, or a cell would show both or neither) and drawn only from `min` to `max` metres (distance from the camera
+// to the edge of the cell's bounding sphere, as for the details above).
+export const LOD = { csGranite: [0, 90, 200], csGraniteFar: [90, Infinity, 200] };   // [min, max, cell size]
+export const viewMin = (key) => (LOD[key] ? LOD[key][0] : 0);
 
 /**
  * Hides registered meshes beyond their max distance (and keeps layer toggles: a mesh whose layer checkbox is off
@@ -123,13 +129,13 @@ export function viewDistance(key, quality = PERF.quality) {
  */
 export class DistanceCuller {
   constructor() { this.items = []; this.last = new THREE.Vector3(1e9, 0, 0); this.scale = 1; }
-  add(obj, maxDist) {
-    if (!isFinite(maxDist)) return;
+  add(obj, maxDist, minDist = 0) {
+    if (!isFinite(maxDist) && !minDist) return;
     obj.updateMatrixWorld(true);
     // an InstancedMesh's own bounding sphere covers its instances; the geometry's is one card at the origin
     const bs = obj.isInstancedMesh ? (obj.boundingSphere || (obj.computeBoundingSphere(), obj.boundingSphere)) : (obj.geometry.boundingSphere || (obj.geometry.computeBoundingSphere(), obj.geometry.boundingSphere));
     const c = bs.center.clone().applyMatrix4(obj.matrixWorld);
-    this.items.push({ obj, c, r: bs.radius, d: maxDist });
+    this.items.push({ obj, c, r: bs.radius, d: maxDist, d0: minDist });
   }
   /**
    * Returns true when visibility changed (the shadow map then needs a refresh). With `within`, only changes closer
@@ -139,7 +145,7 @@ export class DistanceCuller {
     if (!force && camPos.distanceToSquared(this.last) < 16) return false;   // re-check after 4 m of movement
     this.last.copy(camPos); let changed = false;
     for (const it of this.items) {
-      const d = camPos.distanceTo(it.c) - it.r, v = !it.obj.userData.layerOff && d < it.d * this.scale;
+      const d = camPos.distanceTo(it.c) - it.r, v = !it.obj.userData.layerOff && d < it.d * this.scale && (!it.d0 || this.scale > 1e5 || d >= it.d0 * this.scale);
       if (it.obj.visible !== v) { it.obj.visible = v; if (d < within) changed = true; }
     }
     return changed;

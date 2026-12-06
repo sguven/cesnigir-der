@@ -16,6 +16,7 @@
 // Locomotion is blended by speed: idle ↔ walk ↔ jog ↔ sprint share one stride phase and the phase advances with the
 // distance actually covered (stride lengths measured on the clips), so the feet do not slide at any speed.
 import * as THREE from 'three';
+import { loadGlb } from './gzfetch.js';
 
 // stride per full cycle (two steps), measured on the clips: foot travel during stance / duty factor (walk 1.05 m/s
 // over 1.333 s, jog ~4.0 m/s over 0.933 s, sprint ~7.0 m/s over 0.667 s)
@@ -39,7 +40,7 @@ export function createAvatar({ scene, camera, P, surfaceInto, pushOut, terrH, kd
 
   function load() {
     if (loading) return loading;
-    loading = loader.loadAsync(url).then(gl => {
+    loading = loadGlb(loader, url).then(gl => {
       model = gl.scene;
       model.traverse(o => {
         if (!o.isMesh) return;
