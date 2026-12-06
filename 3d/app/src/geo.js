@@ -3,7 +3,7 @@
 // plus box / ribbon / façade-with-holes builders.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { mergeByCell, cellSizeFor, viewDistance } from './perf.js';
+import { mergeByCell, cellSizeFor, viewDistance, viewMin, LOD } from './perf.js';
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
 const NO_BLD = { id: 0, base: 0, top: 10, yaw: 0, cx: 0, cz: 0 };
@@ -42,11 +42,11 @@ export class GeoBatch {
       const mat = typeof materials === 'function' ? materials(key) : materials[key];
       if (!mat) { console.warn('[village] no material for', key); continue; }
       let tris = 0; for (const g of gs) tris += g.index.count / 3;
-      for (const [, g] of mergeByCell(gs, cellSizeFor(tris))) {
+      for (const [, g] of mergeByCell(gs, LOD[key] ? LOD[key][2] : cellSizeFor(tris))) {
         const mesh = new THREE.Mesh(g, mat); mesh.name = 'V_' + key; mesh.castShadow = shadows && !/^(road|pave|kerb|square|lawn|lines)/.test(key); mesh.receiveShadow = true;
         mesh.userData.vkey = key;
         group.add(mesh);
-        if (culler) culler.add(mesh, viewDistance(key));
+        if (culler) culler.add(mesh, viewDistance(key), viewMin(key));
       }
     }
     this.buckets.clear();

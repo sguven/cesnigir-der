@@ -77,7 +77,9 @@ const BLD_FRAG = /* glsl */`varying vec4 vBld; varying vec2 vCtr;
 const WALL_TINTS = {
   Duvar_Beyaz: 0xe9e4d8, Duvar_Krem: 0xdcc9a3, Duvar_Okr: 0xc99a5b, Duvar_Pembe: 0xd9a995, Duvar_Sari: 0xd8c074, Duvar_Gri: 0xb8b3a8, Beyaz: 0xece8df,
 };
-const ROOF_TINTS = { Cati_Kiremit: 0xa65a40, Cati_Kiremit_Koyu: 0x7e4634, Cati_Kiremit_Turuncu: 0xb86a48, Cati_Kiremit_Acik: 0xc08a68 };
+// v1.41: the owner's drone photos (Dec 2026) show the tile roofs as a bright, clean terracotta orange, not the dull brick
+// brown they were here; brighter and more orange, the dark and pale variants kept for the mix
+const ROOF_TINTS = { Cati_Kiremit: 0xc8643e, Cati_Kiremit_Koyu: 0x9c4e34, Cati_Kiremit_Turuncu: 0xd6743f, Cati_Kiremit_Acik: 0xd0906a };
 
 export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
   const plaster = lib.set('plaster'), rubble = lib.set('rubble_wall'), concrete = lib.set('concrete'), roof = lib.set('roof_tile'), metal = lib.set('metal_corr'), wood = lib.set('wood'), stone = lib.set('stone_wall');

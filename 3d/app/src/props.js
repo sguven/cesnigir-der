@@ -8,9 +8,10 @@ import { mergeByCell } from './perf.js';
 
 function hash(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
 
+const TREE_LOD = 60, TREE_CELL = 250;   // v1.41: near / far trees (see buildProps)
 /** Canopy volume: a sphere scaled to (rx, ry, rz) with noisy vertices and a per-vertex tint. */
-function canopy(rx, ry, rz, cx, cy, cz, color, seed) {
-  const g = new THREE.SphereGeometry(1, 12, 9), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), c = new THREE.Color(color);
+function canopy(rx, ry, rz, cx, cy, cz, color, seed, ws = 12, hs = 9) {
+  const g = new THREE.SphereGeometry(1, ws, hs), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), c = new THREE.Color(color);
   for (let i = 0; i < n; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const k = 0.82 + 0.36 * hash(x * 3.1 + seed, y * 2.7 + z * 1.9 + seed);
@@ -19,6 +20,7 @@ function canopy(rx, ry, rz, cx, cy, cz, color, seed) {
     col[i * 3] = c.r * t * shade; col[i * 3 + 1] = c.g * t * shade; col[i * 3 + 2] = c.b * t * shade;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  if (ws === 12) g.userData.far = canopy(rx, ry, rz, cx, cy, cz, color, seed, 7, 5);   // v1.41: the far copy (56 triangles, not 192)
   return g;
 }
 function cone(r, h, cx, cy, cz, color, seed) {
@@ -34,7 +36,10 @@ function cone(r, h, cx, cy, cz, color, seed) {
  */
 export function buildProps(ctx, M, { props, trees, wires }, bat) {
   const { terrH } = ctx;
-  const canopies = [], trunks = [];
+  // v1.41: every canopy also goes into a far copy of coarser blobs; near the camera the full trees are drawn, further
+  // away the far copy (TREE_LOD m from the edge of a merge cell's bounding sphere). Cones are cheap and stay as they are.
+  const near = [], far = [], trunks = [];
+  const canopies = { push(g) { near.push(g); far.push(g.userData.far || g.clone()); delete g.userData.far; } };
   const meshes = [];
   for (const p of props) if (p.kind === 'tree') trees.push({ ...p, force: true });
   props = props.filter(p => p.kind !== 'tree');
@@ -91,10 +96,13 @@ export function buildProps(ctx, M, { props, trees, wires }, bat) {
       }
     }
   }
-  if (canopies.length) {
+  if (near.length) {
     // v1.0: merged per map cell (not village-wide) so trees behind / beside the camera are culled
-    for (const [, g] of mergeByCell(canopies)) { const m = new THREE.Mesh(g, ctx.canopy.material); m.customDepthMaterial = ctx.canopy.depth; m.customDistanceMaterial = ctx.canopy.distance;
-      m.castShadow = m.receiveShadow = true; m.name = 'Koy_Agac_Yaprak'; meshes.push(m); }
+    const lod = !!ctx.culler, cell = lod ? TREE_CELL : undefined;
+    for (const [list, range] of lod ? [[near, [0, TREE_LOD]], [far, [TREE_LOD, Infinity]]] : [[near, null]]) {
+      for (const [, g] of mergeByCell(list, cell)) { const m = new THREE.Mesh(g, ctx.canopy.material); m.customDepthMaterial = ctx.canopy.depth; m.customDistanceMaterial = ctx.canopy.distance;
+        m.castShadow = m.receiveShadow = true; m.name = 'Koy_Agac_Yaprak'; if (list === far) m.userData.far = true; meshes.push(m); if (range) ctx.culler.add(m, range[1], range[0]); }
+    }
     for (const [, tg] of mergeByCell(trunks)) { const tm = new THREE.Mesh(tg, ctx.trunkMat); tm.castShadow = tm.receiveShadow = true; tm.name = 'Koy_Agac_Govde'; meshes.push(tm); }
   }
 
