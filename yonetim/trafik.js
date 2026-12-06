@@ -145,6 +145,43 @@
     return yukleniyor;
   }
 
+  /* ---------- Oyun Odası günlük sayacı (araclar/supabase-oyun-sayac.sql: oyun_sayac) ----------
+     Her gün kaç farklı gerçek kişi, hangi oyunda oynadı (bot yok; isim/IP saklanmaz). Sayı anında güncellenir. */
+  var OYUN_AD = { duz: 'Okey', '101': '101 Okey', tavla: 'Tavla', batak: 'Batak', king: 'King', pisti: 'Pişti', bric: 'Briç' };
+  var oyun = null;   // { gunler: [...] } | { hata: 'kurulmadi' | 'baglanti' }
+  function oyunYukle() {
+    var P = window.CD_PANEL;
+    return C.sb('/rpc/oyun_sayac', { method: 'POST', body: { anahtar: P && P.getKey ? P.getKey() : '' } })
+      .then(function (j) { oyun = j && Array.isArray(j.gunler) ? j : { hata: 'baglanti' }; },
+        function (e) { oyun = { hata: e && e.status === 404 ? 'kurulmadi' : 'baglanti' }; });
+  }
+  function gunAd(iso, i) {
+    if (i === 0) return 'Bugün';
+    if (i === 1) return 'Dün';
+    var p = String(iso).split('-');
+    try { return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }); }
+    catch (e) { return iso; }
+  }
+  function turYazi(t) {
+    return Object.keys(t || {}).sort(function (a, b) { return t[b] - t[a]; })
+      .map(function (k) { return esc(OYUN_AD[k] || k) + ' ' + sayi(t[k]); }).join(' · ');
+  }
+  function oyunHtml() {
+    var h = '<h3 class="ed-tr-h3">Oyun Odası: kaç kişi oynadı</h3>';
+    if (!oyun) return h + '<p class="small muted">Yükleniyor…</p>';
+    if (oyun.hata === 'kurulmadi') return h + '<p class="small muted">Oyun sayacı henüz kurulmadı.</p>';
+    if (oyun.hata) return h + '<p class="small muted">Oyun sayıları şu an alınamadı. "Yenile"ye dokunun.</p>';
+    var g = oyun.gunler, b = g[0] || { kisi: 0, tur: {} };
+    h += '<div class="ed-tr-kartlar ed-oy-kartlar">' + kutuKart('Bugün oynayan', b.kisi) + '</div>';
+    if (b.kisi) h += '<p class="ed-oy-tur">' + turYazi(b.tur) + '</p>';
+    h += '<ul class="ed-oy-liste">' + g.slice(1).map(function (x, i) {
+      return '<li><span>' + esc(gunAd(x.gun, i + 1)) + (x.kisi ? '<small>' + turYazi(x.tur) + '</small>' : '') + '</span><b>' + sayi(x.kisi) + ' kişi</b></li>';
+    }).join('') + '</ul>' +
+      '<p class="small muted ed-tr-not">Botlar sayılmaz. Bir kişi gün içinde birkaç oyun oynadıysa toplamda bir kez, her oyunda ayrı sayılır. ' +
+      'Yöneticiler oynadıysa onlar da sayılır. İsim, IP saklanmaz.</p>';
+    return h;
+  }
+
   /* ---------- Şu an sitede (Realtime presence, yalnız izleme) ---------- */
   var ws = null, sira = 0, nabiz = 0, tekrar = 0, deneme = 0, odalar = {};
   var KONULAR = { sitede: 'realtime:' + (CANLI ? 'sitede' : 'sitede-deneme'), kahve: 'realtime:kahve' };
@@ -261,7 +298,7 @@
         'Daha ayrıntılı istatistik (hangi ülkeden, hangi telefondan, nereden gelmiş): <a href="' + GC_PANO + '" target="_blank" rel="noopener">GoatCounter</a> (giriş ister).' +
         (v.t ? ' · Son güncelleme ' + new Date(v.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>';
     }
-    return h + '</div>';
+    return h + '<div id="edOyun">' + oyunHtml() + '</div></div>';
   }
   function ciz() {
     if (acikSayfa !== '') return;
@@ -273,7 +310,7 @@
     var sl = window.CD_PANEL && window.CD_PANEL.slot && window.CD_PANEL.slot('trafik');   // onay bekleyenlerin altında
     if (sl) sl.appendChild(t); else main.insertBefore(t, main.firstChild);
     var b = $('edTrYenile');
-    if (b) b.onclick = function () { yukle(true).then(ciz); ciz(); };
+    if (b) b.onclick = function () { oyun = null; oyunYukle().then(ciz); yukle(true).then(ciz); ciz(); };
   }
 
   window.CD_TRAFIK = {
@@ -284,6 +321,7 @@
       ciz();
       bagla();
       if (!veri || Date.now() - veri.t >= SURE) yukle(false).then(ciz);
+      oyunYukle().then(ciz);   // anlık sayı: her açılışta sorulur (tek küçük istek)
     }
   };
 })();

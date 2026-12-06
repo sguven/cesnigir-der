@@ -407,6 +407,13 @@ html.ed-arsiv .ed-dock{display:none}
 .ed-tr-bil{font-size:19px;margin:14px 0 0}
 .ed-tr-uyari{background:#FFF4E5;border-left:4px solid #F5A623;padding:10px 12px;margin:12px 0 0}
 .ed-tr-not{margin:12px 0 0}
+.ed-oy-kartlar{grid-template-columns:1fr;max-width:260px}
+.ed-oy-tur{font-size:18px;margin:8px 0 0}
+.ed-oy-liste{margin:10px 0 0;padding:0;list-style:none}
+.ed-oy-liste li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ed-oy-liste li span{min-width:0}
+.ed-oy-liste li small{display:block;color:var(--ink2);font-size:15px}
+.ed-oy-liste li b{flex:none}
 @media (max-width:600px){
   .ed-tr-kartlar{grid-template-columns:repeat(2,1fr)}
   .ed-tr-kart b{font-size:28px}
