@@ -223,11 +223,16 @@
   function fAlt(x) { var a = x.aciklama || 'Köprüköy\'den bir fotoğraf'; return /Köprüköy/.test(a) ? a : a.replace(/\.?$/, '.') + ' Köprüköy, Keskin (Kırıkkale).'; }
   function fKat(x) { return x && x.kategori === 'dernek' ? 'dernek' : 'koy'; }
   // kat verilirse büyütülen fotoğrafın oklarla gezilmesi o bölümün fotoğraflarıyla sınırlı kalır (data-gk)
+  // Bölüm sayfasında ziyaretçiye önce GAL_ILK fotoğraf görünür, kalanı "Daha fazla fotoğraf" ile açılır:
+  // telefonda sayfa ilk açılışta onlarca fotoğrafı birden indirmesin (mobil veri, yavaş bağlantı). Panelde hepsi görünür.
+  var GAL_ILK = 12;
   function galleryGrid(list, cls, kat) {
-    return '<div class="gal ' + (cls || '') + '"' + (kat ? ' data-gk="' + kat + '"' : '') + ed('galeri') + '>' + list.map(function (x) {
+    var kisa = kat && !E && list.length > GAL_ILK + 4;
+    return '<div class="gal ' + (cls || '') + '"' + (kat ? ' data-gk="' + kat + '"' : '') + ed('galeri') + '>' + list.map(function (x, n) {
       var i = data.galeri.indexOf(x);
-      return '<button type="button" data-gal="' + i + '" data-yc="foto:' + esc(fKey(x)) + '" aria-label="Fotoğrafı büyüt: ' + esc(x.aciklama) + '"><img ' + kSrc(img(x.foto)) + ' alt="' + esc(fAlt(x)) + '" loading="lazy"></button>';
-    }).join('') + '</div>';
+      return '<button type="button"' + (kisa && n >= GAL_ILK ? ' hidden' : '') + ' data-gal="' + i + '" data-yc="foto:' + esc(fKey(x)) + '" aria-label="Fotoğrafı büyüt: ' + esc(x.aciklama) + '"><img ' + kSrc(img(x.foto)) + ' alt="' + esc(fAlt(x)) + '" loading="lazy"></button>';
+    }).join('') + '</div>' +
+      (kisa ? '<p class="gal-daha"><button type="button" class="btn btn-light" data-gal-daha>Daha fazla fotoğraf göster (' + (list.length - GAL_ILK) + ')</button></p>' : '');
   }
 
   /* ---------- Videolar ----------
@@ -1896,7 +1901,7 @@
       '<div class="news-meta">' + (k.sabit ? '<span class="badge m-pinned">Sabit</span>' : '') + '<span class="badge">' + esc(k.kategori) + '</span></div>' +
       '<h3><a class="ev-link" href="#/konu/' + k.id + '"><b>' + esc(k.baslik) + '</b></a></h3>' + mBy(k) +
       '<p class="m-ex">' + esc(excerpt(k.metin, 220)) + '</p>' + C.fotolarHtml(k, 3) +
-      '<a class="m-replies" href="#/konu/' + k.id + '">' + icon('chat') + (k.cevap_sayisi ? k.cevap_sayisi + ' cevap · Oku ve cevap yaz' : 'Devamını oku ve cevap yaz') + '</a></article>';
+      '<a class="m-replies" href="#/konu/' + k.id + '">' + icon('chat') + (+k.cevap_sayisi ? (+k.cevap_sayisi) + ' cevap · Oku ve cevap yaz' : 'Devamını oku ve cevap yaz') + '</a></article>';
   }
   function mListHtml() {
     if (!mCache) return '<p class="loading">Yazılar yükleniyor…</p>';
@@ -1915,7 +1920,7 @@
     return '<a class="m-son-i" href="#/konu/' + k.id + '">' +
       (f ? '<img src="' + esc(C.fotoUrl(f)) + '" alt="" loading="lazy" width="64" height="64">' : '<span class="m-son-ik" aria-hidden="true">' + icon('chat') + '</span>') +
       '<span class="m-son-t"><b>' + esc(k.baslik) + '</b><span class="m-son-ex">' + esc(excerpt(k.metin, 110)) + '</span>' +
-      '<span class="m-son-by">' + esc(k.ad) + ' · ' + esc(C.zaman(k.created_at)) + (k.cevap_sayisi ? ' · ' + k.cevap_sayisi + ' cevap' : '') + '</span></span></a>';
+      '<span class="m-son-by">' + esc(k.ad) + ' · ' + esc(C.zaman(k.created_at)) + (+k.cevap_sayisi ? ' · ' + (+k.cevap_sayisi) + ' cevap' : '') + '</span></span></a>';
   }
   function mSonIc() {
     if (mSon === null) return '<p class="m-son-yuk">Yazılar yükleniyor…</p>';
@@ -2153,7 +2158,7 @@
       '<button type="button" class="article-img" data-gal="' + gi + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(img(x.foto)) + '" alt="' + esc(fAlt(x)) + '" style="aspect-ratio:auto;object-fit:contain"></button>' +
       (cap ? '<h1 class="f-cap">' + esc(cap) + '</h1>' : '<h1 class="f-cap">' + FOTO_KAT[kat][0] + ' · ' + (i + 1) + ' / ' + n + '</h1>') +
       (x.gonderen ? '<p class="muted">Gönderen: ' + esc(x.gonderen) + '</p>' : '') +
-      (x.kaynak ? '<p class="muted small">Kaynak: ' + (x.kaynak_link ? '<a href="' + esc(x.kaynak_link) + '" target="_blank" rel="noopener">' + esc(x.kaynak) + '</a>' : esc(x.kaynak)) + '</p>' : '') +
+      (x.kaynak ? '<p class="muted small">Kaynak: ' + (C.linkUrl(x.kaynak_link) ? '<a href="' + esc(C.linkUrl(x.kaynak_link)) + '" target="_blank" rel="noopener">' + esc(x.kaynak) + '</a>' : esc(x.kaynak)) + '</p>' : '') +
       (n > 1 ? '<div class="btn-row"><a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(prev)) + '">‹ Önceki fotoğraf</a>' +
         '<a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(next)) + '">Sonraki fotoğraf ›</a></div>' : '') +
       yBox('foto', key, cap || 'Fotoğraf') +
@@ -3077,6 +3082,13 @@
       if (cd) { var ci = cd.getAttribute('data-cal-day'); calSel = calSel === ci ? '' : ci; redrawCal('[data-cal-day="' + ci + '"]'); return; }
       var yt = e.target.closest('[data-yt]');
       if (yt) { vOynat(yt); return; }
+      var gd = e.target.closest('[data-gal-daha]');
+      if (gd) {
+        var gg = gd.parentNode.previousElementSibling, gs = gg ? gg.querySelectorAll('[data-gal][hidden]') : [];
+        for (var gn = 0; gn < gs.length && gn < 24; gn++) gs[gn].hidden = false;
+        if (gs.length - gn > 0) gd.textContent = 'Daha fazla fotoğraf göster (' + (gs.length - gn) + ')'; else gd.parentNode.remove();
+        return;
+      }
       var g = e.target.closest('[data-gal]');
       if (g) {
         // bölüm sayfasında oklarla yalnız o bölümün fotoğrafları gezilir
