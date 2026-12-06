@@ -282,6 +282,24 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
 
+**Hafta sonu haber yok (Serhat, 6 Aralık 2026: "haftasonu haber girmeyelim") — bu kural görev talimatındaki "her gün 2 haber"in yerine geçer:**
+İstanbul saatine göre **cumartesi ve pazar** haber görevi **hiç haber eklemez** ve hiç WebSearch yapmaz. Aday listesinde `"hafta_sonu": true`
+yazar ve `oncelikli` boş gelir; liste alınamasa bile tarihe bakarak aynı kural uygulanır. O gün görev yalnız sayfaları yeniden üretir
+(`node araclar/site-sayfalari.js`, değişiklik varsa "Arama sayfaları yenilendi" commit'i), kararlar dosyasına bir şey yazmaz ve raporda
+"Çeşnigir-Der: hafta sonu, haber eklenmedi." der. Özel gün tebrikleri (`araclar/ozel-gun.js`) ve Tarihimizden Notlar bu kuraldan etkilenmez.
+Pazartesi görev her zamanki gibi son 24 saate, yetmezse 48 saate bakar (cumartesi haberlerine geri gitmez).
+
+**Haber değeri düşük haberler eklenmez (Serhat, 6 Aralık 2026: "çocukların Anıtkabir gezmesi haber değeri olan bişi değil"):**
+Yalnız köy, ilçe ve il halkının hayatını gerçekten etkileyen haberler eklenir: yol, su, elektrik, doğalgaz, sulama, kesintiler; tarım ve hayvancılık
+destekleri, ödeme ve son başvuru günleri; afet, deprem, hava uyarıları; resmî kurum duyuruları; sağlık, ulaşım, okul tatili; köye ya da ilçeye
+yapılan somut yatırım; geniş katılımlı önemli etkinlik ve festivaller. Şunlar **eklenmez** (bölge haberi az olsa bile, sayıyı tamamlamak için de):
+okul, öğrenci ve çocuk gezileri (Anıtkabir, müze, başkent gezisi vb.); makam ve nezaket ziyaretleri ("anlamlı ziyaret", "gönül ziyareti", "hayırlı olsun"),
+tebrik ve kutlama haberleri; törenlere, anmalara, toplantılara sıradan katılım; "buluştu / bir araya geldi / gönülleri ısıttı / ikram / sürpriz"
+türü vitrin haberleri; ödül, madalya, yarışma, turnuva ve spor maçları; tanıtım, seminer, farkındalık eğitimi, söyleşi; kişilerin ve kurumların
+reklam niteliğindeki haberleri; liste ve "kaç kişi yaşıyor / mekan önerisi" türü içerikler. Ölçü: "Köprüköylü bunu okuyunca hayatında bir şey
+değişir mi, bir şey yapması gerekir mi?" Hayırsa eklenmez. Tarama bunları başlıktan tanımaya çalışır (`haber_degeri_dusuk`: true, aynı zamanda
+`elenebilir`: true ve `oncelikli`ye girmez), ama başlıktan anlaşılmayanları görev kendisi eler; kararlar dosyasına `"neden": "haber değeri düşük"` yazar.
+
 **Sabit kaynaklar ve arama sınırı (Serhat, 5 Aralık 2026) — haber görevi ARAŞTIRMAYI BÖYLE YAPAR:**
 Serhat: "Belli başlı sitelerden alıyorsak hep oradan alalım, boşu boşuna fazladan arama yapmayalım."
 Sitedeki bölge haberlerinin çoğu aynı birkaç yerel siteden geliyor (İl Gazetesi, Yeni Gün, Gazete Kale, Haber Kale, Haber 71, Kırıkkale Haber...).
@@ -302,7 +320,7 @@ Serhat'ın kurallarına göre sıralar ve **haber-adaylari** dalındaki `haber-a
    daha önceki günlerde incelenmiş haberler bu listeye hiç girmez; onları tekrar kontrol etmez. `adaylar` listesine yalnız `oncelikli`den 2 haber çıkmazsa bakar.
    Her adayda: `baslik`, `link`, `kaynak`, `yayin` (beslemenin ya da kurum sayfasının kendi yazdığı yayın tarihi), varsa `sayfa_yayin`
    (haber sayfasının meta etiketindeki yayın tarihi), `saat_once`, `dilim`, `bolge`, `ozet`, `sayfa_aciklama`, `sayfa_metni` (haber metninin başı),
-   `ayni_baslik_diger_kaynaklar`, `benzer_haberler` (aynı olayı anlatan diğer sitelerin başlık ve linkleri), `elenebilir` (vefat, kaza, asayiş, parti siyaseti gibi; bunlar eklenmez).
+   `ayni_baslik_diger_kaynaklar`, `benzer_haberler` (aynı olayı anlatan diğer sitelerin başlık ve linkleri), `elenebilir` (vefat, kaza, asayiş, parti siyaseti ve `haber_degeri_dusuk` olanlar: gezi, ziyaret, tebrik, buluşma, spor gibi; bunlar eklenmez).
 3. Görevin kuralları aynen geçerlidir (günde 2 haber; 3.sü yalnız son 24 saatte doğrudan Köprüköy/Keskin'le ilgili doğrulanmış ayrı bir haber varsa;
    önce 24 saat, en fazla 48 saat geriye; kıtlıkta Kırıkkale geneli → Ankara → İç Anadolu; yayın tarihi açıkça yazmayan haber eklenmez).
    Bu dosyada `yayin` ya da `sayfa_yayin` alanı dolu olan haberin yayın tarihi **kaynakta açıkça yazılı** sayılır (beslemenin/sayfanın kendi tarihi,
