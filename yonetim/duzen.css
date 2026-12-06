@@ -411,3 +411,36 @@ html.ed-arsiv .ed-dock{display:none}
   .ed-tr-kartlar{grid-template-columns:repeat(2,1fr)}
   .ed-tr-kart b{font-size:28px}
 }
+
+/* ---------------- Telefonda üst şerit: bütün düğmeler görünsün (kaydırma yok), simge üstte yazı altta ---------------- */
+@media (max-width:640px){
+  .ed-ribbon .ed-mode{display:none}
+  .ed-ribbon-in{padding-left:8px;padding-right:8px}
+  .ed-ribbon-btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;overflow:visible;width:100%;flex:1 1 auto}
+  .ed-ribbon-btns>:first-child{margin-left:0}
+  .ed-ribbon-btns a,.ed-ribbon-btns button,
+  .ed-ribbon-in:has(.ed-pill:not([hidden])) .ed-ribbon-btns a{flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;font-size:14px;line-height:1.15;text-align:center;white-space:normal}
+  .ed-ribbon-btns .ed-i{width:20px;height:20px}
+  .ed-ribbon-btns .ed-pill[hidden]{display:none}
+  .ed-pill{border-radius:8px!important;padding:4px 2px!important}
+  .ed-pill b{margin-left:0;font-size:18px;line-height:1}
+}
+
+/* ---------------- Yönetim masası (ana sayfanın en üstü) ---------------- */
+.ed-oz{background:#fff;border:2px solid var(--bordo);border-radius:14px;padding:16px}
+.ed-oz h2{margin:0 0 12px;font-size:22px;color:var(--bordo-dark)}
+.ed-oz-durum{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;margin:0 0 10px;border-radius:10px;background:#F4F1EC;
+  color:var(--ink);font-size:18px;font-weight:600;text-decoration:none}
+.ed-oz-durum .ed-i{width:26px;height:26px}
+.ed-oz-durum span{flex:1 1 auto}
+.ed-oz-durum em{font-style:normal;font-weight:700;white-space:nowrap}
+.ed-oz-durum.kirmizi{background:#FDECEA;color:#9B1C12;border:2px solid #E7B4AE}
+.ed-oz-durum.yesil{background:#E7F4EC;color:#0B5D3B}
+.ed-oz-hizli{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.ed-oz-hizli button,.ed-oz-hizli a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 6px;
+  border:2px solid var(--line);border-radius:12px;background:#FBF8F3;color:var(--bordo-dark);font:inherit;font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.ed-oz-hizli button:hover,.ed-oz-hizli a:hover{border-color:var(--bordo);background:var(--bordo-soft)}
+.ed-oz-hizli .ed-i{width:28px;height:28px}
+@media (min-width:760px){ .ed-oz-hizli{grid-template-columns:repeat(4,1fr)} }
+/* masaüstünde menüdeki onay sayıları menüyü ekrandan taşırmasın */
+@media (min-width:1181px){ .nav{flex-wrap:wrap;justify-content:flex-end;row-gap:2px} .nav a{padding:0 9px} }

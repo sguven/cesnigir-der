@@ -270,7 +270,8 @@
     var t = document.createElement('div');
     t.className = 'container'; t.id = 'edTrafikWrap'; t.style.paddingTop = '18px';
     t.innerHTML = kutuHtml();
-    main.insertBefore(t, main.firstChild);
+    var sl = window.CD_PANEL && window.CD_PANEL.slot && window.CD_PANEL.slot('trafik');   // onay bekleyenlerin altında
+    if (sl) sl.appendChild(t); else main.insertBefore(t, main.firstChild);
     var b = $('edTrYenile');
     if (b) b.onclick = function () { yukle(true).then(ciz); ciz(); };
   }
