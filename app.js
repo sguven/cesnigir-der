@@ -158,11 +158,12 @@
   function ed(what) { return E ? ' data-ed="' + what + '"' : ''; }
   /* ---------- parçalar ---------- */
   function ilanli(p) { return C.ilanVar(p.tur) && p.ilan && (p.ilan.ad || p.ilan.konu); }
-  function newsCard(p) {
+  function newsCard(p, kisa) {
     var src = img(p.foto);
-    // hazır ilan (vefat, toplantı, mevlit): listede de fotoğraf yerine ilanın kendisi (ortak.js ilanKart) küçük hâliyle görünür
-    var gorsel = ilanli(p) ? '<div class="news-img ilan"><div class="ni-ilan">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div></div>' :
-      '<div class="news-img' + (src ? '' : ' noimg') + '">' + (src ? '<img ' + kMini(src, '(max-width:640px) 100vw, 220px') + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
+    // hazır ilan (vefat, toplantı, mevlit): listede de fotoğraf yerine ilanın kendisi (ortak.js ilanKart) küçük hâliyle görünür.
+    // kisa: ana sayfanın sıkışık listesi (telefonda küçük resim solda, başlık sağda); orada ilan yerine fotoğrafı ya da amblem görünür
+    var gorsel = ilanli(p) && !kisa ? '<div class="news-img ilan"><div class="ni-ilan">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div></div>' :
+      '<div class="news-img' + (src || kisa ? '' : ' noimg') + '">' + (src ? '<img ' + kMini(src, kisa ? '(max-width:640px) 120px, 220px' : '(max-width:640px) 100vw, 220px') + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
     return '<a class="news' + (isTarih(p) ? ' tarih' : '') + '" href="#/duyuru/' + esc(pid(p)) + '" data-yc="duyuru:' + esc(pid(p)) + '"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' + gorsel +
       '<div class="news-body"><div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') +
       dateSpan(p) + '</div>' +
@@ -560,13 +561,13 @@
     var h = '<section class="hero"><picture><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div><div id="bilKart" class="ekle-yer" hidden></div>' + quickLinks() + kahveSerit();
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div><div id="bilKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + kahveSerit() + '</div>';
 
-    h += '<section class="section"><div class="container grid-main"><div>' +
+    h += '<section class="section ana-grid"><div class="container grid-main"><div class="ana-haber">' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
-      (news.length ? '<div class="news-list">' + news.map(newsCard).join('') + '</div>' : '<div class="box empty"><b>Henüz duyuru yok</b></div>') +
+      (news.length ? '<div class="news-list kisa">' + news.map(function (p) { return newsCard(p, true); }).join('') + '</div>' : '<div class="box empty"><b>Henüz duyuru yok</b></div>') +
       mSonKutu() +
-      '</div><aside>' + wxBox() +
+      '</div><aside class="ana-yan">' + wxBox() +
       '<div class="sec-head"' + ed('ekle:etkinlikler') + '><h2>Yaklaşan Günler</h2></div>' + calendar() +
       '<div class="box" style="margin-top:14px">' + (ev.length ? ev.map(evRowSade).join('') : '<div class="empty">Yaklaşan bir gün yok.</div>') + '</div>' +
       '<p style="margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px"><a href="#/etkinlikler" style="font-weight:700">Tüm takvim ›</a>' +
@@ -585,7 +586,8 @@
       '<p class="muted">Kapulukaya Baraj Gölü kıyısında, Keskin\'e 25 km, Kırıkkale\'ye 37 km uzaklıktayız.</p>' +
       '<div class="btn-row"><a class="btn btn-light" href="#/tarihimiz">Köyümüz ve tarihçe</a><a class="btn btn-light" href="#/gezilecek-yerler">Gezilecek yerler</a>' +
       '<a class="btn btn-light" href="' + B + '3d/">Köyü 3D gezin</a></div></div></div></section>';
-    return h;
+    // telefonda sıra (site.css .ana): kapak, karşılama, son duyurular, kısayollar, hava ve takvim, fotoğraflar...
+    return '<div class="ana">' + h + '</div>';
   }
 
   var filter = 'Tümü', NEWS_STEP = 8, newsShown = NEWS_STEP;
@@ -1121,13 +1123,24 @@
     return band('Oyun Odası', 'Genel sohbet: takma adınızla katılın, selam verin, hal hatır sorun.') +
       '<section class="section"><div class="container kahve-in"><div id="kahveKutu"><p class="muted" style="font-size:19px">Sohbet açılıyor…</p></div></div></section>';
   }
+  /* Oyun Odası ve sohbetin görünümü ayrı dosyada (oyun.css): sitenin her sayfasında 70 KB'lık oyun stili inmesin.
+     Oyun kodu (okey.js, kahve.js) ile aynı anda iner; ikisi de gelince masa çizilir. Dosya inmezse oyun yine açılır (görünümü bozuk olabilir). */
+  var OYUN_CSS = 'oyun.css?v=20261207z1', oyunCssIndi = null;
+  function oyunCss() {
+    if (!oyunCssIndi) oyunCssIndi = new Promise(function (ok) {
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = B + OYUN_CSS;
+      l.onload = ok; l.onerror = function () { oyunCssIndi = null; ok(); };
+      document.head.appendChild(l);
+    });
+    return oyunCssIndi;
+  }
   function kahveAc() {
     var ac = function () { var k = $('kahveKutu'); if (k && window.CD_KAHVE) window.CD_KAHVE.ac(k); };
-    if (window.CD_KAHVE) { ac(); return; }
-    if (!kahveIndi) kahveIndi = new Promise(function (ok, no) {
+    if (window.CD_KAHVE && oyunCssIndi) { oyunCss().then(ac); return; }
+    if (!kahveIndi) kahveIndi = Promise.all([new Promise(function (ok, no) {
       var s = document.createElement('script'); s.src = B + KAHVE_JS; s.onload = ok; s.onerror = function () { kahveIndi = null; no(); };
       document.head.appendChild(s);
-    });
+    }), oyunCss()]);
     kahveIndi.then(ac, function () { var k = $('kahveKutu'); if (k) k.innerHTML = '<p class="m-err">Sohbet açılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>'; });
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
@@ -1139,11 +1152,11 @@
   }
   function okeyAc(no) {
     var ac = function () { var k = $('okeyKutu'); if (k && window.CD_OKEY) window.CD_OKEY.ac(k, no); };
-    if (window.CD_OKEY) { ac(); return; }
-    if (!okeyIndi) okeyIndi = new Promise(function (ok, red) {
+    if (window.CD_OKEY && oyunCssIndi) { oyunCss().then(ac); return; }
+    if (!okeyIndi) okeyIndi = Promise.all([new Promise(function (ok, red) {
       var s = document.createElement('script'); s.src = B + OKEY_JS; s.onload = ok; s.onerror = function () { okeyIndi = null; red(); };
       document.head.appendChild(s);
-    });
+    }), oyunCss()]);
     okeyIndi.then(ac, function () { var k = $('okeyKutu'); if (k) k.innerHTML = '<p class="m-err">Okey açılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>'; });
   }
   function pageUye() {
@@ -2574,6 +2587,9 @@
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       if (a.getAttribute('data-nav') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    // "Diğer" altındaki bir sayfa açıksa düğme de seçili görünür; sayfa değişince açık liste kapanır
+    var dg = $('navDigerBtn');
+    if (dg) { dg.classList.toggle('aktif', !!document.querySelector('.nav-diger-liste [aria-current]')); digerAc(false); }
     closeMenu();
     // geri tuşuyla dönülen sayfa kaldığı yerden açılır; bağlantıya dokunulunca en baştan
     var y = back ? pos[hash] : (E && E.keep ? window.pageYOffset : 0);
@@ -2616,6 +2632,21 @@
     b.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu'); b.querySelector('span').textContent = open ? 'Kapat' : 'Menü';
   }
   function closeMenu() { if ($('nav').classList.contains('open')) setMenu(false); }
+  /* Bilgisayarda menü: az kullanılan başlıklar "Diğer" düğmesinin altında açılır. Telefonda (açılır menüde) liste düz görünür, düğme gizlidir (site.css). */
+  function digerAc(ac) {
+    var b = $('navDigerBtn'); if (!b) return;
+    b.setAttribute('aria-expanded', String(ac)); b.parentNode.classList.toggle('acik', ac);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#navDigerBtn');
+    if (b) { digerAc(b.getAttribute('aria-expanded') !== 'true'); return; }
+    if (!e.target.closest || !e.target.closest('.nav-diger')) digerAc(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    var b = $('navDigerBtn');
+    if (e.key === 'Escape' && b && b.getAttribute('aria-expanded') === 'true') { digerAc(false); b.focus(); }
+  });
+  document.addEventListener('focusin', function (e) { if (e.target.closest && !e.target.closest('.nav-diger')) digerAc(false); });
 
   function renderChrome() {
     var d = data.dernek, tel = C.telHref(d.telefon);
