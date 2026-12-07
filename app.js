@@ -32,6 +32,14 @@
   (function () { var st = document.createElement('style'); st.textContent = C.ILAN_CSS; document.head.appendChild(st); })();
   // B: sitenin köküne giden yol. Ana adreste boş; arama motorları için üretilen sayfalarda (hakkimizda/, p/…html) '../'.
   var B = window.CD_BASE || '';
+  // Yazı tipleri (fonts/, yalnız Türkçe ve İngilizce harfler, 2 küçük dosya): kod indikten sonra istenir, sayfanın açılmasını bekletmez
+  (function () {
+    if (document.getElementById('yaziTipi')) return;
+    var st = document.createElement('style'); st.id = 'yaziTipi';
+    st.textContent = '@font-face{font-family:Merriweather;font-style:normal;font-weight:700 900;font-display:swap;src:url(' + B + 'fonts/merriweather-700-tr.woff2) format("woff2")}' +
+      '@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 700;font-display:swap;src:url(' + B + 'fonts/sourcesans3-tr.woff2) format("woff2")}';
+    document.head.appendChild(st);
+  })();
   var MAP = 'https://maps.app.goo.gl/WZUFDn7iB7aiHGTf8';
   var data = null;
   // Düzenleme modu (yonetim/): yonetim/duzen.js bu nesneyi tanımlar; ziyaretçi sitesinde yoktur
@@ -61,9 +69,16 @@
   }
   function load(name, fb) {
     if (E) return E.load(name, fb);
-    return fetch(B + 'data/' + name + '.json', { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-      .catch(function () { return fb; });
+    function al() {
+      return fetch(B + 'data/' + name + '.json', { cache: 'no-cache' })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .catch(function () { return fb; });
+    }
+    // sayfanın başında (index.html, onVeri) önceden istenmiş veri varsa o kullanılır; olmadıysa buradan istenir
+    var on = window.CD_ON && window.CD_ON[name];
+    if (!on) return al();
+    delete window.CD_ON[name];
+    return on.then(function (r) { if (!r || !r.ok) throw 0; return r.json(); }).catch(al);
   }
   function byDate(list, dir) {
     return list.slice().sort(function (a, b) {
@@ -528,7 +543,7 @@
       '<button type="button" class="live-open" id="liveOpen" aria-label="Görüntüyü büyüt">' + (d.canli_not ? '' : '<span class="live-tag">CANLI</span>') + '<span class="live-zoom">⤢ Büyüt</span></button>' +
       '<button type="button" class="live-close" id="liveClose" hidden>✕ Kapat</button></div></div>' :
       (d.canli_yayin || d.canli_not) ? '<div class="live-mini"' + ed('dernek:canli') + '>' + liveLabel + '</div>' : '';
-    var h = '<section class="hero"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></section>' +
+    var h = '<section class="hero"><picture><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
       '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div><div id="bilKart" class="ekle-yer" hidden></div>' + quickLinks() + kahveSerit();
@@ -602,7 +617,7 @@
     function ekFoto(ust) {
       return (p.fotolar || []).filter(function (f) { return !!f.ust === ust; }).map(function (f) {
         var s = img(f.foto);
-        return s ? '<figure class="fig"><button type="button" class="article-img" style="margin-bottom:6px" data-photo="' + esc(s) + '" data-cap="' + esc(f.aciklama || p.baslik) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(s) + '" alt="' + esc(f.aciklama || p.baslik) + '"' + (ust ? '' : ' loading="lazy"') + ' style="aspect-ratio:auto;object-fit:contain"></button>' +
+        return s ? '<figure class="fig"><button type="button" class="article-img" style="margin-bottom:6px" data-photo="' + esc(s) + '" data-cap="' + esc(f.aciklama || p.baslik) + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(s) + ' alt="' + esc(f.aciklama || p.baslik) + '"' + (ust ? '' : ' loading="lazy"') + ' style="aspect-ratio:auto;object-fit:contain"></button>' +
           (f.aciklama ? '<figcaption>' + esc(f.aciklama) + '</figcaption>' : '') + '</figure>' : '';
       }).join('');
     }
@@ -611,7 +626,7 @@
       '<div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') + (isTarih(p) && p.olay_tarihi ? '<span class="olay">' + esc(p.olay_tarihi) + '</span>' : '<span>' + esc(C.longDate(p.tarih, true)) + '</span>') + '</div>' +
       '<h1>' + esc(p.baslik) + '</h1>' +
       (ilan ? '<div class="ik-kart">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div>' :
-      (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(p.baslik) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(src) + '" alt="' + esc(p.foto_aciklama || p.baslik) + '"></button>' : '') +
+      (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(p.baslik) + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(src) + ' alt="' + esc(p.foto_aciklama || p.baslik) + '"></button>' : '') +
       ekFoto(true) +
       '<div class="article-text">' + metinHtml(paras) + '</div>') +
       ekFoto(false) +
@@ -659,7 +674,7 @@
       '<h1>' + esc(e.ad) + '</h1>' +
       '<div class="box box-pad" style="margin-bottom:18px"><ul class="facts"><li><span>Gün</span>' + esc(C.longDate(e.iso, true)) + '</li>' +
       (e.saat ? '<li><span>Saat</span>' + esc(e.saat) + '</li>' : '') + (e.yer ? '<li><span>Yer</span>' + esc(e.yer) + '</li>' : '') + '</ul></div>' +
-      (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(e.ad) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(src) + '" alt="' + esc(e.ad) + '"></button>' : '') +
+      (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(e.ad) + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(src) + ' alt="' + esc(e.ad) + '"></button>' : '') +
       '<div class="btn-row">' + shareButtons(evShare(e, det), true) + '<a class="btn btn-light" href="#/etkinlikler">‹ Tüm etkinlikler</a></div>' +
       yBox('etkinlik', id, e.ad, e.tur) +
       '</article></div></section>';
@@ -772,7 +787,7 @@
       '<section class="section"><div class="container"><article class="article"' + ek('pazar', data.pazar.indexOf(x)) + '>' +
       '<div class="news-meta">' + (x.tur ? '<span class="' + C.badgeClass(x.tur) + '">' + esc(x.tur) + '</span>' : '') + '<span>' + esc(C.longDate(x.tarih)) + '</span></div>' +
       '<h1>' + esc(x.baslik) + '</h1>' + (x.fiyat ? '<div class="mk-price" style="margin:-6px 0 12px">' + esc(x.fiyat) + ' ₺</div>' : '') +
-      (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(src) + '" alt="' + esc(x.baslik) + '"></button>' : '') +
+      (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(src) + ' alt="' + esc(x.baslik) + '"></button>' : '') +
       (ekF.length ? '<div class="mk-fotos">' + ekF.map(function (s, i) {
         return '<button type="button" data-photo="' + esc(s) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt (' + (i + 2) + ' / ' + (ekF.length + 1) + ')"><img src="' + esc(s) + '" alt="' + esc(x.baslik) + ': fotoğraf ' + (i + 2) + '" loading="lazy"></button>';
       }).join('') + '</div>' : '') +
@@ -2539,7 +2554,7 @@
     realLinks(main);
     if (ilkAcilis) ilkAcilis = false; else { main.classList.remove('gir'); void main.offsetWidth; main.classList.add('gir'); }   // ilk açılışta beklemeden görünsün
     var navKey = page === 'okey' || page === 'kahve' ? 'oyun' : page === 'duyuru' ? 'duyurular' : page === 'etkinlik' ? 'etkinlikler' : page === 'ilan' ? 'pazar' : page === 'isletme' ? 'rehber' : page === 'konu' ? 'meydan' : page === 'foto' ? 'fotograflar' : page === 'bize-ulasin' ? 'hakkimizda' : page;
-    if (page === 'etkinlik' || page === 'ilan' || page === 'isletme' || page === 'duyuru') { var sp = main.querySelector('[data-share-photo]'); if (sp) C.warmShare(sp.getAttribute('data-share-photo')); }
+    if (page === 'etkinlik' || page === 'ilan' || page === 'isletme' || page === 'duyuru') { var sp = main.querySelector('[data-share-photo]'); if (sp) C.warmSonra(sp.getAttribute('data-share-photo')); }
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       if (a.getAttribute('data-nav') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
