@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Çeşnigir-Der · Köprüköy Çeşnigir Derneği (Keskin, Kırıkkale)</title>
 <link rel="canonical" href="https://cesnigirder.org/">
+<script id="paylasimYonlendir">/* Paylaşılan eski adres (…/?d=…, ?e=…, ?i=…, ?r=…, ?m=…) ana sayfanın adresiyle açılınca Google onu ana sayfanın kopyası sayıyordu
+   (Search Console: "Kopya, Google kullanıcıdan farklı bir standart sayfa seçti"). Kaydın kendi sayfasına geçilir: duyuru ve etkinlikte
+   p/…html (arama motoruna açık sayfa), ilan, işletme ve Sizden Gelenler yazısında #/… adresi. Üretilen bölüm sayfalarına bu kod girmez. */
+(function () {
+  var m = /[?&]([deirm])=([^&#]+)/.exec(location.search); if (!m) return;
+  var k = m[1], v; try { v = decodeURIComponent(m[2].replace(/\+/g, ' ')); } catch (e) { return; }
+  var dir = location.pathname.replace(/[^\/]*$/, '');
+  if ((k === 'd' || k === 'e') && /^[a-z0-9-]+$/.test(v)) return location.replace(dir + 'p/' + k + '-' + v + '.html');
+  location.replace(dir + '#/' + { d: 'duyuru', e: 'etkinlik', i: 'ilan', r: 'isletme', m: 'konu' }[k] + '/' + encodeURIComponent(v));
+})();</script>
 <meta property="og:url" content="https://cesnigirder.org/">
 <meta name="description" content="Köprüköy (Keskin, Kırıkkale) Çeşnigir Derneği'nin sitesi: köyümüzden ve bölgeden haberler, duyurular, vefat ve düğün ilanları, etkinlik takvimi, Çeşnigir Köprüsü ve Çeşnigir Kanyonu'nda gezilecek yerler, köyün tarihi, fotoğraflar.">
 <meta name="theme-color" content="#FFFFFF">
@@ -106,7 +116,7 @@
 </div>
 
 <noscript><p style="padding:24px;text-align:center">Bu sayfayı görmek için tarayıcınızda JavaScript açık olmalıdır.</p></noscript>
-<script src="ortak.js?v=20261203o2"></script>
+<script src="ortak.js?v=20261207c1"></script>
 <script src="app.js?v=20261207k1"></script>
 </body>
 </html>

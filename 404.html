@@ -11,7 +11,9 @@
   var seg = location.pathname.split('/')[1] || '';
   var home = /\.github\.io$/.test(location.hostname) && seg ? '/' + seg + '/' : '/';
   var m = /^(.*\/)p\/([deir])-(.+?)(\.html)?$/.exec(location.pathname);
-  if (m) return location.replace(m[1] + '?' + m[2] + '=' + m[3]);
+  /* kayda #/… adresiyle gidilir (…/?d=… değil: ana sayfa onu yine p/….html sayfasına gönderir, sayfa henüz yazılmamışsa döngü olurdu) */
+  var R = { d: 'duyuru', e: 'etkinlik', i: 'ilan', r: 'isletme' };
+  if (m) return location.replace(m[1] + '#/' + R[m[2]] + '/' + encodeURIComponent(decodeURIComponent(m[3])));
   /* Kısa bağlantının (…/d/k3f9xa) dosyası henüz yazılmamışsa: kayıtlar içinde bu kodu taşıyanı bulup ona gider */
   m = /^(.*\/)([deir])\/([0-9a-z]{6})(\.html)?\/?$/.exec(location.pathname);
   if (!m) return location.replace(home);
@@ -23,7 +25,7 @@
     var C = window.CD;
     fetch(base + 'data/' + file + '.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       var x = C.arr(d).filter(function (x) { return C.shortCode(key, C.shareId(key, x), x.foto) === code; })[0];
-      location.replace(x ? base + '?' + key + '=' + encodeURIComponent(C.shareId(key, x)) : home);
+      location.replace(x ? base + '#/' + R[key] + '/' + encodeURIComponent(C.shareId(key, x)) : home);
     }).catch(function () { location.replace(home); });
   };
   document.head.appendChild(s);

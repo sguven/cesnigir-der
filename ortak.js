@@ -238,6 +238,12 @@
       '<meta property="og:image:type" content="' + t + '">\n' +
       (dims && dims.w && dims.h ? '<meta property="og:image:width" content="' + dims.w + '">\n<meta property="og:image:height" content="' + dims.h + '">\n' : '');
   }
+  /* Paylaşım sayfasının açanı götürdüğü yer (sayfa d/, e/, i/, r/ ya da p/ klasöründe durur). Duyuru ve etkinlik kendi sayfasına (p/d-….html),
+     ilan ve işletme #/… adresine gider. Eskiden …/?d=… idi: o adres ana sayfanın kopyası sayıldığı için Search Console uyarı veriyordu. */
+  function shareTarget(key, id) {
+    if ((key === 'd' || key === 'e') && /^[a-z0-9-]+$/.test(id)) return '../p/' + key + '-' + id + '.html';
+    return '../#/' + ({ d: 'duyuru', e: 'etkinlik', i: 'ilan', r: 'isletme' }[key] || 'duyuru') + '/' + encodeURIComponent(id);
+  }
   // base: sitenin tam adresi, sonunda / ile (https://…/cesnigir-der/). Fotoğrafı olmayan kayıt için null döner.
   function sharePage(key, x, base, dims) {
     var foto = imgSrc(x.foto, base);
@@ -248,7 +254,7 @@
     else if (key === 'i') det = [x.fiyat ? x.fiyat + ' ₺' : '', shareShort(x.aciklama, 150)].filter(Boolean).join(' · ');
     else if (key === 'r') det = [x.adres, shareShort(x.aciklama, 150)].filter(Boolean).join(' · ');
     else det = shareShort(x.metin, 180);
-    var to = '../?' + key + '=' + encodeURIComponent(id);
+    var to = shareTarget(key, id);
     return { path: sharePath(key, id), html: '<!doctype html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n' +
       '<title>' + esc(title) + ' · Çeşnigir-Der</title>\n' +
@@ -280,7 +286,7 @@
     else if (key === 'r') det = [x.adres, shareShort(x.aciklama, 150)].filter(Boolean).join(' · ');
     else det = shareShort(x.metin, 180);
     // kapak.jpg 350 KB; WhatsApp ~300 KB üstünü önizlemede göstermediği için küçük kopyası kullanılır
-    var foto = imgSrc(x.foto, base) || base + 'images/kapak-paylasim.jpg', to = '../?' + key + '=' + encodeURIComponent(id);
+    var foto = imgSrc(x.foto, base) || base + 'images/kapak-paylasim.jpg', to = shareTarget(key, id);
     var self = base + key + '/' + shortCode(key, id, x.foto);
     return { path: shortPath(key, x), html: '<!doctype html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n' +
