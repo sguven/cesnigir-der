@@ -1320,7 +1320,11 @@
       '<a class="btn" href="#/tarihimiz">Tarihimizi oku</a></div>' +
       '<div class="box box-pad"><h3>Gezilecek Yerler</h3><p>Çeşnigir Kanyonu mesire alanı, seyir terasları, tekne turu, yürüyüş yolu, Büklükale ören yeri ve Sulu Mağara.</p>' +
       '<a class="btn" href="#/gezilecek-yerler">Gezilecek yerleri gör</a></div>' +
-      '</div></div></section>';
+      '</div>' +
+      '<p class="muted small" id="gizlilik" style="margin:22px 0 0"><b>Gizlilik:</b> Sitemiz kaç kişinin girdiğini ve hangi illerden girildiğini yalnız toplam sayı olarak tutar ' +
+      '(örneğin "bugün Kırıkkale\'den 12 kişi"). Bunun için internet adresinizden yaklaşık il bulunur; internet adresiniz, adınız ya da telefonunuz kaydedilmez, ' +
+      'kimin girdiği bilinmez. Ziyaret sayıları için çerez kullanmayan GoatCounter kullanılır.</p>' +
+      '</div></section>';
   }
 
   function rows(list) {
@@ -2608,6 +2612,29 @@
     }
     ziyaretSayaci();
     simdiSayaci();
+    konumSayaci();
+  }
+
+  /* Yönetim panelindeki "Hangi şehirlerden" sayısı için: bu tarayıcı bugün siteye girdi mi?
+     Günde en çok bir kez, sayfa yüklendikten sonra, boş bir istek gider (Edge Function "ziyaret", supabase/functions/ziyaret).
+     Orada isteğin IP adresinden yaklaşık il bulunur ve yalnız o günün il sayısı 1 artar. IP, isim, çerez saklanmaz.
+     Yönetim panelini açmış cihazlar (yönetici girişi kayıtlı) ve deneme adresleri sayılmaz. */
+  function konumSayaci() {
+    if (E || !window.fetch || !/(^|\.)cesnigirder\.org$/.test(location.hostname)) return;
+    var bugun;
+    try { bugun = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' }); } catch (e) { return; }
+    try {
+      if (localStorage.getItem('cesnigir_yonetim_anahtar') || localStorage.getItem('cd_sayma')) return;
+      if (localStorage.getItem('cd_konum') === bugun) return;
+    } catch (e) { return; }
+    function git() {
+      try { localStorage.setItem('cd_konum', bugun); } catch (e) { return; }
+      // "yalın" istek (text/plain, özel başlık yok): tarayıcı ayrıca izin sorusu (OPTIONS) göndermez
+      fetch(C.MEYDAN.url.replace('/rest/v1', '/functions/v1/ziyaret'), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: '{}', keepalive: true, cache: 'no-store' })
+        .catch(function () { try { localStorage.removeItem('cd_konum'); } catch (e) {} });
+    }
+    if (document.readyState === 'complete') setTimeout(git, 3000);
+    else window.addEventListener('load', function () { setTimeout(git, 3000); });
   }
 
   /* Sayfanın altında "Toplam ziyaretçi: 1.234". Sayı GoatCounter'dan gelir, her açılışta güncellenir.
