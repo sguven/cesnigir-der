@@ -324,6 +324,38 @@
       "secilen": "f-2026-11-26-092803-3zesf",
       "puan": 32.1,
       "neden": "taban +30, denge -7, saat +3, performans +6.1"
+    },
+    {
+      "zaman": "2026-12-07T17:40:47.734Z",
+      "slot": "20:40",
+      "slot_turu": "normal",
+      "aday": 62,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "s-11",
+          "sinif": "sizden",
+          "puan": 33,
+          "neden": "taban +25, denge +3, saat +5"
+        },
+        {
+          "kimlik": "s-10",
+          "sinif": "sizden",
+          "puan": 32.99,
+          "neden": "taban +25, denge +3, saat +5"
+        },
+        {
+          "kimlik": "s-9",
+          "sinif": "sizden",
+          "puan": 32.98,
+          "neden": "taban +25, denge +3, saat +5"
+        }
+      ],
+      "secilen": null,
+      "neden": "bugün 1 yedek paylaşıldı (sınır 1), haber yok: slot boş geçti"
     }
   ]
 }
