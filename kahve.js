@@ -56,13 +56,14 @@
       a.innerHTML = '<form class="m-form kh-katil" data-kh-katil novalidate>' + e +
         '<label class="m-l">Sohbette görünecek adınız<input name="ad" maxlength="20" autocomplete="nickname" placeholder="Örnek: Ahmet Amca" enterkeyhint="go"></label>' +
         '<button class="btn" type="submit">Sohbete katıl</button>' +
-        '<p class="small muted" style="margin:0">Takma ad da olur. Telefon ya da adres yazmayın.</p></form>';
+        '<p class="small muted" style="margin:0">Takma ad da olur. Telefon ya da adres yazmayın. Mesajlar dernek yönetimi tarafından okunabilir.</p></form>';
       return;
     }
     a.innerHTML = '<form class="kh-yaz" data-kh-yaz novalidate>' + e +
       (masa ? '<div class="khm-hazir">' + HAZIR.map(function (h) { return '<button type="button" data-kh-hazir>' + esc(h) + '</button>'; }).join('') + '</div>' : '') +
       '<div class="kh-yaz-in"><textarea name="metin" rows="' + (masa ? 1 : 2) + '" maxlength="300" placeholder="Mesajınızı yazın…" enterkeyhint="send" aria-label="Mesajınız"></textarea>' +
       '<button class="btn" type="submit">Gönder</button></div>' +
+      '<p class="kh-not">Sohbet mesajları dernek yönetimi tarafından okunabilir; lütfen sohbet kurallarına ve nezakete uyalım.</p>' +
       '<p class="kh-ben">Adınız: <b>' + esc(ben.ad) + '</b> · <button type="button" class="kh-link" data-kh-ad>Adımı değiştir</button></p></form>';
   }
   function listeCiz(sona) {
