@@ -2155,3 +2155,39 @@ html.ok-modu .leaflet-container,html.khm-acik .leaflet-container{zoom:1!importan
   .yb-menu .yb-b{min-width:64px;min-height:54px}
   .nav .yb-menu + a{border-top:0}
 }
+
+/* ---------- Aralık 2026 düzeltmeleri: zıplamayan sayfa, dar telefonda başlık, dokunma alanları ---------- */
+/* "Yükleniyor…" satırının kenar boşluğu içeriği 19 piksel aşağı itiyor, içerik gelince sayfa yukarı zıplıyordu */
+.loading{margin:0}
+/* Oyun Odası ve sohbet açılırken alt bilgi ekranda görünüp sonra aşağı kaçmasın */
+#okeyKutu,#kahveKutu{min-height:70vh}
+/* "Fotoğraf gönderin", "Video gönderin", "Etkinliğinizi ekleyin" düğmesinin yeri baştan ayrılı: düğme gelince sayfa aşağı kaymaz */
+.yer-ayir{min-height:78px}
+/* 360 piksel ve daha dar telefonlarda (çoğu Samsung) derneğin adı iki satıra bölünüyordu: tek satırda kalır, gerekirse küçülür */
+.logo b{white-space:nowrap}
+@media (max-width:374px){ .logo{gap:8px} .logo img{width:42px;height:42px} .logo b{font-size:clamp(14px,4.7vw,17.5px)} }
+@media (max-width:340px){ .header-in{padding-left:12px;padding-right:12px} .ara-btn,.header-in .menu-btn{min-width:52px} }
+/* harita: yakınlaştırma düğmeleri parmakla rahat basılacak boyda (Leaflet'in kendi 30 piksellik kuralı bizimkini eziyordu) */
+.gh-harita.leaflet-container .leaflet-bar a{width:44px;height:44px;line-height:42px;font-size:24px}
+/* tablet ve yatay telefonda takvim günleri dev kareler olmasın */
+@media (min-width:601px) and (max-width:900px){ .cal-day{aspect-ratio:auto;height:52px} }
+/* altın rengi küçük yazı krem zeminde soluk kalıyordu (3:1); koyusu rahat okunur (5:1) */
+.t-kicker{color:#8A6320}
+/* küçük bağlantı ve düğmeler en az 44 piksel */
+.grid-main aside>p>a{display:inline-flex;align-items:center;min-height:44px}
+.dil-sec button{min-height:44px}
+@media (max-width:900px){ .ev-link{padding:9px 0} }
+/* çok küçük yazılar bir boy büyük */
+.wx-rain,.wx-src,.live-soon{font-size:14px}
+.ev-date small{font-size:14px}
+/* Menü: yazı boyutu tek satırda, menü ekranın altına kadar uzar; aşağıda başlık kaldıysa alt kenarda gölge görünür */
+@media (max-width:1180px){
+  .yb-menu{flex-wrap:nowrap;align-items:center;padding:8px 22px 10px}
+  .yb-menu .yb-b{min-width:54px;min-height:48px}
+  .nav{max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);
+    background:linear-gradient(var(--white) 30%,rgba(255,255,255,0)) top/100% 40px no-repeat local,linear-gradient(rgba(255,255,255,0),var(--white) 70%) bottom/100% 40px no-repeat local,
+      radial-gradient(farthest-side at 50% 100%,rgba(35,26,20,.28),rgba(35,26,20,0)) bottom/100% 14px no-repeat scroll,var(--white)}
+}
+@media (max-width:1180px) and (max-height:760px){ .nav a{min-height:52px} }
+/* fotoğraf sayfasında "‹ Önceki / Sonraki ›" düğmeleri tek satır */
+.f-gez .btn{white-space:nowrap}
