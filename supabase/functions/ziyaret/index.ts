@@ -6,7 +6,7 @@
 // o günün (il, ülke, mobil/ev interneti) sayısı 1 artırılır. IP adresi, tarayıcı bilgisi, kimlik ya da çerez SAKLANMAZ,
 // hiçbir yere yazılmaz; yalnız toplam sayı tutulur (ozel.ziyaret_konum, araclar/supabase-ziyaret-konum.sql).
 //
-//  * Ülke: Cloudflare'in cf-ipcountry başlığı. İl yalnız Türkiye için bulunur.
+//  * Ülke: yalnız Türkiye / yurt dışı ayrımı (IP tablodaki Türkiye aralıklarında mı). İl yalnız Türkiye için bulunur.
 //  * Mobil hat (Turkcell, Vodafone, Türk Telekom mobil): il bilgisi çoğu zaman operatörün bölge merkezidir
 //    (Ankara, İstanbul, İzmir…). Bu yüzden ayrıca işaretlenir; panelde "yaklaşık" diye yazar.
 //  * Botlar (tarayıcı bilgisinde bot/crawler/spider/headless…) ve izinli adresler dışından gelen istekler sayılmaz.
@@ -63,13 +63,16 @@ Deno.serve(async (req) => {
   const ua = req.headers.get("user-agent") || "";
   if (!ua || BOT.test(ua)) return bos(origin);
 
-  const ulke = (req.headers.get("cf-ipcountry") || "").toUpperCase();
-  const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "";
+  // Not: Supabase, cf-ipcountry başlığını fonksiyona iletmiyor (7 Ara 2026'da denendi; yalnız cf-connecting-ip geliyor).
+  // Bu yüzden ülke tablodan çıkar: Türkiye aralığındaysa TR, değilse "XX" (yurt dışı, ülke belli değil).
+  let ulke = (req.headers.get("cf-ipcountry") || "").toUpperCase();
+  const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "").trim();
   let il = "", mobil = false;
-  if (ulke === "TR") {
+  if (ip && (ulke === "" || ulke === "TR")) {
     await tabloYukle();
     const k = tablo ? konumBul(tablo, ip) : null;
-    if (k) { il = k.il; mobil = k.mobil; }
+    if (k) { ulke = "TR"; il = k.il; mobil = k.mobil; }
+    else if (tablo && ulke === "") ulke = "XX";
   }
   const { error } = await db.rpc("ziyaret_ekle", { p_ulke: /^[A-Z]{2}$/.test(ulke) ? ulke : "", p_il: il, p_mobil: mobil });
   if (error) console.error("ziyaret_ekle", error.message);

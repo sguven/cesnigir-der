@@ -196,6 +196,7 @@
   function konumAd(x) {
     if (x.tur === 'il') return x.ad;
     if (x.tur === 'tr') return 'Türkiye (il belli değil)';
+    if (x.tur === 'ulke' && x.ad === 'XX') return 'Yurt dışı';
     if (x.tur === 'ulke') { try { return ulkeAd ? ulkeAd.of(x.ad) : x.ad; } catch (e) { return x.ad; } }
     return 'Bilinmiyor';
   }
