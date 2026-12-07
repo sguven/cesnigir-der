@@ -1118,14 +1118,14 @@
   var UYE_TUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
   /* Oyun Odası genel sohbeti (#/oyun/sohbet; eski #/kahve). Kodu ayrı dosyada (kahve.js), yalnız bu sayfa açılınca iner.
      Masa sohbeti de aynı dosyadadır (okey.js yükler). */
-  var KAHVE_JS = 'kahve.js?v=20261207n1', kahveIndi = null;
+  var KAHVE_JS = 'kahve.js?v=20261207s1', kahveIndi = null;
   function pageKahve() {
     return band('Oyun Odası', 'Genel sohbet: takma adınızla katılın, selam verin, hal hatır sorun.') +
       '<section class="section"><div class="container kahve-in"><div id="kahveKutu"><p class="muted" style="font-size:19px">Sohbet açılıyor…</p></div></div></section>';
   }
   /* Oyun Odası ve sohbetin görünümü ayrı dosyada (oyun.css): sitenin her sayfasında 70 KB'lık oyun stili inmesin.
      Oyun kodu (okey.js, kahve.js) ile aynı anda iner; ikisi de gelince masa çizilir. Dosya inmezse oyun yine açılır (görünümü bozuk olabilir). */
-  var OYUN_CSS = 'oyun.css?v=20261207n1', oyunCssIndi = null;
+  var OYUN_CSS = 'oyun.css?v=20261207s1', oyunCssIndi = null;
   function oyunCss() {
     if (!oyunCssIndi) oyunCssIndi = new Promise(function (ok) {
       var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = B + OYUN_CSS;
@@ -1145,7 +1145,7 @@
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
      Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261207n1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261207s1', okeyIndi = null;
   function pageOkey() {
     return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';
