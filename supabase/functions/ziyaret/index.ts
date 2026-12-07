@@ -12,16 +12,31 @@
 //  * Botlar (tarayıcı bilgisinde bot/crawler/spider/headless…) ve izinli adresler dışından gelen istekler sayılmaz.
 //
 // Dağıtım: verify_jwt KAPALI (istek "yalın" gelir: text/plain, özel başlık yok, tarayıcı OPTIONS sormaz).
-// Veri yenileme: node araclar/konum-verisi.js (birkaç ayda bir), sonra bu fonksiyon yeniden yüklenir.
+// Veri: tr-ip.json bu klasörde durur ama fonksiyona gömülmez; ilk istekte GitHub'daki (herkese açık depo) kopyası bir kez
+// indirilir ve fonksiyon açık kaldıkça bellekte tutulur. Yenilemek için: node araclar/konum-verisi.js, commit, merge
+// (fonksiyonu yeniden yüklemek gerekmez). İndirilemezse ziyaret yine sayılır, il boş kalır ("Türkiye, il belli değil").
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { hazirla, konumBul } from "./konum.mjs";
-import veri from "./tr-ip.json" with { type: "json" };
 
 const IZINLI_KOKENLER = ["https://cesnigirder.org", "https://www.cesnigirder.org"];
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp|python|curl|wget|java\/|okhttp/i;
 
-const tablo = hazirla(veri);
+const VERI_URL = "https://raw.githubusercontent.com/sguven/cesnigir-der/main/supabase/functions/ziyaret/tr-ip.json";
+let tablo: ReturnType<typeof hazirla> | null = null;
+let yukleme: Promise<void> | null = null;
+let sonHata = 0;
+function tabloYukle(): Promise<void> {
+  if (tablo) return Promise.resolve();
+  if (yukleme) return yukleme;
+  if (Date.now() - sonHata < 10 * 60 * 1000) return Promise.resolve();   // az önce olmadıysa her istekte yeniden deneme
+  yukleme = fetch(VERI_URL)
+    .then((r) => { if (!r.ok) throw new Error("veri " + r.status); return r.json(); })
+    .then((v) => { tablo = hazirla(v); })
+    .catch((e) => { sonHata = Date.now(); console.error("tr-ip", String(e)); })
+    .finally(() => { yukleme = null; });
+  return yukleme;
+}
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
   auth: { persistSession: false },
 });
@@ -52,7 +67,8 @@ Deno.serve(async (req) => {
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "";
   let il = "", mobil = false;
   if (ulke === "TR") {
-    const k = konumBul(tablo, ip);
+    await tabloYukle();
+    const k = tablo ? konumBul(tablo, ip) : null;
     if (k) { il = k.il; mobil = k.mobil; }
   }
   const { error } = await db.rpc("ziyaret_ekle", { p_ulke: /^[A-Z]{2}$/.test(ulke) ? ulke : "", p_il: il, p_mobil: mobil });

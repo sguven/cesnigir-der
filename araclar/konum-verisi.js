@@ -5,7 +5,7 @@
    Yalnız Türkiye aralıkları alınır. Birkaç ayda bir yenilemek yeter:
      mkdir /tmp/geo && cd /tmp/geo && npm pack @ip-location-db/dbip-city-mmdb @ip-location-db/asn && for f in *.tgz; do mkdir -p ${f%.tgz}; tar xzf $f -C ${f%.tgz}; done && npm i mmdb-lib
      NODE_PATH=/tmp/geo/node_modules node araclar/konum-verisi.js /tmp/geo/<dbip-city-mmdb klasörü>/package /tmp/geo/<asn klasörü>/package
-   sonra "ziyaret" Edge Function'ı yeniden yüklenir. */
+   sonra commit + merge (fonksiyon veriyi GitHub'dan kendisi indirir, yeniden yüklemek gerekmez). */
 const fs = require('fs'), path = require('path');
 const { Reader } = require('mmdb-lib');
 const [CITY, ASN] = process.argv.slice(2);
