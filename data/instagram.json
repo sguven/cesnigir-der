@@ -290,6 +290,39 @@
       "secilen": "d-2026-12-07-kirikkale-iskur-dan-bilkent-hastanesi-ne-personel-",
       "puan": 32.2,
       "neden": "taban +20, tazelik +15, yerellik +5, denge -10, saat +8, performans -5.8 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-07T15:40:51.690Z",
+      "slot": "18:40",
+      "slot_turu": "normal",
+      "aday": 63,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "f-2026-11-26-092803-3zesf",
+          "sinif": "foto",
+          "puan": 32.1,
+          "neden": "taban +30, denge -7, saat +3, performans +6.1"
+        },
+        {
+          "kimlik": "f-2026-11-30-011547-3lu6f",
+          "sinif": "foto",
+          "puan": 32.09,
+          "neden": "taban +30, denge -7, saat +3, performans +6.1"
+        },
+        {
+          "kimlik": "f-2026-11-25-204022-2k8yn",
+          "sinif": "foto",
+          "puan": 32.08,
+          "neden": "taban +30, denge -7, saat +3, performans +6.1"
+        }
+      ],
+      "secilen": "f-2026-11-26-092803-3zesf",
+      "puan": 32.1,
+      "neden": "taban +30, denge -7, saat +3, performans +6.1"
     }
   ]
 }
