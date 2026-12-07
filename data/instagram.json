@@ -228,6 +228,34 @@
       "secilen": "v-CvBUBaehvnE",
       "puan": 36,
       "neden": "taban +30, denge -3, saat +8, performans +1"
+    },
+    {
+      "zaman": "2026-12-07T05:41:09.483Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 62,
+      "elenen": 62,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-07T06:41:06.211Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 62,
+      "elenen": 62,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ]
 }
