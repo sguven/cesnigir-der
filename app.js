@@ -59,6 +59,18 @@
   var KDON = ' onerror="this.onerror=null;this.removeAttribute(\'srcset\');this.src=this.getAttribute(\'data-tam\')"';
   // kartlar ve listeler: yalnız küçük kopya (dokununca büyük hâli açılır)
   function kSrc(src) { var k = kucuk(src); return k ? 'src="' + esc(k) + '" data-tam="' + esc(src) + '"' + KDON : 'src="' + esc(src) + '"'; }
+  /* Izgaradaki küçük kareler (fotoğraf ızgarası, ana sayfa şeridi, arama sonucu, ilanın ek fotoğrafları) için mini kopya:
+     images/kucuk/mini/… (en uzun kenar 400 piksel, araclar/kucuk-fotolar.py üretir). 100-170 piksellik bir kareye 800'lük kopya
+     indirmek boşa veriydi: Fotoğraflar sayfası telefonda 1,4 MB yerine yaklaşık 0,4 MB fotoğrafla açılır.
+     "sizes" kutunun ekrandaki genişliğini söyler; tarayıcı telefonda ve sıradan ekranda mini kopyayı, çok keskin geniş ekranda 800'lüğü seçer.
+     Mini kopya henüz yoksa 800'lük, o da yoksa büyük fotoğraf gösterilir. */
+  var MDON = ' onerror="if(this.hasAttribute(\'srcset\')){this.removeAttribute(\'srcset\')}else{this.onerror=null;this.src=this.getAttribute(\'data-tam\')}"';
+  function kMini(src, sizes) {
+    var k = kucuk(src);
+    return k ? 'src="' + esc(k) + '" srcset="' + esc(k.replace('images/kucuk/', 'images/kucuk/mini/')) + ' 400w, ' + esc(k) + ' 800w" sizes="' + sizes + '" data-tam="' + esc(src) + '"' + MDON : 'src="' + esc(src) + '"';
+  }
+  var KARE = '130px';   // 60-130 piksellik kareler: her ekranda mini kopya yeter
+  var KART = '(max-width:640px) 100vw, 360px';   // Market, Esnaf Rehberi ve Gezilecek Yerler kartları: telefonda tam genişlik, geniş ekranda üç sütun
   // sayfa genişliğindeki fotoğraflar: dar telefonda küçük kopya, geniş ve keskin ekranda büyük hâli
   // (Telefonların çoğunda ekran 3 kat keskin: "100vw" denince tarayıcı 390 × 3 = 1170 piksel isteyip küçük kopyayı
   // (800) atlıyor, hep büyük dosyayı indiriyordu. 600 pikselden dar ekranda genişlik yarım söylenir: 800'lük kopya
@@ -150,7 +162,7 @@
     var src = img(p.foto);
     // hazır ilan (vefat, toplantı, mevlit): listede de fotoğraf yerine ilanın kendisi (ortak.js ilanKart) küçük hâliyle görünür
     var gorsel = ilanli(p) ? '<div class="news-img ilan"><div class="ni-ilan">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div></div>' :
-      '<div class="news-img' + (src ? '' : ' noimg') + '">' + (src ? '<img ' + kSrc(src) + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
+      '<div class="news-img' + (src ? '' : ' noimg') + '">' + (src ? '<img ' + kMini(src, '(max-width:640px) 100vw, 220px') + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
     return '<a class="news' + (isTarih(p) ? ' tarih' : '') + '" href="#/duyuru/' + esc(pid(p)) + '" data-yc="duyuru:' + esc(pid(p)) + '"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' + gorsel +
       '<div class="news-body"><div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') +
       dateSpan(p) + '</div>' +
@@ -243,9 +255,11 @@
   var GAL_ILK = 12;
   function galleryGrid(list, cls, kat) {
     var kisa = kat && !E && list.length > GAL_ILK + 4;
+    // karenin ekrandaki genişliği (site.css .gal): şerit telefonda 3, geniş ekranda 6 sütun; ızgara telefonda 2, geniş ekranda 4 sütun
+    var boy = cls === 'strip' ? '(max-width:760px) 20vw, 190px' : '(max-width:760px) 30vw, (max-width:1180px) 190px, 280px';
     return '<div class="gal ' + (cls || '') + '"' + (kat ? ' data-gk="' + kat + '"' : '') + ed('galeri') + '>' + list.map(function (x, n) {
       var i = data.galeri.indexOf(x);
-      return '<button type="button"' + (kisa && n >= GAL_ILK ? ' hidden' : '') + ' data-gal="' + i + '" data-yc="foto:' + esc(fKey(x)) + '" aria-label="Fotoğrafı büyüt: ' + esc(x.aciklama) + '"><img ' + kSrc(img(x.foto)) + ' alt="' + esc(fAlt(x)) + '" loading="lazy"></button>';
+      return '<button type="button"' + (kisa && n >= GAL_ILK ? ' hidden' : '') + ' data-gal="' + i + '" data-yc="foto:' + esc(fKey(x)) + '" aria-label="Fotoğrafı büyüt: ' + esc(x.aciklama) + '"><img ' + kMini(img(x.foto), boy) + ' alt="' + esc(fAlt(x)) + '" loading="lazy"></button>';
     }).join('') + '</div>' +
       (kisa ? '<p class="gal-daha"><button type="button" class="btn btn-light" data-gal-daha>Daha fazla fotoğraf göster (' + (list.length - GAL_ILK) + ')</button></p>' : '');
   }
@@ -337,7 +351,7 @@
   }
   function vHazirla() {
     if (vVar !== null) { vCiz(); return; }
-    C.sb('/video_istekleri?select=id&limit=1').then(function () { vVar = true; vCiz(); }, function (e) { if (e && e.status !== 'net') vVar = false; });
+    C.sb('/video_istekleri?select=id&limit=1').then(function () { vVar = true; vCiz(); }, function (e) { if (e && e.status !== 'net') vVar = false; var b = $('vYeni'); if (b) b.hidden = true; });
   }
   // gönderilen bağlantı: başına https:// eklenir; yalnız YouTube, Instagram, Facebook ve TikTok kabul edilir
   function vLink(t) {
@@ -657,7 +671,7 @@
     if (cur) h += '</div>';
     if (!E) setTimeout(function () { iHazirla('etkinlik'); }, 0);
     return band('Etkinlikler', 'Düğün, nişan, mevlit, toplantılar; resmî, dinî ve özel günler.') +
-      '<section class="section"><div class="container" style="max-width:860px"' + ed('ekle:etkinlikler') + '>' + (E ? '' : '<div id="eYeni" hidden></div>') + chips +
+      '<section class="section"><div class="container" style="max-width:860px"' + ed('ekle:etkinlikler') + '>' + (E ? '' : '<div id="eYeni" class="yer-ayir"' + (iVar.etkinlik === false ? ' hidden' : '') + '></div>') + chips +
       (h || '<div class="box empty"><b>Yaklaşan bir gün yok</b><span id="eBos"></span></div>') + '</div></section>';
   }
 
@@ -694,13 +708,13 @@
     if (kat === 'video' && !E) setTimeout(vHazirla, 0);
     if (kat === 'video') return band('Fotoğraf & Video', 'Köyümüzden ve derneğimizden videolar. İzlemek için videoya dokunun.') +
       '<section class="section"><div class="container"' + ed('ekle:videolar') + '>' + sekme +
-      (E ? '' : '<div id="vYeni" hidden></div>') +
+      (E ? '' : '<div id="vYeni" class="yer-ayir"' + (vVar === false ? ' hidden' : '') + '></div>') +
       (say.video ? videoList(data.videolar) : '<div class="box empty"><b>Henüz video yok</b>Yeni videolar burada görünecek.</div>') + '</div></section>';
     var list = data.galeri.filter(function (x) { return fKat(x) === kat; });
     if (!E) setTimeout(fHazirla, 0);
     return band('Fotoğraf & Video', 'Köyümüzden ve derneğimizden kareler. Büyütmek için fotoğrafa dokunun; altındaki "Yorumlar" düğmesiyle yorum yazabilirsiniz.') +
       '<section class="section"><div class="container"' + ed('ekle:galeri') + '>' + sekme +
-      (E ? '' : '<div id="fYeni" hidden></div>') +
+      (E ? '' : '<div id="fYeni" class="yer-ayir"' + (fVar === false ? ' hidden' : '') + '></div>') +
       (list.length ? galleryGrid(list, '', kat) : '<div class="box empty"><b>Bu bölümde henüz fotoğraf yok</b>Yeni fotoğraflar burada görünecek.</div>') + '</div></section>';
   }
 
@@ -727,7 +741,7 @@
   }
   function fHazirla() {
     if (fVar !== null) { fCiz(); return; }
-    C.sb('/foto_istekleri?select=id&limit=1').then(function () { fVar = true; fCiz(); }, function (e) { if (e && e.status !== 'net') fVar = false; });
+    C.sb('/foto_istekleri?select=id&limit=1').then(function () { fVar = true; fCiz(); }, function (e) { if (e && e.status !== 'net') fVar = false; var b = $('fYeni'); if (b) b.hidden = true; });
   }
   document.addEventListener('submit', function (e) {
     var f = e.target.closest && e.target.closest('form[data-f-form]');
@@ -789,7 +803,7 @@
       '<h1>' + esc(x.baslik) + '</h1>' + (x.fiyat ? '<div class="mk-price" style="margin:-6px 0 12px">' + esc(x.fiyat) + ' ₺</div>' : '') +
       (src ? '<button type="button" class="article-img" data-photo="' + esc(src) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(src) + ' alt="' + esc(x.baslik) + '"></button>' : '') +
       (ekF.length ? '<div class="mk-fotos">' + ekF.map(function (s, i) {
-        return '<button type="button" data-photo="' + esc(s) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt (' + (i + 2) + ' / ' + (ekF.length + 1) + ')"><img src="' + esc(s) + '" alt="' + esc(x.baslik) + ': fotoğraf ' + (i + 2) + '" loading="lazy"></button>';
+        return '<button type="button" data-photo="' + esc(s) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt (' + (i + 2) + ' / ' + (ekF.length + 1) + ')"><img ' + kMini(s, KARE) + ' alt="' + esc(x.baslik) + ': fotoğraf ' + (i + 2) + '" loading="lazy"></button>';
       }).join('') + '</div>' : '') +
       '<div class="article-text">' + (x.aciklama ? mParas(x.aciklama) : '') + (x.kisi ? '<p class="muted">İlan sahibi: ' + esc(x.kisi) + '</p>' : '') + '</div>' +
       mkContact(x) +
@@ -801,7 +815,7 @@
     var list = byDate(data.pazar, -1), dtel = C.telHref(data.dernek.telefon);
     var body = list.length ? '<div class="cards">' + list.map(function (x) {
       var src = img(x.foto);
-      return '<article class="box mk"' + ek('pazar', data.pazar.indexOf(x)) + '>' + (src ? '<img ' + kSrc(src) + ' alt="' + esc(x.baslik) + '" loading="lazy">' : '') +
+      return '<article class="box mk"' + ek('pazar', data.pazar.indexOf(x)) + '>' + (src ? '<img ' + kMini(src, KART) + ' alt="' + esc(x.baslik) + '" loading="lazy">' : '') +
         '<div class="box-pad"><div class="news-meta">' + (x.tur ? '<span class="' + C.badgeClass(x.tur) + '">' + esc(x.tur) + '</span>' : '') + '<span>' + esc(C.longDate(x.tarih)) + '</span></div>' +
         '<h3><a class="ev-link" href="#/ilan/' + esc(iid(x)) + '"><b>' + esc(x.baslik) + '</b></a></h3>' + (x.fiyat ? '<div class="mk-price">' + esc(x.fiyat) + ' ₺</div>' : '') +
         (x.aciklama ? '<p>' + esc(x.aciklama) + '</p>' : '') + (x.kisi ? '<p class="muted">' + esc(x.kisi) + '</p>' : '') +
@@ -833,7 +847,7 @@
     return list.map(function (x) {
       var src = img(x.foto), id = esc(rid(x));
       return '<article class="box mk rh"' + ek('rehber', data.rehber.indexOf(x)) + '>' +
-        (src ? '<a class="rh-img" href="#/isletme/' + id + '" tabindex="-1" aria-hidden="true"><img ' + kSrc(src) + ' alt="" loading="lazy"></a>' : '') +
+        (src ? '<a class="rh-img" href="#/isletme/' + id + '" tabindex="-1" aria-hidden="true"><img ' + kMini(src, KART) + ' alt="" loading="lazy"></a>' : '') +
         '<div class="box-pad">' + (x.tur ? '<div class="news-meta"><span class="badge">' + esc(C.rehberTur(x.tur)) + '</span></div>' : '') +
         '<h3><a class="ev-link" href="#/isletme/' + id + '"><b>' + esc(x.baslik) + '</b></a></h3>' + rAdres(x) +
         (x.aciklama ? '<p class="rh-acik">' + esc(excerpt(x.aciklama, 160)) + '</p>' : '') + (x.kisi ? '<p class="muted rh-kisi">' + esc(x.kisi) + '</p>' : '') +
@@ -862,9 +876,9 @@
       '<section class="section"><div class="container"><article class="article"' + ek('rehber', data.rehber.indexOf(x)) + '>' +
       (x.tur ? '<div class="news-meta"><span class="badge">' + esc(C.rehberTur(x.tur)) + '</span></div>' : '') +
       '<h1>' + esc(x.baslik) + '</h1>' +
-      (src ? '<button type="button" class="article-img rh-kart" data-photo="' + esc(src) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(src) + '" alt="' + esc(x.baslik) + '"></button>' : '') +
+      (src ? '<button type="button" class="article-img rh-kart" data-photo="' + esc(src) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(src) + ' alt="' + esc(x.baslik) + '"></button>' : '') +
       (ekF.length ? '<div class="mk-fotos">' + ekF.map(function (s, i) {
-        return '<button type="button" data-photo="' + esc(s) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt (' + (i + 2) + ' / ' + (ekF.length + 1) + ')"><img src="' + esc(s) + '" alt="' + esc(x.baslik) + ': fotoğraf ' + (i + 2) + '" loading="lazy"></button>';
+        return '<button type="button" data-photo="' + esc(s) + '" data-cap="' + esc(x.baslik) + '" aria-label="Fotoğrafı büyüt (' + (i + 2) + ' / ' + (ekF.length + 1) + ')"><img ' + kMini(s, KARE) + ' alt="' + esc(x.baslik) + ': fotoğraf ' + (i + 2) + '" loading="lazy"></button>';
       }).join('') + '</div>' : '') +
       '<div class="article-text">' + (x.aciklama ? mParas(x.aciklama) : '') +
       (x.adres ? '<p class="rh-adres">' + icon('pin') + '<span>' + esc(x.adres) + ' · <a href="' + esc(harita) + '" target="_blank" rel="noopener">Haritada aç</a></span></p>' : '') +
@@ -946,7 +960,7 @@
   }
   function iHazirla(tur) {
     if (iVar[tur] !== null) { iCiz(tur); return; }
-    C.sb(ISTEK[tur].tablo + '?select=id&limit=1').then(function () { iVar[tur] = true; iCiz(tur); }, function (e) { if (e && e.status !== 'net') iVar[tur] = false; });
+    C.sb(ISTEK[tur].tablo + '?select=id&limit=1').then(function () { iVar[tur] = true; iCiz(tur); }, function (e) { if (e && e.status !== 'net') iVar[tur] = false; var b = tur === 'etkinlik' && $(ISTEK[tur].kutu); if (b) b.hidden = true; });
   }
   // "instagram.com/x", "@x", "www.x.com" gibi yazılanı tam adrese çevirir; adres değilse boş döner
   function iLink(t) {
@@ -1601,7 +1615,7 @@
         })() +
         '<ul class="timeline">' + TARIH.map(function (t) {
           var foto = (t[3] || []).map(function (f) {
-            return '<a class="t-foto" href="' + B + 'images/' + f[0] + '" target="_blank" rel="noopener"><img ' + kSrc(B + 'images/' + f[0]) + ' alt="' + esc(f[1]) + '" loading="lazy"><span>' + esc(f[1]) + '</span></a>';
+            return '<a class="t-foto" href="' + B + 'images/' + f[0] + '" target="_blank" rel="noopener"><img ' + kMini(B + 'images/' + f[0], '(max-width:640px) 100vw, 260px') + ' alt="' + esc(f[1]) + '" loading="lazy"><span>' + esc(f[1]) + '</span></a>';
           }).join('');
           return '<li><b>' + t[0] + '</b>' + t[1] + (foto ? '<span class="t-fotos">' + foto + '</span>' : '') + srcHtml(t[2]) + '</li>';
         }).join('') + '</ul>' +
@@ -1710,7 +1724,7 @@
       var isaret = {};
       yerler.forEach(function (y) {
         var ikon = L.divIcon({ className: 'gh-pin' + (y.i < 0 ? ' gh-kopru' : ''), html: '<span><i>' + (y.i < 0 ? '★' : y.i + 1) + '</i></span>', iconSize: [40, 40], iconAnchor: [20, 40], popupAnchor: [0, -38], tooltipAnchor: [0, -40] });
-        var resim = '<img ' + kSrc(B + 'images/' + y.foto) + ' alt="" width="260" height="173">';
+        var resim = '<img ' + kMini(B + 'images/' + y.foto, KARE) + ' alt="" width="260" height="173">';
         var mk = L.marker(y.konum, { icon: ikon, title: y.ad, alt: y.ad, riseOnHover: true }).addTo(m);
         if (hover) {
           mk.bindTooltip('<div class="gh-onizle">' + resim + '<b>' + esc(y.ad) + '</b><small>' + T.tikla + ': ' + y.yazi.toLocaleLowerCase(T.dil) + '</small></div>', { direction: 'top', className: 'gh-tip', opacity: 1 });
@@ -1745,7 +1759,7 @@
       '<figure class="fig" style="margin-bottom:24px"><img class="wide" ' + kSet(B + 'images/mesire.jpg') + ' alt="Çeşnigir Kanyonu mesire alanının tepeden görünüşü: Kızılırmak kıyısında seyir terası, yürüyüş yolları ve tekne iskelesi." loading="lazy"></figure>' +
       '<div class="cards">' + GEZI.map(function (g, i) {
         var kredi = g[4] ? credit(g[3], g[4]) : (g[3] ? '<span class="kredi">Fotoğraf: ' + g[3] + '</span>' : '');
-        return '<article class="box mk gezi-kart" id="yer-' + (i + 1) + '"><span class="gezi-no" aria-hidden="true">' + (i + 1) + '</span><img ' + kSrc(B + 'images/' + g[2]) + ' alt="' + esc(g[5] || g[0]) + '" loading="lazy">' +
+        return '<article class="box mk gezi-kart" id="yer-' + (i + 1) + '"><span class="gezi-no" aria-hidden="true">' + (i + 1) + '</span><img ' + kMini(B + 'images/' + g[2], KART) + ' alt="' + esc(g[5] || g[0]) + '" loading="lazy">' +
           '<div class="box-pad"><h3>' + g[0] + '</h3><p>' + g[1] + '</p>' + kredi + '</div></article>';
       }).join('') + '</div>' +
       '<div class="pair" style="margin-top:28px">' +
@@ -2176,12 +2190,12 @@
     fotoSekme = kat;
     return '<div class="page-band"><div class="container"><div class="crumb"><a href="#/">Ana Sayfa</a> › <a href="#/fotograflar">Fotoğraf &amp; Video</a> › <a href="#/fotograflar/' + kat + '">' + FOTO_KAT[kat][1] + '</a></div></div></div>' +
       '<section class="section"><div class="container"><article class="article" data-gk="' + kat + '">' +
-      '<button type="button" class="article-img" data-gal="' + gi + '" aria-label="Fotoğrafı büyüt"><img src="' + esc(img(x.foto)) + '" alt="' + esc(fAlt(x)) + '" style="aspect-ratio:auto;object-fit:contain"></button>' +
-      (cap ? '<h1 class="f-cap">' + esc(cap) + '</h1>' : '<h1 class="f-cap">' + FOTO_KAT[kat][0] + ' · ' + (i + 1) + ' / ' + n + '</h1>') +
+      '<button type="button" class="article-img" data-gal="' + gi + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(img(x.foto)) + ' alt="' + esc(fAlt(x)) + '" style="aspect-ratio:auto;object-fit:contain"></button>' +
+      (cap ? '<h1 class="f-cap">' + esc(cap) + '</h1>' : '<h1 class="f-cap">' + FOTO_KAT[kat][0] + ' · ' + (i + 1) + '\u00a0/\u00a0' + n + '</h1>') +
       (x.gonderen ? '<p class="muted">Gönderen: ' + esc(x.gonderen) + '</p>' : '') +
       (x.kaynak ? '<p class="muted small">Kaynak: ' + (C.linkUrl(x.kaynak_link) ? '<a href="' + esc(C.linkUrl(x.kaynak_link)) + '" target="_blank" rel="noopener">' + esc(x.kaynak) + '</a>' : esc(x.kaynak)) + '</p>' : '') +
-      (n > 1 ? '<div class="btn-row"><a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(prev)) + '">‹ Önceki fotoğraf</a>' +
-        '<a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(next)) + '">Sonraki fotoğraf ›</a></div>' : '') +
+      (n > 1 ? '<div class="btn-row f-gez"><a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(prev)) + '" aria-label="Önceki fotoğraf">‹ Önceki</a>' +
+        '<a class="btn btn-light" href="#/foto/' + encodeURIComponent(fKey(next)) + '" aria-label="Sonraki fotoğraf">Sonraki ›</a></div>' : '') +
       yBox('foto', key, cap || 'Fotoğraf') +
       '<p style="margin-top:24px"><a class="btn btn-light" href="#/fotograflar/' + kat + '">‹ ' + FOTO_KAT[kat][0] + '</a></p></article></div></section>';
   }
@@ -2397,7 +2411,7 @@
   }
   function araSatir(r, kelimeler) {
     var src = r.foto ? img(r.foto) : '';
-    var resim = src ? '<span class="ara-img"><img ' + kSrc(src) + ' alt="" loading="lazy"></span>' : '';
+    var resim = src ? '<span class="ara-img"><img ' + kMini(src, KARE) + ' alt="" loading="lazy"></span>' : '';
     var parca = r.g === 'sayfa' ? '' : araParca(r.b, kelimeler, 150);
     var alt = [r.tur && r.g !== 'foto' ? '<span class="' + C.badgeClass(r.tur) + '">' + esc(r.tur) + '</span>' : '', r.d ? '<span>' + esc(r.d) + '</span>' : ''].join('');
     return '<a class="ara-s' + (resim ? ' resimli' : '') + '" href="' + esc(r.h) + '"' + (r.hedef ? ' data-ara-hedef="' + esc(r.hedef) + '"' : '') + '>' + resim +
@@ -2779,7 +2793,13 @@
 
   /* ---------- fotoğraf görüntüleyici ---------- */
   var vList = [], vIdx = 0, last = null;
+  // Telefonun Geri tuşu açık fotoğrafı kapatır (eskiden fotoğraf ekranda kalıp arkadaki sayfa değişiyordu):
+  // fotoğraf açılınca geçmişe bir adım eklenir; Geri o adımı siler ve fotoğraf kapanır, Kapat düğmesi de aynı adımı geri alır.
+  var vAdim = false;
+  window.addEventListener('popstate', function () { if (vAdim) { vAdim = false; if (!$('viewer').hidden) closeV(true); } });
+  window.addEventListener('hashchange', function () { if (!$('viewer').hidden) { vAdim = false; closeV(true); } });
   function openV(list, i) { vList = list; last = document.activeElement; $('viewer').hidden = false; document.body.style.overflow = 'hidden';
+    if (!vAdim) { try { history.pushState({ foto: 1 }, ''); vAdim = true; } catch (e) { /* olmazsa eski davranış */ } }
     $('vPrev').hidden = $('vNext').hidden = list.length < 2; showV(i); $('vClose').focus(); }
   function showV(i) { var n = vList.length; vIdx = (i + n) % n; var x = vList[vIdx];
     $('vImg').src = x.src; $('vImg').alt = x.cap || ''; $('vCap').textContent = x.cap || ''; $('vCount').textContent = n > 1 ? (vIdx + 1) + ' / ' + n : '';
@@ -2792,7 +2812,8 @@
       var cnt = yCount && yCount['foto:' + x.key];
       vc.querySelector('span').textContent = cnt ? 'Yorumlar (' + cnt + ')' : 'Yorum yaz';
     } }
-  function closeV() { $('viewer').hidden = true; $('vImg').removeAttribute('src'); document.body.style.overflow = '';
+  function closeV(geri) { $('viewer').hidden = true; $('vImg').removeAttribute('src'); document.body.style.overflow = '';
+    if (vAdim && geri !== true) { vAdim = false; try { history.back(); } catch (e) { /* yok say */ } }
     if (last && last.focus) { try { last.focus(); } catch (e) { /* yok say */ } } }
 
   /* ---------- canlı görüntü: küçük / büyük ---------- */
@@ -2892,7 +2913,7 @@
      iPhone/iPad: Safari'de "Paylaş > Ana Ekrana Ekle" kısa tarifi. Instagram/Facebook içinden açılmışsa önce tarayıcıda açma tarifi.
      Zaten eklenmişse ya da uygulama gibi açılmışsa kart görünmez. "Şimdi değil" denirse 7 gün çıkmaz.
      Ayrıntılı tarif her zaman #/telefona-ekle sayfasında (sayfanın altındaki "Siteyi telefona ekle" bağlantısı). */
-  var ekleOlay = null, EKLE_KAPAT = 'cd-ekle-kapat', EKLE_TAMAM = 'cd-ekle-tamam', EKLE_GUN = 7;
+  var ekleOlay = null, EKLE_KAPAT = 'cd-ekle-kapat', EKLE_TAMAM = 'cd-ekle-tamam', EKLE_OLUR = 'cd-ekle-olur', EKLE_GUN = 7;
   function uygulamaMi() { try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true; } catch (x) { return false; } }
   function ekleCihaz() {
     var u = navigator.userAgent || '';
@@ -2902,7 +2923,16 @@
   }
   function lsAl(k) { try { return localStorage.getItem(k); } catch (x) { return null; } }
   function lsKoy(k, v) { try { localStorage.setItem(k, v); } catch (x) { /* yok say */ } }
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ekleOlay = e; ekleGoster(); ekleSayfaGuncelle(); });
+  /* Android'de "Telefonuma ekle" penceresi sayfa açıldıktan 1-3 saniye sonra hazır olur. Kart o anda araya girince kısayollar
+     300 piksel aşağı zıplıyor, parmağın altındaki düğme değişiyordu. Artık: bu telefonda pencere daha önce hazır olduysa (EKLE_OLUR)
+     kart sayfayla birlikte çizilir; ilk ziyarette ise yalnız yeri ekranın üstünde kaldıysa hemen, yoksa ana sayfa bir sonraki
+     açılışında gösterilir. Bildirim kartı da yeniden çizilir (iki kart üst üste binmesin). */
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); ekleOlay = e; lsKoy(EKLE_OLUR, '1');
+    var w = document.querySelector('.welcome'), k = $('ekleKart');
+    if (!w || (k && !k.hidden) || w.getBoundingClientRect().bottom <= 80) { ekleGoster(); bilCiz(); }
+    ekleSayfaGuncelle();
+  });
   window.addEventListener('appinstalled', function () { ekleOlay = null; lsKoy(EKLE_TAMAM, '1'); ekleGoster(); ekleSayfaGuncelle(); bilCiz(); });
   // uygulama gibi açıldığında üst çubuk derneğin bordo rengini alır
   if (uygulamaMi()) { var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', '#7A2E1C'); }
@@ -2930,7 +2960,7 @@
     var k = $('ekleKart'); if (!k) return;
     var c = ekleCihaz(), kapali = +(lsAl(EKLE_KAPAT) || 0);
     var gizle = E || uygulamaMi() || lsAl(EKLE_TAMAM) || (Date.now() - kapali < EKLE_GUN * 864e5);
-    var tur = gizle ? '' : ekleOlay ? 'android' : (c.ios || c.android) && c.uygIci ? 'uyg' : c.ios ? 'ios' : '';
+    var tur = gizle ? '' : (ekleOlay || (c.android && !c.uygIci && lsAl(EKLE_OLUR))) ? 'android' : (c.ios || c.android) && c.uygIci ? 'uyg' : c.ios ? 'ios' : '';
     if (!tur) { k.hidden = true; k.innerHTML = ''; return; }
     if (k.getAttribute('data-tur') === tur && !k.hidden) return;
     k.setAttribute('data-tur', tur);
