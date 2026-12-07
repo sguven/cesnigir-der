@@ -19,7 +19,7 @@
 <script id="onVeri">/* Hız: sayfanın verileri (duyurular, etkinlikler…) app.js inmeyi beklemeden, sayfa açılır açılmaz istenir; app.js hazır olunca bunları kullanır. */
 (function () { try { var k = document.querySelector('link[rel="manifest"]').getAttribute('href').replace(/manifest\.webmanifest.*$/, ''), o = window.CD_ON = {};
 'duyurular etkinlikler resmi-gunler galeri pazar dernek rehber videolar'.split(' ').forEach(function (n) { o[n] = fetch(k + 'data/' + n + '.json', { cache: 'no-cache' }).catch(function () { return null; }); }); } catch (e) {} })();</script>
-<link rel="stylesheet" href="../site.css?v=20261207z1">
+<link rel="stylesheet" href="../site.css?v=20261207z2">
 <style>.ik{position:relative;width:100%;aspect-ratio:896/1200;background:#EDE7DE center/100% 100% no-repeat;container-type:inline-size;overflow:hidden}.ik-ic{position:absolute;inset:0;font-size:min(10.7px,calc((100vw - 32px) * .01786));font-size:1.786cqw;color:#141110;font-family:"PT Serif",Georgia,"Times New Roman",serif}.ik-s{position:absolute;left:7%;right:7%;text-align:center;transform:translateY(-50%);font-size:2.12em;line-height:1.15;white-space:nowrap}.ik .ik-ad{font-weight:700;letter-spacing:-.01em;white-space:normal;text-wrap:balance;line-height:1.08}.ik .ik-merhum{font-size:2.8em}.ik .ik-oz-tarih{font-size:2.2em;font-style:italic;color:#4A3A2E}.ik .ik-oz-ad{color:#2A2420;line-height:1.05;letter-spacing:0}.ik .ik-oz-mesaj{white-space:normal;text-wrap:balance;line-height:1.3;left:9%;right:9%}.ik .ik-oz-alt{font-weight:700;font-size:2.3em}</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Yahşihan'da yeni sağlık müdürlüğü binası yapılıyor","datePublished":"2026-11-25","dateModified":"2026-11-25","image":["https://cesnigirder.org/images/gorsel-saglik-binasi-yahsihan.jpg"],"description":"Kırıkkale İl Sağlık Müdürü Op. Dr. Osman Polat, 25 Kasım'da Yahşihan'ı ziyaret etti. Ziyarette Halk Sağlığı Hizmetleri Başkanı Uzm. Dr. Hasan Demirtaş da yanındaydı; Yahşihan İlçe Sağlık Müdürü Dr.…","mainEntityOfPage":"https://cesnigirder.org/p/d-2026-11-25-yahsihan-da-yeni-saglik-mudurlugu-binasi-yapiliyor.html","author":{"@type":"Organization","name":"Çeşnigir-Der","url":"https://cesnigirder.org/"},"publisher":{"@type":"Organization","name":"Çeşnigir-Der","logo":{"@type":"ImageObject","url":"https://cesnigirder.org/images/logo.png"}}}</script>
 </head>
 <body>
@@ -60,10 +60,13 @@
 <a href="#/oyun" data-nav="oyun">Oyun Odası</a>
 <a href="../fotograflar/" data-nav="fotograflar" data-h="#/fotograflar">Fotoğraf &amp; Video</a>
 <a href="#/pazar" data-nav="pazar">Market</a>
+<a href="../hakkimizda/" data-nav="hakkimizda" data-h="#/hakkimizda">Hakkımızda</a>
+<div class="nav-diger"><button type="button" class="nav-diger-btn" id="navDigerBtn" aria-expanded="false" aria-controls="navDiger">Diğer<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div class="nav-diger-liste" id="navDiger">
 <a href="#/rehber" data-nav="rehber">Esnaf Rehberi</a>
 <a href="../gezilecek-yerler/" data-nav="gezilecek-yerler" data-h="#/gezilecek-yerler">Gezilecek Yerler</a>
 <a href="../tarihimiz/" data-nav="tarihimiz" data-h="#/tarihimiz">Tarihimiz</a>
-<a href="../hakkimizda/" data-nav="hakkimizda" data-h="#/hakkimizda">Hakkımızda</a>
+</div></div>
 </nav>
 <div class="yb-wrap"><button type="button" class="yb-btn" id="ybBtn" aria-expanded="false" aria-controls="ybPop" aria-label="Yazı boyutu"><span aria-hidden="true">A<small>A</small></span></button><div class="yb-pop" id="ybPop" hidden=""><div class="yb yb-kutu" role="group" aria-label="Yazı boyutu"><span class="yb-l">Yazı boyutu</span><span class="yb-d"><button type="button" class="yb-b yb-0" data-yazi="" aria-label="Yazı boyutu: Normal" aria-pressed="true">A</button><button type="button" class="yb-b yb-1" data-yazi="b" aria-label="Yazı boyutu: Büyük" aria-pressed="false">A+</button><button type="button" class="yb-b yb-2" data-yazi="c" aria-label="Yazı boyutu: Çok büyük" aria-pressed="false">A++</button></span></div></div></div><a class="ara-btn" id="araBtn" href="#/ara" aria-label="Sitede ara"><svg aria-hidden="true"><use href="#i-ara"></use></svg><span>Ara</span></a>
 </div>
@@ -102,7 +105,7 @@ https://cesnigirder.org/d/df5a3n"><svg aria-hidden="true"><use href="#i-wa"></us
 <noscript><p style="padding:24px;text-align:center">Bu sayfayı görmek için tarayıcınızda JavaScript açık olmalıdır.</p></noscript>
 <script>window.CD_BASE="../";window.CD_ROUTE="duyuru/2026-11-25-yahsihan-da-yeni-saglik-mudurlugu-binasi-yapiliyor";</script>
 <script src="../ortak.js?v=20261207h1"></script>
-<script src="../app.js?v=20261207z1"></script>
+<script src="../app.js?v=20261207z2"></script>
 
 
 </body></html>
