@@ -22,7 +22,8 @@
 .kh-yaz-in{display:flex;gap:8px;align-items:stretch}
 .kh-yaz-in textarea{flex:1;min-width:0;font:inherit;font-size:19px;line-height:1.4;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:none;min-height:56px}
 .kh-yaz-in textarea:focus{border-color:var(--bordo);outline:none;box-shadow:0 0 0 3px var(--bordo-soft)}
-.kh-ben{margin:8px 2px 0;font-size:16px;color:var(--ink2)}
+.kh-not{margin:8px 2px 0;font-size:15px;line-height:1.4;color:var(--ink2)}
+.kh-ben{margin:4px 2px 0;font-size:16px;color:var(--ink2)}
 .kh-link{border:0;background:none;padding:6px 2px;color:var(--bordo);font:inherit;text-decoration:underline;cursor:pointer}
 .kh-katil{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px}
 .kh-kural{margin-top:14px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:4px 16px}
@@ -395,6 +396,7 @@ button.ok2-yer:not(:disabled):active{transform:scale(.95)}
 .khm .kh-yaz{margin-top:8px}
 .khm .kh-yaz-in textarea{min-height:48px;font-size:18px}
 .khm .kh-ben{margin-top:4px;font-size:14px}
+.khm .kh-not{margin-top:6px;font-size:14px}
 .khm .kh-katil{margin-top:8px;padding:12px}
 .khm-hazir{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 0 8px;scrollbar-width:none}
 .khm-hazir::-webkit-scrollbar{display:none}
