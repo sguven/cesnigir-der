@@ -23,7 +23,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261207n1', KONU = 'realtime:okey', SURUM = '20261207n1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261207s1', KONU = 'realtime:okey', SURUM = '20261207s1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -358,9 +358,11 @@
     kabuk = tavlaMi() && o && o.el ? h : null;
     if (!tavlaAyni) { kutu.innerHTML = h; radyoGuncelle(); }
     var yeniP = kutu.querySelector('.ok3-perler'); if (yeniP && eskiKay) yeniP.scrollTop = eskiKay;
-    // oyun sürerken davet düğmeleri sohbet penceresinde (oyun ekranı kalabalıklaşmasın)
+    // oyun sürerken davet düğmeleri sohbet penceresinin "⋯" menüsünde (oyun ekranı kalabalıklaşmasın)
     var dv = $('khDavet');
-    if (dv) dv.innerHTML = o && o.el && v.ben >= 0 && v.koltuk.some(function (x) { return x && x.bot; }) ? '<p>Bilgisayarın yerine arkadaşınızı çağırın:</p>' + davetDugmeleri(true) : '';
+    var dh = o && o.el && v.ben >= 0 && v.koltuk.some(function (x) { return x && x.bot; }) ?
+      '<a href="https://wa.me/?text=' + encodeURIComponent(davetMetni()) + '" target="_blank" rel="noopener">Arkadaş çağır (WhatsApp)</a><button type="button" data-ok="davet">' + (navigator.share ? 'Masa bağlantısını paylaş' : 'Masa bağlantısını kopyala') + '</button>' : '';
+    if (dv && dv.getAttribute('data-h') !== dh) { dv.setAttribute('data-h', dh); dv.innerHTML = dh; }   // sohbetin "⋯" menüsünde durur
     if (tavlaMi() && o && o.el) tavlaCiz();
     else if (kartMi() && o && o.el) kartCiz();
     sayacKur();
@@ -926,7 +928,7 @@
   }
   function kilitMenu(e) {
     var t = e.target;
-    if (t && t.closest && t.closest('input,textarea,[contenteditable],.kh-liste')) return;
+    if (t && t.closest && t.closest('input,textarea,[contenteditable],.kh-liste,.kh-pencere-kutu')) return;
     e.preventDefault();
   }
   function kaymaKilidi(ac) {
