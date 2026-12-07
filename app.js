@@ -827,7 +827,9 @@
   }
   function rAdres(x) { return x.adres ? '<p class="rh-adres">' + icon('pin') + '<span>' + esc(x.adres) + '</span></p>' : ''; }
   function rListHtml() {
-    var all = byDate(data.rehber, -1), list = rKat === 'Tümü' ? all : all.filter(function (x) { return C.rehberTur(x.tur) === rKat; });
+    var all = byDate(data.rehber, -1);
+    all = all.filter(function (x) { return img(x.foto); }).concat(all.filter(function (x) { return !img(x.foto); }));   // fotoğrafsız kayıtlar sona (her grup kendi sırasını korur)
+    var list = rKat === 'Tümü' ? all : all.filter(function (x) { return C.rehberTur(x.tur) === rKat; });
     return list.map(function (x) {
       var src = img(x.foto), id = esc(rid(x));
       return '<article class="box mk rh"' + ek('rehber', data.rehber.indexOf(x)) + '>' +
