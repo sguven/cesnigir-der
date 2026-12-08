@@ -165,6 +165,13 @@ yeni adresle değiştirmek yeter. Düğmeyi kaldırmak için `pageHome` içindek
 - `sw.js` (telefon hafızası) yalnız fotoğrafları ve yazı tiplerini telefonda saklar; sayfalara, `data/` dosyalarına, `app.js` ve `site.css`'e dokunmaz.
   Kapatma yolu dosyanın başında yazılı.
 
+## Market bölümü (şimdilik kapalı)
+
+8 Aralık 2026'dan beri Market ziyaretçiye görünmez: `ortak.js` içinde `MARKET_GOSTER = false`. Menü, ana sayfa kısayolu
+(yerine Fotoğraflar + Videolar), `#/pazar` ve `#/ilan/…` (ana sayfaya döner), aramadaki ilanlar, Market duyurusu, ilan formu,
+arama motoru sayfaları ve Instagram'daki market ilanları kapalıdır. Kod, `data/pazar.json`, Supabase kayıtları ve paneldeki
+Market yönetimi duruyor. Geri açmak için `true` yapın, `ortak.js?v=` ve `app.js?v=` eklerini artırın, `node araclar/site-sayfalari.js` çalıştırın.
+
 ## Sürüm eki
 
 Sayfalardaki `site.css?v=…`, `app.js?v=…` gibi ekler, yeni sürüm yayınlanınca telefonda eski dosyanın kalmamasını sağlar.

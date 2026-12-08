@@ -44,6 +44,8 @@
   var data = null;
   // Düzenleme modu (yonetim/): yonetim/duzen.js bu nesneyi tanımlar; ziyaretçi sitesinde yoktur
   var E = window.CD_EDIT || null;
+  // Market ziyaretçiye kapalıyken (ortak.js MARKET_GOSTER) yalnız yönetim panelinde görünür; ilanlar orada yönetilmeye devam eder
+  var MARKET = !!(C.MARKET_GOSTER || E);
   var main = document.getElementById('icerik');
   var pos = {}, curHash = location.hash, tapped = false, ilkAcilis = true;   // sayfaların kaydırma yeri (geri dönünce kaldığı yerden)
 
@@ -171,7 +173,7 @@
       '<span class="read">Devamını oku ›</span></div></a>';
   }
 
-  /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları takvimde de görünür (Serhat, 2 Aralık 2026). Tek kaynak duyurudur:
+  /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları ve günü yazılmış Düğün/Nişan duyuruları takvimde de görünür (Serhat, 2 ve 8 Aralık 2026). Tek kaynak duyurudur:
      takvime ayrıca kayıt yazılmaz; duyuru düzenlenince ya da silinince takvim de değişir. Satıra dokunan duyurunun sayfasına gider.
      Vefat (cenaze) takvime girmez. */
   var TAKVIME_ILAN = ['Toplantı', 'Mevlit'];
@@ -179,6 +181,10 @@
     var out = [];
     data.duyurular.forEach(function (d, dx) {
       var c = d.ilan, iso = c && C.normIso(c.tarih);
+      if ((d.tur === 'Düğün' || d.tur === 'Nişan') && C.normIso(d.gun)) {   // düğün/nişan duyurusu: panelde "Düğün / nişan günü" doldurulduysa
+        out.push({ iso: C.normIso(d.gun), ad: d.baslik, tur: d.tur, saat: d.saat, yer: d.yer, foto: d.foto, id: pid(d), duyuru: true, koy: true, dx: dx });
+        return;
+      }
       if (!iso || TAKVIME_ILAN.indexOf(d.tur) < 0) return;
       var ad = d.tur === 'Toplantı' ? 'Toplantı: ' + (c.konu || '') : (c.cins === 'Merhume' ? 'Merhume ' : 'Merhum ') + (c.ad || '') + ' için mevlit';
       out.push({ iso: iso, ad: ad, tur: d.tur, saat: c.saat, yer: c.yer, foto: d.foto, id: pid(d), duyuru: true, koy: true, dx: dx });
@@ -528,6 +534,8 @@
     rehber: '<path d="M4 10 5.5 4h13L20 10"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5.5 12.5V20h13v-7.5M10 20v-4.5h4V20"/>',
     'gezilecek-yerler': '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
     tarihimiz: '<path d="M2 13Q12 5 22 13"/><path d="M3 12.3V19M21 12.3V19"/><path d="M7 19a5 5 0 0 1 10 0"/><path d="M1 19h5M18 19h5"/>',   // kemerli köprü
+    'fotograflar-video': '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+    ara: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
     hakkimizda: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 6"/>'
   };
   /* Ana sayfada kısayolların altında Oyun Odası şeridi (oyun masaları ve sohbet) */
@@ -538,8 +546,11 @@
   }
   function quickLinks() {
     var L = [['duyurular', 'Duyurular'], ['etkinlikler', 'Etkinlikler'], ['meydan', 'Sizden Gelenler'], ['fotograflar', 'Fotoğraf & Video'], ['pazar', 'Market'], ['rehber', 'Esnaf Rehberi'], ['gezilecek-yerler', 'Gezilecek Yerler'], ['tarihimiz', 'Tarihimiz'], ['hakkimizda', 'Hakkımızda']];
+    // Market kapalıyken 3x3 düzen bozulmasın: Market'in yerine Fotoğraflar ve Videolar ayrı iki kutu olur
+    if (!MARKET) L = data.videolar.length ? L.slice(0, 3).concat([['fotograflar', 'Fotoğraflar'], ['fotograflar/video', 'Videolar']], L.slice(5)) :
+      L.slice(0, 4).concat([['ara', 'Sitede Ara']], L.slice(5));
     return '<nav class="quick" aria-label="Kısayollar"><div class="container quick-in">' + L.map(function (x) {
-      return '<a href="#/' + x[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QI[x[0]] + '</svg><span>' + x[1] + '</span></a>';
+      return '<a href="#/' + x[0] + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + QI[x[0].replace('/', '-')] + '</svg><span>' + x[1] + '</span></a>';
     }).join('') + '</div></nav>';
   }
 
@@ -2018,7 +2029,7 @@
       '<aside class="m-side"><div class="box box-pad m-rules"><h3>Paylaşım kuralları</h3><ul>' +
       '<li>Adınızı ve soyadınızı yazın.</li><li>Saygılı bir dil kullanın; kırıcı söz, siyaset ve kavga yok.</li>' +
       '<li>Telefon, adres gibi kişisel bilgileri paylaşmayın.</li><li>Yazınıza ve cevabınıza fotoğraf ekleyebilirsiniz; başkasının fotoğrafını izinsiz paylaşmayın.</li><li>Her yazı ve cevap, dernek yönetimi onayladıktan sonra yayınlanır.</li></ul>' +
-      '<p class="small muted" style="margin:10px 0 0">Satılık ve aranan şeyler için <a href="#/pazar">Market</a> sayfasına bakın.</p></div></aside>' +
+      (MARKET ? '<p class="small muted" style="margin:10px 0 0">Satılık ve aranan şeyler için <a href="#/pazar">Market</a> sayfasına bakın.</p>' : '') + '</div></aside>' +
       '</div></section>';
   }
 
@@ -2220,7 +2231,7 @@
      Arama telefonun içinde yapılır, sunucuya bir şey gitmez. Büyük-küçük harf ve "ı/i, ş/s, ğ/g, ç/c, ö/o, ü/u" farkı önemsizdir.
      Yeni bir bölüm (ör. Ramazan Köşesi) eklenince araKayitlar() içine bir grup eklemek yeterli. */
   var araSizden = null, araSizdenYuk = false, araHedef = '', araTimer = 0, araAcik = {}, araSonQ = null;
-  var ARA_ORNEK = ['Köprü', 'Vefat', 'Düğün', 'Atatürk', 'Kanyon', 'Elektrik', 'Bal'];
+  var ARA_ORNEK = ['Köprü', 'Vefat', 'Düğün', 'Atatürk', 'Kanyon', 'Elektrik', MARKET ? 'Bal' : 'Kandil'];
   var ARA_GRUP = [
     ['sayfa', 'Sayfalar'], ['dernek', 'Derneğimiz (Hakkımızda)'], ['duyuru', 'Duyurular ve Haberler'], ['etkinlik', 'Etkinlikler'], ['sizden', 'Sizden Gelenler'], ['rehber', 'Esnaf Rehberi'],
     ['pazar', 'Market'], ['foto', 'Fotoğraflar'], ['video', 'Videolar'], ['tarih', 'Tarihimiz'], ['gezi', 'Gezilecek Yerler']
@@ -2234,7 +2245,6 @@
     ['Üye Girişi', '#/uye', 'üye üyelik giriş şifre aidat toplantı kararı'],
     ['Etkinlik takvimi', '#/etkinlikler', 'takvim düğün nişan mevlit toplantı bayram kandil özel gün etkinlik bildir'],
     ['Fotoğraf & Video', '#/fotograflar', 'fotoğraf resim video galeri gönder'],
-    ['Market', '#/pazar', 'market ilan satılık bal yumurta pazar alışveriş'],
     ['Esnaf Rehberi', '#/rehber', 'esnaf dükkan işletme usta rehber'],
     ['Sizden Gelenler', '#/meydan', 'forum yazı hatıra selam gurbet soru cevap'],
     ['Gezilecek Yerler', '#/gezilecek-yerler', 'gezi kanyon tekne turu seyir terası mesire piknik harita yol'],
@@ -2267,6 +2277,7 @@
     var out = [], bugun = C.todayIso();
     function ekle(g, t, b, h, o) { o = o || {}; o.g = g; o.t = metin(t); o.b = metin(b); o.h = h; out.push(o); }
     ARA_SAYFA.forEach(function (s) { ekle('sayfa', s[0], '', s[1], { k: s[2] }); });
+    if (MARKET) ekle('sayfa', 'Market', '', '#/pazar', { k: 'market ilan satılık bal yumurta pazar alışveriş' });
     duyuruSirali().forEach(function (p) {
       var ilan = p.ilan && typeof p.ilan === 'object' ? Object.keys(p.ilan).map(function (k) { return typeof p.ilan[k] === 'string' ? p.ilan[k] : ''; }).join(' ') : '';
       ekle('duyuru', p.baslik, [p.metin, ilan].join(' '), '#/duyuru/' + pid(p), { k: [p.tur, p.foto_aciklama].join(' '), d: isTarih(p) && p.olay_tarihi ? p.olay_tarihi : C.longDate(p.tarih), iso: C.normIso(p.tarih), tur: p.tur, foto: ilanli(p) ? '' : p.foto });
@@ -2282,7 +2293,7 @@
     data.rehber.forEach(function (x) {
       ekle('rehber', x.baslik, x.aciklama, '#/isletme/' + encodeURIComponent(rid(x)), { k: [x.tur, x.adres, x.kisi].join(' '), d: x.adres, tur: x.tur, foto: x.foto });
     });
-    data.pazar.forEach(function (x) {
+    if (MARKET) data.pazar.forEach(function (x) {
       ekle('pazar', x.baslik, x.aciklama, '#/ilan/' + encodeURIComponent(iid(x)), { k: [x.tur, x.kisi].join(' '), d: C.longDate(x.tarih), iso: C.normIso(x.tarih), tur: x.tur, foto: x.foto });
     });
     data.galeri.forEach(function (x) {
@@ -2546,6 +2557,8 @@
     // adreste #/… yoksa üretilmiş sayfanın kendi içeriği (CD_ROUTE) açılır
     var h = location.hash.indexOf('#/') === 0 ? location.hash.replace(/^#\/?/, '') : (window.CD_ROUTE || ''), p = h.split('/'), html;
     var page = p[0] || '';
+    // Market kapalıyken eski bir bağlantıyla gelen ana sayfaya döner (adres çubuğu da sadeleşir)
+    if (!MARKET && (page === 'pazar' || page === 'ilan')) { history.replaceState(null, '', location.pathname + location.search + '#/'); page = ''; }
     if (page === 'duyuru') html = pageArticle(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'duyurular') html = pageNews();
     else if (page === 'etkinlikler') html = pageEvents();
@@ -2650,6 +2663,10 @@
 
   function renderChrome() {
     var d = data.dernek, tel = C.telHref(d.telefon);
+    // Menüdeki Market bağlantısı yalnız MARKET açıkken (eski üretilmiş sayfalarda kalmış olsa da kaldırılır)
+    var nv = $('nav'), mk = nv && nv.querySelector('[data-nav="pazar"]'), fk = nv && nv.querySelector('[data-nav="fotograflar"]');
+    if (!MARKET && mk) mk.remove();
+    else if (MARKET && !mk && fk) fk.insertAdjacentHTML('afterend', '<a href="#/pazar" data-nav="pazar">Market</a>');
     var f = '';
     if (d.adres) f += '<div>' + esc(d.adres) + '</div>';
     f += people(d);
@@ -3270,10 +3287,10 @@
 
   bind();
   yaziBoyutu();
-  Promise.all([load('duyurular', []), load('etkinlikler', []), load('resmi-gunler', {}), load('galeri', []), load('pazar', []), load('dernek', {}), load('rehber', []), load('videolar', [])])
+  Promise.all([load('duyurular', []), load('etkinlikler', []), load('resmi-gunler', {}), load('galeri', []), MARKET ? load('pazar', []) : Promise.resolve([]), load('dernek', {}), load('rehber', []), load('videolar', [])])
     .then(function (r) {
       data = {
-        duyurular: C.arr(r[0]), etkinlikler: C.arr(r[1]),
+        duyurular: C.arr(r[0]).filter(function (x) { return MARKET || !C.marketDuyurusu(x); }), etkinlikler: C.arr(r[1]),
         resmi: r[2] && typeof r[2] === 'object' ? r[2] : {},
         galeri: C.arr(r[3]).filter(function (x) { return img(x.foto); }), pazar: C.arr(r[4]), rehber: C.arr(r[6]), videolar: C.arr(r[7]).filter(function (x) { return x && x.link; }),
         dernek: r[5] && typeof r[5] === 'object' && !Array.isArray(r[5]) ? r[5] : {}

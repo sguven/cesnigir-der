@@ -10,6 +10,14 @@
   var DUYURU_TURLERI = ['Vefat', 'Düğün', 'Nişan', 'Mevlit', 'Toplantı', 'Özel Gün', 'Duyuru', 'Haber', 'Tarihten'];
   var ETKINLIK_TURLERI = ['Düğün', 'Nişan', 'Mevlit', 'Toplantı', 'Etkinlik'];
   var PAZAR_TURLERI = ['Satılık', 'Aranıyor', 'Yardım isteği'];
+  /* MARKET_GOSTER: Market bölümü ziyaretçiye açık mı? (Serhat, 8 Aralık 2026: "şimdilik kaldıralım ama silmeyelim".)
+     false iken sitede Market hiç yokmuş gibi durur: menü, ana sayfa kısayolu, #/pazar ve #/ilan/… sayfaları, aramadaki ilanlar,
+     Market'i anlatan duyuru (düğmesi #/pazar'a gidenler), ilan verme formu, arama motoru sayfaları ve Instagram'daki market ilanları.
+     Kod, data/pazar.json, Supabase kayıtları ve yönetim panelindeki Market yönetimi olduğu gibi kalır.
+     Geri açmak için true yapın, sayfalardaki app.js/ortak.js ?v= ekini artırın ve node araclar/site-sayfalari.js çalıştırın. */
+  var MARKET_GOSTER = false;
+  // Market'i anlatan / Market'e götüren duyuru mu? (Market kapalıyken ziyaretçiye gösterilmez)
+  function marketDuyurusu(x) { return !!x && /^#\/(pazar|ilan)(\/|$)/.test(String(x.dugme_link || '')); }
   // Esnaf Rehberi (işletme kartları) türleri: işin ne olduğuna göre. Değişirse araclar/supabase-meydan.sql'deki liste de değişmeli.
   var REHBER_TURLERI = ['Otomotiv', 'Sanayi & İnşaat', 'Tarım & Hayvancılık', 'Gıda & Yeme-İçme', 'Hizmetler', 'Diğer'];
   // Eski türler (Kasım 2026'ya kadar): gönderilmiş ama henüz onaylanmamış kayıtlar bunlarla gelebilir
@@ -600,7 +608,7 @@
 
   (typeof window !== 'undefined' ? window : globalThis).CD = {
     AY: AY, AY_KISA: AY_KISA, GUN: GUN,
-    DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur,
+    DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, MARKET_GOSTER: MARKET_GOSTER, marketDuyurusu: marketDuyurusu, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur,
     slug: slug, badgeClass: badgeClass, esc: esc, pad: pad, normIso: normIso, parts: parts,
     todayIso: todayIso, addDays: addDays, daysBetween: daysBetween, longDate: longDate, relDate: relDate,
     SHARE_COLS: SHARE_COLS, shareId: shareId, sharePath: sharePath, shareVer: shareVer, sharePage: sharePage,
