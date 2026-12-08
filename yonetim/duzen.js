@@ -408,6 +408,7 @@
       if (t.classList.contains('sec-head')) { b.className = 'ed-add sm'; b.innerHTML = icon('edit') + 'Kurulları düzenle'; t.appendChild(b); return; }
       t.appendChild(b);
     });
+    siraDugmeleri(page, main);
     if (page === 'etkinlikler') pastEvents(main);
     mAdmin(page);
     msjAdmin(page);
@@ -417,6 +418,81 @@
     if (window.CD_TRAFIK) window.CD_TRAFIK.after(page);   // Ziyaretçi trafiği kutusu (ana sayfada en üstte): yonetim/trafik.js
     var ab = $('edArsivBtn'); if (ab) ab.classList.toggle('on', page === 'arsiv');
     document.documentElement.classList.toggle('ed-arsiv', page === 'arsiv');   // arşivde sitenin "Ekle" düğmesi görünmesin
+  }
+
+  /* Sıra değiştirme (Serhat, 8 Aralık 2026): Fotoğraflar, Videolar, Market ilanları ve Esnaf Rehberi'nde her kaydın yanında
+     büyük ▲ ▼ (fotoğraflarda ◀ ▶) düğmeleri. Kayıt, sayfada hemen yanındaki kayıtla yer değiştirir; sıra data/*.json dizisindeki
+     sıradır ve sitede de öyle görünür. Yeni eklenen kayıt yine en başa gelir. Duyurular ve etkinlikler tarihe göre sıralandığı için
+     bunlarda yoktur (duyuruda "en üstte sabit dursun" seçeneği var). Düğmeler yalnız bütün listenin göründüğü sayfalarda çıkar. */
+  var SIRA = {
+    pazar: { file: 'data/pazar.json', sayfa: 'pazar' },
+    rehber: { file: 'data/rehber.json', sayfa: 'rehber' },
+    videolar: { file: 'data/videolar.json', sayfa: 'fotograflar' },
+    galeri: { file: 'data/galeri.json', sayfa: 'fotograflar' }
+  };
+  function siraDugmeleri(page, main) {
+    ['pazar', 'rehber', 'videolar'].forEach(function (col) {
+      if (SIRA[col].sayfa !== page) return;
+      main.querySelectorAll('.cards, .vids').forEach(function (kap) {
+        var els = [].slice.call(kap.children).filter(function (t) { return t.getAttribute('data-ek') === col; });
+        if (els.length < 2) return;
+        els.forEach(function (t, n) {
+          var bar = t.querySelector('.ed-bar'); if (!bar) return;
+          var ix = t.getAttribute('data-ix'), d = site.data()[col];
+          // Esnaf Rehberi'nde fotoğrafsız kayıtlar her zaman sonda durur: fotoğraflı ile fotoğrafsız kayıt yer değiştirmez
+          var komsu = function (m) {
+            var o = els[m]; if (!o) return null;
+            if (col === 'rehber' && !img((d[+ix] || {}).foto) !== !img((d[+o.getAttribute('data-ix')] || {}).foto)) return null;
+            return o.getAttribute('data-ix');
+          };
+          bar.insertBefore(siraBtn(col, ix, komsu(n - 1), 'yukari'), bar.firstChild);
+          bar.insertBefore(siraBtn(col, ix, komsu(n + 1), 'asagi'), bar.children[1]);
+        });
+      });
+    });
+    if (page === 'fotograflar') main.querySelectorAll('[data-ed="galeri"][data-gk]').forEach(function (g) {
+      var ws = [].slice.call(g.querySelectorAll('.ed-gal'));
+      if (ws.length < 2) return;
+      ws.forEach(function (w, n) {
+        var gi = w.querySelector('[data-gal]').getAttribute('data-gal');
+        var on = ws[n - 1] && ws[n - 1].querySelector('[data-gal]').getAttribute('data-gal');
+        var son = ws[n + 1] && ws[n + 1].querySelector('[data-gal]').getAttribute('data-gal');
+        var kutu = el('<div class="ed-sira-g"></div>');
+        kutu.appendChild(siraBtn('galeri', gi, on, 'yukari'));
+        kutu.appendChild(siraBtn('galeri', gi, son, 'asagi'));
+        w.insertBefore(kutu, w.children[1]);
+      });
+    });
+  }
+  function siraBtn(col, ix, to, yon) {
+    var gal = col === 'galeri', yukari = yon === 'yukari';
+    var ok = gal ? (yukari ? '◀' : '▶') : (yukari ? '▲' : '▼');
+    var ad = gal ? (yukari ? 'Öne al' : 'Geriye al') : (yukari ? 'Yukarı' : 'Aşağı');
+    return el('<button type="button" class="ed-btn ed-sira"' + (to == null ? ' disabled' : ' data-act="sira" data-col="' + col + '" data-ix="' + ix + '" data-to="' + to + '"') +
+      ' aria-label="' + ad + ' taşı" title="' + ad + '"><b aria-hidden="true">' + ok + '</b><span>' + ad + '</span></button>');
+  }
+  // iki kaydın dizideki yerini değiştirir (kayıtlar dosyada içerikleriyle bulunur: bu arada başka bir değişiklik olduysa da doğru kayıt taşınır)
+  function siraDegis(col, ix, to) {
+    var d = site.data()[col], a = d[ix], b = d[to];
+    if (!a || !b || a === b) return;
+    var oa = JSON.stringify(a), ob = JSON.stringify(b), ad = a.baslik || a.aciklama || (col === 'galeri' ? 'fotoğraf' : '');
+    busy('Yeri değiştiriliyor…');
+    updateJson(SIRA[col].file, function (data) {
+      var list = C.arr(data), i = list.findIndex(function (x) { return JSON.stringify(x) === oa; }), j = list.findIndex(function (x) { return JSON.stringify(x) === ob; });
+      if (i < 0 || j < 0) throw { status: 'gone' };
+      var t = list[i]; list[i] = list[j]; list[j] = t;
+      return list;
+    }, 'Panel: sıra değişti – ' + String(ad).slice(0, 60)).then(function (list) {
+      busy(false);
+      site.set(col, list);
+      rerender();
+      var yeni = site.data()[col].indexOf(site.data()[col].filter(function (x) { return JSON.stringify(x) === oa; })[0]);
+      if (col === 'galeri') {
+        var g = document.querySelector('#icerik [data-gal="' + yeni + '"]'), w = g && g.closest('.ed-gal');
+        if (w) { w.classList.add('ed-flash'); w.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { w.classList.remove('ed-flash'); }, 2600); }
+      } else flash(col, yeni);
+      toast('Yeri değişti', 'Sitede 1-2 dakika içinde bu sırayla görünür.');
+    }).catch(function (e) { busy(false); fail('Yeri değiştirilemedi', e).then(function (r) { if (r === 'gone') refresh(col); }); });
   }
 
   // Geçmiş etkinlikler sitede görünmez; düzenleme modunda sayfanın sonunda listelenir (düzeltmek ya da silmek için)
@@ -2031,6 +2107,7 @@
       else if (act === 'del') removeItem(col, ix);
       else if (act === 'add') { if (col === 'galeri') openGalleryAdd(); else openForm(col, null); }
       else if (act === 'gdel') removePhoto(+b.getAttribute('data-gi'));
+      else if (act === 'sira') siraDegis(col, ix, +b.getAttribute('data-to'));
       else if (act === 'gkat') movePhoto(+b.getAttribute('data-gi'), b.getAttribute('data-kat'));
       else if (act === 'dernek') openDernek(b.getAttribute('data-g'));
     }, true);

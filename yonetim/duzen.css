@@ -465,3 +465,13 @@ html.ed-arsiv .ed-dock{display:none}
 .ed-takvim-not{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;padding:12px 14px;border:1px dashed var(--bordo,#7a1f2b);border-radius:10px;background:var(--bordo-soft,#f7ecec);font-size:15px;line-height:1.5}
 .ed-takvim-not>.ed-i{flex:0 0 22px;width:22px;height:22px;margin-top:2px}
 .ed-takvim-not .ed-add.sm{display:inline-flex;width:auto;min-height:40px;margin:8px 0 0}
+
+/* sıra değiştirme: ▲ ▼ (listelerde) ve ◀ ▶ (fotoğraflarda), büyük ve ayrı bir satırda */
+.ed-sira{flex:1 1 40%;min-height:50px;background:#FBF3E3;border-color:#D9B66A;color:#5A3A0A;font-size:16px}
+.ed-sira b{font-size:22px;line-height:1}
+.ed-sira:hover{background:#F5E6C8}
+.ed-sira:disabled{opacity:.35;cursor:default;background:#fff}
+.ed-sira-g{display:flex;gap:6px;flex:1 0 100%}
+.gal .ed-sira-g .ed-sira{aspect-ratio:auto;flex:1 1 0;min-height:48px;padding:0 6px;border:2px solid #D9B66A;border-radius:8px;cursor:pointer;overflow:visible}
+.gal .ed-sira-g .ed-sira:disabled{cursor:default}
+@media (max-width:640px){ .gal .ed-sira-g .ed-sira span{display:none} .gal .ed-sira-g .ed-sira b{font-size:24px} }

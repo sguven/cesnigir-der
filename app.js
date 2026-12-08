@@ -94,12 +94,6 @@
     delete window.CD_ON[name];
     return on.then(function (r) { if (!r || !r.ok) throw 0; return r.json(); }).catch(al);
   }
-  function byDate(list, dir) {
-    return list.slice().sort(function (a, b) {
-      var x = C.normIso(a.tarih), y = C.normIso(b.tarih);
-      return (x < y ? -1 : x > y ? 1 : 0) * dir;
-    });
-  }
   function pid(p) { return C.shareId('d', p); }
   function isTarih(p) { return p.tur === 'Tarihten'; }
   // Tarihten yazılarda öne çıkan tarih olayın tarihidir; yayın tarihi ikinci planda kalır
@@ -825,7 +819,8 @@
   }
 
   function pageMarket() {
-    var list = byDate(data.pazar, -1), dtel = C.telHref(data.dernek.telefon);
+    // sıra: data/pazar.json'daki sıra (yeni ilan başa eklenir, yönetici panelde ▲ ▼ ile yerini değiştirebilir)
+    var list = data.pazar.slice(), dtel = C.telHref(data.dernek.telefon);
     var body = list.length ? '<div class="cards">' + list.map(function (x) {
       var src = img(x.foto);
       return '<article class="box mk"' + ek('pazar', data.pazar.indexOf(x)) + '>' + (src ? '<img ' + kMini(src, KART) + ' alt="' + esc(x.baslik) + '" loading="lazy">' : '') +
@@ -854,7 +849,7 @@
   }
   function rAdres(x) { return x.adres ? '<p class="rh-adres">' + icon('pin') + '<span>' + esc(x.adres) + '</span></p>' : ''; }
   function rListHtml() {
-    var all = byDate(data.rehber, -1);
+    var all = data.rehber.slice();   // sıra: data/rehber.json'daki sıra (yönetici panelde ▲ ▼ ile değiştirilir)
     all = all.filter(function (x) { return img(x.foto); }).concat(all.filter(function (x) { return !img(x.foto); }));   // fotoğrafsız kayıtlar sona (her grup kendi sırasını korur)
     var list = rKat === 'Tümü' ? all : all.filter(function (x) { return C.rehberTur(x.tur) === rKat; });
     return list.map(function (x) {
