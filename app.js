@@ -167,7 +167,7 @@
       '<span class="read">Devamını oku ›</span></div></a>';
   }
 
-  /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları takvimde de görünür (Serhat, 2 Aralık 2026). Tek kaynak duyurudur:
+  /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları ve günü yazılmış Düğün/Nişan duyuruları takvimde de görünür (Serhat, 2 ve 8 Aralık 2026). Tek kaynak duyurudur:
      takvime ayrıca kayıt yazılmaz; duyuru düzenlenince ya da silinince takvim de değişir. Satıra dokunan duyurunun sayfasına gider.
      Vefat (cenaze) takvime girmez. */
   var TAKVIME_ILAN = ['Toplantı', 'Mevlit'];
@@ -175,6 +175,10 @@
     var out = [];
     data.duyurular.forEach(function (d, dx) {
       var c = d.ilan, iso = c && C.normIso(c.tarih);
+      if ((d.tur === 'Düğün' || d.tur === 'Nişan') && C.normIso(d.gun)) {   // düğün/nişan duyurusu: panelde "Düğün / nişan günü" doldurulduysa
+        out.push({ iso: C.normIso(d.gun), ad: d.baslik, tur: d.tur, saat: d.saat, yer: d.yer, foto: d.foto, id: pid(d), duyuru: true, koy: true, dx: dx });
+        return;
+      }
       if (!iso || TAKVIME_ILAN.indexOf(d.tur) < 0) return;
       var ad = d.tur === 'Toplantı' ? 'Toplantı: ' + (c.konu || '') : (c.cins === 'Merhume' ? 'Merhume ' : 'Merhum ') + (c.ad || '') + ' için mevlit';
       out.push({ iso: iso, ad: ad, tur: d.tur, saat: c.saat, yer: c.yer, foto: d.foto, id: pid(d), duyuru: true, koy: true, dx: dx });
