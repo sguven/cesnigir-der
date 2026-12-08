@@ -62,6 +62,7 @@ panel sayfası adres çubuğundaki anahtarı başka sitelere göndermez (`referr
 | `style.css`, `ortak.js` | Site ve panelin ortak görünümü ve yardımcıları |
 | `yonetim/` | Yönetim paneli (sitenin düzenleme modu) |
 | `data/duyurular.json` | Duyurular, vefat/düğün ilanları, haberler ve "Tarihten" yazıları (sitede dosyadaki sırayla görünür: en son eklenen en üstte). Tarihten yazılarında `olay_tarihi` kartta yayın tarihinin yerine gösterilir; `fotolar` ek fotoğraflardır (`ust: true` olan kapağın altında çıkar) |
+| `data/haber-onay.json` | Haber görevinin kesin karar veremediği, yönetici onayı bekleyen bölge haberleri (site okumaz; panelde "Onay bekleyen bölge haberleri"); bkz. "Bölge haberleri" |
 | `data/haber-kaynaklari.json` | Bölge haberleri taramasının sabit kaynak listesi (yerel gazetelerin RSS adresleri, resmî kurumlar, kaçırmama aramaları); bkz. "Bölge haberleri" |
 | `data/etkinlikler.json` | Takvimdeki köy etkinlikleri |
 | `data/resmi-gunler.json` | Resmî bayramlar ve dinî günler (2026-2027) |
@@ -317,6 +318,29 @@ türü vitrin haberleri; ödül, madalya, yarışma, turnuva ve spor maçları; 
 reklam niteliğindeki haberleri; liste ve "kaç kişi yaşıyor / mekan önerisi" türü içerikler. Ölçü: "Köprüköylü bunu okuyunca hayatında bir şey
 değişir mi, bir şey yapması gerekir mi?" Hayırsa eklenmez. Tarama bunları başlıktan tanımaya çalışır (`haber_degeri_dusuk`: true, aynı zamanda
 `elenebilir`: true ve `oncelikli`ye girmez), ama başlıktan anlaşılmayanları görev kendisi eler; kararlar dosyasına `"neden": "haber değeri düşük"` yazar.
+
+**Muallak haberler yöneticinin onayına sunulur (Serhat, 8 Aralık 2026: "muallakta kaldığın haberleri yönetim panelinde onaya sun, babam onaylarsa yayınlansın") — bu kural görev talimatındaki "data/ altındaki diğer dosyalara dokunma" ve değişebilecek dosyalar listesinin yerine geçer, yalnız `data/haber-onay.json` için:**
+Görev, kesin karar veremediği haberi atlamak yerine **`data/haber-onay.json`** dosyasına yazar. Bu dosyayı site okumaz, ziyaretçi görmez;
+yönetim panelinin ana sayfasında "Onay bekleyen bölge haberleri" olarak çıkar. Yönetici **Onayla, yayınla** derse haber `data/duyurular.json`'un başına girer
+(Instagram görevi onu normal bölge haberi gibi 48 saat kuralıyla değerlendirir), **Yayınlama** derse listeden silinir.
+
+- **Onaya sunulur** (yalnız bunlar): (a) **tek kaynak**: haber değeri yüksek, tarihi açık, ama ikinci bir site bulunamadı ve kaynak resmî kurum değil;
+  (b) **önemi sınırda**: köylüyü etkileyip etkilemediği net değil (ör. Kırıkkale'yi kapsayıp kapsamadığı belirsiz Ankara/İç Anadolu haberi, kesinleşmemiş
+  tahmin ya da uyarı); (c) **günlük sınır**: kayda değer ve doğrulanmış ama o gün 2 haber zaten eklendiği için eklenemeyen haber.
+- **Onaya da sunulmaz** (kesin kurallar gevşemez): hafta sonu (cumartesi-pazar onay listesine de yazılmaz), yayın tarihi açıkça yazmayan, 48 saatten eski,
+  `elenebilir`/haber değeri düşük (gezi, ziyaret, tebrik, spor...), vefat, kaza, asayiş, parti siyaseti, reklam, sitede ya da onay listesinde zaten olan haber.
+- Günde **en fazla 3** haber onaya sunulur; en önemlisi önce.
+- Kayıt, `data/duyurular.json`'daki haberle aynı biçimdedir (`tur`, `tarih`, `baslik`, `metin`, `foto` kapak görseli aynı komutla üretilir, `kaynak`, `link`;
+  aynı başlık ve metin kuralları) ve ayrıca şu üç alanı taşır: `"id": "ho-YYYYAAGG-<ad>"`, `"onaya_sunuldu": "YYYY-AA-GG"` ve
+  `"neden"`: yöneticiye sade bir cümleyle neden sorulduğu (ör. "Yalnız Kırıkkale Haber yazdı, ikinci bir kaynakta bulunamadı.",
+  "Kırıkkale'yi de kapsayıp kapsamadığı haberde açık değil.", "Bugün 2 haber eklendiği için siteye konmadı; isterseniz yayınlayın.").
+  Metin yalnız kaynakta açıkça yazanlardan yazılır; tek kaynaklıysa ilk ya da son cümlede kaynağın adı geçer ("Kırıkkale Haber'in bildirdiğine göre…").
+- Yeni kayıtlar listenin **başına** eklenir (`json.dumps(d, ensure_ascii=False, indent=2) + "\n"`). Görev her hafta içi çalışmada önce
+  `onaya_sunuldu` tarihi **4 günden eski** kayıtları bu dosyadan siler (yönetici bakmadıysa haber bayatlamıştır). Başka kayda dokunmaz.
+- Onaya sunulan her haber kararlar dosyasına `"sonuc": "onaya sunuldu"` ile yazılır (tek kaynak nedeniyle olsa bile), ki ertesi gün yeniden önerilmesin.
+  Tarama da `data/haber-onay.json`'daki haberleri "sitede var" sayar.
+- Bu dosya ve kapak görselleri haberlerle aynı commit'te yayınlanır; yalnız onay listesi değiştiyse commit mesajı "Onay bekleyen haberler: <kısa başlıklar>".
+- Rapora tek satır eklenir: "Onaya sunulan: N" + başlıklar (yoksa "Onaya sunulan: 0").
 
 **Sabit kaynaklar ve arama sınırı (Serhat, 5 Aralık 2026) — haber görevi ARAŞTIRMAYI BÖYLE YAPAR:**
 Serhat: "Belli başlı sitelerden alıyorsak hep oradan alalım, boşu boşuna fazladan arama yapmayalım."

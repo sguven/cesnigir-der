@@ -354,11 +354,14 @@ def google_coz(a):
 
 
 def sitedekiler():
-    """data/duyurular.json'daki haberlerin link ve başlık anahtarları (zaten sitede olanı tekrar önermemek için)."""
-    try:
-        d = json.load(open(os.path.join(KOK, "data", "duyurular.json"), encoding="utf-8"))
-    except Exception:  # noqa: BLE001
-        return set(), set()
+    """data/duyurular.json'daki haberlerin link ve başlık anahtarları (zaten sitede olanı tekrar önermemek için).
+    data/haber-onay.json'da yönetici onayı bekleyen haberler de sayılır: aynı haber ikinci kez önerilmez."""
+    d = []
+    for ad in ("duyurular.json", "haber-onay.json"):
+        try:
+            d += [x for x in json.load(open(os.path.join(KOK, "data", ad), encoding="utf-8")) if isinstance(x, dict)]
+        except Exception:  # noqa: BLE001
+            pass
     return ({link_anahtar(x["link"]) for x in d if x.get("link")},
             {anahtar(x.get("baslik") or "") for x in d if x.get("baslik")})
 
