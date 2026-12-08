@@ -191,13 +191,9 @@
       .then(function (j) { konum = j && Array.isArray(j.b) ? j : { hata: 'baglanti' }; },
         function (e) { konum = { hata: e && e.status === 404 ? 'kurulmadi' : 'baglanti' }; });
   }
-  var ulkeAd = null;
-  try { ulkeAd = new Intl.DisplayNames(['tr'], { type: 'region' }); } catch (e) { /* eski tarayıcı: kod yazar */ }
   function konumAd(x) {
     if (x.tur === 'il') return x.ad;
     if (x.tur === 'tr') return 'Türkiye (il belli değil)';
-    if (x.tur === 'ulke' && x.ad === 'XX') return 'Yurt dışı';
-    if (x.tur === 'ulke') { try { return ulkeAd ? ulkeAd.of(x.ad) : x.ad; } catch (e) { return x.ad; } }
     return 'Bilinmiyor';
   }
   function konumHtml() {
@@ -206,6 +202,9 @@
     if (konum.hata === 'kurulmadi') return h + '<p class="small muted">Şehir sayacı henüz kurulmadı.</p>';
     if (konum.hata) return h + '<p class="small muted">Şehir sayıları şu an alınamadı. "Yenile"ye dokunun.</p>';
     var hafta = konumSure === 'h', satir = hafta ? konum.h : konum.b, top = hafta ? konum.h_toplam : konum.b_toplam;
+    // Yurt dışı panelde gösterilmez (Serhat, 8 Ara 2026): satırı da toplamdan da düşülür. Veri silinmez.
+    satir = (satir || []).filter(function (x) { if (x.tur !== 'ulke') return true; top -= +x.sayi || 0; return false; });
+    top = Math.max(0, top);
     h += '<div class="ed-kn-sec" role="group" aria-label="Zaman">' +
       '<button type="button" class="ed-btn' + (hafta ? '' : ' secili') + '" data-kn="b" aria-pressed="' + !hafta + '">Bugün</button>' +
       '<button type="button" class="ed-btn' + (hafta ? ' secili' : '') + '" data-kn="h" aria-pressed="' + hafta + '">Son 7 gün</button></div>';
@@ -223,7 +222,7 @@
   function konumNot() {
     return '<p class="small muted ed-tr-not">Her telefon/bilgisayar günde bir kez sayılır. İl, internet adresinden yaklaşık bulunur: ev ve iş internetinde ' +
       'genelde doğrudur; mobil hatta (Turkcell, Vodafone, Türk Telekom mobil) çoğu zaman operatörün bölge merkezi görünür ' +
-      '(Keskin\'deki biri "Ankara" görünebilir). Yönetim panelini açan cihazlar sayılmaz. IP, isim saklanmaz. ' +
+      '(Keskin\'deki biri "Ankara" görünebilir). Yönetim panelini açan cihazlar sayılmaz; yurt dışından girenler burada gösterilmez. IP, isim saklanmaz. ' +
       '<a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></p>';
   }
 
