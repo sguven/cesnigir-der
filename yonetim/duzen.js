@@ -318,7 +318,7 @@
 
   /* Ana sayfanın üstü (yalnız yönetici görür): sırası sabit kutular. Önce "Yönetim masası" (yapılacaklar ve hızlı ekle),
      sonra onay bekleyenler, en sonda ziyaretçi trafiği. Kutular farklı zamanlarda yüklendiği için yerleri baştan ayrılır. */
-  var SLOTS = ['ozet', 'pend', 'trafik'];
+  var SLOTS = ['ozet', 'haber', 'pend', 'trafik'];
   function slot(name) {
     var main = $('icerik'); if (!main) return null;
     var w = $('edUst');
@@ -339,9 +339,11 @@
     var onay = n == null ? '<div class="ed-oz-durum">' + icon('check') + '<span>Onay bekleyenler yükleniyor…</span></div>' :
       n ? '<a href="#/" class="ed-oz-durum kirmizi" data-oz="pend">' + icon('warn') + '<span><b>' + n + '</b> kayıt onayınızı bekliyor</span><em>Göster ›</em></a>' :
       '<div class="ed-oz-durum yesil">' + icon('check') + '<span>Onay bekleyen yok</span></div>';
+    var hn = ho ? ho.length : 0;
+    var haber = hn ? '<a href="#/" class="ed-oz-durum kirmizi" data-oz="haber">' + icon('news') + '<span><b>' + hn + '</b> bölge haberi onayınızı bekliyor</span><em>Göster ›</em></a>' : '';
     var mesaj = m ? '<a href="#/bize-ulasin" class="ed-oz-durum kirmizi">' + icon('mail') + '<span><b>' + m + '</b> yeni mesaj var</span><em>Oku ›</em></a>' : '';
     s.className = 'container'; s.style.paddingTop = '18px';
-    s.innerHTML = '<div class="ed-oz"><h2>' + (ad ? 'Hoş geldiniz, ' + esc(ad) : 'Yönetim masası') + '</h2>' + onay + mesaj +
+    s.innerHTML = '<div class="ed-oz"><h2>' + (ad ? 'Hoş geldiniz, ' + esc(ad) : 'Yönetim masası') + '</h2>' + haber + onay + mesaj +
       '<div class="ed-oz-hizli">' +
       '<button type="button" data-act="add" data-col="duyurular">' + icon('news') + '<span>Duyuru ekle</span></button>' +
       '<button type="button" data-act="add" data-col="galeri">' + icon('photo') + '<span>Fotoğraf ekle</span></button>' +
@@ -350,9 +352,9 @@
       '<a href="#/uye">' + icon('bell') + '<span>Bildirim gönder</span></a></div></div>';
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-oz="pend"]'); if (!b) return;
+    var b = e.target.closest('[data-oz="pend"],[data-oz="haber"]'); if (!b) return;
     e.preventDefault();
-    var t = $('edMPend'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    var t = $(b.getAttribute('data-oz') === 'haber' ? 'edHaberOnay' : 'edMPend'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
 
   function after(page) {
@@ -411,6 +413,7 @@
     siraDugmeleri(page, main);
     if (page === 'etkinlikler') pastEvents(main);
     mAdmin(page);
+    hoAdmin(page);
     msjAdmin(page);
     uyeAdmin(page);
     kahveAdmin(page);
@@ -687,6 +690,98 @@
         dialog('Yapılamadı', er && er.status === 'net' ? errText(er) : er && er.status === 401 ? 'Yetkiniz doğrulanamadı. Giriş bağlantınızla yeniden girin; sorun sürerse site yöneticisine haber verin.' :
           'Bir sorun çıktı. Biraz sonra tekrar deneyin.', 'Tamam', { single: true });
       });
+    });
+  }, true);
+
+  /* ---------------- Onay bekleyen bölge haberleri ----------------
+     Öğlen haber görevi kesin karar veremediği (muallak) haberleri siteye koymaz, data/haber-onay.json'a yazar (Serhat, 8 Aralık 2026:
+     "muallakta kaldığın haberleri yönetim panelinde onaya sun, babam onaylarsa yayınlansın"). Bu dosyayı site okumaz; ziyaretçi görmez.
+     Ana sayfada "Yönetim masası"nın altında listelenir: kaynak linki, yayın tarihi ve neden onaya sunulduğu yazar.
+     "Onayla, yayınla" kaydı data/duyurular.json'un başına ekler (paylaşım sayfasıyla; foto_indir varsa haberin fotoğrafını GitHub Actions indirir),
+     "Yayınlama" yalnız listeden siler. Görev 4 günden eski bekleyenleri kendisi temizler. */
+  var HO_FILE = 'data/haber-onay.json', HO_IC = ['id', 'neden', 'onaya_sunuldu'];   // yalnız onay listesinde duran alanlar
+  var ho = null, hoT = 0, hoP = null;
+  function hoLoad(force) {
+    if (!getKey()) return Promise.resolve([]);
+    if (!force && ho && Date.now() - hoT < 60000) return Promise.resolve(ho);
+    if (hoP) return hoP;
+    hoP = getJson(HO_FILE).then(function (f) {
+      ho = C.arr(f.data).filter(function (x) { return x && x.id && x.baslik; }); hoT = Date.now(); hoP = null; return ho;
+    }).catch(function (e) { hoP = null; throw e; });
+    return hoP;
+  }
+  function hoItem(x) {
+    var yas = x.tarih ? C.daysBetween(C.normIso(x.tarih), C.todayIso()) : null;
+    var link = C.linkUrl(x.link);
+    return '<div class="ed-m-item ed-ho" data-ho="' + esc(x.id) + '">' +
+      '<div class="news-meta"><span class="badge">' + esc(x.tur || 'Haber') + ' · onay bekliyor</span>' +
+      (x.tarih ? '<span>Yayın tarihi: ' + esc(C.longDate(C.normIso(x.tarih))) + (yas > 0 ? ' (' + yas + ' gün önce)' : yas === 0 ? ' (bugün)' : '') + '</span>' : '') + '</div>' +
+      '<h3>' + esc(x.baslik) + '</h3>' +
+      (x.foto ? '<img class="ed-ho-foto" src="' + esc(img(x.foto)) + '" alt="" loading="lazy">' : '') +
+      '<div class="ed-m-text">' + esc(x.metin || '') + '</div>' +
+      (x.kaynak || link ? '<p class="small" style="margin:8px 0 0">Kaynak: <b>' + esc(x.kaynak || '') + '</b>' +
+        (link ? ' · <a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer">Haberi kaynağında oku ›</a>' : '') + '</p>' : '') +
+      (x.neden ? '<p class="ed-ho-not">' + icon('warn') + '<span><b>Neden size soruluyor:</b> ' + esc(x.neden) + '</span></p>' : '') +
+      '<div class="ed-bar"><button type="button" class="ed-btn green" data-ho-act="onayla" data-id="' + esc(x.id) + '">' + icon('check') + 'Onayla, yayınla</button>' +
+      '<button type="button" class="ed-btn red" data-ho-act="sil" data-id="' + esc(x.id) + '">' + icon('trash') + 'Yayınlama</button></div></div>';
+  }
+  function hoCiz() {
+    if (curPage() !== '') return;
+    var sl = slot('haber'); if (!sl) return;
+    var l = ho || [];
+    if (!l.length) { sl.innerHTML = ''; return; }
+    sl.innerHTML = '<div class="container" style="padding-top:18px"><div id="edHaberOnay" class="ed-m-pend">' +
+      '<h2>Onay bekleyen bölge haberleri (' + l.length + ')</h2>' +
+      '<p class="small muted">Bu haberler otomatik taramada bulundu ama kesin karar verilemedi; bunları yalnız siz görüyorsunuz. ' +
+      'Kaynağını okuyun: doğru ve köylümüz için önemliyse <b>Onayla, yayınla</b>; değilse <b>Yayınlama</b>. Yayınladıktan sonra her duyuru gibi düzenleyebilirsiniz.</p>' +
+      l.map(hoItem).join('') + '</div></div>';
+  }
+  function hoAdmin(page) {
+    if (page !== '' || !getKey()) return;
+    hoLoad().then(function () { hoCiz(); ozetCiz(); }).catch(function () { /* dosya okunamazsa kutu çıkmaz */ });
+  }
+  function hoBitir(id) {
+    return updateJson(HO_FILE, function (data) { return C.arr(data).filter(function (x) { return !x || x.id !== id; }); },
+      'Panel: onay bekleyen haber listeden çıkarıldı').then(function (l) { ho = l.filter(function (x) { return x && x.id && x.baslik; }); hoT = Date.now(); });
+  }
+  function hoYayinla(id) {
+    var x = (ho || []).filter(function (i) { return i.id === id; })[0];
+    if (!x) return;
+    var item = {};
+    Object.keys(x).forEach(function (k) { if (HO_IC.indexOf(k) < 0) item[k] = x[k]; });
+    item = clean(item);
+    var kaldi = false;
+    busy('Yayınlanıyor…');
+    updateJson(COLS.duyurular.file, function (data) {
+      var list = C.arr(data);
+      if (item.link && list.some(function (d) { return d && d.link === item.link; })) return list;   // iki kez basılırsa ikinci kopya olmasın
+      return [item].concat(list);
+    }, 'Panel: onaylanan bölge haberi eklendi – ' + item.baslik).then(function (list) {
+      site.set('duyurular', list);
+      return writeSharePage('duyurular', item);
+    }).then(function () {
+      return hoBitir(id).catch(function () { kaldi = true; });
+    }).then(function () {
+      busy(false);
+      rerender();
+      if (kaldi) dialog('Haber yayınlandı', 'Haber sitede yayınlandı ama onay listesinden kaldırılamadı. Listede hâlâ görünüyorsa "Yayınlama" düğmesiyle kaldırın; yeniden onaylamayın.', 'Tamam', { single: true });
+      else toast('Haber yayınlandı', 'Herkes 1-2 dakika içinde Duyurular sayfasında görecek.');
+    }).catch(function (e) {
+      busy(false);
+      fail('Haber yayınlanamadı', e);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ho-act]');
+    if (!b || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-ho-act') === 'onayla') { hoYayinla(id); return; }
+    dialog('Bu haber yayınlanmasın mı?', 'Haber onay listesinden silinecek, sitede yayınlanmayacak. Otomatik tarama bu haberi bir daha önermez.', 'Evet, yayınlanmasın', { danger: true }).then(function (ok) {
+      if (!ok) return;
+      busy('Siliniyor…');
+      hoBitir(id).then(function () { busy(false); rerender(); toast('Haber yayınlanmayacak', ''); })
+        .catch(function (er) { busy(false); fail('Silinemedi', er); });
     });
   }, true);
 
