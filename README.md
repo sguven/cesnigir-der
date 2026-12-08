@@ -218,7 +218,7 @@ Derneğin Instagram hesabına sitedeki kayıtlar otomatik paylaşılır; zamanla
 Günde en çok 3 paylaşım yapılır; sayı hedefi yoktur, paylaşacak güçlü içerik yoksa günde 1 paylaşım yeterlidir, hiç olmayabilir (Serhat, 6 Aralık 2026). Paylaşılmış kayıt bir daha paylaşılmaz.
 
 **Paylaşım saatleri (Serhat, 4 Aralık 2026)** — otomatik paylaşımlar öğlen bölge haberleri (14.00) siteye girdikten sonra başlar:
-- Her gün **15.40, 18.40, 20.40** (Türkiye saati): bütün türler (aşağıdaki puanlı seçim).
+- Her gün **16.40, 18.40, 20.40** (Türkiye saati; 8 Aralık 2026'da takipçi yoğunluğuna göre ilk slot 15.40'tan 16.40'a alındı): bütün türler (aşağıdaki puanlı seçim).
 - **Sabah slotu** (hafta içi 08.40, hafta sonu 09.40) yalnız öncelikli kayıtlar içindir: özel gün tebriği, son 24 saatte panelden girilen
   duyuru/ilan/etkinlik (vefat, düğün, mevlit dahil), pazar günkü Tarihimizden Notlar ve son 24 saatteki Keskin/Köprüköy acil haberi. Bunlardan biri yoksa sabah paylaşım yapılmaz.
 - Sabah paylaşımları günlük kotaya sayılmaz (Serhat, 4 Aralık 2026): öğleden sonra yine 3 paylaşım yapılır, en fazla 2'si haber/duyuru.
@@ -238,7 +238,7 @@ proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
    - Taban: vefat 60, panel duyurusu/etkinlik 50, acil haber 45, video/fotoğraf 30, Sizden/market 25, bölge haberi/esnaf 20.
    - Tazelik (haber/duyuru): 0-15, 48 saatte sıfırlanır. Yerellik (haber): Köprüköy/Çeşnigir +25, Keskin +15, Kırıkkale ili +5. Aciliyet +20.
    - Tür dengesi: son paylaşımdan beri gün × 2 (en çok 14) − bu hafta paylaşım × 3 (en çok 12) − bugün aynı tür (yedeklerde) 15; en son paylaşımla aynı grup −20.
-   - Saat uyumu: 15.40 acil +10, haber +8, panel +5; 18.40 video +5, foto/Sizden/market/panel +3; 20.40 foto/video +8, Sizden +5, haber −8.
+   - Saat uyumu: 16.40 acil +10, haber +8, panel +5; 18.40 video +5, foto/Sizden/market/panel +3; 20.40 foto/video +8, Sizden +5, haber −8.
    - Performans: `data/instagram-performans.json` (Windsor'dan, `performans` komutu): türün beğeni/erişim oranı ortancaya göre, az gönderide küçültülür.
    - Stok: türde 2 ya da daha az kayıt kaldıysa −6 (bir günde tükenmesin); esnaf 15+ ise +2.
    - Kalite (Sizden Gelenler): uzun yazı +0..5, Köyümüzün Büyükleri +8, 150 harften kısa not −5 (paylaşılır ama sona kalır).

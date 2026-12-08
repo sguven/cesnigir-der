@@ -262,9 +262,9 @@ var TABAN = { vefat: 60, panel: 50, acil: 45, video: 30, foto: 30, sizden: 25, m
 var YEREL = [[/köprüköy|çeşnigir|çaşnigir/, 25, 'Köprüköy'], [/keskin/, 15, 'Keskin'],
   [/kırıkkale|yahşihan|delice|sulakyurt|karakeçili|balışeyh|çelebi|bahşılı|bahşili|hacılar|kapulukaya/, 5, 'Kırıkkale']];
 var ACIL = /(^| )(kar|karla|karda|kara kış|tipi|don|buzlanma|fırtına|sağanak|sel|uyarı\S*|kapan\S*|açıl\S*|çöktü|yıkıldı|tatil\S*|kesinti\S*|kesilecek|deprem\S*|yangın\S*|son gün|vefat\S*|cenaze\S*)( |$)/;
-// saat uyumu (slot × sınıf). Veri azken küçük tutuldu: haber öğlen, görsel içerik akşam.
+// saat uyumu (slot × sınıf). Veri azken küçük tutuldu: haber ilk slotta, görsel içerik akşam.
 var SAAT_UYUM = {
-  '15:40': { acil: 10, haber: 8, panel: 5, esnaf: 3 },
+  '16:40': { acil: 10, haber: 8, panel: 5, esnaf: 3 },
   '18:40': { video: 5, foto: 3, sizden: 3, market: 3, panel: 3 },
   '20:40': { foto: 8, video: 8, sizden: 5, panel: 3, haber: -8, esnaf: -3 }
 };
@@ -491,9 +491,12 @@ function stokRaporu() {
 // Tarihimizden Notlar. Bunlar yoksa sabah paylaşım yapılmaz. Sabah paylaşımları günlük kotaya (GUNLUK_TOPLAM = 3, HABER_GUNLUK = 2)
 // sayılmaz (Serhat, 4 Aralık 2026): öğleden sonraki 3 slot her gün çalışır. Zamanlanmış görev bu saatlerde uyanır ve önce `saat` komutunu çalıştırır; saatleri değiştirmek için
 // yalnız burayı ve görevin cron saatlerini (uyanma saatleri) değiştirmek yeter.
+// 8 Aralık 2026 (Serhat): ilk öğleden sonra slotu 15.40'tan 16.40'a alındı (16.40/18.40/20.40). Dayanak: hesabın Instagram
+// "Follower active times" ekranı (takipçilerin %87'si Türkiye'de; ekran EST gösteriyor, İstanbul = EST + 8): pazar 11.00-20.00 yoğun,
+// en yoğun 17.00-20.00, cumartesi en yoğun 17.00-23.00, 23.00 orta, 02.00 en düşük. Hesabın kendi verisinde de 15.40 en zayıf slottu.
 var SAATLER = {
   sabah: { 1: '08:40', 2: '08:40', 3: '08:40', 4: '08:40', 5: '08:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar
-  normal: ['15:40', '18:40', '20:40']
+  normal: ['16:40', '18:40', '20:40']
 };
 var GUNLUK_TOPLAM = 3, GECIKME_DK = 80;
 function istanbul(now) {
