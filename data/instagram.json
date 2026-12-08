@@ -80,7 +80,8 @@
   },
   "gorulen": {
     "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z",
-    "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t": "2026-12-08T05:40:56.495Z"
+    "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t": "2026-12-08T05:40:56.495Z",
+    "d-2026-12-08-kirikkale-de-15-gunluk-tahmin-11-17-ve-18-aralik-t": "2026-12-08T14:40:51.873Z"
   },
   "foto_onay": {
     "f-2026-11-25-204644-1xmfm": "2026-11-30T22:19:11.349Z",
@@ -385,6 +386,39 @@
       "ilk3": [],
       "secilen": null,
       "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-08T14:40:56.046Z",
+      "slot": "17:40",
+      "slot_turu": "normal",
+      "aday": 66,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-08-kirikkale-de-15-gunluk-tahmin-11-17-ve-18-aralik-t",
+          "sinif": "acil",
+          "puan": 80.4,
+          "neden": "taban +45, tazelik +15, yerellik +5, aciliyet +20, denge -10, saat +10, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t",
+          "sinif": "haber",
+          "puan": 30.4,
+          "neden": "taban +20, tazelik +12, yerellik +5, denge -10, saat +8, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "s-11",
+          "sinif": "sizden",
+          "puan": 30,
+          "neden": "taban +25, denge +5"
+        }
+      ],
+      "secilen": "d-2026-12-08-kirikkale-de-15-gunluk-tahmin-11-17-ve-18-aralik-t",
+      "puan": 80.4,
+      "neden": "taban +45, tazelik +15, yerellik +5, aciliyet +20, denge -10, saat +10, performans -4.6 (Kırıkkale)"
     }
   ]
 }
