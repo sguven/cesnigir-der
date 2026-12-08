@@ -419,6 +419,39 @@
       "secilen": "d-2026-12-08-kirikkale-de-15-gunluk-tahmin-11-17-ve-18-aralik-t",
       "puan": 80.4,
       "neden": "taban +45, tazelik +15, yerellik +5, aciliyet +20, denge -10, saat +10, performans -4.6 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-08T16:40:47.097Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 65,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t",
+          "sinif": "haber",
+          "puan": -7.6,
+          "neden": "taban +20, tazelik +12, yerellik +5, denge -12, ust_uste -20, saat -8, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "f-2026-11-30-011547-3lu6f",
+          "sinif": "foto",
+          "puan": 37.1,
+          "neden": "taban +30, denge -7, saat +8, performans +6.1"
+        },
+        {
+          "kimlik": "f-2026-11-25-204022-2k8yn",
+          "sinif": "foto",
+          "puan": 37.09,
+          "neden": "taban +30, denge -7, saat +8, performans +6.1"
+        }
+      ],
+      "secilen": "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t",
+      "puan": -7.6,
+      "neden": "taban +20, tazelik +12, yerellik +5, denge -12, ust_uste -20, saat -8, performans -4.6 (Kırıkkale)"
     }
   ]
 }
