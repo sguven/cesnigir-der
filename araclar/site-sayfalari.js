@@ -187,11 +187,12 @@ function build(dom, o) {
   for (var d of duyurular) await item('d', 'duyuru', d);
   for (var e of etkinlikler) await item('e', 'etkinlik', e);
   // pazar ilanları (telefon numarası içerir): yalnızca paylaşım önizlemesi, aramaya kapalı
-  pazar.forEach(function (x) { var pg = C.sharePage('i', x, SITE, dims(x.foto)); if (pg) { write(pg.path, pg.html); n++; } });
+  // Market kapalıyken (ortak.js MARKET_GOSTER) ilan sayfaları üretilmez; önceden yazılmış kısa i/… bağlantıları ana sayfaya düşer
+  if (C.MARKET_GOSTER) pazar.forEach(function (x) { var pg = C.sharePage('i', x, SITE, dims(x.foto)); if (pg) { write(pg.path, pg.html); n++; } });
   rehber.forEach(function (x) { var pg = C.sharePage('r', x, SITE, dims(x.foto)); if (pg) { write(pg.path, pg.html); n++; } });   // Esnaf Rehberi kartları
   // kısa paylaşım bağlantıları (d/…, e/…, i/…): eskiler silinmez, daha önce paylaşılan bağlantılar çalışmaya devam eder
   var kisa = 0;
-  [['d', duyurular], ['e', etkinlikler], ['i', pazar], ['r', rehber]].forEach(function (g) {
+  [['d', duyurular], ['e', etkinlikler], ['i', C.MARKET_GOSTER ? pazar : []], ['r', rehber]].forEach(function (g) {
     g[1].forEach(function (x) { var pg = C.shortPage(g[0], x, SITE, dims(x.foto || 'images/kapak-paylasim.jpg')); write(pg.path, pg.html); kisa++; });
   });
   console.log(kisa + ' kısa bağlantı yazıldı');
