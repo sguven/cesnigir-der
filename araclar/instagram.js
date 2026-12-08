@@ -264,10 +264,10 @@ var YEREL = [[/köprüköy|çeşnigir|çaşnigir/, 25, 'Köprüköy'], [/keskin/
 var ACIL = /(^| )(kar|karla|karda|kara kış|tipi|don|buzlanma|fırtına|sağanak|sel|uyarı\S*|kapan\S*|açıl\S*|çöktü|yıkıldı|tatil\S*|kesinti\S*|kesilecek|deprem\S*|yangın\S*|son gün|vefat\S*|cenaze\S*)( |$)/;
 // saat uyumu (slot × sınıf). Veri azken küçük tutuldu: haber ilk slotta, görsel içerik akşam.
 var SAAT_UYUM = {
-  '16:40': { acil: 10, haber: 8, panel: 5, esnaf: 3 },
-  '18:40': { video: 5, foto: 3, sizden: 3, market: 3, panel: 3 },
-  '20:40': { foto: 8, video: 8, sizden: 5, panel: 3, haber: -8, esnaf: -3 }
-};
+  '11:40': { panel: 5, sizden: 3, esnaf: 3 },          // öğlen haberleri (14.00) henüz yok: duyuru ve yedekler
+  '17:40': { acil: 10, haber: 8, panel: 5 },           // günün haberleri
+  '19:40': { foto: 8, video: 8, sizden: 5, panel: 3, haber: -8, esnaf: -3 }
+}
 // performans: data/instagram-performans.json (Windsor'dan, `performans` komutu) yoksa 5 Aralık 2026 verisi (35 gönderi)
 var PERF_VARSAYILAN = { foto: 6, video: 1.4, sizden: 0, panel: -0.3, esnaf: -1.4, haber: -5.7, acil: -2, market: 0, vefat: 0 };
 var GRUP = { haber: 'haber', acil: 'haber', panel: 'panel', vefat: 'panel', ozel: 'panel', tarihnotu: 'panel', video: 'video', foto: 'foto', sizden: 'sizden', market: 'market', esnaf: 'esnaf' };
@@ -486,17 +486,18 @@ function stokRaporu() {
   if (dolgu < 5) uyari.push('esnaf dışında ' + dolgu + ' yedek içerik kaldı');
   return { stok: say, uyari: uyari };
 }
-// PAYLAŞIM SAATLERİ (Serhat, 4 Aralık 2026): otomatik paylaşımlar öğlen bölge haberleri (14:00) siteye girdikten sonra başlar.
+// PAYLAŞIM SAATLERİ (Serhat, 4 Aralık 2026; saatler 8 Aralık 2026'da değişti, aşağıya bakın). "Öğleden sonra" = günün 3 normal slotu.
 // Sabah slotu yalnız "öncelikli" kayıtlar içindir: özel gün tebriği, panelden girilen duyuru/ilan/etkinlik (son 24 saat) ve pazar günkü
 // Tarihimizden Notlar. Bunlar yoksa sabah paylaşım yapılmaz. Sabah paylaşımları günlük kotaya (GUNLUK_TOPLAM = 3, HABER_GUNLUK = 2)
 // sayılmaz (Serhat, 4 Aralık 2026): öğleden sonraki 3 slot her gün çalışır. Zamanlanmış görev bu saatlerde uyanır ve önce `saat` komutunu çalıştırır; saatleri değiştirmek için
 // yalnız burayı ve görevin cron saatlerini (uyanma saatleri) değiştirmek yeter.
-// 8 Aralık 2026 (Serhat): ilk öğleden sonra slotu 15.40'tan 16.40'a alındı (16.40/18.40/20.40). Dayanak: hesabın Instagram
+// 8 Aralık 2026 (Serhat): "ilk paylaşım 11 gibi olsun" → 11.40/17.40/19.40 (önce 16.40/18.40/20.40). Öğlen haberleri 14.00'te girdiği için
+// 11.40'ta haber çıkmaz (dünün 48 saatlik haberleri hariç), günün haberleri 17.40/19.40'ta. Akşam slotları en yoğun aralıkta. Dayanak: hesabın Instagram
 // "Follower active times" ekranı (takipçilerin %87'si Türkiye'de; ekran EST gösteriyor, İstanbul = EST + 8): pazar 11.00-20.00 yoğun,
 // en yoğun 17.00-20.00, cumartesi en yoğun 17.00-23.00, 23.00 orta, 02.00 en düşük. Hesabın kendi verisinde de 15.40 en zayıf slottu.
 var SAATLER = {
   sabah: { 1: '08:40', 2: '08:40', 3: '08:40', 4: '08:40', 5: '08:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar
-  normal: ['16:40', '18:40', '20:40']
+  normal: ['11:40', '17:40', '19:40']
 };
 var GUNLUK_TOPLAM = 3, GECIKME_DK = 80;
 function istanbul(now) {
