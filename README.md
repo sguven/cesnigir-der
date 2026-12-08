@@ -291,6 +291,7 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - En fazla ~60 karakter; "Son dakika", "Flaş", "Önemli", "Dikkat" gibi boş sözler, ünlem ve tamamen büyük harf yok. Başlık tek başına okunduğunda haber anlaşılır.
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
+- Kapak görseli yedektir: kayda `"foto_indir": true` da yazılır, haberin kendi fotoğrafı kaynaktan gelir (aşağıda "Bölge haberlerinde de kaynağın fotoğrafı").
 
 **Sayı hedefi yok: kayda değer haber yoksa hiç haber girilmez (Serhat, 6 Aralık 2026: "eğer kayda değer güzel haber yoksa hiç haber girilmesin daha iyi") — bu kural görev talimatındaki "her gün 2 tane", "2'ye ulaşamazsan bölgeyi genişlet" ve "doğrulanmış 2 haber yoksa ne bulduysan onu ekle" sözlerinin yerine geçer:**
 Günlük haber sayısı için hedef yoktur; **0 haber olağan bir sonuçtur.** Görev yalnız aşağıdaki "haber değeri düşük" ölçüsünü geçen, köylünün hayatını
@@ -330,7 +331,7 @@ yönetim panelinin ana sayfasında "Onay bekleyen bölge haberleri" olarak çık
 - **Onaya da sunulmaz** (kesin kurallar gevşemez): hafta sonu (cumartesi-pazar onay listesine de yazılmaz), yayın tarihi açıkça yazmayan, 48 saatten eski,
   `elenebilir`/haber değeri düşük (gezi, ziyaret, tebrik, spor...), vefat, kaza, asayiş, parti siyaseti, reklam, sitede ya da onay listesinde zaten olan haber.
 - Günde **en fazla 3** haber onaya sunulur; en önemlisi önce.
-- Kayıt, `data/duyurular.json`'daki haberle aynı biçimdedir (`tur`, `tarih`, `baslik`, `metin`, `foto` kapak görseli aynı komutla üretilir, `kaynak`, `link`;
+- Kayıt, `data/duyurular.json`'daki haberle aynı biçimdedir (`tur`, `tarih`, `baslik`, `metin`, `foto` kapak görseli aynı komutla üretilir, `"foto_indir": true`, `kaynak`, `link`;
   aynı başlık ve metin kuralları) ve ayrıca şu üç alanı taşır: `"id": "ho-YYYYAAGG-<ad>"`, `"onaya_sunuldu": "YYYY-AA-GG"` ve
   `"neden"`: yöneticiye sade bir cümleyle neden sorulduğu (ör. "Yalnız Kırıkkale Haber yazdı, ikinci bir kaynakta bulunamadı.",
   "Kırıkkale'yi de kapsayıp kapsamadığı haberde açık değil.", "Bugün 2 haber eklendiği için siteye konmadı; isterseniz yayınlayın.").
@@ -392,6 +393,15 @@ og:image alınır) GitHub Actions'taki **Haber fotoğrafları** iş akışı (`.
 fotoğrafı indirir, küçültür (en fazla 1200 piksel, 250 KB altı), `images/haber/` klasörüne kaydeder, kaydın `foto` alanını ona çevirir,
 `foto_aciklama`ya "Fotoğraf: <kaynak>" yazar ve paylaşım sayfalarını yeniden üretip yayınlar (2-4 dakika). İndirilemezse eski kapak görseli kalır.
 Elle çalıştırmak: GitHub → Actions → Haber fotoğrafları → Run workflow.
+
+**Bölge haberlerinde de kaynağın fotoğrafı kullanılır (Serhat, 8 Aralık 2026: "yönetim panelinden girilen haberlerde fotoğrafı siteden getiriyor,
+neden aynısını yapmıyorsun kendin üretmek yerine") — bu kural görev talimatındaki "Gazete fotoğraflarını KULLANMA" sözünün yerine geçer:**
+Haber görevi, `data/haber-onay.json`'a yazılan haberler ve Claude'a sohbette link verilerek elle eklenen haberler panelle aynı yolu izler:
+her habere önce aşağıdaki yedek kapak görseli üretilip `foto`ya yazılır, **ayrıca** kayda `"foto_indir": true` eklenir (haberin gerçek `link`i varsa).
+Fotoğrafı görev kendisi indirmez (bulut ortamı haber sitelerine çoğu zaman erişemez); push'tan sonra **Haber fotoğrafları** iş akışı GitHub'da
+haber sayfasındaki og:image'ı indirir, `foto`yu ona çevirir ve `foto_aciklama`ya "Fotoğraf: <kaynak>" yazar (panelde olduğu gibi).
+Fotoğraf alınamazsa (site engeller, logo ya da çok küçük çıkar) üretilmiş kapak yerinde kalır. Onay listesindeki haberde `foto_indir` kayıtla birlikte
+durur; yönetici **Onayla, yayınla** deyince fotoğraf indirilir. Görevin kontrol ekran görüntüsünde üretilmiş kapak görünmesi normaldir.
 
 **Yedek kapak görseli** (her habere önce bu konur, fotoğraf indirilemezse o kalır) sitenin tarzında üretilir:
 
