@@ -43,6 +43,11 @@
         { name: 'baslik', label: 'Başlık', type: 'text', required: true },
         { name: 'metin', label: 'Açıklama', type: 'textarea' },
         { name: 'foto', label: 'Fotoğraf', type: 'photo', help: 'İsterseniz bir fotoğraf ekleyin.' },
+        // Düğün ve nişan duyurusu takvime de girer (Serhat, 8 Aralık 2026: panelde ayrı "Etkinlik ekle" kalmadı; takvime duyurudan eklenir).
+        // Yalnız bu türler seçilince görünür; gün doldurulursa duyuru Etkinlikler takviminde de çıkar (app.js ilanEtkinlikleri).
+        { name: 'gun', label: 'Düğün / nişan günü', type: 'date', sadece: ['Düğün', 'Nişan'], help: 'Doldurursanız bu gün Etkinlikler takviminde de görünür.' },
+        { name: 'saat', label: 'Saat', type: 'text', sadece: ['Düğün', 'Nişan'], placeholder: 'Örnek: 14:00 veya ikindiden sonra' },
+        { name: 'yer', label: 'Yer', type: 'text', sadece: ['Düğün', 'Nişan'], placeholder: 'Örnek: Köy meydanı' },
         // Hazır ilan formları (Vefat, Toplantı, Mevlit; Serhat, 2 Aralık 2026): bu türler seçilince başlık, açıklama ve fotoğraf
         // yerine o türün kısa formu görünür; alanlar ortak.js ILAN_ALANLARI'ndan gelir (aşağıda eklenir). Bilgiler duyurunun "ilan" alanına yazılır.
         { name: 'sabit', label: 'Listenin en üstünde sabit dursun mu?', type: 'choice', opts: ['Hayır', 'Evet'], def: 'Hayır' },
@@ -306,7 +311,9 @@
       '<button type="button" class="ed-btn" data-act="edit" data-col="' + col + '" data-ix="' + ix + '">' + icon('edit') + (big ? c.big : 'Düzenle') + '</button>' +
       '<button type="button" class="ed-btn red" data-act="del" data-col="' + col + '" data-ix="' + ix + '">' + icon('trash') + 'Sil</button></div>');
   }
-  var ADD = { duyurular: 'Yeni duyuru ekle', etkinlikler: 'Yeni etkinlik ekle', pazar: 'Yeni market ilanı ekle', rehber: 'Yeni işletme ekle', galeri: 'Fotoğraf ekle', videolar: 'Video ekle' };
+  // Etkinlikler için ayrı "ekle" yok (Serhat, 8 Aralık 2026): takvime düğün, nişan, toplantı ve mevlit duyurudan girer;
+  // ziyaretçilerin gönderdiği etkinlikler onayla takvime eklenir, mevcut etkinlikler Düzenle/Sil ile değişir.
+  var ADD = { duyurular: 'Yeni duyuru ekle', pazar: 'Yeni market ilanı ekle', rehber: 'Yeni işletme ekle', galeri: 'Fotoğraf ekle', videolar: 'Video ekle' };
   var DERNEK_ADD = { kasa: 'Kasa durumu ekle', kurullar: 'Yönetim ve denetim kurulu ekle', canli: 'Canlı görüntü ekle' };
 
   /* Ana sayfanın üstü (yalnız yönetici görür): sırası sabit kutular. Önce "Yönetim masası" (yapılacaklar ve hızlı ekle),
@@ -337,8 +344,8 @@
     s.innerHTML = '<div class="ed-oz"><h2>' + (ad ? 'Hoş geldiniz, ' + esc(ad) : 'Yönetim masası') + '</h2>' + onay + mesaj +
       '<div class="ed-oz-hizli">' +
       '<button type="button" data-act="add" data-col="duyurular">' + icon('news') + '<span>Duyuru ekle</span></button>' +
-      '<button type="button" data-act="add" data-col="etkinlikler">' + icon('cal') + '<span>Etkinlik ekle</span></button>' +
       '<button type="button" data-act="add" data-col="galeri">' + icon('photo') + '<span>Fotoğraf ekle</span></button>' +
+      '<button type="button" data-act="add" data-col="videolar">' + icon('video') + '<span>Video ekle</span></button>' +
       '<a href="#/uye">' + icon('bell') + '<span>Bildirim gönder</span></a></div></div>';
   }
   document.addEventListener('click', function (e) {
@@ -380,6 +387,12 @@
     });
     main.querySelectorAll('[data-ed^="ekle:"]').forEach(function (t) {
       var col = t.getAttribute('data-ed').slice(5);
+      if (col === 'etkinlikler') {   // takvime duyurudan eklenir: düğme duyuru formunu açar (ana sayfadaki başlıkta düğme yok)
+        if (t.classList.contains('sec-head')) return;
+        t.insertBefore(el('<p class="ed-takvim-not">' + icon('cal') + '<span>Takvime eklemek için <b>duyuru</b> girin: düğün, nişan, toplantı ve mevlit duyuruları günüyle birlikte takvimde de görünür. ' +
+          '<button type="button" class="ed-add sm" data-act="add" data-col="duyurular">' + icon('plus') + 'Duyuru ekle</button></span></p>'), t.firstChild);
+        return;
+      }
       if (col === 'galeri' && t.classList.contains('container') && t.querySelector('[data-ed="galeri"]')) return;   // ızgaranın içinde zaten var
       var b = '<button type="button" class="ed-add" data-act="add" data-col="' + col + '">' + icon('plus') + esc(ADD[col]) + '</button>';
       if (t.classList.contains('sec-head')) t.appendChild(el(b.replace('ed-add', 'ed-add sm')));
@@ -931,7 +944,7 @@
     form.ilan = on;
     root.querySelectorAll('[data-field]').forEach(function (b) {
       var n = b.getAttribute('data-field'), f = COLS.duyurular.fields.filter(function (x) { return x.name === n; })[0];
-      if (f && f.ilan) b.hidden = f.ilan !== on; else if (ILAN_GIZLI.indexOf(n) >= 0) b.hidden = !!on;
+      if (f && f.ilan) b.hidden = f.ilan !== on; else if (f && f.sadece) b.hidden = f.sadece.indexOf(tur) < 0; else if (ILAN_GIZLI.indexOf(n) >= 0) b.hidden = !!on;
     });
     var det = root.querySelector('details.ed-extra'); if (det) det.hidden = !!on;
     var on2 = root.querySelector('#edIlanOn'); if (on2) on2.hidden = !on;
@@ -1041,7 +1054,8 @@
       (extraF.length ? '<details class="ed-extra"' + ((item.kaynak || item.link || item.olay_tarihi) ? ' open' : '') + '><summary>Başka bir siteden haber ya da tarihten bir yazı mı? (isteğe bağlı)</summary>' +
         extraF.map(function (f) { return fieldHtml(f, val(f)); }).join('') + '</details>' : ''),
       isNew ? 'Yayınla' : 'Kaydet', function () {
-        var fl = c.fields.filter(function (f) { return form.ilan ? (f.ilan ? f.ilan === form.ilan : !(f.extra || ILAN_GIZLI.indexOf(f.name) >= 0)) : !f.ilan; });
+        var turNe = (root.querySelector('input[name="tur"]:checked') || {}).value;
+        var fl = c.fields.filter(function (f) { return !f.sadece || f.sadece.indexOf(turNe) >= 0; }).filter(function (f) { return form.ilan ? (f.ilan ? f.ilan === form.ilan : !(f.extra || ILAN_GIZLI.indexOf(f.name) >= 0)) : !f.ilan; });
         var v = readForm(root, fl);
         if (!v) return;
         Object.keys(v).forEach(function (k) { if (/^i_/.test(k)) delete v[k]; });
@@ -1382,7 +1396,7 @@
 
   /* ---------------- "Ekle" seçimi (alttaki çubuk) ---------------- */
   function openChooser() {
-    var opts = [['duyurular', 'news', 'Duyuru', 'Vefat, düğün, toplantı, haber'], ['etkinlikler', 'cal', 'Etkinlik', 'Takvime düğün, nişan, mevlit'],
+    var opts = [['duyurular', 'news', 'Duyuru', 'Vefat, düğün, nişan, mevlit, toplantı, haber (takvime de girer)'],
       ['galeri', 'photo', 'Fotoğraf', 'Fotoğraflar bölümüne'], ['pazar', 'bag', 'Market ilanı', 'Satılık, aranıyor, yardım'], ['rehber', 'shop', 'İşletme', 'Esnaf Rehberine dükkân, usta, lokanta'],
       ['videolar', 'video', 'Video', 'YouTube ya da Instagram bağlantısı']];
     var root = openSheet('Ne eklemek istersiniz?', '<div class="ed-choose">' + opts.map(function (o) {

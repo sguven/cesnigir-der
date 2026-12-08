@@ -460,3 +460,7 @@ html.ed-arsiv .ed-dock{display:none}
 @media (min-width:760px){ .ed-oz-hizli{grid-template-columns:repeat(4,1fr)} }
 /* masaüstünde menüdeki onay sayıları menüyü ekrandan taşırmasın */
 @media (min-width:1181px){ .nav{flex-wrap:wrap;justify-content:flex-end;row-gap:2px} .nav a{padding:0 9px} }
+/* Etkinlikler sayfası (yönetici): takvime duyurudan eklendiğini anlatan not (8 Aralık 2026) */
+.ed-takvim-not{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;padding:12px 14px;border:1px dashed var(--bordo,#7a1f2b);border-radius:10px;background:var(--bordo-soft,#f7ecec);font-size:15px;line-height:1.5}
+.ed-takvim-not>.ed-i{flex:0 0 22px;width:22px;height:22px;margin-top:2px}
+.ed-takvim-not .ed-add.sm{display:inline-flex;width:auto;min-height:40px;margin:8px 0 0}
