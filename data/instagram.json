@@ -80,7 +80,7 @@
   },
   "gorulen": {
     "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z",
-    "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t": "2026-12-09T14:40:00.000Z"
+    "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t": "2026-12-08T05:40:56.495Z"
   },
   "foto_onay": {
     "f-2026-11-25-204644-1xmfm": "2026-11-30T22:19:11.349Z",
@@ -357,6 +357,20 @@
       ],
       "secilen": null,
       "neden": "bugün 1 yedek paylaşıldı (sınır 1), haber yok: slot boş geçti"
+    },
+    {
+      "zaman": "2026-12-08T05:40:56.495Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 63,
+      "elenen": 63,
+      "elenme_nedenleri": {
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 62,
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ]
 }

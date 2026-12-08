@@ -16,7 +16,7 @@ delete from ozel.okey_masa m
                     where x <> 'null'::jsonb and not coalesce((x ->> 'bot')::boolean, false))
     or m.guncel < now() - interval '10 minutes';
 
-create sequence if not exists ozel.okey_masa_no minvalue 1 maxvalue 30000 cycle;
+create sequence if not exists ozel.okey_masa_no minvalue 1 maxvalue 1000 cycle;
 select setval('ozel.okey_masa_no', greatest(12, coalesce((select max(no) from ozel.okey_masa), 0)));
 
 -- Yeni masa (yalnız Edge Function). Cevap: masa numarası ya da { hata }

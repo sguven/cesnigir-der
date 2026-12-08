@@ -94,12 +94,6 @@
     delete window.CD_ON[name];
     return on.then(function (r) { if (!r || !r.ok) throw 0; return r.json(); }).catch(al);
   }
-  function byDate(list, dir) {
-    return list.slice().sort(function (a, b) {
-      var x = C.normIso(a.tarih), y = C.normIso(b.tarih);
-      return (x < y ? -1 : x > y ? 1 : 0) * dir;
-    });
-  }
   function pid(p) { return C.shareId('d', p); }
   function isTarih(p) { return p.tur === 'Tarihten'; }
   // Tarihten yazılarda öne çıkan tarih olayın tarihidir; yayın tarihi ikinci planda kalır
@@ -173,7 +167,7 @@
       '<span class="read">Devamını oku ›</span></div></a>';
   }
 
-  /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları takvimde de görünür (Serhat, 2 Aralık 2026). Tek kaynak duyurudur:
+  /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları ve günü yazılmış Düğün/Nişan duyuruları takvimde de görünür (Serhat, 2 ve 8 Aralık 2026). Tek kaynak duyurudur:
      takvime ayrıca kayıt yazılmaz; duyuru düzenlenince ya da silinince takvim de değişir. Satıra dokunan duyurunun sayfasına gider.
      Vefat (cenaze) takvime girmez. */
   var TAKVIME_ILAN = ['Toplantı', 'Mevlit'];
@@ -181,6 +175,10 @@
     var out = [];
     data.duyurular.forEach(function (d, dx) {
       var c = d.ilan, iso = c && C.normIso(c.tarih);
+      if ((d.tur === 'Düğün' || d.tur === 'Nişan') && C.normIso(d.gun)) {   // düğün/nişan duyurusu: panelde "Düğün / nişan günü" doldurulduysa
+        out.push({ iso: C.normIso(d.gun), ad: d.baslik, tur: d.tur, saat: d.saat, yer: d.yer, foto: d.foto, id: pid(d), duyuru: true, koy: true, dx: dx });
+        return;
+      }
       if (!iso || TAKVIME_ILAN.indexOf(d.tur) < 0) return;
       var ad = d.tur === 'Toplantı' ? 'Toplantı: ' + (c.konu || '') : (c.cins === 'Merhume' ? 'Merhume ' : 'Merhum ') + (c.ad || '') + ' için mevlit';
       out.push({ iso: iso, ad: ad, tur: d.tur, saat: c.saat, yer: c.yer, foto: d.foto, id: pid(d), duyuru: true, koy: true, dx: dx });
@@ -821,7 +819,8 @@
   }
 
   function pageMarket() {
-    var list = byDate(data.pazar, -1), dtel = C.telHref(data.dernek.telefon);
+    // sıra: data/pazar.json'daki sıra (yeni ilan başa eklenir, yönetici panelde ▲ ▼ ile yerini değiştirebilir)
+    var list = data.pazar.slice(), dtel = C.telHref(data.dernek.telefon);
     var body = list.length ? '<div class="cards">' + list.map(function (x) {
       var src = img(x.foto);
       return '<article class="box mk"' + ek('pazar', data.pazar.indexOf(x)) + '>' + (src ? '<img ' + kMini(src, KART) + ' alt="' + esc(x.baslik) + '" loading="lazy">' : '') +
@@ -850,7 +849,7 @@
   }
   function rAdres(x) { return x.adres ? '<p class="rh-adres">' + icon('pin') + '<span>' + esc(x.adres) + '</span></p>' : ''; }
   function rListHtml() {
-    var all = byDate(data.rehber, -1);
+    var all = data.rehber.slice();   // sıra: data/rehber.json'daki sıra (yönetici panelde ▲ ▼ ile değiştirilir)
     all = all.filter(function (x) { return img(x.foto); }).concat(all.filter(function (x) { return !img(x.foto); }));   // fotoğrafsız kayıtlar sona (her grup kendi sırasını korur)
     var list = rKat === 'Tümü' ? all : all.filter(function (x) { return C.rehberTur(x.tur) === rKat; });
     return list.map(function (x) {
