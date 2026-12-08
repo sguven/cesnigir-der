@@ -145,6 +145,88 @@
     return yukleniyor;
   }
 
+  /* ---------- Oyun Odası günlük sayacı (araclar/supabase-oyun-sayac.sql: oyun_sayac) ----------
+     Her gün kaç farklı gerçek kişi, hangi oyunda oynadı (bot yok; isim/IP saklanmaz). Sayı anında güncellenir. */
+  var OYUN_AD = { duz: 'Okey', '101': '101 Okey', tavla: 'Tavla', batak: 'Batak', king: 'King', pisti: 'Pişti', bric: 'Briç' };
+  var oyun = null;   // { gunler: [...] } | { hata: 'kurulmadi' | 'baglanti' }
+  function oyunYukle() {
+    var P = window.CD_PANEL;
+    return C.sb('/rpc/oyun_sayac', { method: 'POST', body: { anahtar: P && P.getKey ? P.getKey() : '' } })
+      .then(function (j) { oyun = j && Array.isArray(j.gunler) ? j : { hata: 'baglanti' }; },
+        function (e) { oyun = { hata: e && e.status === 404 ? 'kurulmadi' : 'baglanti' }; });
+  }
+  function gunAd(iso, i) {
+    if (i === 0) return 'Bugün';
+    if (i === 1) return 'Dün';
+    var p = String(iso).split('-');
+    try { return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2], 12)).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long', timeZone: 'UTC' }); }
+    catch (e) { return iso; }
+  }
+  function turYazi(t) {
+    return Object.keys(t || {}).sort(function (a, b) { return t[b] - t[a]; })
+      .map(function (k) { return esc(OYUN_AD[k] || k) + ' ' + sayi(t[k]); }).join(' · ');
+  }
+  function oyunHtml() {
+    var h = '<h3 class="ed-tr-h3">Oyun Odası: kaç kişi oynadı</h3>';
+    if (!oyun) return h + '<p class="small muted">Yükleniyor…</p>';
+    if (oyun.hata === 'kurulmadi') return h + '<p class="small muted">Oyun sayacı henüz kurulmadı.</p>';
+    if (oyun.hata) return h + '<p class="small muted">Oyun sayıları şu an alınamadı. "Yenile"ye dokunun.</p>';
+    var g = oyun.gunler, b = g[0] || { kisi: 0, tur: {} };
+    h += '<div class="ed-tr-kartlar ed-oy-kartlar">' + kutuKart('Bugün oynayan', b.kisi) + '</div>';
+    if (b.kisi) h += '<p class="ed-oy-tur">' + turYazi(b.tur) + '</p>';
+    h += '<ul class="ed-oy-liste">' + g.slice(1).map(function (x, i) {
+      return '<li><span>' + esc(gunAd(x.gun, i + 1)) + (x.kisi ? '<small>' + turYazi(x.tur) + '</small>' : '') + '</span><b>' + sayi(x.kisi) + ' kişi</b></li>';
+    }).join('') + '</ul>' +
+      '<p class="small muted ed-tr-not">Botlar sayılmaz. Bir kişi gün içinde birkaç oyun oynadıysa toplamda bir kez, her oyunda ayrı sayılır. ' +
+      'Yöneticiler oynadıysa onlar da sayılır. İsim, IP saklanmaz.</p>';
+    return h;
+  }
+
+  /* ---------- Hangi şehirlerden (araclar/supabase-ziyaret-konum.sql: konum_sayac; Edge Function "ziyaret") ----------
+     Her tarayıcı günde en çok bir kez sayılır. İl, IP adresinden yaklaşık bulunur (DB-IP); IP saklanmaz, yalnız toplam sayı tutulur. */
+  var konum = null, konumSure = 'b';   // { b, h, ... } | { hata }; 'b' bugün, 'h' son 7 gün
+  function konumYukle() {
+    var P = window.CD_PANEL;
+    return C.sb('/rpc/konum_sayac', { method: 'POST', body: { anahtar: P && P.getKey ? P.getKey() : '' } })
+      .then(function (j) { konum = j && Array.isArray(j.b) ? j : { hata: 'baglanti' }; },
+        function (e) { konum = { hata: e && e.status === 404 ? 'kurulmadi' : 'baglanti' }; });
+  }
+  var ulkeAd = null;
+  try { ulkeAd = new Intl.DisplayNames(['tr'], { type: 'region' }); } catch (e) { /* eski tarayıcı: kod yazar */ }
+  function konumAd(x) {
+    if (x.tur === 'il') return x.ad;
+    if (x.tur === 'tr') return 'Türkiye (il belli değil)';
+    if (x.tur === 'ulke' && x.ad === 'XX') return 'Yurt dışı';
+    if (x.tur === 'ulke') { try { return ulkeAd ? ulkeAd.of(x.ad) : x.ad; } catch (e) { return x.ad; } }
+    return 'Bilinmiyor';
+  }
+  function konumHtml() {
+    var h = '<h3 class="ed-tr-h3">Hangi şehirlerden giriliyor</h3>';
+    if (!konum) return h + '<p class="small muted">Yükleniyor…</p>';
+    if (konum.hata === 'kurulmadi') return h + '<p class="small muted">Şehir sayacı henüz kurulmadı.</p>';
+    if (konum.hata) return h + '<p class="small muted">Şehir sayıları şu an alınamadı. "Yenile"ye dokunun.</p>';
+    var hafta = konumSure === 'h', satir = hafta ? konum.h : konum.b, top = hafta ? konum.h_toplam : konum.b_toplam;
+    h += '<div class="ed-kn-sec" role="group" aria-label="Zaman">' +
+      '<button type="button" class="ed-btn' + (hafta ? '' : ' secili') + '" data-kn="b" aria-pressed="' + !hafta + '">Bugün</button>' +
+      '<button type="button" class="ed-btn' + (hafta ? ' secili' : '') + '" data-kn="h" aria-pressed="' + hafta + '">Son 7 gün</button></div>';
+    if (!top) return h + '<p class="small muted">' + (hafta ? 'Son 7 günde' : 'Bugün') + ' henüz kayıt yok. Sayaç kurulduğu günden itibaren sayar.</p>' + konumNot();
+    var enCok = satir.length ? satir[0].sayi : 1;
+    h += '<p class="small muted" style="margin:6px 0">' + (hafta ? 'Son 7 günde' : 'Bugün') + ' toplam <b>' + sayi(top) + '</b> kişi' + (hafta ? ' (günlük sayıların toplamı: aynı kişi farklı günlerde girdiyse her gün sayılır)' : '') + '</p>' +
+      '<ol class="ed-kn-liste">' + satir.map(function (x) {
+        var m = +x.mobil || 0, yuzde = Math.max(4, Math.round(x.sayi / enCok * 100));
+        return '<li><span class="ed-kn-ad">' + esc(konumAd(x)) +
+          (x.tur === 'il' && m ? '<small>' + (m === x.sayi ? 'hepsi mobil hattan (il yaklaşık)' : 'mobil hattan: ' + sayi(m) + ' (il yaklaşık)') + '</small>' : '') +
+          '</span><b>' + sayi(x.sayi) + '</b><i style="width:' + yuzde + '%" aria-hidden="true"></i></li>';
+      }).join('') + '</ol>';
+    return h + konumNot();
+  }
+  function konumNot() {
+    return '<p class="small muted ed-tr-not">Her telefon/bilgisayar günde bir kez sayılır. İl, internet adresinden yaklaşık bulunur: ev ve iş internetinde ' +
+      'genelde doğrudur; mobil hatta (Turkcell, Vodafone, Türk Telekom mobil) çoğu zaman operatörün bölge merkezi görünür ' +
+      '(Keskin\'deki biri "Ankara" görünebilir). Yönetim panelini açan cihazlar sayılmaz. IP, isim saklanmaz. ' +
+      '<a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></p>';
+  }
+
   /* ---------- Şu an sitede (Realtime presence, yalnız izleme) ---------- */
   var ws = null, sira = 0, nabiz = 0, tekrar = 0, deneme = 0, odalar = {};
   var KONULAR = { sitede: 'realtime:' + (CANLI ? 'sitede' : 'sitede-deneme'), kahve: 'realtime:kahve' };
@@ -261,7 +343,7 @@
         'Daha ayrıntılı istatistik (hangi ülkeden, hangi telefondan, nereden gelmiş): <a href="' + GC_PANO + '" target="_blank" rel="noopener">GoatCounter</a> (giriş ister).' +
         (v.t ? ' · Son güncelleme ' + new Date(v.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>';
     }
-    return h + '</div>';
+    return h + '<div id="edKonum">' + konumHtml() + '</div><div id="edOyun">' + oyunHtml() + '</div></div>';
   }
   function ciz() {
     if (acikSayfa !== '') return;
@@ -273,7 +355,14 @@
     var sl = window.CD_PANEL && window.CD_PANEL.slot && window.CD_PANEL.slot('trafik');   // onay bekleyenlerin altında
     if (sl) sl.appendChild(t); else main.insertBefore(t, main.firstChild);
     var b = $('edTrYenile');
-    if (b) b.onclick = function () { yukle(true).then(ciz); ciz(); };
+    if (b) b.onclick = function () { oyun = null; konum = null; oyunYukle().then(ciz); konumYukle().then(ciz); yukle(true).then(ciz); ciz(); };
+    var kn = $('edKonum');
+    if (kn) kn.onclick = function (e) {
+      var d = e.target.closest && e.target.closest('[data-kn]');
+      if (!d) return;
+      konumSure = d.getAttribute('data-kn');
+      kn.innerHTML = konumHtml();
+    };
   }
 
   window.CD_TRAFIK = {
@@ -284,6 +373,10 @@
       ciz();
       bagla();
       if (!veri || Date.now() - veri.t >= SURE) yukle(false).then(ciz);
+      oyunYukle().then(ciz);   // anlık sayı: her açılışta sorulur (tek küçük istek)
+      konumYukle().then(ciz);
+      // bu cihaz yönetici cihazı: sitedeki şehir sayacı onu saymasın (çıkış yapılsa da)
+      try { localStorage.setItem('cd_sayma', '1'); } catch (e) { /* yok say */ }
     }
   };
 })();

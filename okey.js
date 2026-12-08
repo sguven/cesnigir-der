@@ -23,7 +23,7 @@
   'use strict';
   var C = window.CD, esc = C.esc;
   var URL_ = C.MEYDAN.url.replace('/rest/v1', '/functions/v1/okey');
-  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261205d1', KONU = 'realtime:okey', SURUM = '20261206a1';
+  var K = 'cd-kahve', IK = 'cd-okey-istaka', HK = 'cd-okey-hemen', KAHVE_JS = 'kahve.js?v=20261208e1', KONU = 'realtime:okey', SURUM = '20261208e1';
   var RENK = ['sari', 'mavi', 'siyah', 'kirmizi'], RENK_AD = ['Sarı', 'Mavi', 'Siyah', 'Kırmızı'], ISARET = ['●', '■', '▲', '◆'];
   var YER = 26;   // ıstakada 2 sıra × 13 yer (101'de 2 × 16)
   var M = null, Y101 = null, motorYuk = false;   // kural dosyaları (yalnız yardım için)
@@ -86,14 +86,87 @@
     t.textContent = m; t.classList.add('acik'); clearTimeout(toastT);
     toastT = setTimeout(function () { t.classList.remove('acik'); }, uzun ? 5000 : 3200);
   }
-  var ses = null;
-  function sesCal() {   // sıra size gelince kısa "tık" ve titreşim
-    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) { /* yok say */ }
+  /* ---------- ses: gerçek kayıtlar (ses/oyun.mp3; Kenney, CC0; ayrıntı ses/KAYNAK.md) ----------
+     Bütün sesler tek küçük dosyada arka arkaya durur (SES_YER: [başlangıç sn, süre sn]). Dosya masa açılınca iner ve çözülür;
+     ilk dokunuşta ses açılır (iPhone kuralı), sonra her ses gecikmesiz çalar. Aç/kapa ayarı bütün oyunlarda ortaktır. */
+  var SES_K = 'cd-tavla-ses', SES_DOSYA = 'ses/oyun.mp3?v=1', SES_ILK = 0.1;
+  var SES_YER = {"zar":[[0.1,0.3675],[0.5875,0.5708],[1.2783,0.5947]],"tok":[[1.9929,0.178],[2.291,0.135],[2.546,0.1601]],"kir":[[2.8261,0.2756],[3.2218,0.2717]],"tas":[[3.6134,0.1241],[3.8576,0.1496],[4.1272,0.1873]],"cek":[[4.4345,0.1277],[4.6822,0.1494]],"karistir":[[4.9516,0.8337]],"kart":[[5.9053,0.4259],[6.4512,0.2917],[6.8629,0.4717],[7.4546,0.5852]],"topla":[[8.1598,0.676],[8.9558,0.562]],"dagit":[[9.6377,1.5]],"sira":[[11.2577,0.3315]]};
+  var SES_GUC = { zar: 0.9, tok: 1, kir: 1, tas: 0.75, cek: 0.5, karistir: 0.6, kart: 0.9, topla: 0.6, dagit: 0.55, sira: 0.9 };
+  var ses = null, sesTampon = null, sesYuk = null, sesKayma = 0, sesDeneme = 0, sesAcik = true, sesSon = {};
+  try { sesAcik = localStorage.getItem(SES_K) !== '0'; } catch (e) { /* yok */ }
+  function sesHazirla() {   // dosyayı indir ve çöz (bir kez); olmazsa sonraki dokunuşta yeniden dener
+    if (sesYuk || sesTampon || !sesAcik || sesDeneme >= 4) return;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC || !window.fetch) return;
+    try { ses = ses || new AC(); } catch (e) { return; }
+    sesDeneme++;
+    sesYuk = fetch(new URL(SES_DOSYA, location.href).href).then(function (r) { if (!r.ok) throw new Error('ses'); return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (ok, red) { var p = ses.decodeAudioData(ab, ok, red); if (p && p.catch) p.catch(red); }); })
+      .then(function (t) {
+        // MP3 çözücüler başa birkaç milisaniye boşluk ekleyebilir: ilk sesin gerçek yerini bulup hepsini ona göre kaydır
+        var d = t.getChannelData(0), n = Math.min(d.length, Math.round(t.sampleRate * 0.5)), i = 0;
+        while (i < n && Math.abs(d[i]) < 0.02) i++;
+        var k = i / t.sampleRate - SES_ILK - 0.002;
+        sesKayma = i < n && k > -0.03 && k < 0.09 ? k : 0;
+        sesTampon = t; sesYuk = null;
+      }).catch(function () { sesYuk = null; });
+  }
+  function sesUyandir() {   // dokunuşla çağrılır: tarayıcı sesi ancak kullanıcı dokununca açar
+    if (!sesAcik) return;
+    sesHazirla();
+    try { if (ses && ses.state !== 'running') ses.resume(); } catch (e) { /* yok say */ }
+  }
+  function sesBas(ad, gec) {
+    var l = SES_YER[ad]; if (!l) return;
+    var i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === sesSon[ad]) i = (i + 1) % l.length;
+    sesSon[ad] = i;
+    var s = ses.createBufferSource(), g = ses.createGain();
+    s.buffer = sesTampon;
+    if (l[i][1] < 0.7 && ad !== 'sira') s.playbackRate.value = 0.96 + Math.random() * 0.08;   // her vuruş bir öncekinden azıcık farklı
+    g.gain.value = SES_GUC[ad] || 0.8;
+    s.connect(g); g.connect(ses.destination);
+    s.start(ses.currentTime + (gec || 0), Math.max(0, l[i][0] + sesKayma), l[i][1]);
+  }
+  // ad: zar, tok, kir (tavla) · tas, cek, karistir (okey) · kart, topla, dagit (kart oyunları) · sira. gec: kaç saniye sonra
+  function sesCal(ad, gec) {
+    if (!sesAcik) return;
     try {
-      ses = ses || new (window.AudioContext || window.webkitAudioContext)();
-      var o = ses.createOscillator(), g = ses.createGain(); o.frequency.value = 740; g.gain.value = 0.06;
-      o.connect(g); g.connect(ses.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, ses.currentTime + 0.18); o.stop(ses.currentTime + 0.2);
+      if (!sesTampon || !ses) { sesHazirla(); return; }
+      if (ses.state === 'running') { sesBas(ad, gec); return; }
+      // ses henüz açılmamış (dokunuş bekliyor): hemen açılırsa çal, geç açılırsa bayat sesi çalma
+      var t0 = Date.now(), p = ses.resume();
+      if (p && p.then) p.then(function () { if (ses.state === 'running' && Date.now() - t0 < 300) sesBas(ad, gec); }).catch(function () { /* yok say */ });
     } catch (e) { /* yok say */ }
+  }
+  function sesAyarla(acik) {
+    sesAcik = !!acik;
+    try { localStorage.setItem(SES_K, sesAcik ? '1' : '0'); } catch (e) { /* yok */ }
+    if (sesAcik) { sesDeneme = 0; sesUyandir(); }
+  }
+  window.CD_SES = { cal: sesCal, acik: function () { return sesAcik; }, ayarla: sesAyarla };
+  function siraSesi() {   // sıra size gelince: titreşim ve iki kısa tık
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) { /* yok say */ }
+    sesCal('sira', 0.3);   // rakibin hamle sesinin hemen ardından
+  }
+  // Başkalarının hamlesinin sesi: yeni durumla öncekini karşılaştırır (kendi hamlenizin sesi dokunduğunuz an çalar)
+  function olaySesi(e, o) {
+    if (!sesAcik || !o || tavlaMi()) return;
+    e = e || {};   // tavla kendi olay listesinden çalar (tavla.js)
+    if (o.el !== e.el) { if (o.el) sesCal(kartMi() ? 'dagit' : 'karistir'); return; }
+    if (!o.el) return;
+    var kimdi = e.oynayan != null ? e.oynayan : e.sira, bendim = kimdi === v.ben;
+    if (kartMi()) {
+      var say = function (x) { return x.levye ? x.levye.length : x.yerSayi != null ? x.yerSayi : -1; };
+      var a = say(e), b = say(o); if (a < 0 || b < 0 || a === b) return;
+      if (b > a) { if (!bendim || b - a > 1) sesCal('kart'); return; }
+      if (!bendim) sesCal('kart');
+      sesCal('topla', 0.28);
+      return;
+    }
+    if (!o.atilan || !e.atilan) return;
+    for (var i = 0; i < o.atilan.length; i++) {
+      var y = o.atilan[i] || [], es = e.atilan[i] || [];
+      if (i !== v.ben && y.length && y.length >= es.length && (y.length > es.length || y[y.length - 1] !== es[es.length - 1])) { sesCal('tas'); return; }
+    }
   }
 
   /* ---------- taş ---------- */
@@ -341,6 +414,7 @@
     h += '<div class="ok2-ust"><a class="ok2-geri" href="#/oyun" aria-label="Masalara dön">‹<span>Masalar</span></a>' +
       '<div class="ok2-baslik"><b>' + turAdi(v.tur) + '</b><small>' + (elYazi ? elYazi + '<span class="oo-no"> · </span>' : '') + '<span class="oo-no">Masa ' + v.no + '</span></small></div>' +
       (!kartMi() && o && o.el ? '<button type="button" class="ok2-kucuk" data-ok="puan">Puan<span>lar</span></button>' : '') +
+      (o && o.el ? '<button type="button" class="ok2-kucuk ok2-ses" data-ok="ses" aria-pressed="' + sesAcik + '" aria-label="' + (sesAcik ? 'Oyun seslerini kapat' : 'Oyun seslerini aç') + '">' + (sesAcik ? '🔊' : '🔇') + '</button>' : '') +
       radyoDugme() +
       '<button type="button" class="ok2-kucuk ok2-sohbet" data-sohbet aria-label="Masa sohbeti">💬<span> Sohbet</span><i' + (ok ? '' : ' hidden') + '>' + (ok ? (ok > 9 ? '9+' : ok) : '') + '</i></button>' +
       (v.ben >= 0 ? '<button type="button" class="ok2-kucuk" data-ok="kalk">Kalk</button>' : '') + '</div>';
@@ -358,9 +432,11 @@
     kabuk = tavlaMi() && o && o.el ? h : null;
     if (!tavlaAyni) { kutu.innerHTML = h; radyoGuncelle(); }
     var yeniP = kutu.querySelector('.ok3-perler'); if (yeniP && eskiKay) yeniP.scrollTop = eskiKay;
-    // oyun sürerken davet düğmeleri sohbet penceresinde (oyun ekranı kalabalıklaşmasın)
+    // oyun sürerken davet düğmeleri sohbet penceresinin "⋯" menüsünde (oyun ekranı kalabalıklaşmasın)
     var dv = $('khDavet');
-    if (dv) dv.innerHTML = o && o.el && v.ben >= 0 && v.koltuk.some(function (x) { return x && x.bot; }) ? '<p>Bilgisayarın yerine arkadaşınızı çağırın:</p>' + davetDugmeleri(true) : '';
+    var dh = o && o.el && v.ben >= 0 && v.koltuk.some(function (x) { return x && x.bot; }) ?
+      '<a href="https://wa.me/?text=' + encodeURIComponent(davetMetni()) + '" target="_blank" rel="noopener">Arkadaş çağır (WhatsApp)</a><button type="button" data-ok="davet">' + (navigator.share ? 'Masa bağlantısını paylaş' : 'Masa bağlantısını kopyala') + '</button>' : '';
+    if (dv && dv.getAttribute('data-h') !== dh) { dv.setAttribute('data-h', dh); dv.innerHTML = dh; }   // sohbetin "⋯" menüsünde durur
     if (tavlaMi() && o && o.el) tavlaCiz();
     else if (kartMi() && o && o.el) kartCiz();
     sayacKur();
@@ -637,13 +713,15 @@
       if (sonraDiz) { sonraDiz = false; try { diz(0, true); } catch (e) { /* yok */ } }
       // yeni gelen taşlar parlasın (çekilen taş)
       if (oncekiEl && onceki && onceki.oyun && onceki.oyun.el === o.el) {
+        if (o.elim.length > oncekiEl.length) sesCal('cek');
         o.elim.forEach(function (t) { if (oncekiEl.indexOf(t) < 0) { yeniTas[t] = 1; setTimeout(function () { delete yeniTas[t]; var x = kutu && kutu.querySelector('.ok-tas.yeni[data-t="' + t + '"]'); if (x) x.classList.remove('yeni'); }, 2600); } });
       }
       oncekiEl = o.elim.slice();
     } else oncekiEl = null;
     if (secili != null && (!o || !o.elim || o.elim.indexOf(secili) < 0)) secili = null;
     var sb = function (x) { return x.oynayan != null ? x.oynayan : x.sira; };
-    if (onceki && onceki.oyun && o && !o.bitti && sb(o) === v.ben && (sb(onceki.oyun) !== v.ben || onceki.oyun.bitti)) sesCal();
+    if (onceki && onceki.no === v.no) olaySesi(onceki.oyun, o);
+    if (onceki && onceki.oyun && o && !o.bitti && sb(o) === v.ben && (sb(onceki.oyun) !== v.ben || onceki.oyun.bitti)) siraSesi();
     if (onceki && onceki.oyun && o && onceki.oyun.el === o.el && o.atilan && onceki.oyun.atilan) oncekiAtilan = onceki.oyun.atilan.map(function (a) { return a[a.length - 1]; }); else oncekiAtilan = null;
     // "Hemen oyna" ile geldiyse kendiliğinden otur ve başla
     var hemen = null; try { hemen = sessionStorage.getItem(HK); } catch (e) { /* yok */ }
@@ -710,7 +788,7 @@
     var o = v.oyun, j = istaka.yer.indexOf(t);
     if (j >= 0) istaka.yer[j] = null;
     o.elim = o.elim.filter(function (x) { return x !== t; }); o.atilan[v.ben].push(t);
-    secili = null; cezaOnay = null; gonderiliyor = true; masaCiz(); cizEl();
+    secili = null; cezaOnay = null; gonderiliyor = true; masaCiz(); cizEl(); sesCal('tas');
     hamle({ islem: o.elim.length === 0 && !yuzMu() ? 'bitir' : 'at', tas: t });
   }
   function hemenOtur() {   // ilk boş (yoksa bilgisayarın) sandalyesine otur; masada başka insan yoksa başlat
@@ -779,6 +857,8 @@
   document.addEventListener('pointercancel', parmakBit, true);
 
   /* ---------- dokunmalar ---------- */
+  // masadayken her dokunuş sesi uyandırır (iPhone sesi ancak dokunuşla açar; arama ya da uyku sonrası yeniden kapanabilir)
+  ['touchend', 'click', 'keydown'].forEach(function (ad) { document.addEventListener(ad, function () { if (kutu && masaNo) sesUyandir(); }, true); });
   document.addEventListener('click', function (e) {
     if (kutu && masaNo && e.target.closest && e.target.closest('#khDavet [data-ok="davet"]')) { davetPaylas(); return; }
     if (!kutu || !kutu.contains(e.target)) return;
@@ -793,6 +873,7 @@
     var b = e.target.closest('[data-ok]'); if (!b || b.disabled) return;
     var n = b.getAttribute('data-ok');
     if (n === 'puan-kapat') { if (e.target === b) { puanAcik = false; masaCiz(); cizEl(); } return; }
+    if (n === 'ses') { sesAyarla(!sesAcik); masaCiz(); cizEl(); if (sesAcik) setTimeout(function () { sesCal(tavlaMi() ? 'tok' : kartMi() ? 'kart' : 'tas'); }, 350); toast(sesAcik ? 'Oyun sesleri açık.' : 'Oyun sesleri kapalı.'); return; }
     if (n === 'puan') { puanAcik = !puanAcik; masaCiz(); cizEl(); return; }
     if (n === 'diz') { dizSira = (dizSira + 1) % 2; diz(dizSira === 1 ? 1 : 0); toast(dizSira === 1 ? 'Çiftler yan yana dizildi.' : 'Perler yan yana dizildi.'); return; }
     if (n === 'hemen') { hemenOtur(); return; }
@@ -926,7 +1007,7 @@
   }
   function kilitMenu(e) {
     var t = e.target;
-    if (t && t.closest && t.closest('input,textarea,[contenteditable],.kh-liste')) return;
+    if (t && t.closest && t.closest('input,textarea,[contenteditable],.kh-liste,.kh-pencere-kutu')) return;
     e.preventDefault();
   }
   function kaymaKilidi(ac) {
@@ -955,6 +1036,7 @@
       bekleyenTur = null; aciliyor = null; otoOtur = !!masaNo;
       istekNo++; uygulanan = 0; hamleUcus = 0; sonImza = ''; hataSay = 0; parmak = 0; bekleyen = null; yuk = false; tekrarIste = false; bagSerit(false);
       var hz = hazir; hazir = null;
+      if (masaNo) sesHazirla();   // ses dosyası masa açılırken iner: ilk hamlede hazır olsun
       if (masaNo && hz && hz.no === masaNo) { yeniDurum(hz); sohbetAc(masaNo); }   // masayı az önce biz açtık: durumu elimizde
       else if (masaNo) { kutu.innerHTML = '<p class="muted ok2-aciliyor">Masa açılıyor…</p>'; durum(); sohbetAc(masaNo); }
       else { kutu.innerHTML = sekmeler('okey') + '<p class="muted">Masalar yükleniyor…</p>'; lobi(); }

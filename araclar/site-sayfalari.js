@@ -71,7 +71,9 @@ function setMeta(html, attr, name, value) {
 function build(dom, o) {
   var h = deepen(dom);
   // ana sayfaya özel kapak fotoğrafı ön yüklemesi ve haritanın (Leaflet) sonradan eklenen dosyaları bölüm sayfalarının başına girmez
-  h = h.replace(/<link[^>]*id="kapakOnYukle"[^>]*>\n?/, '')
+  // ?d=… yönlendirmesi yalnızca ana sayfanındır (bölüm ve kayıt sayfalarının kendi adresi var)
+  h = h.replace(/<script id="paylasimYonlendir">[\s\S]*?<\/script>\n?/, '');
+  h = h.replace(/<link[^>]*id="kapakOnYukle2?"[^>]*>\n?/g, '')
     .replace(/<link[^>]*unpkg\.com\/leaflet[^>]*>\n?/g, '').replace(/<script[^>]*unpkg\.com\/leaflet[^>]*><\/script>\n?/g, '');
   h = setMeta(h, 'name', 'description', o.desc);
   h = setMeta(h, 'property', 'og:title', o.ogTitle || o.title);
@@ -109,7 +111,8 @@ function build(dom, o) {
     await pg.waitForFunction(function () { var m = document.getElementById('icerik'); return m && !m.querySelector('.loading'); });
     var out = await pg.evaluate(function () {
       document.getElementById('icerik').classList.remove('gir');
-      var tt = document.getElementById('toTop'); if (tt) tt.remove();   // "Yukarı" düğmesini app.js her açılışta kendi ekler
+      var tt = document.getElementById('toTop'); if (tt) tt.remove();
+      var yt = document.getElementById('yaziTipi'); if (yt) yt.remove();   // yazı tipi tanımını app.js her açılışta kendi ekler (kod indikten sonra)   // "Yukarı" düğmesini app.js her açılışta kendi ekler
       document.body.removeAttribute('style'); document.documentElement.removeAttribute('style');
       var imgs = [].map.call(document.querySelectorAll('#icerik img[alt]:not([alt=""])'), function (i) { return { src: i.getAttribute('data-tam') || i.getAttribute('src'), alt: i.getAttribute('alt') }; });   // küçük kopya değil, fotoğrafın kendisi
       var places = [].map.call(document.querySelectorAll('#icerik .cards article'), function (a) {
@@ -184,11 +187,12 @@ function build(dom, o) {
   for (var d of duyurular) await item('d', 'duyuru', d);
   for (var e of etkinlikler) await item('e', 'etkinlik', e);
   // pazar ilanları (telefon numarası içerir): yalnızca paylaşım önizlemesi, aramaya kapalı
-  pazar.forEach(function (x) { var pg = C.sharePage('i', x, SITE, dims(x.foto)); if (pg) { write(pg.path, pg.html); n++; } });
+  // Market kapalıyken (ortak.js MARKET_GOSTER) ilan sayfaları üretilmez; önceden yazılmış kısa i/… bağlantıları ana sayfaya düşer
+  if (C.MARKET_GOSTER) pazar.forEach(function (x) { var pg = C.sharePage('i', x, SITE, dims(x.foto)); if (pg) { write(pg.path, pg.html); n++; } });
   rehber.forEach(function (x) { var pg = C.sharePage('r', x, SITE, dims(x.foto)); if (pg) { write(pg.path, pg.html); n++; } });   // Esnaf Rehberi kartları
   // kısa paylaşım bağlantıları (d/…, e/…, i/…): eskiler silinmez, daha önce paylaşılan bağlantılar çalışmaya devam eder
   var kisa = 0;
-  [['d', duyurular], ['e', etkinlikler], ['i', pazar], ['r', rehber]].forEach(function (g) {
+  [['d', duyurular], ['e', etkinlikler], ['i', C.MARKET_GOSTER ? pazar : []], ['r', rehber]].forEach(function (g) {
     g[1].forEach(function (x) { var pg = C.shortPage(g[0], x, SITE, dims(x.foto || 'images/kapak-paylasim.jpg')); write(pg.path, pg.html); kisa++; });
   });
   console.log(kisa + ' kısa bağlantı yazıldı');

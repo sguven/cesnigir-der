@@ -35,6 +35,7 @@
    Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir (Serhat, 30 Kasım 2026). Dikeyler tam ekran;
    yataylar kırpılmadan sığdırılır, boşluk fotoğrafın bulanık hâliyle dolar.
    Fotoğraflardan görüntü kalitesi en yüksek olan seçilir: kısa kenarı 800 pikselden küçükler atlanır, kalanlar çözünürlüğe göre sıralanır.
+   Market sitede kapalıyken (ortak.js MARKET_GOSTER = false, 8 Aralık 2026) market ilanları ve Market duyurusu aday olmaz, stok uyarısı yazılmaz.
    Market'teki araba/araç ilanları otomatik paylaşılmaz (Serhat, 5 Aralık 2026; aracIlani). Elle "hazirla <kimlik>" yine çalışır.
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
@@ -66,7 +67,8 @@ function ad(k) { return k.key === 'e' ? k.x.ad : k.key === 'f' ? (k.x.aciklama |
 // 1-3. basamak: duyurular, haberler, etkinlikler
 function kayitlar() {
   var out = [], t = bugun();
-  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik) out.push({ key: 'd', x: x, panel: !x.link }); });
+  // Market kapalıyken (ortak.js MARKET_GOSTER) Market'i anlatan duyuru da paylaşılmaz
+  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik && (C.MARKET_GOSTER || !C.marketDuyurusu(x))) out.push({ key: 'd', x: x, panel: !x.link }); });
   read('etkinlikler.json', []).forEach(function (x) { if (x && x.ad && String(x.tarih || '') >= t) out.push({ key: 'e', x: x, panel: true }); });
   out.forEach(function (k) { k.kimlik = k.key + '-' + C.shareId(k.key, k.x); });
   return out;
@@ -122,7 +124,8 @@ function duyurudaGecen(s) {
     return metinler.some(function (m) {
       if (yt && m.ham.indexOf(yt) >= 0) return true;                       // videonun YouTube kimliği duyuruda
       if (key === 'f' && x.foto && m.ham.indexOf(x.foto) >= 0) return true;  // fotoğraf duyurunun resmi
-      return ad.length >= 12 && (' ' + m.yazi + ' ').indexOf(' ' + ad + ' ') >= 0;   // adı duyuruda aynen geçiyor
+      // adı duyuruda aynen geçiyor. Sizden Gelenler başlıkları genel olabilir ("Çeşnigir Derneği"): onlarda en az 25 harf (7 Aralık 2026)
+      return ad.length >= (key === 's' ? 25 : 12) && (' ' + m.yazi + ' ').indexOf(' ' + ad + ' ') >= 0;
     });
   };
 }
@@ -149,7 +152,8 @@ function yedekler(s, tumFotolar) {
     .filter(function (x) { return tumFotolar || (s.foto_onay || {})[fotoKimlik(x)]; });
   ekle('f', 'fotoğraf', f, function (x) { return fotoKimlik(x).slice(2); });
   // Araba/araç ilanları Instagram'da otomatik paylaşılmaz (Serhat, 5 Aralık 2026); sitede Market'te durur
-  ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik && !aracIlani(x); }), function (x) { return C.shareId('i', x); });
+  // Market sitede kapalıyken (ortak.js MARKET_GOSTER, Serhat 8 Aralık 2026) ilanlar hiç aday olmaz
+  if (C.MARKET_GOSTER) ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik && !aracIlani(x); }), function (x) { return C.shareId('i', x); });
   ekle('r', 'esnaf', read('rehber.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('r', x); });
   ekle('s', 'sizden gelenler', sizden(), function (x) { return x.id; });
   return out;
@@ -157,7 +161,7 @@ function yedekler(s, tumFotolar) {
 
 /* Tür içinde sıra (Serhat, 2-3 Aralık 2026): video ve market en yenisi, fotoğraf en kalitelisi (onaylılardan).
    Esnaf ve Sizden Gelenler "en yeni/sıradaki" ile seçilmez:
-     Sizden Gelenler: paylaşılmamışlar arasından en uzun (en çok yazılı) olan; eşitse fotoğraflı olan.
+     Sizden Gelenler: uzunluk bakılmaz (Serhat, 7 Aralık 2026); fotoğraflı olan önce, sonra en yeni.
      Esnaf: kategoriye göre dağıtılır. Son 30 günde Instagram'da en az çıkmış kategori seçilir (eşitse en uzun süredir çıkmayan,
      o da eşitse rastgele); en son paylaşılan esnafın kategorisi, başka kategori varsa üst üste seçilmez. O kategoriden
      paylaşılmamış bir esnaf rastgele seçilir.
@@ -207,7 +211,7 @@ function turIciSira(key, liste, s, now, rnd) {
     e.sira.forEach(function (b) { out = out.concat(karistir(once.filter(function (k) { return e.katOf[k.kimlik] === b.kat; }), rnd)); });
     return out.concat(karistir(geri, rnd));
   }
-  else if (key === 's') l.sort(function (a, b) { return (yaziUzunlugu(b.x) - yaziUzunlugu(a.x)) || (fotolu(b.x) - fotolu(a.x)) || yeniOnce(a, b); });
+  else if (key === 's') l.sort(function (a, b) { return (fotolu(b.x) - fotolu(a.x)) || yeniOnce(a, b); });   // uzunluk bakılmaz (Serhat, 7 Aralık 2026)
   return l;   // fotoğraflar kaliteliFotolar() sırasında gelir
 }
 var HABER_GUNLUK = 2;                 // bir günde en fazla bu kadar haber/duyuru (Serhat, 3 Aralık 2026)
@@ -246,7 +250,7 @@ function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
    4) PUAN = taban + tazelik + yerellik + aciliyet + tür dengesi + üst üste cezası + saat uyumu + performans + stok + kalite (aşağıdaki tablolar).
       ÖNCELİK (Serhat, 5 Aralık 2026): günlük 2 sınırı dolmadıkça haber/duyuru her zaman yedeklerden önce paylaşılır; puan haberleri
       kendi aralarında (Köprüköy/Keskin/acil önce) ve yedekleri kendi aralarında sıralar. Haber yoksa ya da sınır dolduysa yedek.
-      Tür içinde sıra turIciSira'dan gelir (esnaf kategori dengesi, en kaliteli fotoğraf, en uzun Sizden yazısı, video/market en yeni).
+      Tür içinde sıra turIciSira'dan gelir (esnaf kategori dengesi, en kaliteli fotoğraf, fotoğraflı Sizden yazısı, video/market en yeni).
       EŞİK (Serhat, 6 Aralık 2026; önce 12 ve günde en az 2): en iyi YEDEK ESIK (25) puanın altındaysa slot boş geçer (haber eşiğe takılmaz);
       yedek günde en çok YEDEK_GUNLUK (1) kez paylaşılır, garanti paylaşım yok (GUNLUK_EN_AZ 0): haber yoksa gün 1 ya da 0 paylaşımla geçer.
       Sınırı dolmuş haber artık "başka tür yok" diye paylaşılmaz.
@@ -369,8 +373,8 @@ function bekleyen(nowArg, slotArg) {
     if (perf[c]) p.performans = perf[c];
     if (stok[c] <= 2 && { video: 1, foto: 1, sizden: 1, market: 1 }[c]) p.stok = -6;   // azalan tür bir günde tükenmesin
     if (c === 'esnaf' && stok.esnaf >= 15) p.stok = 2;
-    // Sizden Gelenler kalitesi: uzun yazı +0..5, Köyümüzün Büyükleri +8; 150 harften kısa teşekkür notu −5 (paylaşılır ama sona kalır; Serhat, 5 Aralık 2026)
-    if (c === 'sizden') { var u = yaziUzunlugu(k.x), buyuk = k.x.kategori === 'Köyümüzün Büyükleri', fotolu = !!(k.x.foto || C.fotolar(k.x).length); p.kalite = (u < 150 && !buyuk && !fotolu ? -5 : Math.min(5, Math.round(u / 100))) + (buyuk ? 8 : 0); }
+    // Sizden Gelenler: kısa ve uzun yazı eşit değerlendirilir, uzunluk puana girmez (Serhat, 7 Aralık 2026); Köyümüzün Büyükleri +8
+    if (c === 'sizden' && k.x.kategori === 'Köyümüzün Büyükleri') p.kalite = 8;
     k.parca = p;
     k.puan = Math.round(Object.keys(p).reduce(function (a, b) { return a + p[b]; }, 0) * 10) / 10;
     k.sira = 2;
@@ -477,7 +481,7 @@ function stokRaporu() {
   if ((say.foto || 0) < 2) uyari.push('onaylı fotoğraf ' + (say.foto || 0) + ' kaldı (foto-aday ile onaya sunulur)');
   if ((say.video || 0) < 2) uyari.push('video ' + (say.video || 0) + ' kaldı: panelden yeni video linki eklenebilir');
   if (!uzunSizden) uyari.push('Sizden Gelenler\'de uzun yazı yok (yalnız kısa notlar): köylülerden yazı istemek iyi olur');
-  if (!say.market) uyari.push('Market\'te paylaşılacak ilan yok');
+  if (C.MARKET_GOSTER && !say.market) uyari.push('Market\'te paylaşılacak ilan yok');
   var dolgu = Object.keys(say).reduce(function (a, b) { return a + say[b]; }, 0) - (say.esnaf || 0);
   if (dolgu < 5) uyari.push('esnaf dışında ' + dolgu + ' yedek içerik kaldı');
   return { stok: say, uyari: uyari };

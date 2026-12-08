@@ -74,7 +74,9 @@
     "d-2026-12-06-tarihimizden-notlar-koprumuzun-1852-onarimi": "2026-12-06T06:48:01.048Z",
     "d-2026-12-06-keskin-ve-kirikkale-den-cocuklar-anitkabir-i-gezdi": "2026-12-06T12:42:12.952Z",
     "d-2026-12-06-kirikkale-de-tarim-arazisi-kayitlari-guncelleniyor": "2026-12-06T15:42:25.415Z",
-    "v-CvBUBaehvnE": "2026-12-06T17:42:32.051Z"
+    "v-CvBUBaehvnE": "2026-12-06T17:42:32.051Z",
+    "d-2026-12-07-kirikkale-iskur-dan-bilkent-hastanesi-ne-personel-": "2026-12-07T12:42:43.489Z",
+    "f-2026-11-26-092803-3zesf": "2026-12-07T15:41:44.868Z"
   },
   "gorulen": {
     "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z"
@@ -228,6 +230,132 @@
       "secilen": "v-CvBUBaehvnE",
       "puan": 36,
       "neden": "taban +30, denge -3, saat +8, performans +1"
+    },
+    {
+      "zaman": "2026-12-07T05:41:09.483Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 62,
+      "elenen": 62,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-07T06:41:06.211Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 62,
+      "elenen": 62,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-07T12:40:47.948Z",
+      "slot": "15:40",
+      "slot_turu": "normal",
+      "aday": 63,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-07-kirikkale-iskur-dan-bilkent-hastanesi-ne-personel-",
+          "sinif": "haber",
+          "puan": 32.2,
+          "neden": "taban +20, tazelik +15, yerellik +5, denge -10, saat +8, performans -5.8 (Kırıkkale)"
+        },
+        {
+          "kimlik": "f-2026-11-26-092803-3zesf",
+          "sinif": "foto",
+          "puan": 27.4,
+          "neden": "taban +30, denge -8, performans +5.4"
+        },
+        {
+          "kimlik": "f-2026-11-30-011547-3lu6f",
+          "sinif": "foto",
+          "puan": 27.39,
+          "neden": "taban +30, denge -8, performans +5.4"
+        }
+      ],
+      "secilen": "d-2026-12-07-kirikkale-iskur-dan-bilkent-hastanesi-ne-personel-",
+      "puan": 32.2,
+      "neden": "taban +20, tazelik +15, yerellik +5, denge -10, saat +8, performans -5.8 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-07T15:40:51.690Z",
+      "slot": "18:40",
+      "slot_turu": "normal",
+      "aday": 63,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "f-2026-11-26-092803-3zesf",
+          "sinif": "foto",
+          "puan": 32.1,
+          "neden": "taban +30, denge -7, saat +3, performans +6.1"
+        },
+        {
+          "kimlik": "f-2026-11-30-011547-3lu6f",
+          "sinif": "foto",
+          "puan": 32.09,
+          "neden": "taban +30, denge -7, saat +3, performans +6.1"
+        },
+        {
+          "kimlik": "f-2026-11-25-204022-2k8yn",
+          "sinif": "foto",
+          "puan": 32.08,
+          "neden": "taban +30, denge -7, saat +3, performans +6.1"
+        }
+      ],
+      "secilen": "f-2026-11-26-092803-3zesf",
+      "puan": 32.1,
+      "neden": "taban +30, denge -7, saat +3, performans +6.1"
+    },
+    {
+      "zaman": "2026-12-07T17:40:47.734Z",
+      "slot": "20:40",
+      "slot_turu": "normal",
+      "aday": 62,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "s-11",
+          "sinif": "sizden",
+          "puan": 33,
+          "neden": "taban +25, denge +3, saat +5"
+        },
+        {
+          "kimlik": "s-10",
+          "sinif": "sizden",
+          "puan": 32.99,
+          "neden": "taban +25, denge +3, saat +5"
+        },
+        {
+          "kimlik": "s-9",
+          "sinif": "sizden",
+          "puan": 32.98,
+          "neden": "taban +25, denge +3, saat +5"
+        }
+      ],
+      "secilen": null,
+      "neden": "bugün 1 yedek paylaşıldı (sınır 1), haber yok: slot boş geçti"
     }
   ]
 }
