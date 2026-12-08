@@ -35,6 +35,7 @@
    Fotoğraf kayıtlarında şablon kullanılmaz: görsel yalnızca fotoğrafın kendisidir (Serhat, 30 Kasım 2026). Dikeyler tam ekran;
    yataylar kırpılmadan sığdırılır, boşluk fotoğrafın bulanık hâliyle dolar.
    Fotoğraflardan görüntü kalitesi en yüksek olan seçilir: kısa kenarı 800 pikselden küçükler atlanır, kalanlar çözünürlüğe göre sıralanır.
+   Market sitede kapalıyken (ortak.js MARKET_GOSTER = false, 8 Aralık 2026) market ilanları ve Market duyurusu aday olmaz, stok uyarısı yazılmaz.
    Market'teki araba/araç ilanları otomatik paylaşılmaz (Serhat, 5 Aralık 2026; aracIlani). Elle "hazirla <kimlik>" yine çalışır.
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
@@ -66,7 +67,8 @@ function ad(k) { return k.key === 'e' ? k.x.ad : k.key === 'f' ? (k.x.aciklama |
 // 1-3. basamak: duyurular, haberler, etkinlikler
 function kayitlar() {
   var out = [], t = bugun();
-  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik) out.push({ key: 'd', x: x, panel: !x.link }); });
+  // Market kapalıyken (ortak.js MARKET_GOSTER) Market'i anlatan duyuru da paylaşılmaz
+  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik && (C.MARKET_GOSTER || !C.marketDuyurusu(x))) out.push({ key: 'd', x: x, panel: !x.link }); });
   read('etkinlikler.json', []).forEach(function (x) { if (x && x.ad && String(x.tarih || '') >= t) out.push({ key: 'e', x: x, panel: true }); });
   out.forEach(function (k) { k.kimlik = k.key + '-' + C.shareId(k.key, k.x); });
   return out;
@@ -149,7 +151,8 @@ function yedekler(s, tumFotolar) {
     .filter(function (x) { return tumFotolar || (s.foto_onay || {})[fotoKimlik(x)]; });
   ekle('f', 'fotoğraf', f, function (x) { return fotoKimlik(x).slice(2); });
   // Araba/araç ilanları Instagram'da otomatik paylaşılmaz (Serhat, 5 Aralık 2026); sitede Market'te durur
-  ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik && !aracIlani(x); }), function (x) { return C.shareId('i', x); });
+  // Market sitede kapalıyken (ortak.js MARKET_GOSTER, Serhat 8 Aralık 2026) ilanlar hiç aday olmaz
+  if (C.MARKET_GOSTER) ekle('i', 'market', read('pazar.json', []).filter(function (x) { return x && x.baslik && !aracIlani(x); }), function (x) { return C.shareId('i', x); });
   ekle('r', 'esnaf', read('rehber.json', []).filter(function (x) { return x && x.baslik; }), function (x) { return C.shareId('r', x); });
   ekle('s', 'sizden gelenler', sizden(), function (x) { return x.id; });
   return out;
@@ -477,7 +480,7 @@ function stokRaporu() {
   if ((say.foto || 0) < 2) uyari.push('onaylı fotoğraf ' + (say.foto || 0) + ' kaldı (foto-aday ile onaya sunulur)');
   if ((say.video || 0) < 2) uyari.push('video ' + (say.video || 0) + ' kaldı: panelden yeni video linki eklenebilir');
   if (!uzunSizden) uyari.push('Sizden Gelenler\'de uzun yazı yok (yalnız kısa notlar): köylülerden yazı istemek iyi olur');
-  if (!say.market) uyari.push('Market\'te paylaşılacak ilan yok');
+  if (C.MARKET_GOSTER && !say.market) uyari.push('Market\'te paylaşılacak ilan yok');
   var dolgu = Object.keys(say).reduce(function (a, b) { return a + say[b]; }, 0) - (say.esnaf || 0);
   if (dolgu < 5) uyari.push('esnaf dışında ' + dolgu + ' yedek içerik kaldı');
   return { stok: say, uyari: uyari };
