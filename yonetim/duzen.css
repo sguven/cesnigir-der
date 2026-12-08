@@ -457,6 +457,6 @@ html.ed-arsiv .ed-dock{display:none}
   border:2px solid var(--line);border-radius:12px;background:#FBF8F3;color:var(--bordo-dark);font:inherit;font-size:17px;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
 .ed-oz-hizli button:hover,.ed-oz-hizli a:hover{border-color:var(--bordo);background:var(--bordo-soft)}
 .ed-oz-hizli .ed-i{width:28px;height:28px}
-@media (min-width:760px){ .ed-oz-hizli{grid-template-columns:repeat(4,1fr)} }
+@media (min-width:760px){ .ed-oz-hizli{grid-template-columns:repeat(3,1fr)} }
 /* masaüstünde menüdeki onay sayıları menüyü ekrandan taşırmasın */
 @media (min-width:1181px){ .nav{flex-wrap:wrap;justify-content:flex-end;row-gap:2px} .nav a{padding:0 9px} }

@@ -339,6 +339,8 @@
       '<button type="button" data-act="add" data-col="duyurular">' + icon('news') + '<span>Duyuru ekle</span></button>' +
       '<button type="button" data-act="add" data-col="etkinlikler">' + icon('cal') + '<span>Etkinlik ekle</span></button>' +
       '<button type="button" data-act="add" data-col="galeri">' + icon('photo') + '<span>Fotoğraf ekle</span></button>' +
+      '<button type="button" data-act="add" data-col="videolar">' + icon('video') + '<span>Video ekle</span></button>' +
+      '<button type="button" data-act="add" data-col="rehber">' + icon('shop') + '<span>Esnaf ekle</span></button>' +
       '<a href="#/uye">' + icon('bell') + '<span>Bildirim gönder</span></a></div></div>';
   }
   document.addEventListener('click', function (e) {
