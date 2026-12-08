@@ -348,6 +348,7 @@
       var k = +kb.getAttribute('data-kart'); if (!siradaMi()) return;
       gonderildi = k;
       kb.classList.add('gidiyor');
+      if (window.CD_SES) window.CD_SES.cal('kart');
       // akıcı görünsün: kart elden hemen kalksın
       setTimeout(function () { var o = v.oyun; if (o && o.elim) { var kopya = JSON.parse(JSON.stringify(v)); if (kopya.oyun.elim.indexOf(k) >= 0) kopya.oyun.elim.splice(kopya.oyun.elim.indexOf(k), 1); if (kopya.oyun.yalanciEl && kopya.oyun.yalanciEl.indexOf(k) >= 0) kopya.oyun.yalanciEl.splice(kopya.oyun.yalanciEl.indexOf(k), 1); if (kopya.oyun.tur === 'pisti') { kopya.oyun.yer = [k]; kopya.oyun.yerSayi += 1; kopya.oyun.son = null; } else { kopya.oyun.levye = kopya.oyun.levye.concat([{ p: kopya.oyun.sira, k: k }]); } ciz(kutu, kopya, api, true); } }, 120);
       api.hamle({ islem: 'kart', kart: k }, function () { gonderildi = null; });

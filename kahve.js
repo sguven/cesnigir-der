@@ -10,12 +10,15 @@
      Haber yalnız işarettir: kanala dışarıdan sahte haber atılsa da ekrana sahte mesaj düşmez.
    - "Şu an burada" listesi Realtime presence ile (footer'daki "Şu an sitede X kişi" ile aynı yöntem; kayıt tutulmaz).
    - Realtime'a bağlanılamazsa sayfa 20 saniyede bir kendiliğinden yeniler. Sekme arka plana geçince bağlantı kesilir (pil ve internet harcamaz).
-   - Kötü mesajı herkes "Bildir"le bildirebilir; 3 kişi bildirirse mesaj gizlenir. Yönetici panelde siler, susturur, engeller (yonetim/duzen.js). */
+   - Ekran sade tutulur: yazı kutusu + Gönder. Ad değiştirme, arkadaş çağırma ve kurallar başlıktaki "⋯" menüsünde;
+     başkasının mesajındaki küçük "⋯" o mesajı bildirmeyi açar. Masada yazı kutusunun solundaki 👋 hazır sözleri açar.
+   - Kötü mesajı herkes bildirebilir; 3 kişi bildirirse mesaj gizlenir. Yönetici panelde siler, susturur, engeller (yonetim/duzen.js). */
 (function () {
   'use strict';
   var C = window.CD, esc = C.esc;
   var K = 'cd-kahve', KONU = 'realtime:kahve';
   var kutu = null, masa = 0, masaIlk = false, pen = null, balonT = 0, gorulen = 0, okunmadi = 0, ben = null, liste = [], yuk = false, sonra = false, yok = false;
+  var secili = 0, bildirilen = {}, hazirAcik = false;   // ⋯ ile seçilen mesaj, bildirdiklerimiz, hazır sözler açık mı
   var ws = null, sira = 0, katil = '', nabiz = 0, tekrar = 0, deneme = 0, kisiler = {}, yokla = 0, acik = false, bkey = '';
 
   function kimlik() { try { var j = JSON.parse(localStorage.getItem(K) || 'null'); return j && j.jeton ? j : null; } catch (e) { return null; } }
@@ -38,44 +41,66 @@
     if (!kutu) return;
     if (yok) { kutu.innerHTML = '<div class="box box-pad"><p style="margin:0;font-size:20px">Sohbet çok yakında açılıyor.</p></div>'; return; }
     kutu.innerHTML = '<nav class="kh-sekme" aria-label="Oyun Odası bölümleri"><a href="#/oyun">Oyun masaları</a><a href="#/oyun/sohbet" aria-current="page">Genel sohbet</a></nav>' +
-      '<div class="kh-ust"><span class="kh-canli"><i></i>Canlı sohbet</span><span id="khKisi" class="kh-kisi"></span></div>' +
+      '<div class="kh-ust"><span class="kh-canli"><i></i>Canlı sohbet</span>' + menuHtml() + '<span id="khKisi" class="kh-kisi"></span></div>' +
       '<div class="kh-liste" id="khListe" role="log" aria-live="polite" aria-label="Sohbet mesajları"><p class="kh-bos">Mesajlar yükleniyor…</p></div>' +
-      '<div id="khAlt"></div>' +
-      '<details class="kh-kural"><summary>Sohbet kuralları</summary><ul>' +
+      '<div id="khAlt"></div>';
+    altCiz(); listeCiz(true); kisiCiz();
+  }
+  /* İkincil işler tek "⋯" düğmesinin altında: ad değiştirme, (masada) arkadaş çağırma, kurallar. Ekranda yalnız yazı kutusu ve Gönder kalır. */
+  function menuHtml() {
+    return '<span class="kh-menu-sar"><button type="button" class="kh-uc" data-kh-menu aria-label="Diğer seçenekler" aria-expanded="false">⋯</button>' +
+      '<span class="kh-menu" id="khMenu" hidden><button type="button" data-kh-ad id="khAdDugme" hidden>Adımı değiştir</button>' +
+      (masa ? '<span id="khDavet" class="khm-davet"></span>' : '') +
+      '<button type="button" data-kh-kural>Sohbet kuralları</button></span></span>';
+  }
+  function menuKapat() { var m = $('khMenu'); if (m && !m.hidden) { m.hidden = true; var d = document.querySelector('[data-kh-menu]'); if (d) d.setAttribute('aria-expanded', 'false'); } }
+  function kuralKapat() { var k = $('khKural'); if (k) k.remove(); }
+  function kuralAc() {
+    kuralKapat();
+    var k = document.createElement('div'); k.id = 'khKural'; k.className = 'kh-pencere';
+    k.innerHTML = '<div class="kh-pencere-perde" data-kh-tamam></div><div class="kh-pencere-kutu" role="dialog" aria-label="Sohbet kuralları"><b>Sohbet kuralları</b><ul>' +
       '<li>Herkese saygılı olun; küfür, hakaret ve siyasi kavga yok.</li>' +
       '<li>Telefon numarası, adres ve internet bağlantısı yazılamaz.</li>' +
       '<li><b>Kimseye para göndermeyin, şifre ya da kod vermeyin.</b> Dernek sohbetten para istemez.</li>' +
-      '<li>Kötü bir mesaj görürseniz altındaki "Bildir"e dokunun; yönetim siler.</li>' +
-      '<li>Mesajlar 30 gün sonra kendiliğinden silinir. Gerçek adınızı yazmak zorunda değilsiniz.</li></ul></details>';
-    altCiz(); listeCiz(true); kisiCiz();
+      '<li>Kötü bir mesaj görürseniz köşesindeki ⋯ işaretine dokunup bildirin; yönetim siler.</li>' +
+      '<li>Mesajlar 30 gün sonra kendiliğinden silinir. Gerçek adınızı yazmak zorunda değilsiniz.</li></ul>' +
+      '<button type="button" class="btn" data-kh-tamam>Tamam</button></div>';
+    document.body.appendChild(k);
   }
   function altCiz(hata) {
     var a = $('khAlt'); if (!a) return;
+    var adD = $('khAdDugme'); if (adD) adD.hidden = !ben;
     var e = '<p class="m-err" id="khHata"' + (hata ? '' : ' hidden') + '>' + esc(hata || '') + '</p>';
     if (!ben) {
       a.innerHTML = '<form class="m-form kh-katil" data-kh-katil novalidate>' + e +
         '<label class="m-l">Sohbette görünecek adınız<input name="ad" maxlength="20" autocomplete="nickname" placeholder="Örnek: Ahmet Amca" enterkeyhint="go"></label>' +
         '<button class="btn" type="submit">Sohbete katıl</button>' +
-        '<p class="small muted" style="margin:0">Takma ad da olur. Telefon ya da adres yazmayın.</p></form>';
+        '<p class="kh-not">Takma ad da olur. Mesajlar dernek yönetimi tarafından okunabilir.</p></form>';
       return;
     }
+    // Yazı kutusu + tek Gönder. Masada solda 👋: hazır sözleri açar (dokununca söz gider, sıra kapanır).
     a.innerHTML = '<form class="kh-yaz" data-kh-yaz novalidate>' + e +
-      (masa ? '<div class="khm-hazir">' + HAZIR.map(function (h) { return '<button type="button" data-kh-hazir>' + esc(h) + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="kh-yaz-in"><textarea name="metin" rows="' + (masa ? 1 : 2) + '" maxlength="300" placeholder="Mesajınızı yazın…" enterkeyhint="send" aria-label="Mesajınız"></textarea>' +
+      (masa ? '<div class="khm-hazir" id="khHazir"' + (hazirAcik ? '' : ' hidden') + '>' + HAZIR.map(function (h) { return '<button type="button" data-kh-hazir>' + esc(h) + '</button>'; }).join('') + '</div>' : '') +
+      '<div class="kh-yaz-in">' + (masa ? '<button type="button" class="kh-el" data-kh-hazir-ac aria-label="Hazır sözler" aria-expanded="' + hazirAcik + '">👋</button>' : '') +
+      '<textarea name="metin" rows="1" maxlength="300" placeholder="Mesaj yazın…" enterkeyhint="send" aria-label="Mesajınız"></textarea>' +
       '<button class="btn" type="submit">Gönder</button></div>' +
-      '<p class="kh-ben">Adınız: <b>' + esc(ben.ad) + '</b> · <button type="button" class="kh-link" data-kh-ad>Adımı değiştir</button></p></form>';
+      '<p class="kh-not">Sohbet mesajları dernek yönetimi tarafından okunabilir; lütfen sohbet kurallarına ve nezakete uyalım.</p></form>';
   }
   function listeCiz(sona) {
     var l = $('khListe'); if (!l) return;
     var altta = sona || l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-    if (!liste.length) { l.innerHTML = '<p class="kh-bos">' + (yuk ? 'Mesajlar yükleniyor…' : masa ? 'Masadakilere selam verin. Aşağıdaki hazır sözlere dokunmanız yeterli.' : 'Henüz kimse yazmadı. İlk selamı siz verin!') + '</p>'; return; }
+    if (!liste.length) { l.innerHTML = '<p class="kh-bos">' + (yuk ? 'Mesajlar yükleniyor…' : masa ? 'Masadakilere selam verin 👋' : 'Henüz kimse yazmadı. İlk selamı siz verin!') + '</p>'; return; }
     var gun = '';
     l.innerHTML = liste.map(function (m) {
       var d = new Date(m.zaman), g = isNaN(d) ? '' : d.toDateString(), ara = '';
       if (g !== gun) { gun = g; ara = '<p class="kh-gun">' + esc(C.zaman(m.zaman).replace(/ \d\d:\d\d$/, '').replace(/^(Az önce|\d+ dakika önce)$/, 'Bugün')) + '</p>'; }
       var mi = ben && m.k === ben.k;
-      return ara + '<div class="kh-m' + (mi ? ' kh-mi' : '') + '"><div class="kh-m-ust"><b>' + esc(m.ad) + '</b><time>' + esc(saat(m.zaman)) + '</time></div>' +
-        '<p>' + esc(m.metin) + '</p>' + (mi ? '' : '<button type="button" class="kh-bildir" data-kh-bildir="' + (+m.id) + '">Bildir</button>') + '</div>';
+      // başkasının mesajında küçük ⋯: dokununca altında "Bu mesajı bildir" çıkar (her mesajda ayrı düğme durmasın)
+      var id = +m.id, sec = !mi && secili === id;
+      return ara + '<div class="kh-m' + (mi ? ' kh-mi' : '') + (sec ? ' kh-secili' : '') + '"><div class="kh-m-ust"><b>' + esc(m.ad) + '</b><time>' + esc(saat(m.zaman)) + '</time>' +
+        (mi ? '' : '<button type="button" class="kh-uc kh-m-uc" data-kh-sec="' + id + '" aria-label="Mesaj seçenekleri" aria-expanded="' + sec + '">⋯</button>') + '</div>' +
+        '<p>' + esc(m.metin) + '</p>' +
+        (sec ? (bildirilen[id] ? '<p class="kh-bildirildi">Bildirildi, teşekkürler</p>' : '<button type="button" class="kh-bildir" data-kh-bildir="' + id + '">Bu mesajı bildir</button>') : '') + '</div>';
     }).join('');
     if (altta) l.scrollTop = l.scrollHeight;
   }
@@ -184,21 +209,32 @@
   document.addEventListener('click', function (e) {
     if (masa && e.target.closest('[data-sohbet]')) { pencere(true); return; }
     if (masa && e.target.closest('#khBalon')) { pencere(true); return; }
-    var r = kok(); if (!r || !r.contains(e.target)) return;
+    if (e.target.closest('[data-kh-tamam]')) { kuralKapat(); return; }
+    var r = kok(); if (!r || !r.contains(e.target)) { menuKapat(); return; }
+    var md = e.target.closest('[data-kh-menu]');
+    if (md) { var mn = $('khMenu'); mn.hidden = !mn.hidden; md.setAttribute('aria-expanded', String(!mn.hidden)); return; }
+    menuKapat();
     if (e.target.closest('[data-khm-kapat]')) { pencere(false); return; }
+    if (e.target.closest('[data-kh-kural]')) { kuralAc(); return; }
+    var ha = e.target.closest('[data-kh-hazir-ac]');
+    if (ha) { hazirGoster(!hazirAcik); return; }
     var hz = e.target.closest('[data-kh-hazir]');
-    if (hz) { var f = hz.form || hz.closest('form'); if (f) { f.elements.metin.value = hz.textContent; yazGonder(f); } return; }
+    if (hz) { var f = hz.form || hz.closest('form'); if (f) { f.elements.metin.value = hz.textContent; hazirGoster(false); yazGonder(f); } return; }
+    var sc = e.target.closest('[data-kh-sec]');
+    if (sc) { var sid = +sc.getAttribute('data-kh-sec'); secili = secili === sid ? 0 : sid; listeCiz(); return; }
     var b = e.target.closest('[data-kh-bildir]');
     if (b) {
       if (b.disabled) return;
-      if (!b.classList.contains('emin')) { b.classList.add('emin'); b.textContent = 'Emin misiniz? Bildir'; setTimeout(function () { if (b.isConnected && !b.disabled) { b.classList.remove('emin'); b.textContent = 'Bildir'; } }, 5000); return; }
+      var bid = +b.getAttribute('data-kh-bildir');
       b.disabled = true; b.textContent = 'Bildiriliyor…';
-      rpc('kahve_bildir', { jeton: ben ? ben.jeton : null, mesaj: +b.getAttribute('data-kh-bildir') })
-        .then(function () { b.textContent = 'Bildirildi, teşekkürler'; birazSonra(); })
-        .catch(function () { b.disabled = false; b.classList.remove('emin'); b.textContent = 'Bildir'; });
+      rpc('kahve_bildir', { jeton: ben ? ben.jeton : null, mesaj: bid })
+        .then(function () { bildirilen[bid] = 1; listeCiz(); birazSonra(); })
+        .catch(function () { b.disabled = false; b.textContent = 'Bu mesajı bildir'; });
       return;
     }
+    if (secili && !e.target.closest('.kh-secili')) { secili = 0; listeCiz(); }
     if (e.target.closest('[data-kh-ad]')) {
+      if (!ben) return;
       var a = $('khAlt');
       a.innerHTML = '<form class="m-form kh-katil" data-kh-katil novalidate><p class="m-err" id="khHata" hidden></p>' +
         '<label class="m-l">Yeni adınız<input name="ad" maxlength="20" value="' + esc(ben.ad) + '" enterkeyhint="go"></label>' +
@@ -208,6 +244,15 @@
     }
     if (e.target.closest('[data-kh-vazgec]')) altCiz();
   });
+  function hazirGoster(ac) {
+    hazirAcik = !!ac;
+    var h = $('khHazir'), d = document.querySelector('[data-kh-hazir-ac]');
+    if (h) h.hidden = !hazirAcik;
+    if (d) d.setAttribute('aria-expanded', String(hazirAcik));
+  }
+  // yazı kutusu yazdıkça büyür (en çok 4 satır); boşken tek satırdır
+  function boy(t) { t.style.height = 'auto'; if (t.value) t.style.height = Math.min(t.scrollHeight + 4, 132) + 'px'; }
+  document.addEventListener('input', function (e) { var t = e.target; if (t && t.name === 'metin' && t.closest && t.closest('[data-kh-yaz]')) boy(t); });
   function hataGoster(t) { var h = $('khHata'); if (h) { h.textContent = t; h.hidden = false; } }
   function netHata(er) { return er && er.status === 'net' ? 'İnternet bağlantınızı kontrol edip tekrar deneyin.' : 'Bir sorun çıktı. Biraz sonra tekrar deneyin.'; }
   function katilGonder(f) {
@@ -231,7 +276,7 @@
     var body = { jeton: ben.jeton, metin: v }; if (masa) body.masa = masa;
     rpc('kahve_yaz', body).then(function (r) {
       gidiyor = false; btn.disabled = false;
-      if (r && r.ok) { t.value = ''; if (!masa) t.focus(); yukle(); var l = $('khListe'); if (l) l.scrollTop = l.scrollHeight; return; }
+      if (r && r.ok) { t.value = ''; boy(t); if (!masa) t.focus(); yukle(); var l = $('khListe'); if (l) l.scrollTop = l.scrollHeight; return; }
       if (r && r.kod === 'jeton') { kaydet(null); altCiz(r.hata); return; }
       hataGoster((r && r.hata) || 'Mesaj gönderilemedi.');
     }).catch(function (er) { gidiyor = false; btn.disabled = false; hataGoster(netHata(er)); });
@@ -262,7 +307,7 @@
   }
   function pencere(ac) {
     if (!pen) return;
-    pen.hidden = !ac;
+    pen.hidden = !ac; menuKapat(); if (!ac) kuralKapat();
     document.documentElement.classList.toggle('khm-acik', ac);
     if (ac) {
       okunmadi = 0; sayiCiz();
@@ -274,12 +319,12 @@
   function masaAc(no) {
     masaKapat();
     masa = +no || 0; if (!masa) return;
-    ben = kimlik(); liste = []; gorulen = 0; okunmadi = 0; masaIlk = true;
+    ben = kimlik(); liste = []; gorulen = 0; okunmadi = 0; masaIlk = true; secili = 0; hazirAcik = false;
     pen = document.createElement('div'); pen.id = 'khMasa'; pen.className = 'khm'; pen.hidden = true;
     pen.innerHTML = '<div class="khm-perde" data-khm-kapat></div><div class="khm-kutu" role="dialog" aria-label="Masa sohbeti">' +
-      '<div class="khm-ust"><b>Masa ' + masa + ' sohbeti</b><button type="button" class="khm-x" data-khm-kapat>Kapat ✕</button></div>' +
+      '<div class="khm-ust"><b>Masa sohbeti</b>' + menuHtml() + '<button type="button" class="khm-x" data-khm-kapat aria-label="Sohbeti kapat">✕</button></div>' +
       '<div class="kh-liste" id="khListe" role="log" aria-live="polite" aria-label="Masa sohbeti mesajları"><p class="kh-bos">Mesajlar yükleniyor…</p></div>' +
-      '<div id="khAlt"></div><div id="khDavet" class="khm-davet"></div><p class="khm-not">Kimseye para göndermeyin, şifre ya da kod vermeyin. Kötü mesajı "Bildir"le bildirin.</p></div>';
+      '<div id="khAlt"></div></div>';
     document.body.appendChild(pen);
     altCiz(); yukle(); yoklaKur();
     clearTimeout(tekrar); deneme = 0; tekrar = setTimeout(bagla, 300);
@@ -287,23 +332,23 @@
   function masaKapat() {
     if (!masa && !pen) return;
     masa = 0; kes(); clearInterval(yokla); clearTimeout(balonT);
-    if (pen) pen.remove(); pen = null;
+    if (pen) pen.remove(); pen = null; kuralKapat();
     var b = $('khBalon'); if (b) b.remove();
     document.documentElement.classList.remove('khm-acik');
     liste = []; okunmadi = 0;
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pen && !pen.hidden) pencere(false); });
+  document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('khKural')) kuralKapat(); else if (pen && !pen.hidden) pencere(false); });
 
   /* ---------- dışarıya açık ---------- */
   window.CD_KAHVE = {
     ac: function (el) {
       masaKapat();
-      kutu = el; ben = kimlik(); liste = [];
+      kutu = el; ben = kimlik(); liste = []; secili = 0;
       ciz(); yukle(); yoklaKur();
       if (window.CD_EDIT) return;   // panelde canlı bağlantı kurulmaz (yönetici "Yenile" ile bakar)
       clearTimeout(tekrar); deneme = 0; tekrar = setTimeout(bagla, 300);
     },
-    kapat: function () { if (!kutu) return; kutu = null; kes(); clearInterval(yokla); },
+    kapat: function () { if (!kutu) return; kuralKapat(); kutu = null; kes(); clearInterval(yokla); },
     yenile: yukle,
     masaAc: masaAc,
     masaKapat: masaKapat,

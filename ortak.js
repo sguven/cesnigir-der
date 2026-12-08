@@ -191,8 +191,17 @@
   function isIOS() {
     return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
+  function fotoPaylasir() { return !!(navigator.share && navigator.canShare && window.File && matchMedia('(pointer: coarse)').matches && !isIOS()); }
+  /* Sayfa açılırken fotoğrafın büyük hâlini paylaşım için önceden indirir; ama sayfanın kendisi yüklendikten sonra (hız),
+     yalnız fotoğrafla paylaşabilen telefonlarda, veri tasarrufu açıkken ya da bağlantı çok yavaşken hiç (o zaman düğmeye dokununca iner). */
+  function warmSonra(src) {
+    var c = navigator.connection;
+    if (!src || !fotoPaylasir() || (c && (c.saveData || /2g/.test(c.effectiveType || '')))) return;
+    var git = function () { setTimeout(function () { warmShare(src); }, 2500); };
+    if (document.readyState === 'complete') git(); else window.addEventListener('load', git, { once: true });
+  }
   function bindShare() {
-    if (!navigator.share || !navigator.canShare || !window.File || !matchMedia('(pointer: coarse)').matches || isIOS()) return;
+    if (!fotoPaylasir()) return;
     var warm = function (e) { var a = e.target.closest && e.target.closest('[data-share-photo]'); if (a) warmShare(a.getAttribute('data-share-photo')); };
     document.addEventListener('touchstart', warm, { passive: true });
     document.addEventListener('pointerdown', warm, { passive: true });
@@ -246,6 +255,12 @@
       '<meta property="og:image:type" content="' + t + '">\n' +
       (dims && dims.w && dims.h ? '<meta property="og:image:width" content="' + dims.w + '">\n<meta property="og:image:height" content="' + dims.h + '">\n' : '');
   }
+  /* Paylaşım sayfasının açanı götürdüğü yer (sayfa d/, e/, i/, r/ ya da p/ klasöründe durur). Duyuru ve etkinlik kendi sayfasına (p/d-….html),
+     ilan ve işletme #/… adresine gider. Eskiden …/?d=… idi: o adres ana sayfanın kopyası sayıldığı için Search Console uyarı veriyordu. */
+  function shareTarget(key, id) {
+    if ((key === 'd' || key === 'e') && /^[a-z0-9-]+$/.test(id)) return '../p/' + key + '-' + id + '.html';
+    return '../#/' + ({ d: 'duyuru', e: 'etkinlik', i: 'ilan', r: 'isletme' }[key] || 'duyuru') + '/' + encodeURIComponent(id);
+  }
   // base: sitenin tam adresi, sonunda / ile (https://…/cesnigir-der/). Fotoğrafı olmayan kayıt için null döner.
   function sharePage(key, x, base, dims) {
     var foto = imgSrc(x.foto, base);
@@ -256,7 +271,7 @@
     else if (key === 'i') det = [x.fiyat ? x.fiyat + ' ₺' : '', shareShort(x.aciklama, 150)].filter(Boolean).join(' · ');
     else if (key === 'r') det = [x.adres, shareShort(x.aciklama, 150)].filter(Boolean).join(' · ');
     else det = shareShort(x.metin, 180);
-    var to = '../?' + key + '=' + encodeURIComponent(id);
+    var to = shareTarget(key, id);
     return { path: sharePath(key, id), html: '<!doctype html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n' +
       '<title>' + esc(title) + ' · Çeşnigir-Der</title>\n' +
@@ -288,7 +303,7 @@
     else if (key === 'r') det = [x.adres, shareShort(x.aciklama, 150)].filter(Boolean).join(' · ');
     else det = shareShort(x.metin, 180);
     // kapak.jpg 350 KB; WhatsApp ~300 KB üstünü önizlemede göstermediği için küçük kopyası kullanılır
-    var foto = imgSrc(x.foto, base) || base + 'images/kapak-paylasim.jpg', to = '../?' + key + '=' + encodeURIComponent(id);
+    var foto = imgSrc(x.foto, base) || base + 'images/kapak-paylasim.jpg', to = shareTarget(key, id);
     var self = base + key + '/' + shortCode(key, id, x.foto);
     return { path: shortPath(key, x), html: '<!doctype html>\n<html lang="tr">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n' +
@@ -599,7 +614,7 @@
     SHARE_COLS: SHARE_COLS, shareId: shareId, sharePath: sharePath, shareVer: shareVer, sharePage: sharePage,
     shortCode: shortCode, shortPath: shortPath, shortPage: shortPage,
     untilText: untilText, imgSrc: imgSrc, linkUrl: linkUrl, telHref: telHref, waHref: waHref, arr: arr,
-    ytId: ytId, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare,
+    ytId: ytId, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare, warmSonra: warmSonra,
     ILAN_ALANLARI: ILAN_ALANLARI, ilanVar: ilanVar, resmiYil: resmiYil, resmiGunu: resmiGunu, ilanMetin: ilanMetin, ilanKart: ilanKart, ILAN_CSS: ILAN_CSS,
     MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle,
     uyeEk: uyeEk, uyeEkGonder: uyeEkGonder, arsiv: arsiv, arsivGonder: arsivGonder, boyutYaz: boyutYaz

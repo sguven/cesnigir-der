@@ -71,7 +71,9 @@ function setMeta(html, attr, name, value) {
 function build(dom, o) {
   var h = deepen(dom);
   // ana sayfaya özel kapak fotoğrafı ön yüklemesi ve haritanın (Leaflet) sonradan eklenen dosyaları bölüm sayfalarının başına girmez
-  h = h.replace(/<link[^>]*id="kapakOnYukle"[^>]*>\n?/, '')
+  // ?d=… yönlendirmesi yalnızca ana sayfanındır (bölüm ve kayıt sayfalarının kendi adresi var)
+  h = h.replace(/<script id="paylasimYonlendir">[\s\S]*?<\/script>\n?/, '');
+  h = h.replace(/<link[^>]*id="kapakOnYukle2?"[^>]*>\n?/g, '')
     .replace(/<link[^>]*unpkg\.com\/leaflet[^>]*>\n?/g, '').replace(/<script[^>]*unpkg\.com\/leaflet[^>]*><\/script>\n?/g, '');
   h = setMeta(h, 'name', 'description', o.desc);
   h = setMeta(h, 'property', 'og:title', o.ogTitle || o.title);
@@ -109,7 +111,8 @@ function build(dom, o) {
     await pg.waitForFunction(function () { var m = document.getElementById('icerik'); return m && !m.querySelector('.loading'); });
     var out = await pg.evaluate(function () {
       document.getElementById('icerik').classList.remove('gir');
-      var tt = document.getElementById('toTop'); if (tt) tt.remove();   // "Yukarı" düğmesini app.js her açılışta kendi ekler
+      var tt = document.getElementById('toTop'); if (tt) tt.remove();
+      var yt = document.getElementById('yaziTipi'); if (yt) yt.remove();   // yazı tipi tanımını app.js her açılışta kendi ekler (kod indikten sonra)   // "Yukarı" düğmesini app.js her açılışta kendi ekler
       document.body.removeAttribute('style'); document.documentElement.removeAttribute('style');
       var imgs = [].map.call(document.querySelectorAll('#icerik img[alt]:not([alt=""])'), function (i) { return { src: i.getAttribute('data-tam') || i.getAttribute('src'), alt: i.getAttribute('alt') }; });   // küçük kopya değil, fotoğrafın kendisi
       var places = [].map.call(document.querySelectorAll('#icerik .cards article'), function (a) {

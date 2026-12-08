@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" style=""><head>
+<html lang="tr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Keskin'de ilk Zurna Festivali düzenlendi · Çeşnigir-Der, Köprüköy</title>
@@ -16,11 +16,10 @@
 <link rel="icon" href="../images/logo-160.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="../site.css?v=20261206s2">
+<script id="onVeri">/* Hız: sayfanın verileri (duyurular, etkinlikler…) app.js inmeyi beklemeden, sayfa açılır açılmaz istenir; app.js hazır olunca bunları kullanır. */
+(function () { try { var k = document.querySelector('link[rel="manifest"]').getAttribute('href').replace(/manifest\.webmanifest.*$/, ''), o = window.CD_ON = {};
+'duyurular etkinlikler resmi-gunler galeri pazar dernek rehber videolar'.split(' ').forEach(function (n) { o[n] = fetch(k + 'data/' + n + '.json', { cache: 'no-cache' }).catch(function () { return null; }); }); } catch (e) {} })();</script>
+<link rel="stylesheet" href="../site.css?v=20261207z2">
 <style>.ik{position:relative;width:100%;aspect-ratio:896/1200;background:#EDE7DE center/100% 100% no-repeat;container-type:inline-size;overflow:hidden}.ik-ic{position:absolute;inset:0;font-size:min(10.7px,calc((100vw - 32px) * .01786));font-size:1.786cqw;color:#141110;font-family:"PT Serif",Georgia,"Times New Roman",serif}.ik-s{position:absolute;left:7%;right:7%;text-align:center;transform:translateY(-50%);font-size:2.12em;line-height:1.15;white-space:nowrap}.ik .ik-ad{font-weight:700;letter-spacing:-.01em;white-space:normal;text-wrap:balance;line-height:1.08}.ik .ik-merhum{font-size:2.8em}.ik .ik-oz-tarih{font-size:2.2em;font-style:italic;color:#4A3A2E}.ik .ik-oz-ad{color:#2A2420;line-height:1.05;letter-spacing:0}.ik .ik-oz-mesaj{white-space:normal;text-wrap:balance;line-height:1.3;left:9%;right:9%}.ik .ik-oz-alt{font-weight:700;font-size:2.3em}</style><script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Keskin'de ilk Zurna Festivali düzenlendi","datePublished":"2026-09-19","dateModified":"2026-09-19","description":"Abdal kültürünün simgesi zurna geleneğini yaşatmak için Cumhuriyet Meydanı'nda kortej, halk oyunları ve usta yarışması yapıldı.","mainEntityOfPage":"https://cesnigirder.org/p/d-2026-09-19-keskin-de-ilk-zurna-festivali-duzenlendi.html","author":{"@type":"Organization","name":"Çeşnigir-Der","url":"https://cesnigirder.org/"},"publisher":{"@type":"Organization","name":"Çeşnigir-Der","logo":{"@type":"ImageObject","url":"https://cesnigirder.org/images/logo.png"}}}</script>
 </head>
 <body>
@@ -44,7 +43,7 @@
 </defs>
 </svg>
 
-<header class="header">
+<header class="header" style="--hf: 1;">
 <div class="container header-in">
 <a class="logo" href=".././" aria-label="Çeşnigir-Der ana sayfa" data-h="#/">
 <img src="../images/logo-160.png" alt="">
@@ -60,16 +59,20 @@
 <a href="#/meydan" data-nav="meydan">Sizden Gelenler</a>
 <a href="#/oyun" data-nav="oyun">Oyun Odası</a>
 <a href="../fotograflar/" data-nav="fotograflar" data-h="#/fotograflar">Fotoğraf &amp; Video</a>
+
+<a href="../hakkimizda/" data-nav="hakkimizda" data-h="#/hakkimizda">Hakkımızda</a>
+<div class="nav-diger"><button type="button" class="nav-diger-btn" id="navDigerBtn" aria-expanded="false" aria-controls="navDiger">Diğer<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+<div class="nav-diger-liste" id="navDiger">
 <a href="#/rehber" data-nav="rehber">Esnaf Rehberi</a>
 <a href="../gezilecek-yerler/" data-nav="gezilecek-yerler" data-h="#/gezilecek-yerler">Gezilecek Yerler</a>
 <a href="../tarihimiz/" data-nav="tarihimiz" data-h="#/tarihimiz">Tarihimiz</a>
-<a href="../hakkimizda/" data-nav="hakkimizda" data-h="#/hakkimizda">Hakkımızda</a>
+</div></div>
 </nav>
 <div class="yb-wrap"><button type="button" class="yb-btn" id="ybBtn" aria-expanded="false" aria-controls="ybPop" aria-label="Yazı boyutu"><span aria-hidden="true">A<small>A</small></span></button><div class="yb-pop" id="ybPop" hidden=""><div class="yb yb-kutu" role="group" aria-label="Yazı boyutu"><span class="yb-l">Yazı boyutu</span><span class="yb-d"><button type="button" class="yb-b yb-0" data-yazi="" aria-label="Yazı boyutu: Normal" aria-pressed="true">A</button><button type="button" class="yb-b yb-1" data-yazi="b" aria-label="Yazı boyutu: Büyük" aria-pressed="false">A+</button><button type="button" class="yb-b yb-2" data-yazi="c" aria-label="Yazı boyutu: Çok büyük" aria-pressed="false">A++</button></span></div></div></div><a class="ara-btn" id="araBtn" href="#/ara" aria-label="Sitede ara"><svg aria-hidden="true"><use href="#i-ara"></use></svg><span>Ara</span></a>
 </div>
 </header>
 
-<main id="icerik" tabindex="-1"><div class="page-band"><div class="container"><div class="crumb"><a href=".././" data-h="#/">Ana Sayfa</a> › <a href="../duyurular/" data-h="#/duyurular">Duyurular</a></div></div></div><section class="section"><div class="container"><article class="article"><div class="news-meta"><span class="badge b-haber">Haber</span><span>19 Eylül 2026, Cumartesi</span></div><h1>Keskin'de ilk Zurna Festivali düzenlendi</h1><div class="article-text"><p>Abdal kültürünün simgesi zurna geleneğini yaşatmak için Cumhuriyet Meydanı'nda kortej, halk oyunları ve usta yarışması yapıldı.</p></div><p class="muted small">Kaynak: Kırıkkale Haber</p><div class="btn-row"><a class="btn btn-green" href="https://wa.me/?text=HABER%3A%20Keskin'de%20ilk%20Zurna%20Festivali%20d%C3%BCzenlendi%0Ahttps%3A%2F%2Fcesnigirder.org%2Fd%2Fxbi2yz" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"></use></svg>WhatsApp'ta paylaş</a><a class="btn btn-fb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcesnigirder.org%2Fd%2Fxbi2yz" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-fb"></use></svg>Facebook'ta paylaş</a><a class="btn btn-light" href="https://kirikkalehaber.com.tr/keskin-de-zurnanin-sesi-yukselecek-1-zurna-festivali-icin-geri-sayim/680/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-link"></use></svg>Haberin kaynağı</a><a class="btn btn-light" href="../duyurular/" data-h="#/duyurular">‹ Tüm duyurular</a></div><section class="y-sec" data-y="duyuru" data-yh="2026-09-19-keskin-de-ilk-zurna-festivali-duzenlendi" data-yb="Keskin'de ilk Zurna Festivali düzenlendi" data-yk="yorum"><h2 class="m-rep-h">Yorumlar</h2><div class="y-list"><p class="muted">Yükleniyor…</p></div><div class="y-pend"></div><div class="box box-pad"><form class="m-form" data-m-form="yorum" novalidate=""><h3 class="m-form-h">Yorum yazın</h3><label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value=""></label><label class="m-l">Yorumunuz<textarea name="metin" rows="4" maxlength="2000"></textarea></label><label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label><p class="m-err" role="alert" hidden=""></p><button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-chat"></use></svg>Yorumu gönder</button><p class="muted small m-note">Yazdıklarınız dernek yönetimi onayladıktan sonra sitede görünür.</p></form></div></section></article></div></section></main>
+<main id="icerik" tabindex="-1"><div class="page-band"><div class="container"><div class="crumb"><a href=".././" data-h="#/">Ana Sayfa</a> › <a href="../duyurular/" data-h="#/duyurular">Duyurular</a></div></div></div><section class="section"><div class="container"><article class="article"><div class="news-meta"><span class="badge b-haber">Haber</span><span>19 Eylül 2026, Cumartesi</span></div><h1>Keskin'de ilk Zurna Festivali düzenlendi</h1><div class="article-text"><p>Abdal kültürünün simgesi zurna geleneğini yaşatmak için Cumhuriyet Meydanı'nda kortej, halk oyunları ve usta yarışması yapıldı.</p></div><p class="muted small">Kaynak: Kırıkkale Haber</p><div class="btn-row"><a class="btn btn-green" href="https://wa.me/?text=HABER%3A%20Keskin'de%20ilk%20Zurna%20Festivali%20d%C3%BCzenlendi%0Ahttps%3A%2F%2Fcesnigirder.org%2Fd%2Fxbi2yz" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"></use></svg>WhatsApp'ta paylaş</a><a class="btn btn-fb" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fcesnigirder.org%2Fd%2Fxbi2yz" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-fb"></use></svg>Facebook'ta paylaş</a><a class="btn btn-light" href="https://kirikkalehaber.com.tr/keskin-de-zurnanin-sesi-yukselecek-1-zurna-festivali-icin-geri-sayim/680/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-link"></use></svg>Haberin kaynağı</a><a class="btn btn-light" href="../duyurular/" data-h="#/duyurular">‹ Tüm duyurular</a></div><section class="y-sec" data-y="duyuru" data-yh="2026-09-19-keskin-de-ilk-zurna-festivali-duzenlendi" data-yb="Keskin'de ilk Zurna Festivali düzenlendi" data-yk="yorum"><h2 class="m-rep-h">Yorumlar</h2><div class="y-list"></div><div class="y-pend"></div><div class="box box-pad"><form class="m-form" data-m-form="yorum" novalidate=""><h3 class="m-form-h">Yorum yazın</h3><label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value=""></label><label class="m-l">Yorumunuz<textarea name="metin" rows="4" maxlength="2000"></textarea></label><label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label><p class="m-err" role="alert" hidden=""></p><button type="submit" class="btn"><svg aria-hidden="true"><use href="#i-chat"></use></svg>Yorumu gönder</button><p class="muted small m-note">Yazdıklarınız dernek yönetimi onayladıktan sonra sitede görünür.</p></form></div></section></article></div></section></main>
 
 <footer class="footer">
 <div class="container footer-in">
@@ -100,8 +103,8 @@
 
 <noscript><p style="padding:24px;text-align:center">Bu sayfayı görmek için tarayıcınızda JavaScript açık olmalıdır.</p></noscript>
 <script>window.CD_BASE="../";window.CD_ROUTE="duyuru/2026-09-19-keskin-de-ilk-zurna-festivali-duzenlendi";</script>
-<script src="../ortak.js?v=20261208m1"></script>
-<script src="../app.js?v=20261208m1"></script>
+<script src="../ortak.js?v=20261207h1"></script>
+<script src="../app.js?v=20261208e1"></script>
 
 
 </body></html>

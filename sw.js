@@ -1,13 +1,15 @@
 /* Çeşnigir-Der · telefon hafızası (service worker)
    Yalnız fotoğrafları (images/…) ve yazı tiplerini telefonda saklar: siteye tekrar girildiğinde bunlar yeniden inmez, sayfa hızlı açılır.
-   Sayfalar, duyurular, etkinlikler (data/*.json), app.js ve site.css'i saklamaz: yeni içerik her zaman olduğu gibi hemen görünür.
+   Sitenin kod dosyalarını (app.js?v=…, site.css?v=… gibi sürüm ekli olanlar) da saklar: tekrar girişte bunlar da inmez.
+   Saklanan kod gösterilirken arka planda yenisi yoklanır; sürüm eki değişince zaten yeni dosya iner.
+   Sayfaları ve içeriği (duyurular, etkinlikler: data/*.json) saklamaz: yeni içerik her zaman olduğu gibi hemen görünür.
    Sayfalar hep internetten gelir; yalnız internet yokken sayfanın yerine sade bir "İnternet bağlantısı yok" sayfası (cevrimdisi.html) gösterilir.
    3D köy (/3d/), yönetim paneli (/yonetim/) ve Supabase gibi başka adreslere hiç karışmaz.
    Fotoğraf hafızadan gösterilirken arka planda yenisi de kontrol edilir; değiştiyse bir sonraki açılışta yenisi görünür.
    Kapatmak gerekirse: bu dosyanın içeriğini yalnız şu satırla değiştirin (telefonlar bir sonraki girişte hafızayı siler):
      self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}).then(function(){return self.registration.unregister()}))});
 */
-var FOTO = 'cd-foto-2', FONT = 'cd-font-1', YEDEK = 'cd-yedek-2', EN_FAZLA = 200;
+var FOTO = 'cd-foto-2', FONT = 'cd-font-1', KOD = 'cd-kod-1', YEDEK = 'cd-yedek-2', EN_FAZLA = 200, KOD_EN_FAZLA = 40;
 var YEDEK_DOSYA = ['/cevrimdisi.html', '/images/logo-160.png'];
 
 self.addEventListener('install', function (e) {
@@ -16,15 +18,15 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== FOTO && k !== FONT && k !== YEDEK; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k !== FOTO && k !== FONT && k !== KOD && k !== YEDEK; }).map(function (k) { return caches.delete(k); }));
   }).then(function () {
     // sayfa isteği hizmet çalışanı uyanırken beklemesin (hız)
     if (self.registration.navigationPreload) return self.registration.navigationPreload.enable().catch(function () {});
   }).then(function () { return self.clients.claim(); }));
 });
 
-function kirp(c) {   // en eski fotoğrafları sil: telefonun hafızası dolmasın
-  c.keys().then(function (ks) { for (var i = 0; i < ks.length - EN_FAZLA; i++) c.delete(ks[i]); });
+function kirp(c, n) {   // en eskileri sil: telefonun hafızası dolmasın
+  c.keys().then(function (ks) { for (var i = 0; i < ks.length - (n || EN_FAZLA); i++) c.delete(ks[i]); });
 }
 
 self.addEventListener('fetch', function (e) {
@@ -41,18 +43,20 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   var foto = u.origin === self.location.origin && /^\/images\/.+\.(jpe?g|png|webp|gif)$/i.test(u.pathname);
-  var font = u.origin === 'https://fonts.gstatic.com';
-  if (!foto && !font) return;
-  e.respondWith(caches.open(foto ? FOTO : FONT).then(function (c) {
+  var font = u.origin === 'https://fonts.gstatic.com' || (u.origin === self.location.origin && /^\/fonts\/.+\.woff2$/i.test(u.pathname));
+  // sitenin sürüm ekli kod dosyaları (…js?v=…, …css?v=…); 3D ve yönetim paneline karışılmaz
+  var kod = u.origin === self.location.origin && /\.(js|css)$/i.test(u.pathname) && /[?&]v=/.test(u.search) && !/^\/(3d|yonetim)\//.test(u.pathname);
+  if (!foto && !font && !kod) return;
+  e.respondWith(caches.open(foto ? FOTO : font ? FONT : KOD).then(function (c) {
     return c.match(r).then(function (eski) {
       function al() {
         return fetch(r).then(function (res) {
-          if (res && res.ok) { c.put(r, res.clone()); if (foto && !eski) kirp(c); }
+          if (res && res.ok) { c.put(r, res.clone()); if (!eski && !font) kirp(c, kod ? KOD_EN_FAZLA : EN_FAZLA); }
           return res;
         });
       }
       if (eski) {
-        if (foto) e.waitUntil(al().catch(function () {}));   // yazı tipleri değişmez; fotoğrafı arka planda yokla
+        if (!font) e.waitUntil(al().catch(function () {}));   // yazı tipleri değişmez; fotoğrafı ve kodu arka planda yokla
         return eski;
       }
       return al();
