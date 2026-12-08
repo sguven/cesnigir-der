@@ -11,7 +11,6 @@
 (function () {
   'use strict';
   var esc = window.CD.esc;
-  var SES_K = 'cd-tavla-ses';
   var T = null, tYuk = null;                 // kural dosyası (tavla.mjs)
   var api = null, v = null, kok = null, P = {};   // P: tahtanın parçaları
   var G = null, bak = 0;                     // ölçüler; tahtaya kimin gözünden bakılıyor
@@ -21,10 +20,9 @@
   var yerel = null, secili = null, hedefler = null, kaynaklar = {};
   var gonderT = 0, gonderildi = false, zarIstendi = false;
   var zarlar = { p: -1, zar: null, tek: false };
-  var sur = null, surBitti = 0, sesAcik = true, ses = null, toastSon = '';
+  var sur = null, surBitti = 0, toastSon = '';
   var az = false;
   try { az = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* yok */ }
-  try { sesAcik = localStorage.getItem(SES_K) !== '0'; } catch (e) { /* yok */ }
 
   function bekle(ms) { return new Promise(function (ok) { setTimeout(ok, az ? Math.min(ms, 60) : ms); }); }
   function adi(i) { return api.adi(i) || (i === 0 ? 'Beyaz' : 'Siyah'); }
@@ -32,21 +30,8 @@
   function siramMi() { var o = v && v.oyun; return !!(o && oyuncuMu() && !o.bitti && o.sira === v.ben); }
 
   /* ---------- ses ---------- */
-  function sesCal(tip) {
-    if (!sesAcik) return;
-    try {
-      ses = ses || new (window.AudioContext || window.webkitAudioContext)();
-      if (ses.state === 'suspended') ses.resume();
-      var n = tip === 'zar' ? 5 : 1, t0 = ses.currentTime;
-      for (var i = 0; i < n; i++) {
-        var o = ses.createOscillator(), g = ses.createGain(), t = t0 + i * 0.075 + (i ? Math.random() * 0.03 : 0);
-        o.type = 'triangle'; o.frequency.setValueAtTime(tip === 'zar' ? 900 + Math.random() * 500 : tip === 'kir' ? 180 : 320, t);
-        o.frequency.exponentialRampToValueAtTime(tip === 'zar' ? 300 : 90, t + 0.06);
-        g.gain.setValueAtTime(tip === 'zar' ? 0.05 : 0.11, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-        o.connect(g); g.connect(ses.destination); o.start(t); o.stop(t + 0.1);
-      }
-    } catch (e) { /* yok say */ }
-  }
+  // Gerçek kayıtlar (zar, pulun haneye vuruşu, kırma): okey.js'teki ortak ses kutusundan çalar; aç/kapa düğmesi üst çubuktadır.
+  function sesCal(tip) { if (window.CD_SES) window.CD_SES.cal(tip); }
 
   /* ---------- tahtanın kurulması ---------- */
   function kur() {
@@ -406,7 +391,6 @@
     if (b) {
       var n = b.getAttribute('data-tv');
       if (n === 'zar') zarAt(); else if (n === 'geri') geriAl();
-      else if (n === 'ses') { sesAcik = !sesAcik; try { localStorage.setItem(SES_K, sesAcik ? '1' : '0'); } catch (x) { /* yok */ } kisiler(); if (sesAcik) sesCal('tok'); }
       return;
     }
     if (!P.Tahta.contains(e.target) || !v || !v.oyun) return;
@@ -514,7 +498,6 @@
     if (d.bar[i]) alt.push('<em>' + d.bar[i] + ' kırık</em>');
     return '<span class="tv-renk r' + i + '"></span><div class="ok3-ad"><b>' + esc(s.ad || 'Boş') + (ben && oyuncuMu() ? ' <small>(siz)</small>' : '') + '</b><small>' + alt.join(' · ') + '</small></div>' +
       '<span class="tv-sayi" title="Sayı">' + o.puan[i] + '<small>/' + o.hedef + '</small></span>' +
-      (ben ? '' : '<button type="button" class="tv-ses" data-tv="ses" aria-label="' + (sesAcik ? 'Sesi kapat' : 'Sesi aç') + '">' + (sesAcik ? '🔊' : '🔇') + '</button>') +
       (sirada && !ben && !s.bot && !s.uzakta ? sureCubugu() : '');
   }
   function kisiler() {

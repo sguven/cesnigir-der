@@ -608,7 +608,6 @@ button.ok3-yer:not(:disabled):active{transform:scale(.95)}
 .tv-kisi .ok3-ad b small{font-size:13px;font-weight:600;opacity:.8}
 .tv-sayi{flex:none;font-size:23px;font-weight:800;line-height:1}
 .tv-sayi small{font-size:13px;font-weight:600;opacity:.7}
-.tv-ses{flex:none;min-width:42px;min-height:38px;border:0;border-radius:9px;background:rgba(255,255,255,.14);font-size:18px;line-height:1;cursor:pointer}
 .tv-kisi .ok2-sure{height:4px;background:rgba(0,0,0,.3)}
 .tv-kisi .ok2-sure i{background:#F2C94C}
 .tv-alt{display:flex;align-items:stretch;gap:8px}
@@ -646,7 +645,6 @@ button.ok3-yer:not(:disabled):active{transform:scale(.95)}
   .tv-kisi{padding:3px 7px 6px;gap:6px}
   .tv-kisi .ok3-ad b{font-size:13.5px}
   .tv-sayi{font-size:19px}
-  .tv-ses{display:none}
   #tvEk{grid-column:1 / -1}
 }
 /* ---------- 101 (okey.js): açılan perler masanın üstünde; dik telefonda ıstaka 3 sıra, ekran kaymaz ---------- */
@@ -912,6 +910,15 @@ html.ok-modu body{-webkit-user-select:none;user-select:none;-webkit-touch-callou
 .ok-modu img{-webkit-user-drag:none;user-drag:none}
 .ok-modu input,.ok-modu textarea,.ok-modu [contenteditable],.ok-modu .kh-liste{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .ok2-radyo{gap:5px}
+/* oyun seslerini aç/kapa (bütün masalarda üst çubukta) */
+.ok2-ses{padding:0 9px!important;font-size:17px!important;line-height:1}
+.ok2-ses[aria-pressed="false"]{opacity:.6}
+@media (max-width:420px) and (orientation:portrait){
+  /* dar telefonda okey / 101 üst çubuğu: oyunun adı sığsın diye "Masalar" yazısı yerine yalnız ok */
+  .ok2-tas .ok2-geri span{display:none}
+  .ok2-tas .ok2-geri{min-width:38px;font-size:22px}
+  .ok2-ses{padding:0 7px!important}
+}
 .ok2-radyo svg{width:18px;height:18px;flex:none;color:var(--bordo)}
 .ok2-radyo[data-st="play"] .r-radyo,.ok2-radyo[data-st="load"] .r-radyo{display:none}
 .ok2-radyo[data-st="play"],.ok2-radyo[data-st="load"]{background:var(--bordo);border-color:var(--bordo);color:#fff}
