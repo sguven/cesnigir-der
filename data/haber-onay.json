@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "ho-20261209-kirikkale-ziraat-odasi-delege-secimi",
+    "onaya_sunuldu": "2026-12-09",
+    "neden": "Seçim Kırıkkale Ziraat Odası'nda; Keskin'in ayrı ziraat odası olduğu için Köprüköylü çiftçiyi ilgilendirip ilgilendirmediği açık değil.",
+    "tur": "Duyuru",
+    "tarih": "2026-12-08",
+    "baslik": "Kırıkkale Ziraat Odası'nda delege seçimi 13 Aralık'ta",
+    "metin": "Kırıkkale Ziraat Odası'nda delege seçimi 13 Aralık 2026 Pazar günü yapılacak. Oda üyeleri yeni dönemin delegelerini belirlemek için sandık başına gidecek.\n\nHaber 71'in bildirdiğine göre oy kullanma yerleri ve saatleri duyuruda belirtilmedi; üyeler bu ayrıntıları odanın duyurularından takip edebilir.",
+    "foto": "images/gorsel-kirikkale-ziraat-odasi-delege-secimi.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/kirikkale-ziraat-odasi-delege-secimi-13-aralik-2026/"
+  },
+  {
+    "id": "ho-20261209-delice-otoyolu-hedef-2027",
+    "onaya_sunuldu": "2026-12-09",
+    "neden": "Somut bir çalışma değil, Bakan'ın tamamlanma hedefi açıklaması; köylü için önemi sınırda.",
+    "tur": "Haber",
+    "tarih": "2026-12-08",
+    "baslik": "Ankara-Kırıkkale-Delice Otoyolu için 2027 hedefi",
+    "metin": "Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Ankara-Kırıkkale-Delice Otoyolu'nu 2027'de tamamlamak için çalıştıklarını, bu olmazsa 2028'i hedeflediklerini açıkladı.\n\nYeni otoyol Ankara'dan Kırıkkale'nin güneyinden geçerek Delice ve Samsun-Yozgat ayrımına uzanacak. Bakanlığın açıkladığı bilgilere göre projenin toplam uzunluğu 120 kilometre; otoyolun mevcut devlet yolundaki trafik yükünü azaltması amaçlanıyor.",
+    "foto": "images/gorsel-delice-otoyolu-hedef-2027.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/delice-otoyolu-2027-2028-hedefi-uraloglu/"
+  }
+]
