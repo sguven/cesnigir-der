@@ -480,6 +480,39 @@
       "ilk3": [],
       "secilen": null,
       "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-09T08:40:49.579Z",
+      "slot": "11:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "s-11",
+          "sinif": "sizden",
+          "puan": 34,
+          "neden": "taban +25, denge +6, saat +3"
+        },
+        {
+          "kimlik": "s-10",
+          "sinif": "sizden",
+          "puan": 33.99,
+          "neden": "taban +25, denge +6, saat +3"
+        },
+        {
+          "kimlik": "s-9",
+          "sinif": "sizden",
+          "puan": 33.98,
+          "neden": "taban +25, denge +6, saat +3"
+        }
+      ],
+      "secilen": "s-11",
+      "puan": 34,
+      "neden": "taban +25, denge +6, saat +3"
     }
   ]
 }
