@@ -410,9 +410,9 @@ Panelden yöneticinin girdiği haberler eskisi gibi kaynağın fotoğrafını al
    brief "only this photo full-bleed, no text", biçim "Presentation (16:9)") → `export-design` jpg, genişlik görselin kendi genişliği →
    dönen `export-download.canva.com` adresi `curl` ile indirilir (bu iki Canva adresi bulut ortamının ağ izin listesinde).
 4. Görsel Read ile açılıp bakılır: yazı/harf, bozuk şekil, konuyla ilgisizlik ya da olayı yanlış canlandırma varsa bir kez daha üretilir; yine olmazsa yedek kapak kalır.
-5. Uygunsa PIL ile 1200x675'e (ortadan kırpıp) getirilir, 250 KB altı JPEG olarak **aynı adla** `images/gorsel-<ad>.jpg` üzerine yazılır (yani `foto` alanı değişmez)
-   ve kayda `"foto_yz": true` ile `"foto_aciklama": "Temsilî görsel (yapay zekâ ile üretildi)"` eklenir. Instagram açıklamasına `araclar/instagram.js`
-   kendiliğinden "Görsel temsilîdir, yapay zekâ ile üretildi." satırını koyar.
+5. Uygunsa PIL ile 1200x675'e (ortadan kırpıp) getirilir, 250 KB altı JPEG olarak **aynı adla** `images/gorsel-<ad>.jpg` üzerine yazılır (yani `foto` alanı değişmez).
+   Kayda ek alan yazılmaz. **Yapay zekâ etiketi konmaz** (Serhat, 9 Aralık 2026: "çıkarılsın ve etiketi de kaldır"): Instagram açıklamasına "yapay zekâ ile üretildi"
+   satırı eklenmez, paylaşımda Instagram'ın "Yapay zekâ bilgisi" etiketi seçilmez. PIL ile yeniden kaydetmek görselin Canva üst verisini de siler.
 6. Canva bağlayıcısı yoksa, kota/kredi biterse ya da indirme olmazsa haber **yedek kapakla** yayınlanır; raporda tek satırla belirtilir ("Canva görseli üretilemedi: <neden>").
    Haber, görsel yüzünden bekletilmez ya da atlanmaz.
 
