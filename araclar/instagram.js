@@ -617,7 +617,7 @@ function metinGovde(k) {
   } else {
     a.push((tur ? tur + ': ' : '') + x.baslik);
     if (x.metin) a.push(kisalt(x.metin, 520));
-    a.push((x.kaynak && x.link ? 'Kaynak: ' + x.kaynak + '\n' : '') + DETAY_HABER);
+    a.push((x.kaynak && x.link ? 'Kaynak: ' + x.kaynak + '\n' : '') + (x.foto_yz ? 'Görsel temsilîdir, yapay zekâ ile üretildi.\n' : '') + DETAY_HABER);
   }
   return a.join('\n\n');
 }
