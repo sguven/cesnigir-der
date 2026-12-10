@@ -924,6 +924,21 @@ button.cal-day:hover{filter:brightness(.93)}
 .bil-zil{flex:none;width:52px;height:52px;border-radius:50%;background:var(--bordo-soft);color:var(--bordo);display:flex;align-items:center;justify-content:center}
 .bil-zil svg{width:28px;height:28px}
 .bil-kart .ekle-dugmeler .btn{min-height:56px}
+/* Sayfanın en üstündeki bildirim daveti (bilBant): ince, kapatılabilir; başlık yapışkan olduğundan bant kaydırınca yukarıda kalır */
+.bil-bant{background:var(--bordo);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.bil-bant-in{display:flex;align-items:center;gap:8px 12px;min-height:56px;padding-top:6px;padding-bottom:6px}
+.bil-bant-zil{flex:none;display:flex;color:var(--gold-light,#F2C66D)}
+.bil-bant-zil svg{width:24px;height:24px}
+.bil-bant-yazi{flex:1 1 auto;min-width:0;font-size:17px;font-weight:700;line-height:1.25}
+.bil-bant-ac{flex:none;font:inherit;font-size:17px;font-weight:800;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#F2C66D;color:#3A1A0E;cursor:pointer}
+.bil-bant-ac:disabled{opacity:.75}
+.bil-bant-x{flex:none;width:44px;height:44px;margin-right:-8px;border:0;background:none;color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:.85}
+.bil-bant-ac:focus-visible,.bil-bant-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.bil-bant .bil-hata{margin:0;padding:0 16px 8px;color:#fff;font-size:15px;text-align:center}
+.bil-bant-tamam .bil-bant-yazi b{color:#F2C66D}
+@media (max-width:480px){.bil-bant-zil{display:none}}
+@media (max-width:380px){.bil-bant-yazi{font-size:16px}.bil-bant-ac{font-size:16px;padding:0 12px}}
+.ok-modu .bil-bant,.khm-acik .bil-bant{display:none}
 .bil-durum{display:flex;gap:12px;align-items:flex-start}
 .bil-durum>svg{width:28px;height:28px;flex:none;margin-top:2px}
 .bil-acik{color:var(--green)}
