@@ -843,6 +843,7 @@ button.cal-day:hover{filter:brightness(.93)}
 .vid-ekran:hover .vid-oynat,.vid-ekran:focus-visible .vid-oynat{background:var(--bordo);transform:scale(1.06)}
 .vid-ekran:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 .vid-site{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-weight:700;font-size:17px;text-align:center}
+.vid-dis{display:block;padding:8px 16px 0;font-size:16px;font-weight:700}
 .vid-yazi{padding:14px 16px 16px}
 .vid-yazi h3{font-size:20px;margin:0 0 6px}
 .vid-yazi p{margin:0 0 6px}

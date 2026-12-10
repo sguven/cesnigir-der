@@ -153,6 +153,26 @@
     }
     return /^[\w-]{6,20}$/.test(id) ? id : '';
   }
+  // Panelde video alanına yapıştırılan şeyden temiz video bağlantısı çıkarır.
+  // Facebook'un "Yerleştir" kodu (<iframe src=".../plugins/video.php?href=…">) ya da YouTube'un iframe kodu yapıştırılırsa
+  // içinden yalnız videonun kendi adresi alınır; ham HTML hiç kaydedilmez. Düz bağlantı olduğu gibi kalır.
+  // Kod tanınmazsa '' döner (panel uyarı gösterir).
+  function videoLink(v) {
+    v = String(v || '').trim();
+    var kod = /<|plugins\/video\.php|\/embed\//i.test(v), m = v.match(/src\s*=\s*["']([^"']+)["']/i);
+    if (!kod) return v;
+    if (m) v = m[1].replace(/&amp;/g, '&');
+    if (/^\/\//.test(v)) v = 'https:' + v;
+    var u; try { u = new URL(v); } catch (e) { return ''; }
+    var h = u.hostname.replace(/^(www\.|m\.|web\.)/, '');
+    if (h === 'facebook.com' && /^\/plugins\/video\.php/.test(u.pathname)) {
+      var w; try { w = new URL(u.searchParams.get('href') || ''); } catch (e) { return ''; }
+      if (!/^((www|m|web)\.)?facebook\.com$/.test(w.hostname) || !/\/(videos|reel|watch)\b/.test(w.pathname)) return '';
+      return 'https://www.facebook.com' + w.pathname + (/^\/watch\/?$/.test(w.pathname) && w.searchParams.get('v') ? '?v=' + encodeURIComponent(w.searchParams.get('v')) : '');
+    }
+    var id = ytId(v);
+    return id ? 'https://www.youtube.com/watch?v=' + id : '';
+  }
   function ytEmbed(u) {
     u = String(u || '').trim();
     if (!u) return '';
@@ -614,7 +634,7 @@
     SHARE_COLS: SHARE_COLS, shareId: shareId, sharePath: sharePath, shareVer: shareVer, sharePage: sharePage,
     shortCode: shortCode, shortPath: shortPath, shortPage: shortPage,
     untilText: untilText, imgSrc: imgSrc, linkUrl: linkUrl, telHref: telHref, waHref: waHref, arr: arr,
-    ytId: ytId, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare, warmSonra: warmSonra,
+    ytId: ytId, videoLink: videoLink, ytEmbed: ytEmbed, ytFrame: ytFrame, bindShare: bindShare, warmShare: warmShare, warmSonra: warmSonra,
     ILAN_ALANLARI: ILAN_ALANLARI, ilanVar: ilanVar, resmiYil: resmiYil, resmiGunu: resmiGunu, ilanMetin: ilanMetin, ilanKart: ilanKart, ILAN_CSS: ILAN_CSS,
     MEYDAN: MEYDAN, sb: sb, zaman: zaman, fotoUrl: fotoUrl, fotolar: fotolar, fotolarHtml: fotolarHtml, fotoYukle: fotoYukle,
     uyeEk: uyeEk, uyeEkGonder: uyeEkGonder, arsiv: arsiv, arsivGonder: arsivGonder, boyutYaz: boyutYaz
