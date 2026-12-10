@@ -1,5 +1,20 @@
 [
   {
+    "tur": "Özel Gün",
+    "tarih": "2026-12-10",
+    "baslik": "Regaip Kandili",
+    "metin": "Üç ayların başlangıcı ve Regaip Kandilinizi tebrik eder, bu mübarek gecenin köyümüze, ülkemize ve tüm İslam âlemine hayırlar getirmesini dileriz.\nKandiliniz mübarek olsun.\nÇeşnigir-Der Yönetimi",
+    "ilan": {
+      "ad": "Regaip Kandili",
+      "tarih": "2026-12-10",
+      "ton": "Dinî gün",
+      "mesaj": "Üç ayların başlangıcı ve Regaip Kandilinizi tebrik eder, bu mübarek gecenin köyümüze, ülkemize ve tüm İslam âlemine hayırlar getirmesini dileriz.",
+      "alt": "Kandiliniz mübarek olsun."
+    },
+    "ilan_ciz": true,
+    "ozel_gun": "2026-12-10-regaip-kandili-uc-aylarin-baslangici"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-08",
     "baslik": "Ankara-Kırıkkale-Delice Otoyolu için 2027 hedefi",
