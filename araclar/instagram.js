@@ -49,7 +49,7 @@ var STATE = path.join(root, 'data', 'instagram.json'), OUT = path.join(root, 'im
 var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 function read(f, d) { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')); } catch (e) { return d; } }
-function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; s.foto_onay = s.foto_onay || {}; s.foto_red = s.foto_red || {}; return s; }
+function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; s.foto_onay = s.foto_onay || {}; s.foto_red = s.foto_red || {}; s.haric = s.haric || {}; return s; }
 function bugun() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); }
 function tarihYazi(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + AYLAR[+m[2] - 1] + ' ' + m[1] : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -140,10 +140,11 @@ function aracIlani(x) {
   return ARAC_KELIME.test(y) || ARAC_SOZ.test(y) || KM_MODEL.test(t);
 }
 
+/* data/instagram.json "haric": Serhat'ın Instagram'da hiç paylaşılmasını istemediği kayıtlar (kimlik → not). Sitede durur, yalnız aday olmaz. */
 function yedekler(s, tumFotolar) {
   var out = [], gecti = duyurudaGecen(s);
   function ekle(key, yedek, liste, kimlik) {
-    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik] && !gecti(key, x)) out.push(k); });
+    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik] && !s.haric[k.kimlik] && !gecti(key, x)) out.push(k); });
   }
   // Videolar yalnız kendi kapak resmi varsa paylaşılır; kapak yoksa videoya alakasız görsel konmasın diye atlanır (1 Aralık 2026)
   ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link && videoKapak(x); }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
