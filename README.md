@@ -220,8 +220,7 @@ Günde en çok **1** paylaşım yapılır (Serhat, 10 Aralık 2026; önce 3); pa
 
 **Paylaşım saatleri (Serhat, 10 Aralık 2026)**:
 - Her gün yalnız **19.40** (Türkiye saati; takipçilerin en yoğun olduğu 17-20 aralığı). 11.40 ve 17.40 maliyet için kaldırıldı. Bütün türler (aşağıdaki puanlı seçim).
-- Görev şu an **sabah uyanmaz**: özel gün tebriği, Tarih notu ve panel duyurusu o günün 19.40 paylaşımı olur. Sabah slotu kodda durur
-  (her gün 09.40; görevin cron'una eklenirse çalışır) ve yalnız öncelikli kayıtlar içindir: özel gün tebriği, son 24 saatte panelden girilen
+- **Sabah slotu** her gün **09.40** (hafta içi/sonu aynı; görevin sabah çalışması GitHub'ın gecikmesine karşı önce `araclar/ozel-gun.js`'yi kendisi çalıştırır) ve yalnız öncelikli kayıtlar içindir: özel gün tebriği, son 24 saatte panelden girilen
   duyuru/ilan/etkinlik (vefat, düğün, mevlit dahil), pazar günkü Tarihimizden Notlar ve son 24 saatteki Keskin/Köprüköy acil haberi. Bunlardan biri yoksa sabah paylaşım yapılmaz.
 - Sabah paylaşımları (açılırsa) günlük kotaya sayılmaz (Serhat, 4 Aralık 2026).
 - Saatler `araclar/instagram.js` içindeki `SAATLER`'dedir. Görev bu saatlerde uyanır ve önce `node araclar/instagram.js saat` çalıştırır

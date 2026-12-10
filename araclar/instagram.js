@@ -495,10 +495,10 @@ function stokRaporu() {
 // "Follower active times" ekranı (takipçilerin %87'si Türkiye'de; ekran EST gösteriyor, İstanbul = EST + 8): pazar 11.00-20.00 yoğun,
 // en yoğun 17.00-20.00, cumartesi en yoğun 17.00-23.00, 23.00 orta, 02.00 en düşük. Hesabın kendi verisinde de 15.40 en zayıf slottu.
 // 10 Aralık 2026 (Serhat, maliyet: "ne kadar az çalışsa o kadar iyi"): 11.40 ve 17.40 kaldırıldı; günde TEK paylaşım, her gün 19.40.
-// Görev günde bir kez (19.40) uyanır. Sabah slotu kodda duruyor (her gün 09.40, hafta içi/sonu aynı) ama görev sabah uyanmadığı için
-// özel gün, Tarih notu ve panel duyurusu o günün 19.40 paylaşımı olur (zorunlu sıra). Sabahı geri açmak için yalnız görevin cron'una 9 eklenir.
+// Görev günde iki kez uyanır: her gün 09.40 (sabah: yalnız özel gün, Tarih notu, panel duyurusu; yoksa boş geçer; sabah çalışması
+// GitHub gecikmesine karşı özel gün duyurusunu önce kendisi ekler) ve 19.40 (günün tek normal paylaşımı).
 var SAATLER = {
-  sabah: { 1: '09:40', 2: '09:40', 3: '09:40', 4: '09:40', 5: '09:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar (görev şu an sabah uyanmıyor)
+  sabah: { 1: '09:40', 2: '09:40', 3: '09:40', 4: '09:40', 5: '09:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar (hafta içi/sonu aynı)
   normal: ['19:40']
 };
 var GUNLUK_TOPLAM = 1, GECIKME_DK = 80;
