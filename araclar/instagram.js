@@ -265,8 +265,6 @@ var YEREL = [[/köprüköy|çeşnigir|çaşnigir/, 25, 'Köprüköy'], [/keskin/
 var ACIL = /(^| )(kar|karla|karda|kara kış|tipi|don|buzlanma|fırtına|sağanak|sel|uyarı\S*|kapan\S*|açıl\S*|çöktü|yıkıldı|tatil\S*|kesinti\S*|kesilecek|deprem\S*|yangın\S*|son gün|vefat\S*|cenaze\S*)( |$)/;
 // saat uyumu (slot × sınıf). Veri azken küçük tutuldu: haber ilk slotta, görsel içerik akşam.
 var SAAT_UYUM = {
-  '11:40': { panel: 5, sizden: 3, esnaf: 3 },          // öğlen haberleri (14.00) henüz yok: duyuru ve yedekler
-  '17:40': { acil: 10, haber: 8, panel: 5 },           // günün haberleri
   '19:40': { foto: 8, video: 8, sizden: 5, panel: 3, haber: -8, esnaf: -3 }
 }
 // performans: data/instagram-performans.json (Windsor'dan, `performans` komutu) yoksa 5 Aralık 2026 verisi (35 gönderi)
@@ -496,11 +494,14 @@ function stokRaporu() {
 // 11.40'ta haber çıkmaz (dünün 48 saatlik haberleri hariç), günün haberleri 17.40/19.40'ta. Akşam slotları en yoğun aralıkta. Dayanak: hesabın Instagram
 // "Follower active times" ekranı (takipçilerin %87'si Türkiye'de; ekran EST gösteriyor, İstanbul = EST + 8): pazar 11.00-20.00 yoğun,
 // en yoğun 17.00-20.00, cumartesi en yoğun 17.00-23.00, 23.00 orta, 02.00 en düşük. Hesabın kendi verisinde de 15.40 en zayıf slottu.
+// 10 Aralık 2026 (Serhat, maliyet: "ne kadar az çalışsa o kadar iyi"): 11.40 ve 17.40 kaldırıldı; günde TEK paylaşım, her gün 19.40.
+// Görev günde bir kez (19.40) uyanır. Sabah slotu kodda duruyor (her gün 09.40, hafta içi/sonu aynı) ama görev sabah uyanmadığı için
+// özel gün, Tarih notu ve panel duyurusu o günün 19.40 paylaşımı olur (zorunlu sıra). Sabahı geri açmak için yalnız görevin cron'una 9 eklenir.
 var SAATLER = {
-  sabah: { 1: '08:40', 2: '08:40', 3: '08:40', 4: '08:40', 5: '08:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar
-  normal: ['11:40', '17:40', '19:40']
+  sabah: { 1: '09:40', 2: '09:40', 3: '09:40', 4: '09:40', 5: '09:40', 6: '09:40', 7: '09:40' },   // 1 Pazartesi … 7 Pazar (görev şu an sabah uyanmıyor)
+  normal: ['19:40']
 };
-var GUNLUK_TOPLAM = 3, GECIKME_DK = 80;
+var GUNLUK_TOPLAM = 1, GECIKME_DK = 80;
 function istanbul(now) {
   var p = {};
   new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })

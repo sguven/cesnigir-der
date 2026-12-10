@@ -7,6 +7,10 @@ name: Özel gün duyurusu
 on:
   schedule:
     - cron: '0 4 * * *'
+  # GitHub'ın zamanlanmış çalıştırmaları bu depoda saatlerce gecikiyor (10 Aralık 2026: 07.00'lik iş 17.40-20.40'ta çalıştı).
+  # main'e gelen her push'ta da çalışır (betik aynı günü iki kez eklemez); kayıt akşam 19.40 Instagram paylaşımından önce hazır olur.
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
