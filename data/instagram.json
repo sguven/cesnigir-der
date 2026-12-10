@@ -86,7 +86,8 @@
   },
   "gorulen": {
     "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z",
-    "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle": "2026-12-09T14:40:53.653Z"
+    "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle": "2026-12-09T14:40:53.653Z",
+    "d-2026-12-10-regaip-kandili": "2026-12-10T05:43:10.510Z"
   },
   "foto_onay": {
     "f-2026-11-25-204644-1xmfm": "2026-11-30T22:19:11.349Z",
@@ -584,6 +585,19 @@
       "secilen": "d-2026-12-08-kirikkale-ziraat-odasi-nda-delege-secimi-13-aralik",
       "puan": -5.6,
       "neden": "taban +20, tazelik +14, yerellik +5, denge -12, ust_uste -20, saat -8, performans -4.6 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-10T05:43:12.889Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 65,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 63,
+        "haber 48 saatten eski": 1
+      },
+      "secilen": "d-2026-12-10-regaip-kandili",
+      "neden": "özel gün: günün ilk paylaşımı (kural), günlük sınıra sayılmaz"
     }
   ]
 }
