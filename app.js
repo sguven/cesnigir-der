@@ -566,7 +566,7 @@
     var h = '<section class="hero"><picture><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div><div id="bilKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + kahveSerit() + '</div>';
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + kahveSerit() + '</div>';
 
     h += '<section class="section ana-grid"><div class="container grid-main"><div class="ana-haber">' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
@@ -3050,7 +3050,7 @@
   /* ---------- Telefon bildirimleri ----------
      "Yeni duyurularda bildirim al" düğmesi: izin isteği YALNIZ bu düğmeye dokununca çıkar. Abonelik Supabase "bildirim" fonksiyonuna
      kaydedilir (abone listesi tarayıcıdan okunamaz). Kurallar (saatler, günlük sınır) fonksiyondadır: supabase/functions/bildirim.
-     Ana sayfada kart: bildirim desteklenen telefonda, "Telefona ekle" kartı görünmüyorsa ve kişi henüz karar vermediyse.
+     Davet: sayfanın en üstündeki ince bant (bilBant, aşağıda). Eskiden ana sayfadaki kartta idi.
      iPhone'da bildirim yalnız ana ekrana eklenmiş siteden (iOS 16.4 ve sonrası) açılabilir. */
   var BIL_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/bildirim', BIL_KAPAT = 'cd-bildirim-kapat';
   var ZIL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
@@ -3089,22 +3089,34 @@
     return (kart ? '' : '<p class="muted" style="margin:0 0 10px">Derneğin duyuruları, vefat ve bölge haberleri gelir; gece gelmez. İstediğiniz zaman kapatabilirsiniz.</p>') +
       '<button type="button" class="btn' + (kart ? '' : ' ekle-buyuk') + '" data-bil-ac>' + ZIL_SVG + (kart ? 'Evet, bildirim al' : 'Yeni duyurularda bildirim al') + '</button>' + (kart ? '' : BIL_SPAM);
   }
+  /* Sayfanın en üstündeki ince bant (her sayfada, başlığın üstünde): "Duyurular telefonunuza gelsin · Bildirimleri aç · ✕".
+     Yalnız bildirim açılabilen tarayıcıda ve kişi henüz karar vermediyse görünür: abone olmuşsa, izni engellemişse, tarayıcı
+     desteklemiyorsa (iPhone'da ana ekrana eklenmemiş Safari dahil), yönetici panelindeyse ya da ✕ ile kapattıysa (7 gün) çıkmaz.
+     İzin henüz sorulmamışsa (çoğu ziyaretçi) bant beklemeden çizilir, sonradan içeriği aşağı itmesin. */
+  var bantAcildi = 0;
+  function bantYaz(goster, html) {
+    var b = $('bilBant'); if (!b) return;
+    if (!goster) { if (!b.hidden) { b.hidden = true; b.innerHTML = ''; } return; }
+    if (b.hidden || b.getAttribute('data-h') !== html) { b.innerHTML = html; b.setAttribute('data-h', html); b.hidden = false; }
+  }
+  function bantKarar(d) {
+    var kapali = +(lsAl(BIL_KAPAT) || 0);
+    return !E && d === 'kapali' && !/^#\/telefona-ekle/.test(location.hash) && Date.now() - kapali > EKLE_GUN * 864e5;
+  }
+  var BANT_HTML = '<div class="container bil-bant-in"><span class="bil-bant-zil">' + ZIL_SVG + '</span>' +
+    '<span class="bil-bant-yazi">Duyurular telefonunuza gelsin</span>' +
+    '<button type="button" class="bil-bant-ac" data-bil-ac>Bildirimleri aç</button>' +
+    '<button type="button" class="bil-bant-x" data-bil-sonra aria-label="Kapat">&times;</button></div>';
   function bilCiz() {
-    var s = $('bilSayfa'), k = $('bilKart');
-    if (!s && !k) return;
+    var s = $('bilSayfa');
+    if (bilDestek() && Notification.permission === 'default' && !bantAcildi) bantYaz(bantKarar('kapali'), BANT_HTML);   // hızlı yol
     bilDurum().then(function (d) {
       if (s) s.innerHTML = bilKutu(d, false);
-      if (k) {
-        var kapali = +(lsAl(BIL_KAPAT) || 0), ekleAcik = $('ekleKart') && !$('ekleKart').hidden;
-        var goster = !E && d === 'kapali' && !ekleAcik && (uygulamaMi() || ekleCihaz().android) && Date.now() - kapali > EKLE_GUN * 864e5;
-        k.hidden = !goster;
-        k.innerHTML = goster ? '<div class="container"><div class="ekle-kart bil-kart"><span class="bil-zil">' + ZIL_SVG + '</span>' +
-          '<div class="ekle-yazi"><b>Yeni duyurularda haber verelim mi?</b><span>Duyurular, vefat ve bölge haberleri telefonunuza bildirim olarak gelsin.</span></div>' +
-          '<div class="ekle-dugmeler">' + bilKutu(d, true) + '<button type="button" class="ekle-kapat" data-bil-sonra>Şimdi değil</button></div></div></div>' : '';
-      }
+      if (bantAcildi && d === 'acik') return;   // "Bildirimler açıldı" yazısı birkaç saniye kalsın
+      bantYaz(bantKarar(d), BANT_HTML);
     });
   }
-  function bilYaz(t) { var s = $('bilSayfa') || $('bilKart'); if (s) { var p = s.querySelector('[data-bil-ac]'); if (p) { p.disabled = !!t; if (t) p.lastChild.textContent = t; } } }
+  function bilYaz(t) { var s = $('bilSayfa') || $('bilBant'); if (s) { var p = s.querySelector('[data-bil-ac]'); if (p) { p.disabled = !!t; if (t) p.lastChild.textContent = t; } } }
   function bilAc() {
     if (!bilDestek()) return bilCiz();
     bilYaz('Bekleyin…');
@@ -3119,9 +3131,20 @@
       });
     }).then(function (sub) {
       return bilIstek({ islem: 'abone', abonelik: sub.toJSON() });
-    }).then(function () { bilCiz(); }, function (h) {
+    }).then(function () {
+      var b = $('bilBant');
+      if (b && !b.hidden) {   // bantta kısa bir teşekkür, sonra bant kapanır
+        bantAcildi = Date.now();
+        b.innerHTML = '<div class="container bil-bant-in bil-bant-tamam"><span class="bil-bant-zil">' + ZIL_SVG + '</span><span class="bil-bant-yazi"><b>Bildirimler açıldı.</b> Teşekkürler!</span></div>';
+        b.removeAttribute('data-h');
+        setTimeout(function () { bantAcildi = 0; bilCiz(); }, 4000);
+      }
       bilCiz();
-      if (h !== 'izin') { var s = $('bilSayfa') || $('bilKart'); if (s) s.insertAdjacentHTML('beforeend', '<p class="bil-hata" role="alert">Bildirim açılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.</p>'); }
+    }, function (h) {
+      var bt = $('bilBant') && $('bilBant').querySelector('[data-bil-ac]');
+      if (bt) { bt.disabled = false; bt.lastChild.textContent = 'Bildirimleri aç'; }
+      bilCiz();
+      if (h !== 'izin') { var s = $('bilSayfa') || $('bilBant'); if (s) s.insertAdjacentHTML('beforeend', '<p class="bil-hata" role="alert">Bildirim açılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.</p>'); }
     });
   }
   function bilKapat() {
@@ -3135,7 +3158,7 @@
     var t = e.target.closest && e.target.closest('[data-bil-ac],[data-bil-kapat],[data-bil-sonra]'); if (!t) return;
     if (t.hasAttribute('data-bil-ac')) bilAc();
     else if (t.hasAttribute('data-bil-kapat')) bilKapat();
-    else { lsKoy(BIL_KAPAT, String(Date.now())); var k = $('bilKart'); if (k) { k.hidden = true; k.innerHTML = ''; } }
+    else { lsKoy(BIL_KAPAT, String(Date.now())); bantYaz(false); }
   });
 
   function bind() {
