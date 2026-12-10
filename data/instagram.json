@@ -665,6 +665,39 @@
       "secilen": "d-2026-12-10-keskin-cabatobasi-nda-meraya-hayvan-sulugu-kuruldu",
       "puan": 21.4,
       "neden": "taban +20, tazelik +15, yerellik +15, denge -12, ust_uste -20, saat +8, performans -4.6 (Keskin)"
+    },
+    {
+      "zaman": "2026-12-10T16:40:49.662Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 63,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "v-zRRUPIYF5q4",
+          "sinif": "video",
+          "puan": 38.8,
+          "neden": "taban +30, denge +5, saat +8, performans +1.8, stok -6"
+        },
+        {
+          "kimlik": "v-fTGISoHe3LQ",
+          "sinif": "video",
+          "puan": 38.79,
+          "neden": "taban +30, denge +5, saat +8, performans +1.8, stok -6"
+        },
+        {
+          "kimlik": "f-2026-11-25-204022-2k8yn",
+          "sinif": "foto",
+          "puan": 37.1,
+          "neden": "taban +30, denge -7, saat +8, performans +6.1"
+        }
+      ],
+      "secilen": "v-zRRUPIYF5q4",
+      "puan": 38.8,
+      "neden": "taban +30, denge +5, saat +8, performans +1.8, stok -6"
     }
   ]
 }
