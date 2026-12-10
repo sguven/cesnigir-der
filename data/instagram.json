@@ -78,7 +78,18 @@
     "d-2026-12-07-kirikkale-iskur-dan-bilkent-hastanesi-ne-personel-": "2026-12-07T12:42:43.489Z",
     "f-2026-11-26-092803-3zesf": "2026-12-07T15:41:44.868Z",
     "d-2026-12-08-kirikkale-de-15-gunluk-tahmin-11-17-ve-18-aralik-t": "2026-12-08T14:42:26.653Z",
-    "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t": "2026-12-08T16:42:03.571Z"
+    "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t": "2026-12-08T16:42:03.571Z",
+    "s-11": "2026-12-09T08:41:57.033Z",
+    "d-2026-12-08-ankara-kirikkale-delice-otoyolu-icin-2027-hedefi": "2026-12-09T14:41:58.637Z",
+    "d-2026-12-08-kirikkale-ziraat-odasi-nda-delege-secimi-13-aralik": "2026-12-09T16:42:13.537Z",
+    "f-2026-11-30-011547-3lu6f": "2026-12-09T18:53:33.937Z",
+    "d-2026-12-10-regaip-kandili": "2026-12-10T05:44:28.833Z",
+    "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle": "2026-12-10T08:42:27.680Z",
+    "d-2026-12-10-keskin-cabatobasi-nda-meraya-hayvan-sulugu-kuruldu": "2026-12-10T14:42:12.900Z",
+    "v-zRRUPIYF5q4": "2026-12-10T16:42:07.464Z"
+  },
+  "haric": {
+    "s-16": "KÖPRÜKÖYÜN GELECEĞİ HAKKINDA (Sizden Gelenler) — Serhat 10 Aralık 2026: Instagram’da paylaşılmasın"
   },
   "gorulen": {
     "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z"
@@ -452,6 +463,245 @@
       "secilen": "d-2026-12-02-kirikkale-de-mantar-uretim-projesine-17-4-milyon-t",
       "puan": -7.6,
       "neden": "taban +20, tazelik +12, yerellik +5, denge -12, ust_uste -20, saat -8, performans -4.6 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-09T05:41:19.724Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 64,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 63
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-09T06:40:50.970Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 64,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 63
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-09T08:40:49.579Z",
+      "slot": "11:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "s-11",
+          "sinif": "sizden",
+          "puan": 34,
+          "neden": "taban +25, denge +6, saat +3"
+        },
+        {
+          "kimlik": "s-10",
+          "sinif": "sizden",
+          "puan": 33.99,
+          "neden": "taban +25, denge +6, saat +3"
+        },
+        {
+          "kimlik": "s-9",
+          "sinif": "sizden",
+          "puan": 33.98,
+          "neden": "taban +25, denge +6, saat +3"
+        }
+      ],
+      "secilen": "s-11",
+      "puan": 34,
+      "neden": "taban +25, denge +6, saat +3"
+    },
+    {
+      "zaman": "2026-12-09T14:40:59.939Z",
+      "slot": "17:40",
+      "slot_turu": "normal",
+      "aday": 66,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-08-ankara-kirikkale-delice-otoyolu-icin-2027-hedefi",
+          "sinif": "haber",
+          "puan": 33.4,
+          "neden": "taban +20, tazelik +15, yerellik +5, denge -10, saat +8, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "d-2026-12-08-kirikkale-ziraat-odasi-nda-delege-secimi-13-aralik",
+          "sinif": "haber",
+          "puan": 33.4,
+          "neden": "taban +20, tazelik +15, yerellik +5, denge -10, saat +8, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle",
+          "sinif": "haber",
+          "puan": 33.4,
+          "neden": "taban +20, tazelik +15, yerellik +5, denge -10, saat +8, performans -4.6 (Kırıkkale)"
+        }
+      ],
+      "secilen": "d-2026-12-08-ankara-kirikkale-delice-otoyolu-icin-2027-hedefi",
+      "puan": 33.4,
+      "neden": "taban +20, tazelik +15, yerellik +5, denge -10, saat +8, performans -4.6 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-09T16:40:55.975Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 65,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-08-kirikkale-ziraat-odasi-nda-delege-secimi-13-aralik",
+          "sinif": "haber",
+          "puan": -5.6,
+          "neden": "taban +20, tazelik +14, yerellik +5, denge -12, ust_uste -20, saat -8, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle",
+          "sinif": "haber",
+          "puan": -5.6,
+          "neden": "taban +20, tazelik +14, yerellik +5, denge -12, ust_uste -20, saat -8, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "f-2026-11-30-011547-3lu6f",
+          "sinif": "foto",
+          "puan": 42.1,
+          "neden": "taban +30, denge -2, saat +8, performans +6.1"
+        }
+      ],
+      "secilen": "d-2026-12-08-kirikkale-ziraat-odasi-nda-delege-secimi-13-aralik",
+      "puan": -5.6,
+      "neden": "taban +20, tazelik +14, yerellik +5, denge -12, ust_uste -20, saat -8, performans -4.6 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-10T05:43:12.889Z",
+      "slot": "08:40",
+      "slot_turu": "sabah",
+      "aday": 65,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 63,
+        "haber 48 saatten eski": 1
+      },
+      "secilen": "d-2026-12-10-regaip-kandili",
+      "neden": "özel gün: günün ilk paylaşımı (kural), günlük sınıra sayılmaz"
+    },
+    {
+      "zaman": "2026-12-10T08:41:14.031Z",
+      "slot": "11:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle",
+          "sinif": "haber",
+          "puan": 18.4,
+          "neden": "taban +20, tazelik +9, yerellik +5, denge -11, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "v-zRRUPIYF5q4",
+          "sinif": "video",
+          "puan": 29.8,
+          "neden": "taban +30, denge +4, performans +1.8, stok -6"
+        },
+        {
+          "kimlik": "v-fTGISoHe3LQ",
+          "sinif": "video",
+          "puan": 29.79,
+          "neden": "taban +30, denge +4, performans +1.8, stok -6"
+        }
+      ],
+      "secilen": "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle",
+      "puan": 18.4,
+      "neden": "taban +20, tazelik +9, yerellik +5, denge -11, performans -4.6 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-10T14:40:57.801Z",
+      "slot": "17:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-10-keskin-cabatobasi-nda-meraya-hayvan-sulugu-kuruldu",
+          "sinif": "haber",
+          "puan": 21.4,
+          "neden": "taban +20, tazelik +15, yerellik +15, denge -12, ust_uste -20, saat +8, performans -4.6 (Keskin)"
+        },
+        {
+          "kimlik": "v-zRRUPIYF5q4",
+          "sinif": "video",
+          "puan": 30.8,
+          "neden": "taban +30, denge +5, performans +1.8, stok -6"
+        },
+        {
+          "kimlik": "v-fTGISoHe3LQ",
+          "sinif": "video",
+          "puan": 30.79,
+          "neden": "taban +30, denge +5, performans +1.8, stok -6"
+        }
+      ],
+      "secilen": "d-2026-12-10-keskin-cabatobasi-nda-meraya-hayvan-sulugu-kuruldu",
+      "puan": 21.4,
+      "neden": "taban +20, tazelik +15, yerellik +15, denge -12, ust_uste -20, saat +8, performans -4.6 (Keskin)"
+    },
+    {
+      "zaman": "2026-12-10T16:40:49.662Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 63,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "v-zRRUPIYF5q4",
+          "sinif": "video",
+          "puan": 38.8,
+          "neden": "taban +30, denge +5, saat +8, performans +1.8, stok -6"
+        },
+        {
+          "kimlik": "v-fTGISoHe3LQ",
+          "sinif": "video",
+          "puan": 38.79,
+          "neden": "taban +30, denge +5, saat +8, performans +1.8, stok -6"
+        },
+        {
+          "kimlik": "f-2026-11-25-204022-2k8yn",
+          "sinif": "foto",
+          "puan": 37.1,
+          "neden": "taban +30, denge -7, saat +8, performans +6.1"
+        }
+      ],
+      "secilen": "v-zRRUPIYF5q4",
+      "puan": 38.8,
+      "neden": "taban +30, denge +5, saat +8, performans +1.8, stok -6"
     }
   ]
 }

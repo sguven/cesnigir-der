@@ -532,11 +532,11 @@
     ara: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
     hakkimizda: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 6"/>'
   };
-  /* Ana sayfada kısayolların altında Oyun Odası şeridi (oyun masaları ve sohbet) */
+  /* Ana sayfada Son Duyurular'ın hemen altında Oyun Odası şeridi (oyun masaları ve sohbet); siteye girince görünsün diye yukarıda */
   function kahveSerit() {
-    return '<div class="container"><a class="kahve-serit" href="#/oyun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    return '<a class="kahve-serit" href="#/oyun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/><path d="M9 11.5c0 1.2-1.5 2-1.5 3.5h3c0-1.5-1.5-2.3-1.5-3.5Z"/></svg>' +
-      '<span><b>Oyun Odası</b><small>Okey, 101, pişti, batak, king, briç · masada sohbet</small></span><i aria-hidden="true">›</i></a></div>';
+      '<span><b>Oyun Odası</b><small>Okey, 101, pişti, batak, king, briç · masada sohbet</small></span><i aria-hidden="true">›</i></a>';
   }
   function quickLinks() {
     var L = [['duyurular', 'Duyurular'], ['etkinlikler', 'Etkinlikler'], ['meydan', 'Sizden Gelenler'], ['fotograflar', 'Fotoğraf & Video'], ['pazar', 'Market'], ['rehber', 'Esnaf Rehberi'], ['gezilecek-yerler', 'Gezilecek Yerler'], ['tarihimiz', 'Tarihimiz'], ['hakkimizda', 'Hakkımızda']];
@@ -566,12 +566,12 @@
     var h = '<section class="hero"><picture><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + kahveSerit() + '</div>';
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + '</div>';
 
     h += '<section class="section ana-grid"><div class="container grid-main"><div class="ana-haber">' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
       (news.length ? '<div class="news-list kisa">' + news.map(function (p) { return newsCard(p, true); }).join('') + '</div>' : '<div class="box empty"><b>Henüz duyuru yok</b></div>') +
-      mSonKutu() +
+      kahveSerit() + mSonKutu() +
       '</div><aside class="ana-yan">' + wxBox() +
       '<div class="sec-head"' + ed('ekle:etkinlikler') + '><h2>Yaklaşan Günler</h2></div>' + calendar() +
       '<div class="box" style="margin-top:14px">' + (ev.length ? ev.map(evRowSade).join('') : '<div class="empty">Yaklaşan bir gün yok.</div>') + '</div>' +
@@ -591,7 +591,7 @@
       '<p class="muted">Kapulukaya Baraj Gölü kıyısında, Keskin\'e 25 km, Kırıkkale\'ye 37 km uzaklıktayız.</p>' +
       '<div class="btn-row"><a class="btn btn-light" href="#/tarihimiz">Köyümüz ve tarihçe</a><a class="btn btn-light" href="#/gezilecek-yerler">Gezilecek yerler</a>' +
       '<a class="btn btn-light" href="' + B + '3d/">Köyü 3D gezin</a></div></div></div></section>';
-    // telefonda sıra (site.css .ana): kapak, karşılama, son duyurular, kısayollar, hava ve takvim, fotoğraflar...
+    // telefonda sıra (site.css .ana): kapak, karşılama, son duyurular, Oyun Odası, kısayollar, hava ve takvim, fotoğraflar...
     return '<div class="ana">' + h + '</div>';
   }
 

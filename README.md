@@ -291,6 +291,7 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - En fazla ~60 karakter; "Son dakika", "Flaş", "Önemli", "Dikkat" gibi boş sözler, ünlem ve tamamen büyük harf yok. Başlık tek başına okunduğunda haber anlaşılır.
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
+- Bu şablon kapak artık yedektir: asıl kapak Canva ile üretilir (aşağıda "Bölge haberlerinin kapağı Canva ile üretilir"); görselde yazı olmadığı için yer adı ve tarih başlıkta durur.
 
 **Sayı hedefi yok: kayda değer haber yoksa hiç haber girilmez (Serhat, 6 Aralık 2026: "eğer kayda değer güzel haber yoksa hiç haber girilmesin daha iyi") — bu kural görev talimatındaki "her gün 2 tane", "2'ye ulaşamazsan bölgeyi genişlet" ve "doğrulanmış 2 haber yoksa ne bulduysan onu ekle" sözlerinin yerine geçer:**
 Günlük haber sayısı için hedef yoktur; **0 haber olağan bir sonuçtur.** Görev yalnız aşağıdaki "haber değeri düşük" ölçüsünü geçen, köylünün hayatını
@@ -330,7 +331,7 @@ yönetim panelinin ana sayfasında "Onay bekleyen bölge haberleri" olarak çık
 - **Onaya da sunulmaz** (kesin kurallar gevşemez): hafta sonu (cumartesi-pazar onay listesine de yazılmaz), yayın tarihi açıkça yazmayan, 48 saatten eski,
   `elenebilir`/haber değeri düşük (gezi, ziyaret, tebrik, spor...), vefat, kaza, asayiş, parti siyaseti, reklam, sitede ya da onay listesinde zaten olan haber.
 - Günde **en fazla 3** haber onaya sunulur; en önemlisi önce.
-- Kayıt, `data/duyurular.json`'daki haberle aynı biçimdedir (`tur`, `tarih`, `baslik`, `metin`, `foto` kapak görseli aynı komutla üretilir, `kaynak`, `link`;
+- Kayıt, `data/duyurular.json`'daki haberle aynı biçimdedir (`tur`, `tarih`, `baslik`, `metin`, `foto` kapak görseli aynı yolla üretilir (Canva, yoksa şablon), `kaynak`, `link`;
   aynı başlık ve metin kuralları) ve ayrıca şu üç alanı taşır: `"id": "ho-YYYYAAGG-<ad>"`, `"onaya_sunuldu": "YYYY-AA-GG"` ve
   `"neden"`: yöneticiye sade bir cümleyle neden sorulduğu (ör. "Yalnız Kırıkkale Haber yazdı, ikinci bir kaynakta bulunamadı.",
   "Kırıkkale'yi de kapsayıp kapsamadığı haberde açık değil.", "Bugün 2 haber eklendiği için siteye konmadı; isterseniz yayınlayın.").
@@ -392,6 +393,28 @@ og:image alınır) GitHub Actions'taki **Haber fotoğrafları** iş akışı (`.
 fotoğrafı indirir, küçültür (en fazla 1200 piksel, 250 KB altı), `images/haber/` klasörüne kaydeder, kaydın `foto` alanını ona çevirir,
 `foto_aciklama`ya "Fotoğraf: <kaynak>" yazar ve paylaşım sayfalarını yeniden üretip yayınlar (2-4 dakika). İndirilemezse eski kapak görseli kalır.
 Elle çalıştırmak: GitHub → Actions → Haber fotoğrafları → Run workflow.
+
+**Bölge haberlerinin kapağı Canva ile üretilir (Serhat, 9 Aralık 2026, karar kartında "Her habere Canva ile üret") — bu kural görev talimatındaki ADIM 4'ün ("Gazete fotoğraflarını KULLANMA… haber-gorseli.py") yerine geçer:**
+Haber görevi, `data/haber-onay.json`'a yazılan haberler ve Claude'a sohbette link verilerek elle eklenen haberler için geçerlidir. Geçmiş haberlere dokunulmaz.
+Panelden yöneticinin girdiği haberler eskisi gibi kaynağın fotoğrafını alır (`foto_indir`, aşağıda); gazete fotoğrafı görev tarafından kullanılmaz.
+
+1. Önce **yedek kapak** her zamanki gibi üretilir: `python3 araclar/haber-gorseli.py <ad> <tema> "<ETİKET>" "<alt satır>"` → `images/gorsel-<ad>.jpg`.
+2. Sonra Canva bağlayıcısının `generate-image` aracıyla, **standart kalitede** (Serhat: pahalı/yüksek kalite seçeneği kullanılmaz), `aspectRatio: "LANDSCAPE_16_9"`,
+   haberin konusunu anlatan **genel, temsilî** bir görsel üretilir. İstem İngilizce yazılır ve şunları içerir: gerçekçi fotoğraf tarzı, İç Anadolu
+   bozkır köyü / Kırıkkale çevresi görünümü (taş-kerpiç evler, kavaklar, bozkır tepeleri; konuya göre tarla, traktör, yol, baraj gölü, kar, okul binası vb.),
+   **yazı, harf, rakam, logo, bayrak, resmî amblem yok**, tanınabilir yüz ya da gerçek bir kişi yok, ana konu görselin **ortasında** (kart görseli kenarlardan
+   kırpar: önemli kısım 1200x675'in ortadaki ~450 pikselinde kalmalı). Olayı olmuş gibi canlandıran sahne kurulmaz (yıkılan duvar, deprem hasarı,
+   kaza, yangın, belirli bir kurum binası çizilmez); bunun yerine konuyu genel anlatan sakin bir manzara seçilir (deprem haberi → bozkırda köy, sağlam evler;
+   personel alımı → hastane koridoru değil, şehir silueti ya da genel bir hastane dışı vb.).
+3. `get-generate-image-job` ile iş bitene kadar beklenir. Tam boy indirme: üretilen görselin varlık kimliğiyle (MA…) `create-design` (references=[kimlik],
+   brief "only this photo full-bleed, no text", biçim "Presentation (16:9)") → `export-design` jpg, genişlik görselin kendi genişliği →
+   dönen `export-download.canva.com` adresi `curl` ile indirilir (bu iki Canva adresi bulut ortamının ağ izin listesinde).
+4. Görsel Read ile açılıp bakılır: yazı/harf, bozuk şekil, konuyla ilgisizlik ya da olayı yanlış canlandırma varsa bir kez daha üretilir; yine olmazsa yedek kapak kalır.
+5. Uygunsa PIL ile 1200x675'e (ortadan kırpıp) getirilir, 250 KB altı JPEG olarak **aynı adla** `images/gorsel-<ad>.jpg` üzerine yazılır (yani `foto` alanı değişmez).
+   Kayda ek alan yazılmaz. **Yapay zekâ etiketi konmaz** (Serhat, 9 Aralık 2026: "çıkarılsın ve etiketi de kaldır"): Instagram açıklamasına "yapay zekâ ile üretildi"
+   satırı eklenmez, paylaşımda Instagram'ın "Yapay zekâ bilgisi" etiketi seçilmez. PIL ile yeniden kaydetmek görselin Canva üst verisini de siler.
+6. Canva bağlayıcısı yoksa, kota/kredi biterse ya da indirme olmazsa haber **yedek kapakla** yayınlanır; raporda tek satırla belirtilir ("Canva görseli üretilemedi: <neden>").
+   Haber, görsel yüzünden bekletilmez ya da atlanmaz.
 
 **Yedek kapak görseli** (her habere önce bu konur, fotoğraf indirilemezse o kalır) sitenin tarzında üretilir:
 

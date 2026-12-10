@@ -1,6 +1,58 @@
 [
   {
     "tur": "Haber",
+    "tarih": "2026-12-10",
+    "baslik": "Keskin Cabatobası'nda meraya hayvan suluğu kuruldu",
+    "metin": "Keskin'e bağlı Cabatobası köyünün merasına, Kırıkkale İl Tarım ve Orman Müdürlüğü'nün Mera Islah ve Amenajman Projeleri kapsamında hayvanların su içmesi için sıvat (suluk) kuruldu.\n\nAynı proje kapsamında Hacılar ve Çelebi'ye bağlı Alıcıyeniyapan'daki sıvatların kurulumu da tamamlandı; Çipideresi, Kavlak ve Danacıobası köylerine de yeni sıvatlar teslim edilip kullanıma açıldı.\n\nAmaç, merada otlayan hayvanların temiz suya daha kolay ulaşması ve yetiştiricilerin günlük işinin hafiflemesi.",
+    "foto": "images/gorsel-mera-sivat-keskin.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/hayvanciliga-can-suyu-olacak-proje-144508"
+  },
+  {
+    "tur": "Özel Gün",
+    "tarih": "2026-12-10",
+    "baslik": "Regaip Kandili",
+    "metin": "Üç ayların başlangıcı ve Regaip Kandilinizi tebrik eder, bu mübarek gecenin köyümüze, ülkemize ve tüm İslam âlemine hayırlar getirmesini dileriz.\nKandiliniz mübarek olsun.\nÇeşnigir-Der Yönetimi",
+    "ilan": {
+      "ad": "Regaip Kandili",
+      "tarih": "2026-12-10",
+      "ton": "Dinî gün",
+      "mesaj": "Üç ayların başlangıcı ve Regaip Kandilinizi tebrik eder, bu mübarek gecenin köyümüze, ülkemize ve tüm İslam âlemine hayırlar getirmesini dileriz.",
+      "alt": "Kandiliniz mübarek olsun."
+    },
+    "ozel_gun": "2026-12-10-regaip-kandili-uc-aylarin-baslangici",
+    "foto": "images/ilan/ozel-gun-2026-12-10-regaip-kandili-864415-gonderi.jpg",
+    "ilan_hikaye": "images/ilan/ozel-gun-2026-12-10-regaip-kandili-864415-hikaye.jpg"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-08",
+    "baslik": "Ankara-Kırıkkale-Delice Otoyolu için 2027 hedefi",
+    "metin": "Ulaştırma ve Altyapı Bakanı Abdulkadir Uraloğlu, Ankara-Kırıkkale-Delice Otoyolu'nu 2027'de tamamlamak için çalıştıklarını, bu olmazsa 2028'i hedeflediklerini açıkladı.\n\nYeni otoyol Ankara'dan Kırıkkale'nin güneyinden geçerek Delice ve Samsun-Yozgat ayrımına uzanacak. Bakanlığın açıkladığı bilgilere göre projenin toplam uzunluğu 120 kilometre; otoyolun mevcut devlet yolundaki trafik yükünü azaltması amaçlanıyor.",
+    "foto": "images/gorsel-delice-otoyolu-hedef-2027.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/delice-otoyolu-2027-2028-hedefi-uraloglu/"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-08",
+    "baslik": "Kırıkkale Ziraat Odası'nda delege seçimi 13 Aralık'ta",
+    "metin": "Kırıkkale Ziraat Odası'nda delege seçimi 13 Aralık 2026 Pazar günü yapılacak. Oda üyeleri yeni dönemin delegelerini belirlemek için sandık başına gidecek.\n\nHaber 71'in bildirdiğine göre oy kullanma yerleri ve saatleri duyuruda belirtilmedi; üyeler bu ayrıntıları odanın duyurularından takip edebilir.",
+    "foto": "images/gorsel-kirikkale-ziraat-odasi-delege-secimi.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/kirikkale-ziraat-odasi-delege-secimi-13-aralik-2026/"
+  },
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-09",
+    "baslik": "Kırıkkale'de 2027 için kuraklık tedbirleri belirlendi",
+    "metin": "Kırıkkale'de 2027 üretim sezonunda yaşanabilecek kuraklığa karşı alınacak tedbirler belirlendi. Vali Yardımcısı Oktay Erdoğan başkanlığında toplanan Tarımsal Kuraklık İl Kriz Merkezi Komisyonu, su tasarrufu ve üretimle ilgili tedbirleri karara bağladı.\n\nToplantıda su kaynaklarının korunması, sulamada tasarruf ve çiftçilerin bilinçlendirilmesi ele alındı. Gelecek sezonun ekim ve sulama planını yapan çiftçilerimiz, ayrıntılar için İl Tarım ve Orman Müdürlüğü'nün duyurularını takip edebilir.",
+    "foto": "images/gorsel-kirikkale-kuraklik-tedbirleri-2027.jpg",
+    "kaynak": "İl Gazetesi",
+    "link": "https://www.ilgazetesi.com.tr/kirikkaleli-ciftcileri-yakindan-ilgilendiriyor-2027-kuraklik-tedbirleri-ve-sulama-337669h.htm"
+  },
+  {
+    "tur": "Haber",
     "tarih": "2026-12-08",
     "baslik": "Kırıkkale'de 15 günlük tahmin: 11, 17 ve 18 Aralık'ta kar",
     "metin": "Kırıkkale'de önümüzdeki iki hafta için yapılan hava tahminine göre 11, 17 ve 18 Aralık'ta kar yağışı bekleniyor; 19 ve 20 Aralık gecelerinde sıcaklığın -10 dereceye kadar düşmesi öngörülüyor.\n\nİl Gazetesi'nin ECMWF, GFS ve ICON tahmin modellerine dayanan 8-22 Aralık raporuna göre en yüksek kar ihtimali 11 Aralık Cuma günü. 12-14 Aralık arasında yağmur ve sağanak, ardından yeniden soğuk ve ayazlı günler bekleniyor.\n\nBu bir uzun vadeli hava tahminidir, resmî bir uyarı değildir; günler yaklaştıkça değişebilir. Güncel uyarılar için Meteoroloji Genel Müdürlüğü'nü takip etmekte fayda var.\n\nKöye ve yola çıkacak hemşehrilerimizin gece ve sabah saatlerinde buzlanmaya karşı dikkatli olması iyi olur.",

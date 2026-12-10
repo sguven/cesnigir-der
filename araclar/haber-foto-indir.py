@@ -46,18 +46,30 @@ def fetch(url, referer=None, limit=15_000_000):
         return r.read(limit), r.headers.get_content_charset() or "utf-8", r.geturl()
 
 
+# Sitenin her sayfada kullandığı logo/varsayılan paylaşım görseli haberin fotoğrafı değildir; bunlar alınmaz.
+GENEL_GORSEL = re.compile(r"logo|favicon|default|placeholder|no-?image|noimage|bos-?resim|share-?image|social-?share|/static/img/", re.I)
+
+
 def og_image(page_url):
+    if "news.google.com" in page_url:
+        raise ValueError("Google Haberler bağlantısı, haberin kendi sayfası değil")
     body, charset, final = fetch(page_url, limit=3_000_000)
     text = body.decode(charset, "replace")
-    for pat in (r'<meta[^>]+(?:property|name)=["\'](?:og:image|og:image:url|twitter:image)["\'][^>]*>',):
-        for tag in re.findall(pat, text, re.I):
-            m = re.search(r'content=["\']([^"\']+)["\']', tag, re.I)
-            if m:
-                return urllib.parse.urljoin(final, html.unescape(m.group(1).strip()))
+    adaylar = []
+    for tag in re.findall(r'<meta[^>]+(?:property|name)=["\'](?:og:image|og:image:url|og:image:secure_url|twitter:image)["\'][^>]*>', text, re.I):
+        m = re.search(r'content=["\']([^"\']+)["\']', tag, re.I)
+        if m:
+            adaylar.append(m.group(1))
     m = re.search(r'<link[^>]+rel=["\']image_src["\'][^>]+href=["\']([^"\']+)', text, re.I)
     if m:
-        return urllib.parse.urljoin(final, html.unescape(m.group(1)))
-    raise ValueError("haber sayfasında og:image yok")
+        adaylar.append(m.group(1))
+    if not adaylar:
+        raise ValueError("haber sayfasında og:image yok")
+    for a in adaylar:
+        u = urllib.parse.urljoin(final, html.unescape(a.strip()))
+        if not GENEL_GORSEL.search(urllib.parse.urlparse(u).path):
+            return u
+    raise ValueError("sayfadaki görsel sitenin logosu/varsayılan görseli")
 
 
 def slug(s):
