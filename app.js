@@ -274,9 +274,21 @@
     var h = ''; try { h = new URL(C.linkUrl(u) || 'https://' + u).hostname.replace(/^(www\.|m\.)/, ''); } catch (e) { return ''; }
     return /instagram\.com$/.test(h) ? 'Instagram\'da izle' : /(facebook\.com|fb\.watch)$/.test(h) ? 'Facebook\'ta izle' : /tiktok\.com$/.test(h) ? 'TikTok\'ta izle' : /youtu/.test(h) ? 'YouTube\'da izle' : 'Videoyu aç';
   }
+  // Facebook video bağlantısı (facebook.com/.../videos/..., watch, reel; fb.watch) ise Facebook oynatıcısına verilecek adres, değilse ''.
+  // Kısa paylaşım bağlantısı (facebook.com/share/v/…) oynatıcıda açılacağı belli olmadığından eskisi gibi Facebook'ta açılır.
+  function fbVideo(u) {
+    var url; try { url = new URL(C.linkUrl(u) || 'https://' + u); } catch (e) { return ''; }
+    var h = url.hostname.replace(/^(www\.|m\.|web\.)/, '');
+    if (h === 'fb.watch') return 'https://fb.watch' + url.pathname;
+    if (h !== 'facebook.com' || !/\/(videos|reel|watch)\b/.test(url.pathname)) return '';
+    return 'https://www.facebook.com' + url.pathname + (url.pathname === '/watch/' || url.pathname === '/watch' ? url.search : '');
+  }
   function videoCard(x) {
-    var i = data.videolar.indexOf(x), id = C.ytId(x.link), kapak = img(x.foto), ad = x.baslik || 'Köprüköy\'den bir video', ic;
-    if (id) ic = '<button type="button" class="vid-ekran" data-yt="' + esc(id) + '" aria-label="Videoyu oynat: ' + esc(ad) + '">' +
+    var i = data.videolar.indexOf(x), id = C.ytId(x.link), fb = id ? '' : fbVideo(x.link), kapak = img(x.foto), ad = x.baslik || 'Köprüköy\'den bir video', ic;
+    // Facebook videosu da sitede oynar: önce yalnız kapak (ya da düz zemin) görünür, Facebook oynatıcısı ancak dokununca yüklenir
+    if (fb) ic = '<button type="button" class="vid-ekran' + (kapak ? '' : ' bos') + '" data-fbv="' + esc(fb) + '" aria-label="Videoyu oynat: ' + esc(ad) + '">' +
+      (kapak ? '<img ' + kSrc(kapak) + ' alt="' + esc(ad) + '" loading="lazy">' : '') + OYNAT + '<span class="vid-site">Facebook videosu · oynatmak için dokunun</span></button>';
+    else if (id) ic = '<button type="button" class="vid-ekran" data-yt="' + esc(id) + '" aria-label="Videoyu oynat: ' + esc(ad) + '">' +
       '<img src="' + esc(kapak || 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg') + '" alt="' + esc(ad) + '" loading="lazy" width="480" height="360">' + OYNAT + '</button>';
     else ic = '<a class="vid-ekran' + (kapak ? '' : ' bos') + '" href="' + esc(C.linkUrl(x.link) || '#') + '" target="_blank" rel="noopener" aria-label="Videoyu aç: ' + esc(ad) + '">' +
       (kapak ? '<img ' + kSrc(kapak) + ' alt="' + esc(ad) + '" loading="lazy">' : '') + OYNAT + '<span class="vid-site">' + esc(vSite(x.link) || 'Videoyu aç') + '</span></a>';
@@ -292,6 +304,17 @@
     w.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&playsinline=1&rel=0" title="' + esc(b.getAttribute('aria-label').replace(/^Videoyu oynat: /, '')) + '" ' +
       'allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
     b.parentNode.replaceChild(w, b);
+  }
+  // Facebook videosu: dokununca Facebook'un kendi oynatıcısı gelir. Altına "Facebook'ta aç" bağlantısı konur (oynatıcı açılmazsa diye).
+  function fbOynat(b) {
+    var href = b.getAttribute('data-fbv'), w = document.createElement('div');
+    w.className = 'vid-ekran oynuyor';
+    w.innerHTML = '<iframe src="https://www.facebook.com/plugins/video.php?href=' + encodeURIComponent(href) + '&show_text=false&autoplay=true&width=560" title="' + esc(b.getAttribute('aria-label').replace(/^Videoyu oynat: /, '')) + '" ' +
+      'allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share; fullscreen" allowfullscreen scrolling="no"></iframe>';
+    b.parentNode.replaceChild(w, b);
+    var a = document.createElement('a');
+    a.className = 'vid-dis'; a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Açılmazsa Facebook\'ta izleyin';
+    w.parentNode.insertBefore(a, w.nextSibling);
   }
 
   /* ---------- Ziyaretçinin video göndermesi ----------
@@ -3222,6 +3245,8 @@
       if (cd) { var ci = cd.getAttribute('data-cal-day'); calSel = calSel === ci ? '' : ci; redrawCal('[data-cal-day="' + ci + '"]'); return; }
       var yt = e.target.closest('[data-yt]');
       if (yt) { vOynat(yt); return; }
+      var fv = e.target.closest('[data-fbv]');
+      if (fv) { fbOynat(fv); return; }
       var gd = e.target.closest('[data-gal-daha]');
       if (gd) {
         var gg = gd.parentNode.previousElementSibling, gs = gg ? gg.querySelectorAll('[data-gal][hidden]') : [];

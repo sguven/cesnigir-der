@@ -96,8 +96,8 @@
     videolar: {
       file: 'data/videolar.json', one: 'video', edit: 'Videoyu Düzenle', big: 'Bu videoyu düzenle', addLabel: 'Yeni Video Ekle', page: null, list: 'fotograflar/video', autoDate: true,
       fields: [
-        { name: 'link', label: 'Videonun bağlantısı', type: 'url', required: true, placeholder: 'https://youtu.be/…',
-          help: 'YouTube\'da videoyu açın, "Paylaş"a dokunun, "Kopyala" deyin ve buraya yapıştırın. Instagram ya da Facebook videosunun bağlantısı da olur.' },
+        { name: 'link', label: 'Videonun bağlantısı ya da Facebook "Yerleştir" kodu', type: 'text', video: true, required: true, placeholder: 'https://youtu.be/… ya da <iframe …>',
+          help: 'YouTube\'da videoyu açın, "Paylaş"a dokunun, "Kopyala" deyin ve buraya yapıştırın. Facebook videosu için: videonun "…" menüsünden "Yerleştir"e dokunun, kodu kopyalayıp buraya yapıştırın; video sitede oynar.' },
         { name: 'baslik', label: 'Videonun adı', type: 'text', required: true, placeholder: 'Örnek: 2026 köy hayrından görüntüler' },
         { name: 'aciklama', label: 'Açıklama', type: 'textarea', help: 'İsterseniz boş bırakın.' },
         { name: 'foto', label: 'Kapak fotoğrafı', type: 'photo', help: 'YouTube videosunda gerekmez, resmi kendiliğinden gelir. Instagram ya da Facebook videosu için bir fotoğraf ekleyebilirsiniz.' }
@@ -1086,7 +1086,7 @@
       var ph = f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '';
       if (f.type === 'textarea') h += '<textarea id="' + id + '" name="' + f.name + '"' + ph + (f.tall ? ' class="tall"' : '') + '>' + esc(val) + '</textarea>';
       else h += '<input id="' + id + '" name="' + f.name + '" type="' + (f.type === 'date' ? 'date' : f.type) + '"' + ph +
-        (f.inputmode ? ' inputmode="' + f.inputmode + '"' : '') + ' value="' + esc(val) + '" autocomplete="off">';
+        (f.inputmode ? ' inputmode="' + f.inputmode + '"' : '') + (f.video ? ' data-video' : '') + ' value="' + esc(val) + '" autocomplete="off">';
     }
     h += '<span class="ed-err" hidden></span></div>';
     return h;
@@ -1183,9 +1183,11 @@
       else if (f.type === 'photo') v = form.photo.path || '';
       else { var x = root.querySelector('[name="' + f.name + '"]'); v = x ? x.value.trim() : ''; }
       if (f.type === 'date') v = C.normIso(v);
+      var kodBad = false;
+      if (f.video && v) { var vl = C.videoLink(v); kodBad = !vl; v = vl; }
       if (f.type === 'url' && v && !C.linkUrl(v)) v = 'https://' + v.replace(/^\/+/, '');
-      var msg = '';
-      if (f.required && !v && !(f.type === 'photo' && form.photo.b64)) msg = f.type === 'choice' ? 'Lütfen birini seçin.' : 'Bu alanı doldurun.';
+      var msg = kodBad ? 'Bu kod tanınmadı. Facebook\'taki "Yerleştir" kodunu ya da videonun bağlantısını yapıştırın.' : '';
+      if (!msg && f.required && !v && !(f.type === 'photo' && form.photo.b64)) msg = f.type === 'choice' ? 'Lütfen birini seçin.' : 'Bu alanı doldurun.';
       if (box) box.classList.toggle('bad', !!msg);
       if (err) { err.textContent = msg; err.hidden = !msg; }
       if (msg && !bad) bad = box;
@@ -2228,5 +2230,11 @@
   if (!getKey()) document.documentElement.classList.add('ed-out');
   else checkKey(getKey()).catch(function (e) {
     if (e && e.status !== 'net') showLogin(keyErr(e, getKey()));
+  });
+  // video alanına Facebook/YouTube "Yerleştir" kodu yapıştırılınca hemen yalnız videonun bağlantısına çevrilir
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.hasAttribute || !t.hasAttribute('data-video') || !/<|plugins\/video\.php/i.test(t.value)) return;
+    var v = C.videoLink(t.value); if (v) t.value = v;
   });
 })();
