@@ -598,6 +598,39 @@
       },
       "secilen": "d-2026-12-10-regaip-kandili",
       "neden": "özel gün: günün ilk paylaşımı (kural), günlük sınıra sayılmaz"
+    },
+    {
+      "zaman": "2026-12-10T08:41:14.031Z",
+      "slot": "11:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle",
+          "sinif": "haber",
+          "puan": 18.4,
+          "neden": "taban +20, tazelik +9, yerellik +5, denge -11, performans -4.6 (Kırıkkale)"
+        },
+        {
+          "kimlik": "v-zRRUPIYF5q4",
+          "sinif": "video",
+          "puan": 29.8,
+          "neden": "taban +30, denge +4, performans +1.8, stok -6"
+        },
+        {
+          "kimlik": "v-fTGISoHe3LQ",
+          "sinif": "video",
+          "puan": 29.79,
+          "neden": "taban +30, denge +4, performans +1.8, stok -6"
+        }
+      ],
+      "secilen": "d-2026-12-09-kirikkale-de-2027-icin-kuraklik-tedbirleri-belirle",
+      "puan": 18.4,
+      "neden": "taban +20, tazelik +9, yerellik +5, denge -11, performans -4.6 (Kırıkkale)"
     }
   ]
 }
