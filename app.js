@@ -164,19 +164,7 @@
       '<div class="news-body"><div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') +
       dateSpan(p) + '</div>' +
       '<h3>' + esc(p.baslik) + '</h3>' + (p.metin ? '<p>' + esc(excerpt(p.metin, 150)) + '</p>' : '') +
-      '<span class="read">Devamını oku ›</span>' + (kisa && !E ? nPaylas(p) : '') + '</div></a>';
-  }
-
-  /* Telefonda ana sayfadaki kısa duyuru kartının sağ altındaki paylaş simgesi (site.css: yalnız telefonda görünür).
-     Kart bir bağlantı olduğu için düğme değil span; tıklama aşağıdaki genel dinleyicide yakalanır, haber açılmaz.
-     Telefonun kendi paylaş penceresi varsa o açılır (WhatsApp, Facebook...), yoksa doğrudan WhatsApp. */
-  var I_PAYLAS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>';
-  function nPaylas(p) { return '<span class="n-paylas" role="button" tabindex="0" data-npaylas="' + esc(pid(p)) + '" aria-label="Paylaş: ' + esc(p.baslik) + '">' + I_PAYLAS + '</span>'; }
-  function nPaylasAc(id) {
-    var p = data.duyurular.filter(function (x) { return pid(x) === id; })[0]; if (!p) return;
-    var url = shareUrl({ key: 'd', id: pid(p), photo: img(p.foto) }), t = (p.tur ? upper(p.tur) + ': ' : '') + p.baslik;
-    if (navigator.share) { navigator.share({ title: p.baslik, text: t, url: url }).catch(function () {}); return; }
-    window.open('https://wa.me/?text=' + encodeURIComponent(t + '\n' + url), '_blank', 'noopener');
+      '<span class="read">Devamını oku ›</span></div></a>';
   }
 
   /* Hazır ilanla girilen Toplantı ve Mevlit duyuruları ve günü yazılmış Düğün/Nişan duyuruları takvimde de görünür (Serhat, 2 ve 8 Aralık 2026). Tek kaynak duyurudur:
@@ -583,12 +571,6 @@
     }).join('') + '</div></nav>';
   }
 
-  // Telefonda karşılama yazısının altındaki dört kısa düğme (site.css .ana-cip: bilgisayarda ve tablette gizli)
-  function anaCipler() {
-    return '<nav class="ana-cip" aria-label="Hızlı geçiş">' + [['duyurular/haber', 'Haberler'], ['etkinlikler', 'Etkinlikler'], ['duyurular/vefat', 'Vefat &amp; Düğün'], ['fotograflar', 'Foto Galeri']]
-      .map(function (x) { return '<a href="#/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
-  }
-
   /* ---------- sayfalar ---------- */
   function pageHome() {
     var d = data.dernek, news = duyuruSirali().slice(0, 4), ev = upcoming(45).slice(0, 4);
@@ -607,7 +589,7 @@
     var h = '<section class="hero"><picture><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + anaCipler() + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + '</div>';
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + '</div>';
 
     h += '<section class="section ana-grid"><div class="container grid-main"><div class="ana-haber">' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
@@ -637,8 +619,6 @@
   }
 
   var filter = 'Tümü', NEWS_STEP = 8, newsShown = NEWS_STEP;
-  // #/duyurular/haber, #/duyurular/vefat: Duyurular sayfası o türün (mevcut) süzgeci seçili açılır (telefonda ana sayfadaki kısa düğmeler)
-  var NEWS_ADRES = { haber: 'Haber', vefat: 'Vefat' };
   function pageNews() {
     var all = duyuruSirali();
     var types = ['Tümü'].concat(C.DUYURU_TURLERI.filter(function (t) { return all.some(function (p) { return p.tur === t; }); }));
@@ -2598,7 +2578,7 @@
     // Market kapalıyken eski bir bağlantıyla gelen ana sayfaya döner (adres çubuğu da sadeleşir)
     if (!MARKET && (page === 'pazar' || page === 'ilan')) { history.replaceState(null, '', location.pathname + location.search + '#/'); page = ''; }
     if (page === 'duyuru') html = pageArticle(decodeURIComponent(p.slice(1).join('/')));
-    else if (page === 'duyurular') { if (NEWS_ADRES[p[1]]) { filter = NEWS_ADRES[p[1]]; newsShown = NEWS_STEP; } html = pageNews(); }
+    else if (page === 'duyurular') html = pageNews();
     else if (page === 'etkinlikler') html = pageEvents();
     else if (page === 'etkinlik') html = pageEvent(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'fotograflar') html = pagePhotos(p[1]);
@@ -2635,9 +2615,8 @@
     if (ilkAcilis) ilkAcilis = false; else { main.classList.remove('gir'); void main.offsetWidth; main.classList.add('gir'); }   // ilk açılışta beklemeden görünsün
     var navKey = page === 'okey' || page === 'kahve' ? 'oyun' : page === 'duyuru' ? 'duyurular' : page === 'etkinlik' ? 'etkinlikler' : page === 'ilan' ? 'pazar' : page === 'isletme' ? 'rehber' : page === 'konu' ? 'meydan' : page === 'foto' ? 'fotograflar' : page === 'bize-ulasin' ? 'hakkimizda' : page;
     if (page === 'etkinlik' || page === 'ilan' || page === 'isletme' || page === 'duyuru') { var sp = main.querySelector('[data-share-photo]'); if (sp) C.warmSonra(sp.getAttribute('data-share-photo')); }
-    var tabKey = navKey === 'bize-ulasin' ? 'hakkimizda' : navKey;
     document.querySelectorAll('[data-tab]').forEach(function (a) {
-      if (a.getAttribute('data-tab') === tabKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.getAttribute('data-tab') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       if (a.getAttribute('data-nav') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -2681,25 +2660,22 @@
     });
   }
 
-  /* Telefonda ekranın altında sabit beş sekme (Serhat'ın örnek görseli, 11 Aralık 2026): Ana Sayfa, Duyurular, Keskin FM, Galeri, İletişim.
-     Keskin FM sekmesi radyoyu açar/kapatır (radyoSync data-radyo ile durumunu günceller); radyo kapalıysa (RADYO_GOSTER) yerine Etkinlikler gelir.
-     İletişim, Hakkımızda'daki "Bize Ulaşın" formuna gider. Görünürlük site.css'te: yalnız 640 pikselden dar ekranda; oyun masasında (ok-modu),
-     sohbet penceresinde (khm-acik) ve yazı yazarken (klavye açıkken) gizlenir. */
+  /* Telefonda ekranın altında sabit beş sekme (Serhat, 11 Aralık 2026): Ana Sayfa, Duyurular, Oyun, Galeri, Hakkımızda.
+     Görünürlük site.css'te: yalnız 640 pikselden dar ekranda; oyun masasında (ok-modu), sohbet penceresinde (khm-acik)
+     ve yazı yazarken (klavye açıkken) gizlenir. Radyonun sağ alttaki küçük düğmesi ve "Yukarı" çubuğun üstüne çıkar. */
   function altCubuk() {
     if ($('altCubuk')) return;
     var sv = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
     var T = [
       ['', 'Ana Sayfa', sv('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>')],
       ['duyurular', 'Duyurular', sv('<path d="M3 10v4h3l6 4V6L6 10H3Z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>')],
-      RADYO_GOSTER ? null : ['etkinlikler', 'Etkinlikler', sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>')],
+      ['oyun', 'Oyun', sv('<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/><path d="M9 11.5c0 1.2-1.5 2-1.5 3.5h3c0-1.5-1.5-2.3-1.5-3.5Z"/>')],
       ['fotograflar', 'Galeri', sv('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>')],
-      ['bize-ulasin', 'İletişim', sv('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')]
+      ['hakkimizda', 'Hakkımızda', sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>')]
     ];
-    var h = T.map(function (t) {
-      if (!t) return '<button type="button" class="alt-sek alt-radyo" data-radyo aria-label="Keskin FM radyo"><span class="alt-ic">' + I_YAYIN + '<i class="alt-nokta"></i></span><span>Keskin FM</span></button>';
-      return '<a class="alt-sek" href="#/' + t[0] + '" data-tab="' + (t[0] === 'bize-ulasin' ? 'hakkimizda' : t[0]) + '"><span class="alt-ic">' + t[2] + '</span><span>' + t[1] + '</span></a>';
-    });
-    document.body.insertAdjacentHTML('beforeend', '<nav id="altCubuk" class="alt-cubuk" aria-label="Alt menü">' + h.join('') + '</nav>');
+    document.body.insertAdjacentHTML('beforeend', '<nav id="altCubuk" class="alt-cubuk" aria-label="Alt menü">' + T.map(function (t) {
+      return '<a class="alt-sek" href="#/' + t[0] + '" data-tab="' + t[0] + '"><span class="alt-ic">' + t[2] + '</span><span>' + t[1] + '</span></a>';
+    }).join('') + '</nav>');
     document.documentElement.classList.add('alt-var');
     realLinks($('altCubuk'));
     // telefonda klavye açılınca çubuk yazı kutusunun üstüne binmesin
@@ -3269,8 +3245,6 @@
       if (e.target.closest('[data-ara-sil]')) { var aq = $('araQ'); aq.value = ''; aq.focus(); araUygula(); main.querySelector('[data-ara-sil]').hidden = true; return; }
       var ad = e.target.closest('[data-ara-daha]');
       if (ad) { var ak = ad.getAttribute('data-ara-daha'); araAcik[ak] = true; araCiz(); var ag = main.querySelectorAll('[data-ara-grup="' + ak + '"] .ara-s')[ARA_ILK]; if (ag) ag.focus({ preventScroll: true }); return; }
-      var np = e.target.closest('[data-npaylas]');
-      if (np) { e.preventDefault(); e.stopPropagation(); nPaylasAc(np.getAttribute('data-npaylas')); return; }
       if (e.target.closest('#liveOpen')) { liveBig(true); return; }
       if (e.target.closest('#radyoBtn')) { radyoToggle(); return; }
       if (e.target.closest('#radyoPill')) { radyoToggle(); return; }
