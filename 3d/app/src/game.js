@@ -1297,7 +1297,7 @@ export function createGame(ctx) {
     G.firing = false; el('ghMpName').value = myName; el('ghMpMsg').textContent = ''; mpDlg.style.display = 'grid';
     setTimeout(() => el('ghMpName').focus(), 50);
   });
-  el('ghMpNo').addEventListener('click', () => { mpDlg.style.display = 'none'; });
+  el('ghMpNo').addEventListener('click', () => { mpDlg.style.display = 'none'; if (!G.mp && G.on) showTitle(); });   // v1.46: playing alone instead: the title now
   el('ghMpMode').addEventListener('click', (e) => { const t = e.target.closest('[data-m]'); if (!t) return; G.mode = t.dataset.m; for (const o of el('ghMpMode').children) o.classList.toggle('on', o === t); });
   mpDlg.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); mpJoin(el('ghMpName').value); });
   async function mpJoin(name) {
@@ -1361,7 +1361,8 @@ export function createGame(ctx) {
   let csT = 0;
   function showTitle() { clearTimeout(csT); csTitle.classList.add('show'); csT = setTimeout(() => csTitle.classList.remove('show'), 2600); }
   function start() {
-    G.on = true; group.visible = true; hud.style.display = 'block'; showTitle();
+    G.on = true; group.visible = true; hud.style.display = 'block';
+    if (!(wantMp && !G.mp)) showTitle();   // v1.46 (owner): from "Birlikte oyna" the title waits until the room is joined
     if (isTouch) for (const b of [reloadBtn, jumpBtn, heBtn, smokeBtn]) b.classList.add('show');   // v1.27: no FIRE button: a tap on the view fires
     vm.visible = true; warmAudio();
     if (!G.bots.length) for (let i = 0; i < G.botCount; i++) G.bots.push(spawnBot(i));
@@ -1439,6 +1440,7 @@ export function createGame(ctx) {
     while (G.feed.length && G.feed[G.feed.length - 1].t <= 0) G.feed.pop();   // newest first: the oldest lines expire at the end
     markVisibleBots(); losLeft = LOS_PER_FRAME;
     // v1.45 (owner): the bots stand still and hold fire for the first 10 s of a game (and of a room just joined)
+    if (mpDlg.style.display === 'grid') G.botWake = G.time + 10;   // v1.46: while the name/room box is open the 10 s has not begun
     const botsAwake = G.time >= (G.botWake || 0);
     for (let i = 0; i < G.bots.length; i++) { const b = G.bots[i]; if (b.remote) remoteStep(b, dt); else if (!botsAwake) continue; else if (G.isHost && remotes.size) botStepTeam(b, dt); else botStep(b, dt); }
     mpUpdate(dt);
