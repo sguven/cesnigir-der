@@ -585,7 +585,7 @@
 
   // Telefonda karşılama yazısının altındaki dört kısa düğme (site.css .ana-cip: bilgisayarda ve tablette gizli)
   function anaCipler() {
-    return '<nav class="ana-cip" aria-label="Hızlı geçiş">' + [['duyurular/haber', 'Haberler'], ['etkinlikler', 'Etkinlikler'], ['duyurular/vefat-dugun', 'Vefat &amp; Düğün'], ['fotograflar', 'Foto Galeri']]
+    return '<nav class="ana-cip" aria-label="Hızlı geçiş">' + [['duyurular/haber', 'Haberler'], ['etkinlikler', 'Etkinlikler'], ['duyurular/vefat', 'Vefat &amp; Düğün'], ['fotograflar', 'Foto Galeri']]
       .map(function (x) { return '<a href="#/' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
   }
 
@@ -637,14 +637,13 @@
   }
 
   var filter = 'Tümü', NEWS_STEP = 8, newsShown = NEWS_STEP;
-  // "Vefat & Düğün": vefat, düğün, nişan ve mevlit duyuruları birlikte (telefonda ana sayfadaki kısa düğme bu süzgeçle açar)
-  var VD = 'Vefat & Düğün', VEFAT_DUGUN = ['Vefat', 'Düğün', 'Nişan', 'Mevlit'], NEWS_ADRES = { haber: 'Haber', 'vefat-dugun': VD };
+  // #/duyurular/haber, #/duyurular/vefat: Duyurular sayfası o türün (mevcut) süzgeci seçili açılır (telefonda ana sayfadaki kısa düğmeler)
+  var NEWS_ADRES = { haber: 'Haber', vefat: 'Vefat' };
   function pageNews() {
     var all = duyuruSirali();
     var types = ['Tümü'].concat(C.DUYURU_TURLERI.filter(function (t) { return all.some(function (p) { return p.tur === t; }); }));
-    if (all.some(function (p) { return VEFAT_DUGUN.indexOf(p.tur) >= 0; })) types.splice(1, 0, VD);
     if (types.indexOf(filter) < 0) filter = 'Tümü';
-    var list = filter === 'Tümü' ? all : all.filter(function (p) { return filter === VD ? VEFAT_DUGUN.indexOf(p.tur) >= 0 : p.tur === filter; });
+    var list = filter === 'Tümü' ? all : all.filter(function (p) { return p.tur === filter; });
     // uzun liste telefonda bitmeyen bir sayfa olmasın: önce son 8 kayıt, gerisi düğmeyle açılır (düzenleme modunda hepsi görünür)
     var total = list.length, rest = (E || navigator.webdriver) ? 0 : Math.max(0, total - newsShown);   // navigator.webdriver: arama motoru sayfalarını üreten araç (site-sayfalari.js) bütün listeyi yazar
     if (rest) list = list.slice(0, newsShown);
