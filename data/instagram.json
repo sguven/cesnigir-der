@@ -702,6 +702,20 @@
       "secilen": "v-zRRUPIYF5q4",
       "puan": 38.8,
       "neden": "taban +30, denge +5, saat +8, performans +1.8, stok -6"
+    },
+    {
+      "zaman": "2026-12-11T06:41:08.026Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 63,
+      "elenen": 63,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 62
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ]
 }
