@@ -1,0 +1,46 @@
+# YouTube videolarının kapak resmini images/video-kapak/ klasörüne indirir (araclar/video-kapak.js).
+# Instagram görevi bulutta YouTube'a erişemediği için video paylaşımında bu kapağı kullanır.
+# Panelden video eklenince (data/videolar.json değişince) kendiliğinden çalışır.
+name: Video kapakları
+
+on:
+  push:
+    branches: [main]
+    paths: [data/videolar.json, araclar/video-kapak.js, .github/workflows/video-kapaklari.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: video-kapaklari
+  cancel-in-progress: false
+
+jobs:
+  indir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Eksik kapakları indir
+        run: node araclar/video-kapak.js
+
+      - name: Kaydet
+        run: |
+          git add -A -- images/video-kapak
+          if git diff --cached --quiet; then echo "Yeni kapak yok"; exit 0; fi
+          git config user.name "Video kapakları (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Video kapakları indirildi"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
+            echo "Push denemesi $i başarısız, tekrar deneniyor"; sleep 5
+          done
+          exit 1

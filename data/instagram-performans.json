@@ -1,0 +1,102 @@
+{
+  "guncellendi": "2026-12-07T12:42:43.447Z",
+  "gonderi": 37,
+  "ortanca_begeni_orani": 6,
+  "puan": {
+    "haber": -4.6,
+    "panel": 0.2,
+    "acil": -4.6,
+    "foto": 6.1,
+    "video": 1.8,
+    "esnaf": -1.5,
+    "sizden": 0
+  },
+  "tur": {
+    "haber": {
+      "n": 11,
+      "erisim": 1975,
+      "begeni": 39,
+      "begeni_orani": 2,
+      "ort_erisim": 180
+    },
+    "panel": {
+      "n": 6,
+      "erisim": 1573,
+      "begeni": 98,
+      "begeni_orani": 6.2,
+      "ort_erisim": 262
+    },
+    "acil": {
+      "n": 9,
+      "erisim": 1390,
+      "begeni": 24,
+      "begeni_orani": 1.7,
+      "ort_erisim": 154
+    },
+    "foto": {
+      "n": 4,
+      "erisim": 993,
+      "begeni": 141,
+      "begeni_orani": 14.2,
+      "ort_erisim": 248
+    },
+    "video": {
+      "n": 4,
+      "erisim": 913,
+      "begeni": 77,
+      "begeni_orani": 8.4,
+      "ort_erisim": 228
+    },
+    "esnaf": {
+      "n": 2,
+      "erisim": 245,
+      "begeni": 7,
+      "begeni_orani": 2.9,
+      "ort_erisim": 123
+    },
+    "sizden": {
+      "n": 1,
+      "erisim": 183,
+      "begeni": 11,
+      "begeni_orani": 6,
+      "ort_erisim": 183
+    }
+  },
+  "slot": {
+    "18:40": {
+      "n": 8,
+      "erisim": 1441,
+      "begeni": 82,
+      "begeni_orani": 5.7,
+      "ort_erisim": 180
+    },
+    "15:40": {
+      "n": 8,
+      "erisim": 1341,
+      "begeni": 33,
+      "begeni_orani": 2.5,
+      "ort_erisim": 168
+    },
+    "08:40": {
+      "n": 8,
+      "erisim": 1332,
+      "begeni": 37,
+      "begeni_orani": 2.8,
+      "ort_erisim": 167
+    },
+    "20:40": {
+      "n": 9,
+      "erisim": 2365,
+      "begeni": 190,
+      "begeni_orani": 8,
+      "ort_erisim": 263
+    },
+    "09:40": {
+      "n": 4,
+      "erisim": 793,
+      "begeni": 55,
+      "begeni_orani": 6.9,
+      "ort_erisim": 198
+    }
+  }
+}
