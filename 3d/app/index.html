@@ -68,6 +68,11 @@ body[data-mode="car"] .topbar .siteBtn, body[data-mode="car"] .topbar .brand, bo
 /* v1.49 (owner): the Toros keeps a small "🎵 Türkü aç" next to ‹ and ⛶ at the top left (v1.46 had hidden it with the bar) */
 body[data-mode="car"] #musicBtn { order: -1; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: rgba(20,22,24,0.45); color: #fff; font: 700 14px/34px var(--body); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
 body[data-mode="car"] #musicBtn.on { background: rgba(122,46,28,0.85); }
+/* v1.50 (owner): Keskin FM 102.1 live radio in the Toros, next to the Türkü button (only one of the two plays at a time) */
+#fmBtn { display: none; }
+body[data-mode="car"] #fmBtn { display: block; order: -1; pointer-events: auto; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: rgba(20,22,24,0.45); color: #fff; font: 700 14px/34px var(--body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body[data-mode="car"] #fmBtn.on { background: rgba(122,46,28,0.85); }
+body[data-mode="car"] #fmBtn[data-st="err"] { background: rgba(20,22,24,0.6); color: #ffd7c9; }
 #exitBtn { display: none; pointer-events: auto; flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(20,22,24,0.32); color: rgba(255,255,255,0.85); font: 700 22px/32px var(--display); cursor: pointer; opacity: 0.7; -webkit-tap-highlight-color: transparent; }
 #exitBtn:hover, #exitBtn:focus-visible { opacity: 1; }
 body[data-mode="game"] #exitBtn, body[data-mode="car"] #exitBtn { display: block; }
@@ -388,6 +393,9 @@ body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* 
   body.is-touch[data-mode="game"] #gameHud .gh-health { top: calc(52px + var(--st)); }
   body.is-touch[data-mode="game"] .tacBtns { top: calc(80px + var(--st)); margin-right: 0; }
   body.is-touch[data-mode="game"] #gameHud #ghPlayers { top: calc(132px + var(--st)); }
+  /* v1.50: a narrow phone held upright has no room for the radio in the top row (the map is on the right): it sits
+     under the speed box at the left instead */
+  body.is-touch[data-mode="car"] #fmBtn { position: fixed; left: calc(12px + var(--sl)); top: calc(124px + var(--st)); }
 }
 @media (orientation: landscape) and (max-height: 430px) {
   body.is-touch[data-mode="game"] #minimap { top: calc(6px + var(--st)); }
@@ -433,7 +441,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.49</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.50</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -444,6 +452,7 @@ if (window.parent !== window) {
   <div class="spacer"></div>
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="gear" id="musicBtn" hidden aria-pressed="false" title="Türkü: kendi kaydımız">🎵 Türkü aç</button>
+  <button type="button" id="fmBtn" aria-pressed="false" data-st="idle" title="Keskin FM 102.1 canlı yayın">📻 Radyo aç</button>
   <button class="gear" id="gearBtn" aria-expanded="false">📍 Yerler</button>
   <span class="tacBtns"><button type="button" class="kbtn kb-silah" id="wpnBtn" hidden aria-expanded="false"><img src="tex/ui/ic-silah.webp" alt="" width="54" height="18">SİLAH</button><button type="button" class="kbtn kb-bot" id="botBtn" hidden aria-expanded="false"><img src="tex/ui/ic-bot.webp" alt="" width="26" height="24">BOT</button></span>
 </div>
@@ -1124,9 +1133,40 @@ radio.loop = true; radio.preload = 'none'; radio.volume = 0.6;
 // "Müziksiz" on the Toros Sürüşü start card (?muzik=0) turns the default tune off (optMusic), the Türkü button still works.
 const URLQ = new URLSearchParams(location.search);
 let koyHavasi = null, turku = false;
+// v1.50 (owner): "📻 Radyo aç" plays Keskin FM 102.1 live (the same stream as the site's radio, keskinfm.com/api/stream).
+// Radio and Türkü never play together: turning one on turns the other off; while either plays the Köy havası is silent.
+// The engine sound is separate and stays. The stream only starts from a tap (phones allow sound only then); outside the
+// Toros or with the tab hidden the connection is dropped (no data used) and it picks up live again on return.
+const FM_URL = 'https://keskinfm.com/api/stream';
+const FM_TX = { idle: '📻 Radyo aç', load: '📻 Bağlanıyor…', play: '📻 Radyo kapat', err: '📻 Radyo: ulaşılamadı' };
+let fm = false, fmSt = 'idle', fmAudio = null, fmNo = 0;
+function fmSync() {
+  const b = document.getElementById('fmBtn');
+  b.dataset.st = fmSt; b.textContent = FM_TX[fmSt]; b.classList.toggle('on', fm); b.setAttribute('aria-pressed', String(fm));
+  b.setAttribute('aria-label', 'Keskin FM radyo: ' + (fmSt === 'play' ? 'çalıyor, kapatmak için dokunun' : fmSt === 'load' ? 'bağlanıyor' : fmSt === 'err' ? 'yayına ulaşılamadı, yeniden denemek için dokunun' : 'dinlemek için dokunun'));
+}
+function fmStart() {
+  if (!fmAudio) {
+    fmAudio = new Audio(); fmAudio.preload = 'none';
+    fmAudio.addEventListener('playing', () => { if (fm) { fmSt = 'play'; fmSync(); } });
+    fmAudio.addEventListener('waiting', () => { if (fm && fmSt === 'play') { fmSt = 'load'; fmSync(); } });
+    const fail = () => { if (fm && fmAudio.getAttribute('src')) { fm = false; fmCut(); fmSt = 'err'; fmSync(); updateRadio(); } };
+    fmAudio.addEventListener('error', fail); fmAudio.addEventListener('ended', fail);
+  }
+  if (!fmAudio.paused && fmAudio.getAttribute('src')) return;
+  const no = ++fmNo;
+  fmSt = 'load'; fmSync();
+  fmAudio.src = FM_URL;
+  try { const pr = fmAudio.play(); if (pr && pr.catch) pr.catch(() => { if (no === fmNo && fm) { fm = false; fmCut(); fmSt = 'err'; fmSync(); updateRadio(); } }); }
+  catch (e) { fm = false; fmCut(); fmSt = 'err'; fmSync(); }
+  try { if ('mediaSession' in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: 'Keskin FM 102.1', artist: 'Canlı yayın', album: 'Çeşnigir-Der' }); } catch (e) {}
+}
+function fmCut() { fmNo++; if (fmAudio && fmAudio.getAttribute('src')) { try { fmAudio.pause(); fmAudio.removeAttribute('src'); fmAudio.load(); } catch (e) {} } }
 function updateRadio() {
   const car = mode === 'car' && !document.hidden;
-  const wantTurku = car && turku, wantKoy = car && !turku && document.getElementById('optMusic').checked;
+  if (car && fm) fmStart();
+  else if (fmAudio && fmAudio.getAttribute('src')) { fmCut(); if (fm) { fmSt = 'load'; fmSync(); } }
+  const wantTurku = car && turku && !fm, wantKoy = car && !turku && !fm && document.getElementById('optMusic').checked;
   if (wantTurku && radio.paused) radio.play().catch(() => {});
   else if (!wantTurku && !radio.paused) radio.pause();
   if (wantKoy) { initAudio(); if (!audio) return; if (!koyHavasi) koyHavasi = createKoyHavasi(audio.ac, audio.ac.destination);
@@ -1136,7 +1176,9 @@ function updateRadio() {
 }
 document.getElementById('optMusic').addEventListener('change', updateRadio);
 { const mb = document.getElementById('musicBtn');
-  mb.addEventListener('click', () => { turku = !turku; mb.classList.toggle('on', turku); mb.setAttribute('aria-pressed', String(turku)); mb.textContent = turku ? '🎵 Türkü kapat' : '🎵 Türkü aç'; updateRadio(); });
+  const setTurku = (v) => { turku = v; mb.classList.toggle('on', turku); mb.setAttribute('aria-pressed', String(turku)); mb.textContent = turku ? '🎵 Türkü kapat' : '🎵 Türkü aç'; };
+  mb.addEventListener('click', () => { setTurku(!turku); if (turku && fm) { fm = false; fmSt = 'idle'; fmSync(); } updateRadio(); });
+  document.getElementById('fmBtn').addEventListener('click', () => { fm = !fm; fmSt = fm ? 'load' : 'idle'; if (fm && turku) setTurku(false); updateRadio(); fmSync(); });
   if (URLQ.get('mod') === 'toros' && URLQ.get('muzik') === '0') document.getElementById('optMusic').checked = false; }
 // v1.21: nature sounds (src/ambience.js). Browsers only allow sound after a tap / key press, so the first one starts it.
 const optAmb = document.getElementById('optAmb');
@@ -1715,7 +1757,7 @@ renderer.setAnimationLoop(now => {
     if (CS.cam === 0) { camPos.set(CS.x - c * 7.2, CS.y + 2.6 + carPitchOff * 6, CS.z + s * 7.2); const minY = terrH(camPos.x, camPos.z) + 1; camPos.y = Math.max(camPos.y, minY); if (camera.position.distanceTo(camPos) > 40) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-dt * 6)); camTarget.set(CS.x + Math.cos(CS.h) * 3, CS.y + 1.1, CS.z - Math.sin(CS.h) * 3); camera.lookAt(camTarget); }
     else if (CS.cam === 1) driverCam(dt);
     else { const local = new THREE.Vector3(0.75, 1.5, 0); car.updateMatrixWorld(); camera.position.copy(local.applyMatrix4(car.matrixWorld)); const fwd = new THREE.Vector3(Math.cos(carYawOff) * 10, -0.6 - carPitchOff * 6, -Math.sin(carYawOff) * 10).applyMatrix4(car.matrixWorld); camera.lookAt(fwd); }
-    cabin.update(Math.abs(CS.v) * 3.6, CS.rpm, CS.steer, !radio.paused);
+    cabin.update(Math.abs(CS.v) * 3.6, CS.rpm, CS.steer, !radio.paused || fmSt === 'play');
     { const cockpit = CS.cam === 1; if (hudEl.classList.contains('cockpit') !== cockpit) hudEl.classList.toggle('cockpit', cockpit); }
     focus = car.position; drawMinimap(CS.x, CS.z, Math.PI / 2 - CS.h); updateHud();
     carYawOff *= Math.exp(-dt * (lookId === null ? 2 : 0)); carPitchOff *= Math.exp(-dt * (lookId === null ? 2 : 0));
