@@ -383,7 +383,7 @@
             '<b>' + x[1] + '</b><small>' + (bu ? 'Masa açılıyor…' : x[2]) + '</small></button>';
         }).join('') +
         // Çeşnigir Strike: masa değil, köyün 3D modelinde Oyun kısmına götüren bağlantı (3d/?mod=oyun)
-        '<a class="oo2-oyun strike" href="3d/?mod=oyun"><span class="oo2-ik strike" aria-hidden="true">🎯</span>' +
+        '<a class="oo2-oyun strike" href="3d/?mod=oyun"><img class="oo2-strike-logo" src="images/cesnigir-strike-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">' +
         '<b>Çeşnigir Strike</b><small>3D köyde, botlara karşı</small></a></div></section>';
     }
     h += radyoSerit();
