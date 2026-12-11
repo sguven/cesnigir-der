@@ -1270,7 +1270,7 @@ export function createGame(ctx) {
 
   // ---- the button, the name box and the list of players
   // v1.43: the owner's framed button (tex/ui/btn-birlikte.webp as a border-image), the words stay live text
-  const mpBtn = document.createElement('button'); mpBtn.id = 'ghMp'; mpBtn.type = 'button'; mpBtn.className = 'kbtn kb-birlikte';
+  const mpBtn = document.createElement('button'); mpBtn.id = 'ghMp'; mpBtn.type = 'button'; mpBtn.className = 'kbtn kb-birlikte'; mpBtn.hidden = true;
   mpBtn.innerHTML = '<img src="tex/ui/ic-birlikte.webp" alt="" width="40" height="32"><span class="kt"><b>BİRLİKTE OYNA</b><small>Çok oyunculu</small></span>';
   const mpBtnB = mpBtn.querySelector('b'), mpBtnS = mpBtn.querySelector('small');
   hud.appendChild(mpBtn);
@@ -1335,6 +1335,7 @@ export function createGame(ctx) {
     if (mpBtnB.textContent !== b1) mpBtnB.textContent = b1;
     if (mpBtnS.textContent !== b2) mpBtnS.textContent = b2;
     mpBtn.classList.toggle('on', on);
+    mpBtn.hidden = !on;   // v1.44 (owner): playing alone the in-game "Birlikte oyna" button is not needed (it is chosen on the start card); in a room it stays, to leave
     let h = '';
     if (on) {
       const rows = [{ name: myName + ' (siz)', k: G.kills, d: G.deaths, me: true }, ...[...remotes.values()].map(b => ({ name: b.name, k: b.kills, d: b.deaths }))].sort((a, b) => b.k - a.k || a.d - b.d);
