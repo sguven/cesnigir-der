@@ -1,0 +1,70 @@
+# Arama motoru ve paylaşım sayfalarını (p/, d/, e/, i/, r/, bölüm klasörleri, sitemap.xml) yeniden üretir.
+# Önceden bunu her gün Claude'un "Öğlen bölge haberleri" görevi yapıyordu (10 Aralık 2026'dan beri burada):
+# - içerik ya da site kodu main'e gönderilince (panelden yayın dahil) hemen,
+# - her gün 14.30 İstanbul'da bir kez (GitHub'ın kendi iş akışlarının yaptığı değişiklikler push tetiklemediği için).
+# Değişiklik yoksa commit atmaz. Elle: GitHub → Actions → Site sayfaları → Run workflow.
+name: Site sayfaları
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/**'
+      - '!data/instagram.json'
+      - '!data/instagram-performans.json'
+      - '!data/haber-onay.json'
+      - 'index.html'
+      - 'app.js'
+      - 'site.css'
+      - 'ortak.js'
+      - 'araclar/site-sayfalari.js'
+      - '.github/workflows/site-sayfalari.yml'
+  schedule:
+    - cron: '30 11 * * *'   # 14.30 İstanbul
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: site-sayfalari
+  cancel-in-progress: false
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Sayfaları üret
+        run: |
+          npm install --no-save --silent playwright@1.48.2
+          npx playwright install --with-deps chromium > /dev/null
+          node araclar/site-sayfalari.js
+
+      - name: Yayınla
+        id: yayin
+        run: |
+          git config user.name "Site sayfaları (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in p d e i r hakkimizda duyurular etkinlikler fotograflar iletisim gezilecek-yerler tarihimiz sitemap.xml robots.txt; do
+            [ -e "$p" ] && git add -A -- "$p"
+          done
+          if git diff --cached --quiet; then echo "Değişiklik yok"; echo "degisti=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q -m "Arama sayfaları yenilendi"
+          for i in 1 2 3; do
+            git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && echo "degisti=1" >> "$GITHUB_OUTPUT" && exit 0
+            echo "Push denemesi $i başarısız, tekrar deneniyor"; sleep 5
+          done
+          exit 1
+
+      - name: Siteyi yeniden yayınlat
+        if: steps.yayin.outputs.degisti == '1'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" > /dev/null && echo "Pages yeniden yayınlanıyor"
