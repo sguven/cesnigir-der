@@ -699,7 +699,7 @@ export function createGame(ctx) {
   }
   function setScope(on) {
     if (on === G.scoped) return;
-    G.scoped = on; G.scopeT = 0; camera.fov = on ? 14 : look.fov; camera.updateProjectionMatrix(); el('ghScope').style.display = on ? 'block' : 'none'; vm.visible = !on && G.on; scopeBtn.classList.toggle('on', on); scopeBtn.textContent = on ? '✕ KAPAT' : 'DÜRBÜN';
+    G.scoped = on; G.scopeT = 0; camera.fov = on ? 14 : (look.gameFov ? look.gameFov() : look.fov); camera.updateProjectionMatrix(); el('ghScope').style.display = on ? 'block' : 'none'; vm.visible = !on && G.on; scopeBtn.classList.toggle('on', on); scopeBtn.textContent = on ? '✕ KAPAT' : 'DÜRBÜN';
   }
   // v1.1: tracers and dust / blood puffs are fixed rings of objects that stay in the scene (hidden when idle), each
   // puff with its own material made once: a shot allocates nothing, adds nothing to the scene and compiles no shader.
@@ -948,7 +948,7 @@ export function createGame(ctx) {
   const fireUp = e => { if (e.pointerId !== fireId) return; fireId = null; G.firing = false; G.fired = false; fireBtn.classList.remove('down'); };
   fireBtn.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); fireId = e.pointerId; fx0 = e.clientX; fy0 = e.clientY; try { fireBtn.setPointerCapture(e.pointerId); } catch (_) {} G.firing = true; G.fired = false; G.fireQueue = 0.35; fireBtn.classList.add('down'); if (G.on && G.dead <= 0) fire(); });
   addEventListener('pointerup', fireUp); addEventListener('pointercancel', fireUp);
-  fireBtn.addEventListener('pointermove', e => { if (e.pointerId !== fireId) return; const dx = e.clientX - fx0, dy = e.clientY - fy0; fx0 = e.clientX; fy0 = e.clientY; if (look.touchTurn) { look.touchTurn(dx, dy, e); return; } const k = 0.005 * look.sens * camera.fov / look.fov; P.yaw -= dx * k; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - dy * k)); });
+  fireBtn.addEventListener('pointermove', e => { if (e.pointerId !== fireId) return; const dx = e.clientX - fx0, dy = e.clientY - fy0; fx0 = e.clientX; fy0 = e.clientY; if (look.touchTurn) { look.touchTurn(dx, dy, e); return; } const k = 0.005 * look.sens * camera.fov / (look.gameFov ? look.gameFov() : look.fov); P.yaw -= dx * k; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - dy * k)); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) fireBtn.addEventListener(ev, fireUp);
   // v1.27, touch screens: the owner asked for the FIRE button to go and a tap on the screen to fire. A finger on the view
   // (the canvas, not a button or the joystick) that lifts again quickly without moving fires one shot; one that rests
