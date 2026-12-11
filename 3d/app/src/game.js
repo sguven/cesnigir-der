@@ -1269,7 +1269,11 @@ export function createGame(ctx) {
   }
 
   // ---- the button, the name box and the list of players
-  const mpBtn = document.createElement('button'); mpBtn.id = 'ghMp'; mpBtn.type = 'button'; mpBtn.textContent = '👥 Birlikte oyna'; hud.appendChild(mpBtn);
+  // v1.43: the owner's framed button (tex/ui/btn-birlikte.webp as a border-image), the words stay live text
+  const mpBtn = document.createElement('button'); mpBtn.id = 'ghMp'; mpBtn.type = 'button'; mpBtn.className = 'kbtn kb-birlikte';
+  mpBtn.innerHTML = '<img src="tex/ui/ic-birlikte.webp" alt="" width="40" height="32"><span class="kt"><b>BİRLİKTE OYNA</b><small>Çok oyunculu</small></span>';
+  const mpBtnB = mpBtn.querySelector('b'), mpBtnS = mpBtn.querySelector('small');
+  hud.appendChild(mpBtn);
   const mpList = document.createElement('div'); mpList.id = 'ghPlayers'; hud.appendChild(mpList);
   const mpDlg = document.createElement('div'); mpDlg.id = 'ghMpDlg'; mpDlg.innerHTML = `<form>
       <b>Birlikte oyna</b>
@@ -1302,7 +1306,7 @@ export function createGame(ctx) {
       if (!G.on) { net.close(); return; }
       G.mp = net; G.joinT = Date.now(); G.joinG = G.time; G.isHost = true; mpDlg.style.display = 'none'; mpSendT = 0;
       G.roundOver = false; respawnPlayer(); net.send({ t: 'hi' }); sendState();
-      feed(G.mode === 'takim' ? 'Takım odasına katıldınız: birlikte botlara karşı. Takım arkadaşlarınız haritada mavi.' : 'Kapışma odasına katıldınız: oyuncular birbirini vurur, botlar da herkese saldırır. Rakipler haritada mavi.'); drawPlayers();
+      feed(G.mode === 'takim' ? 'Takım odasına katıldınız: birlikte botlara karşı. Takım arkadaşlarınız haritada mavi; haritaya dokunursanız büyür.' : 'Kapışma odasına katıldınız: oyuncular birbirini vurur, botlar da herkese saldırır. Rakipler haritada görünmez.'); drawPlayers();
     } catch (err) {
       console.warn('birlikte oyna', err); el('ghMpMsg').textContent = 'Bağlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
     } finally { mpConnecting = false; el('ghMpGo').disabled = false; }
@@ -1327,8 +1331,9 @@ export function createGame(ctx) {
   let listHtml = '';
   function drawPlayers() {
     const on = !!G.mp;
-    const btn = on ? `${G.mode === 'takim' ? '🤝 Takım' : '⚔️ Kapışma'} · ${remotes.size + 1} kişi · Ayrıl` : '👥 Birlikte oyna';
-    if (mpBtn.textContent !== btn) mpBtn.textContent = btn;
+    const b1 = on ? (G.mode === 'takim' ? '🤝 TAKIM' : '⚔️ KAPIŞMA') : 'BİRLİKTE OYNA', b2 = on ? `${remotes.size + 1} kişi · Ayrıl` : 'Çok oyunculu';
+    if (mpBtnB.textContent !== b1) mpBtnB.textContent = b1;
+    if (mpBtnS.textContent !== b2) mpBtnS.textContent = b2;
     mpBtn.classList.toggle('on', on);
     let h = '';
     if (on) {
@@ -1346,7 +1351,7 @@ export function createGame(ctx) {
   // ------------------------------------------------------------------ lifecycle
   // v1.39: the Game's name, shown for a moment as it starts
   const csTitle = document.createElement('div'); csTitle.id = 'csTitle'; csTitle.setAttribute('aria-hidden', 'true');
-  csTitle.innerHTML = '<img src="tex/cesnigir-strike-480.webp" width="240" height="240" alt="Çeşnigir Strike" decoding="async"><span>Köprüköy\'de dedelere ve gulyabanilere karşı</span>'; document.body.appendChild(csTitle);
+  csTitle.innerHTML = '<b>ÇEŞNİGİR <i>STRIKE</i></b><span>Köprüköy\'de dedelere ve gulyabanilere karşı</span>'; document.body.appendChild(csTitle);
   let csT = 0;
   function showTitle() { clearTimeout(csT); csTitle.classList.add('show'); csT = setTimeout(() => csTitle.classList.remove('show'), 2600); }
   function start() {
@@ -1479,10 +1484,24 @@ export function createGame(ctx) {
     }
     look.assist = best;
   }
-  /** bots on the minimap: red dots, only within 60 m (no wallhack radar) */
-  function drawMinimap(mctx, toPx) {
+  /** bots on the minimap: red dots, only within 60 m (no wallhack radar). v1.43: other players only in 🤝 Takım (team
+   *  mates, blue, anywhere on the map); in ⚔️ Kapışma the rivals are never shown. big = the enlarged map: bigger marks
+   *  and the team mates' names. */
+  function drawMinimap(mctx, toPx, big) {
     arm.drawMinimap(mctx, toPx);
-    for (let i = 0; i < G.bots.length; i++) { const b = G.bots[i]; if (b.dead > 0 || ((!b.remote || b.shadow) && len2(b.x - P.x, b.z - P.z) > 60)) continue; const pt = toPx(b.x, b.z), u = pt[0], v = pt[1]; mctx.fillStyle = b.remote && !b.shadow ? '#2f7fe0' : '#d13b2a'; mctx.beginPath(); mctx.arc(u, v, 3, 0, 6.283); mctx.fill(); }
+    const team = G.mp && G.mode === 'takim', mates = [];
+    for (let i = 0; i < G.bots.length; i++) {
+      const b = G.bots[i]; if (b.dead > 0) continue;
+      const player = b.remote && !b.shadow;
+      if (player) { if (team) mates.push(b); continue; }
+      if (len2(b.x - P.x, b.z - P.z) > 60) continue;
+      const pt = toPx(b.x, b.z); mctx.fillStyle = '#d13b2a'; mctx.beginPath(); mctx.arc(pt[0], pt[1], big ? 4 : 3, 0, 6.283); mctx.fill();
+    }
+    for (const b of mates) {
+      const pt = toPx(b.x, b.z), u = pt[0], v = pt[1];
+      mctx.fillStyle = '#2f7fe0'; mctx.strokeStyle = '#fff'; mctx.lineWidth = big ? 2 : 1.5; mctx.beginPath(); mctx.arc(u, v, big ? 6 : 4.5, 0, 6.283); mctx.fill(); mctx.stroke();
+      if (big && b.name) { mctx.font = 'bold 12px sans-serif'; mctx.textAlign = 'center'; mctx.textBaseline = 'bottom'; mctx.lineWidth = 3; mctx.strokeStyle = 'rgba(0,0,0,0.75)'; mctx.strokeText(b.name, u, v - 8); mctx.fillStyle = '#fff'; mctx.fillText(b.name, u, v - 8); }
+    }
   }
   // ------------------------------------------------------------------ input
   addEventListener('mousedown', e => { if (!G.on || !document.pointerLockElement || G.shopOpen) return; if (e.button === 0) { G.firing = true; G.fired = false; } if (e.button === 2 && WEAPONS[G.weapon].scope) setScope(!G.scoped); });

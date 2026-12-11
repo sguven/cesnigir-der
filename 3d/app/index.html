@@ -69,7 +69,6 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 #csTitle.show { opacity: 1; }
 #csTitle b { display: block; font: 800 clamp(30px, 7vw, 64px)/1 var(--display); letter-spacing: 0.06em; }
 #csTitle b i { font-style: normal; color: #f2c14e; }
-#csTitle img { display: block; margin: 0 auto; width: clamp(150px, 34vmin, 260px); height: auto; border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.55); }
 #csTitle span { display: block; margin-top: 8px; font: 600 clamp(13px, 2.4vw, 18px)/1.2 var(--body, sans-serif); opacity: 0.92; }
 .modes button:disabled { opacity: 0.35; cursor: not-allowed; }
 .modes button:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -101,13 +100,44 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .speedo span { font: 600 12px var(--body); opacity: 0.8; letter-spacing: 0.06em; }
 .hint { position: fixed; right: 16px; bottom: 16px; font-size: 12px; background: var(--paper); border: 1px solid var(--line); padding: 7px 11px; border-radius: 8px; max-width: 320px; }
 .toast { position: fixed; z-index: 35; top: 40%; left: 50%; transform: translate(-50%, -50%); max-width: 86vw; text-align: center; background: rgba(30, 27, 23, 0.86); color: #fff; font: 700 22px var(--display); padding: 12px 20px; border-radius: 10px; display: none; letter-spacing: 0.03em; }
-#minimap { position: fixed; right: calc(16px + var(--sr)); top: calc(74px + var(--st)); width: 170px; height: 170px; border-radius: 50%; border: 3px solid var(--paper); box-shadow: 0 4px 16px rgba(0,0,0,0.2); display: none; }
+#minimap { position: fixed; right: calc(16px + var(--sr)); top: calc(74px + var(--st)); width: 190px; height: 190px; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.35); display: none; cursor: zoom-in; touch-action: none; -webkit-tap-highlight-color: transparent; }
 #minimap.show { display: block; }
 /* v1.12: the map is moved and turned by the compositor (a CSS transform every frame) instead of being redrawn into a canvas 30 times a second */
-#minimap .mmClip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: #d6c8aa; }
+/* v1.43: the owner's compass frame (tex/ui/mm-cerceve.webp) around it; the map sits in its hole (83.8 % of the width)
+   and the frame turns with the view so that its K always points north */
+#minimap .mmClip { position: absolute; inset: 7.9%; border-radius: 50%; overflow: hidden; clip-path: circle(50%); background: #d6c8aa; }
+#mmRing { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+/* v1.43: tap the minimap: a big north-up map (roads easier to follow, team mates with their names); tap again or ✕ closes */
+#mmBig { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(12,14,16,0.62); touch-action: none; -webkit-tap-highlight-color: transparent; }
+#mmBig.show { display: grid; }
+#mmBig .bigBox { position: relative; width: min(94vw, calc(100vh - 24px - var(--st) - var(--sb)), 720px); aspect-ratio: 1; }
+#mmBig .bigClip { position: absolute; inset: 7.9%; border-radius: 50%; overflow: hidden; background: #d6c8aa; cursor: grab; }
+#mmBig canvas { width: 100%; height: 100%; display: block; }
+#mmBig .bigRing { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#mmBig button { position: absolute; width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.7); background: rgba(30,27,23,0.85); color: #fff; font: 800 24px/1 var(--display); cursor: pointer; display: grid; place-items: center; padding: 0; }
+#mmBig #mmX { right: calc(10px + var(--sr)); top: calc(10px + var(--st)); position: fixed; background: #a2482f; }
+#mmBig .zoomBar { position: fixed; right: calc(10px + var(--sr)); bottom: calc(14px + var(--sb)); display: grid; gap: 10px; }
+#mmBig .zoomBar button { position: static; }
+#mmBig .bigNote { position: fixed; left: 50%; bottom: calc(10px + var(--sb)); transform: translateX(-50%); color: #fff; font: 600 13px var(--body); background: rgba(30,27,23,0.7); padding: 5px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+@media (orientation: landscape) and (max-height: 500px) { #mmBig .bigNote { left: calc(12px + var(--sl)); transform: none; } }
+/* v1.43: framed buttons from the owner's images (Birlikte oyna, Silah, Bot): the frame is a border-image, the words live text */
+.kbtn { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0; background: none; color: #efdfb2; font: 800 15px/1.05 var(--display); letter-spacing: 0.03em; text-shadow: 0 1px 0 #000, 0 0 6px rgba(0,0,0,0.7); cursor: pointer; border-style: solid; border-color: transparent; border-image-repeat: stretch; -webkit-tap-highlight-color: transparent; white-space: nowrap; filter: drop-shadow(0 0 4px rgba(255,140,20,0.5)); }
+.kbtn img { display: block; height: 26px; width: auto; flex: none; pointer-events: none; }
+.kbtn .kt { display: grid; text-align: left; gap: 1px; }
+.kbtn small { font: 700 11px/1.1 var(--display); color: #d9c999; letter-spacing: 0.02em; }
+.kbtn:active, .kbtn.down { filter: brightness(1.18) drop-shadow(0 0 6px rgba(255,150,30,0.8)); transform: translateY(1px); }
+.kb-birlikte { border-width: 11px 12px; border-image-source: url(tex/ui/btn-birlikte.webp); border-image-slice: 43 50 43 50 fill; min-height: 54px; padding: 0 8px 0 4px; }
+.kb-birlikte img { height: 30px; }
+.kb-silah { border-width: 10px 11px; border-image-source: url(tex/ui/btn-silah.webp); border-image-slice: 31 34 31 34 fill; min-height: 46px; padding: 0 8px 0 2px; }
+.kb-bot { border-width: 10px 11px; border-image-source: url(tex/ui/btn-bot.webp); border-image-slice: 31 34 31 34 fill; min-height: 46px; padding: 0 8px 0 2px; filter: drop-shadow(0 0 4px rgba(90,220,90,0.45)); }
+.kb-silah img { height: 18px; } .kb-bot img { height: 24px; }
+.kbtn[hidden] { display: none; }
+.tacBtns { display: flex; gap: 6px; pointer-events: none; align-items: flex-start; }
+#panel[data-only="wpn"] .botPart, #panel[data-only="bot"] .wpnPart { display: none; }
+#panel[data-only="bot"] .botPart .group-title { margin-top: 0 !important; }
+.kbtn[aria-expanded="true"] { filter: brightness(1.2) drop-shadow(0 0 7px rgba(255,160,40,0.9)); }
 #mmMap { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 #mmTop { position: absolute; inset: 0; width: 100%; height: 100%; }
-#mmN { position: absolute; left: 0; top: 0; font-weight: bold; font-family: sans-serif; color: #2b2620; line-height: 1; will-change: transform; }
 /* v1.0: frame-time meter (Settings › Show FPS) */
 #perf { position: fixed; z-index: 30; left: 12px; bottom: 12px; font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(30, 27, 23, 0.72); color: #fff; padding: 4px 8px; border-radius: 6px; pointer-events: none; white-space: nowrap; }
 body:not(.is-touch)[data-mode="game"] #perf { bottom: auto; top: 64px; }
@@ -203,9 +233,8 @@ body[data-mode="car"] .joyzone .jlabel { width: 184px; bottom: calc(126px + var(
 @media (max-width: 720px) { #gameHud .gh-dead b, #gameHud .gh-end b { font-size: 30px; letter-spacing: 0.04em; padding: 0 12px; } }
 @media (max-width: 720px) and (pointer: fine) { #gameHud .gh-top { top: 60px; font-size: 18px; } #gameHud .gh-health { bottom: 150px; } #gameHud .gh-ammo { bottom: 150px; right: 16px; font-size: 28px; } }
 /* v1.24 Birlikte oyna: button, name box, list of players, names over the other players */
-#gameHud #ghMp { position: absolute; left: 20px; top: 86px; pointer-events: auto; font: 700 15px var(--display); color: #fff; background: rgba(47,127,224,0.85); border: 1px solid rgba(255,255,255,0.5); border-radius: 10px; padding: 9px 14px; cursor: pointer; text-shadow: none; }
-#gameHud #ghMp.on { background: rgba(30,27,23,0.6); }
-#gameHud #ghPlayers { position: absolute; left: 20px; top: 132px; display: none; min-width: 170px; max-width: 46vw; background: rgba(30,27,23,0.55); border-radius: 10px; padding: 6px 10px; font: 600 13px var(--display); }
+#gameHud #ghMp { position: absolute; left: 20px; top: 86px; pointer-events: auto; }
+#gameHud #ghPlayers { position: absolute; left: 20px; top: 148px; display: none; min-width: 170px; max-width: 46vw; background: rgba(30,27,23,0.55); border-radius: 10px; padding: 6px 10px; font: 600 13px var(--display); }
 #gameHud #ghPlayers div { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gameHud #ghPlayers div.me { color: #9fd0ff; } #gameHud #ghPlayers div.wait, #gameHud #ghPlayers div.mode { opacity: 0.75; font-size: 12px; }
 #gameHud #ghMpDlg { position: absolute; inset: 0; display: none; place-items: center; background: rgba(20,16,12,0.55); pointer-events: auto; text-shadow: none; z-index: 5; }
@@ -226,16 +255,16 @@ body:has(#ghMpDlg[style*="grid"]) #cross { visibility: hidden; }
 #mpLabels span { position: absolute; left: 0; top: 0; display: none; font: 700 13px var(--display); color: #fff; background: rgba(47,127,224,0.85); padding: 2px 8px; border-radius: 8px; white-space: nowrap; will-change: transform; }
 #mpLabels span.dead { background: rgba(80,80,80,0.75); }
 body:not([data-mode="game"]) #mpLabels { display: none; }
-body.is-touch #gameHud #ghMp { left: calc(14px + var(--sl)); top: calc(96px + var(--st)); font-size: 13px; padding: 8px 11px; }
-body.is-touch #gameHud #ghPlayers { left: calc(14px + var(--sl)); top: calc(136px + var(--st)); font-size: 12px; min-width: 140px; }
-@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(136px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(176px + var(--st)); } }
+body.is-touch #gameHud #ghMp { left: calc(10px + var(--sl)); top: calc(92px + var(--st)); }
+body.is-touch #gameHud #ghPlayers { left: calc(14px + var(--sl)); top: calc(152px + var(--st)); font-size: 12px; min-width: 140px; }
+@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(132px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(248px + var(--st)); } }
 /* oyun HUD'u dokunmatik ekranda: köşelere küçük, butonların altında kalmayacak şekilde */
 body.is-touch .modes button:disabled { display: none; }
 body.is-touch .hint { display: none; }
 body.is-touch[data-mode="game"] .brand { display: none; }
 body.is-touch[data-mode="game"] .modes { flex: 0 0 auto; }
 body.is-touch[data-mode="game"] .modes button { flex: 0 0 auto; padding: 9px 14px; }
-body.is-touch[data-mode="game"] #minimap { width: 104px; height: 104px; top: calc(62px + var(--st)); right: calc(12px + var(--sr)); }
+body.is-touch[data-mode="game"] #minimap { width: 132px; height: 132px; top: calc(62px + var(--st)); right: calc(10px + var(--sr)); }
 body.is-touch #gameHud .gh-top { top: calc(64px + var(--st)); font-size: 18px; padding: 4px 12px; gap: 14px; }
 body.is-touch #gameHud .gh-feed { top: calc(100px + var(--st)); font-size: 12px; }
 body.is-touch #gameHud .gh-health { left: calc(14px + var(--sl)); top: calc(66px + var(--st)); bottom: auto; font-size: 18px; gap: 8px; }
@@ -275,7 +304,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   .spacer { display: none; }
   .gear { padding: 9px 9px; font-size: 13px; }
   .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 55%; border-radius: 14px 14px 0 0; padding: 14px calc(16px + var(--sr)) calc(14px + var(--sb)) calc(16px + var(--sl)); }
-  #minimap { width: 120px; height: 120px; right: calc(12px + var(--sr)); }
+  #minimap { width: 140px; height: 140px; right: calc(10px + var(--sr)); }
   .hint { display: none; }
   .hud { bottom: auto; top: calc(66px + var(--st)); left: calc(12px + var(--sl)); transform: none; }
   .speedo { min-width: 86px; padding: 6px 10px 8px; }
@@ -286,7 +315,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
    pushed off the right edge (cut in half, its text on three lines). It now sits under the top row on the left, in one
    line, clear of the score (centre), the health bar (below it) and the minimap (right). */
 @media (orientation: portrait) and (max-width: 560px) {
-  body.is-touch[data-mode="game"] #gearBtn { position: fixed; left: calc(8px + var(--sl)); top: calc(58px + var(--st)); white-space: nowrap; padding: 8px 10px; }
+  body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(10px + var(--sl)); top: calc(190px + var(--st)); }
   body.is-touch[data-mode="game"] .modes { flex: 1 1 auto; min-width: 0; }
   body.is-touch[data-mode="game"] .modes button { flex: 1 1 auto; padding: 9px 6px; }
 }
@@ -299,7 +328,11 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   body.is-touch[data-mode="game"] .modes { padding: 2px; gap: 2px; }
   body.is-touch[data-mode="game"] .modes button { padding: 6px 9px; font-size: 12px; }
   body.is-touch[data-mode="game"] .gear { padding: 6px 9px; font-size: 12px; }
-  body.is-touch[data-mode="game"] #minimap { width: 70px; height: 70px; top: calc(44px + var(--st)); right: calc(8px + var(--sr)); }
+  body.is-touch[data-mode="game"] #minimap { width: 92px; height: 92px; top: calc(48px + var(--st)); right: calc(8px + var(--sr)); }
+  body.is-touch[data-mode="game"] .tacBtns .kbtn { min-height: 38px; font-size: 13px; border-width: 8px 9px; }
+  body.is-touch[data-mode="game"] .tacBtns .kbtn img { height: 16px; }
+  body.is-touch #gameHud #ghMp { min-height: 42px; border-width: 8px 9px; font-size: 13px; }
+  body.is-touch #gameHud #ghMp img { height: 22px; } body.is-touch #gameHud #ghMp small { font-size: 10px; }
   body.is-touch[data-mode="game"] .joyzone { top: calc(44px + var(--st)); }
   body.is-touch[data-mode="game"] .joy { left: calc(14px + var(--sl)); bottom: calc(10px + var(--sb)); width: 100px; height: 100px; }
   body.is-touch[data-mode="game"] .joy i { width: 42px; height: 42px; }
@@ -309,7 +342,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   body.is-touch #gameHud .gh-health { left: calc(10px + var(--sl)); top: calc(46px + var(--st)); font-size: 14px; gap: 6px; }
   body.is-touch #gameHud .gh-bar { width: 70px; height: 8px; }
   body.is-touch #gameHud .gh-money { font-size: 14px; }
-  body.is-touch #gameHud #ghMp { left: calc(10px + var(--sl)); top: calc(70px + var(--st)); font-size: 12px; padding: 5px 9px; }
+  body.is-touch #gameHud #ghMp { left: calc(8px + var(--sl)); top: calc(66px + var(--st)); }
   body.is-touch #gameHud #ghPlayers { display: none !important; }   /* the button says how many; no room for the list */
   #tJump { width: 60px; height: 60px; right: calc(12px + var(--sr)); bottom: calc(12px + var(--sb)); font-size: 11px; }
   #tReload { width: 50px; height: 50px; right: calc(80px + var(--sr)); bottom: calc(10px + var(--sb)); font-size: 11px; }
@@ -347,13 +380,17 @@ if (window.parent !== window) {
 <div id="scene"></div>
 <div id="labels"></div>
 <div class="crosshair" id="cross" aria-hidden="true"><i class="ct"></i><i class="cb"></i><i class="cl"></i><i class="cr"></i><i class="cd"></i></div>
-<div id="minimap"><div class="mmClip"><canvas id="mmMap"></canvas><canvas id="mmTop" width="340" height="340"></canvas><span id="mmN">K</span></div></div>
+<div id="minimap" role="button" tabindex="0" aria-label="Haritayı büyüt"><div class="mmClip"><canvas id="mmMap"></canvas><canvas id="mmTop" width="340" height="340"></canvas></div><img id="mmRing" src="tex/ui/mm-cerceve.webp" alt="" width="190" height="190" decoding="async"></div>
+<div id="mmBig" aria-hidden="true"><div class="bigBox"><div class="bigClip"><canvas id="mmBigC"></canvas></div><img class="bigRing" src="tex/ui/mm-cerceve.webp" alt="" decoding="async"></div>
+  <button type="button" id="mmX" aria-label="Haritayı küçült">✕</button>
+  <div class="zoomBar"><button type="button" id="mmZin" aria-label="Yakınlaştır">+</button><button type="button" id="mmZout" aria-label="Uzaklaştır">−</button><button type="button" id="mmMe" aria-label="Bana dön" style="font-size:20px">◎</button></div>
+  <div class="bigNote">Sürükleyip kaydırın · dokununca küçülür</div></div>
 <div class="toast" id="toast"></div>
 <div id="perf" aria-live="off">– FPS</div>
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.42</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.43</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -365,6 +402,7 @@ if (window.parent !== window) {
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="gear" id="musicBtn" hidden aria-pressed="false" title="Müzik">🎵 Müzik</button>
   <button class="gear" id="gearBtn" aria-expanded="false">📍 Yerler</button>
+  <span class="tacBtns"><button type="button" class="kbtn kb-silah" id="wpnBtn" hidden aria-expanded="false"><img src="tex/ui/ic-silah.webp" alt="" width="54" height="18">SİLAH</button><button type="button" class="kbtn kb-bot" id="botBtn" hidden aria-expanded="false"><img src="tex/ui/ic-bot.webp" alt="" width="26" height="24">BOT</button></span>
 </div>
 
 <aside class="panel hidden" id="panel">
@@ -381,6 +419,7 @@ if (window.parent !== window) {
     </div>
   </div>
   <div id="gameGroup" hidden>
+    <div class="wpnPart">
     <div class="group-title">Silah</div>
     <div class="row" id="primaryWpn">
       <button class="pbtn on" data-wpn="ak47">AK-47</button>
@@ -390,6 +429,8 @@ if (window.parent !== window) {
       <button class="pbtn" data-wpn="m3">M3</button>
       <button class="pbtn" data-wpn="m249">M249</button>
     </div>
+    </div>
+    <div class="botPart">
     <div class="group-title" style="margin-top:12px">Bot sayısı</div>
     <div class="row" id="botCount">
       <button class="pbtn" data-bots="4">4 bot</button>
@@ -398,6 +439,7 @@ if (window.parent !== window) {
       <button class="pbtn" data-bots="25">25</button>
       <button class="pbtn" data-bots="50">50</button>
       <button class="pbtn" data-bots="100">100</button>
+    </div>
     </div>
     <div hidden>
     <div class="row" id="difficulty" style="margin-top:8px">
@@ -487,7 +529,7 @@ import { pruneOldVillage, pruneRocks, LIFT } from './src/village.js';
 import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples } from './src/bridge.js';
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
-import { createGame } from './src/game.js';
+import { createGame } from './src/game.js?v=143';
 import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
@@ -1183,9 +1225,10 @@ function setMode(m) {
   document.getElementById('hint').textContent = HINTS[m];
   document.getElementById('hud').classList.toggle('show', m === 'car');
   document.getElementById('musicBtn').hidden = m !== 'car';   // v1.29: the Toros music button only in the Toros
-  document.getElementById('gearBtn').hidden = m !== 'orbit' && m !== 'game';
-  document.getElementById('gearBtn').textContent = m === 'game' ? '🔫 Silah · Bot' : '📍 Yerler';
-  if (m !== 'orbit' && m !== 'game') { document.getElementById('panel').classList.add('hidden'); document.getElementById('gearBtn').setAttribute('aria-expanded', 'false'); }
+  document.getElementById('gearBtn').hidden = m !== 'orbit';   // v1.43: in the Game the owner's SİLAH and BOT buttons instead
+  document.getElementById('wpnBtn').hidden = document.getElementById('botBtn').hidden = m !== 'game';
+  closePanel();
+  closeBigMap();
   document.getElementById('minimap').classList.toggle('show', m !== 'orbit'); mmD = 0; drawMinimapTop();   // size is read again on the next draw
   document.body.dataset.mode = m;
   document.getElementById('cross').style.display = m === 'walk' || m === 'fly' || m === 'game' ? 'block' : 'none';
@@ -1242,8 +1285,8 @@ function go(name, instant = false) {
   if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(to.p); controls.target.copy(to.t); return; }
   anim = { from, to, t0: performance.now(), dur: 1500 };
 }
-document.querySelectorAll('#views .pbtn').forEach(b => b.addEventListener('click', () => { go(b.dataset.view); document.getElementById('panel').classList.add('hidden'); document.getElementById('gearBtn').setAttribute('aria-expanded', 'false'); }));
-document.querySelectorAll('#primaryWpn .pbtn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#primaryWpn .pbtn').forEach(o => o.classList.toggle('on', o === b)); if (game) game.setPrimary(b.dataset.wpn); document.getElementById('panel').classList.add('hidden'); document.getElementById('gearBtn').setAttribute('aria-expanded', 'false'); }));
+document.querySelectorAll('#views .pbtn').forEach(b => b.addEventListener('click', () => { go(b.dataset.view); closePanel(); }));
+document.querySelectorAll('#primaryWpn .pbtn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#primaryWpn .pbtn').forEach(o => o.classList.toggle('on', o === b)); if (game) game.setPrimary(b.dataset.wpn); closePanel(); }));
 document.querySelectorAll('#difficulty .pbtn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#difficulty .pbtn').forEach(o => o.classList.toggle('on', o === b)); if (game) game.setDifficulty(+b.dataset.diff); }));
 function setGamePreset(q) {
   if (!GAME_PRESETS[q]) return;
@@ -1252,7 +1295,7 @@ function setGamePreset(q) {
   if (mode === 'game') { applyGameView(); if (basePixelRatio() !== pr) perf.reset(); }
 }
 document.querySelectorAll('#gameQuality .pbtn').forEach(b => { b.classList.toggle('on', b.dataset.q === gamePreset); b.addEventListener('click', () => setGamePreset(b.dataset.q)); });
-document.querySelectorAll('#botCount .pbtn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#botCount .pbtn').forEach(o => o.classList.toggle('on', o === b)); if (game) game.setBots(+b.dataset.bots); }));
+document.querySelectorAll('#botCount .pbtn').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('#botCount .pbtn').forEach(o => o.classList.toggle('on', o === b)); if (game) game.setBots(+b.dataset.bots); if (document.getElementById('panel').dataset.only === 'bot') closePanel(); }));
 camera.position.set(...V.detay.p); controls.target.set(...V.detay.t);   // the page opens on the çarşı
 document.querySelectorAll('#views .pbtn').forEach(b => b.classList.toggle('on', b.dataset.view === 'detay'));
 const fsBtn = document.getElementById('fsBtn'), docEl = document.documentElement;
@@ -1272,40 +1315,116 @@ fsBtn.addEventListener('click', async () => {
     if (mode === 'game' && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
   } catch (_) {}
 });
-const panel = document.getElementById('panel'), gearBtn = document.getElementById('gearBtn');
-gearBtn.addEventListener('click', () => { const h = panel.classList.toggle('hidden'); gearBtn.setAttribute('aria-expanded', String(!h)); });
+// v1.43: Bakış's "📍 Yerler" opens the whole panel; in the Game "SİLAH" shows only the guns and "BOT" only the bot count
+function closePanel() { const p = document.getElementById('panel'); p.classList.add('hidden'); delete p.dataset.only; for (const id of ['gearBtn', 'wpnBtn', 'botBtn']) document.getElementById(id).setAttribute('aria-expanded', 'false'); }
+function togglePanel(btn, only) {
+  const p = document.getElementById('panel'), was = !p.classList.contains('hidden') && (p.dataset.only || '') === (only || '');
+  closePanel(); if (was) return;
+  if (only) p.dataset.only = only; p.classList.remove('hidden'); btn.setAttribute('aria-expanded', 'true');
+}
+const gearBtn = document.getElementById('gearBtn');
+gearBtn.addEventListener('click', () => togglePanel(gearBtn, ''));
+for (const [id, only] of [['wpnBtn', 'wpn'], ['botBtn', 'bot']]) {
+  const b = document.getElementById(id);
+  b.addEventListener('pointerdown', e => e.stopPropagation());   // not a shot or a turn of the view
+  b.addEventListener('click', () => { if (document.pointerLockElement) document.exitPointerLock(); togglePanel(b, only); });
+}
 
 
 // ---------- mini harita ----------
 // v1.12: the map image is a canvas inside the round frame, placed with a CSS transform every frame (smooth, and done
 // by the compositor); the arrow and, in the Game, the bots are drawn on a small canvas on top (mm / mctx, 340 units)
-const mmEl = document.getElementById('minimap'), mmBase = document.getElementById('mmMap'), mmN = document.getElementById('mmN');
+const mmEl = document.getElementById('minimap'), mmBase = document.getElementById('mmMap'), mmRing = document.getElementById('mmRing'), mmClip = mmEl.querySelector('.mmClip');
 const mm = document.getElementById('mmTop'), mctx = mm.getContext('2d'); let mmReady = false, mmD = 0;
-const MMR = 0.5; // px / m
+// v1.43 (owner: "zoom in so that on a phone you can tell where you are, roads clearer"): the base image is drawn at
+// 1 px/m (was 0.5) so the closer view stays sharp, roads are darker and wider with an outline, and the small map shows
+// MM_UPM units of its 340-unit canvas per metre (was 0.8: ~425 m across, now ~225 m).
+const MMR = 1; // px / m
+const MM_UPM = 1.5;
 function buildMinimapBase() {
   const n = Math.round(TSZ * MMR); mmBase.width = mmBase.height = n; const c = mmBase.getContext('2d');
-  const img = c.createImageData(n, n);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = X0 + i / MMR, z = Z0 + j / MMR, h = terrH(x, z), k = (j * n + i) * 4; if (h < 0.15) { img.data[k] = 70; img.data[k + 1] = 140; img.data[k + 2] = 150; } else { const s = Math.min(1, h / 120); img.data[k] = 214 - s * 40; img.data[k + 1] = 200 - s * 40; img.data[k + 2] = 170 - s * 40; } img.data[k + 3] = 255; }
-  c.putImageData(img, 0, 0);
-  c.fillStyle = '#7a7268'; const R = D.roads; for (let k = 0; k < R.length; k += 4) { c.beginPath(); c.arc((R[k] - X0) * MMR, (R[k + 1] - Z0) * MMR, Math.max(1, R[k + 3] * MMR), 0, 6.283); c.fill(); }
+  // the ground at 0.5 px/m (one height sample per pixel is the slow part), scaled up; roads and buildings are drawn sharp on top
+  const tn = Math.round(TSZ * 0.5), tc = document.createElement('canvas'); tc.width = tc.height = tn; const t = tc.getContext('2d'), img = t.createImageData(tn, tn);
+  for (let j = 0; j < tn; j++) for (let i = 0; i < tn; i++) { const x = X0 + i / 0.5, z = Z0 + j / 0.5, h = terrH(x, z), k = (j * tn + i) * 4; if (h < 0.15) { img.data[k] = 70; img.data[k + 1] = 140; img.data[k + 2] = 150; } else { const s = Math.min(1, h / 120); img.data[k] = 214 - s * 40; img.data[k + 1] = 200 - s * 40; img.data[k + 2] = 170 - s * 40; } img.data[k + 3] = 255; }
+  t.putImageData(img, 0, 0); c.imageSmoothingEnabled = true; c.drawImage(tc, 0, 0, n, n);
+  const R = D.roads, road = (col, add) => { c.fillStyle = col; c.beginPath(); for (let k = 0; k < R.length; k += 4) { const x = (R[k] - X0) * MMR, z = (R[k + 1] - Z0) * MMR, r = Math.max(1.8, R[k + 3] * MMR * 1.15) + add; c.moveTo(x + r, z); c.arc(x, z, r, 0, 6.283); } c.fill(); };
+  road('#3b362f', 1.3); road('#6d665c', 0);
   c.fillStyle = '#b4532f'; const B = D.buildings; for (let k = 0; k < B.length; k += 5) { c.save(); c.translate((B[k] - X0) * MMR, (B[k + 1] - Z0) * MMR); c.rotate(-B[k + 2]); c.fillRect(-B[k + 3] * MMR, -B[k + 4] * MMR, B[k + 3] * 2 * MMR, B[k + 4] * 2 * MMR); c.restore(); }
   mmReady = true; drawMinimapTop();
 }
+/** The player's arrow on a 340-unit canvas (bigger on the big map). */
+function drawArrow(ctx, cx, cy, rot, sc) {
+  ctx.save(); ctx.translate(cx, cy); if (rot) ctx.rotate(rot); if (sc) ctx.scale(sc, sc);
+  ctx.fillStyle = '#a2482f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(9, 10); ctx.lineTo(0, 5); ctx.lineTo(-9, 10); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+}
 /** The overlay: the player's arrow (and, after it, the Game's bots). Drawn once, and again whenever the bots are. */
 function drawMinimapTop() {
-  const W = mm.width; mctx.clearRect(0, 0, W, W);
-  mctx.fillStyle = '#a2482f'; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2; mctx.beginPath(); mctx.moveTo(W / 2, W / 2 - 14); mctx.lineTo(W / 2 + 9, W / 2 + 10); mctx.lineTo(W / 2, W / 2 + 5); mctx.lineTo(W / 2 - 9, W / 2 + 10); mctx.closePath(); mctx.fill(); mctx.stroke();
+  const W = mm.width; mctx.clearRect(0, 0, W, W); drawArrow(mctx, W / 2, W / 2);
 }
-/** Size of the round frame in CSS px: read again after a resize or a mode change (reading it every frame would force a layout). */
-function measureMinimap() { mmD = mmEl.clientWidth; mmN.style.fontSize = (22 * mmD / mm.width).toFixed(2) + 'px'; }
-// Same frame as before (heading up, the player in the middle, 1.6× the base image's 0.5 px/m in 340 units), now as
-// one transform: centre · turn · scale · move the player's spot to the origin. Every frame, so it turns as smoothly as the view.
+/** Size of the map's round hole in CSS px: read again after a resize or a mode change (reading it every frame would force a layout). */
+function measureMinimap() { mmD = mmClip.clientWidth; }
+// Heading up, the player in the middle, MM_UPM units a metre in 340 units, as one transform: centre · turn · scale ·
+// move the player's spot to the origin. Every frame, so it turns as smoothly as the view. The frame turns too (K = north).
+const mmPos = { x: 0, z: 0, h: 0 };
 function drawMinimap(x, z, heading) {
+  mmPos.x = x; mmPos.z = z; mmPos.h = heading;
   if (!mmReady) return; if (!mmD) measureMinimap(); if (!mmD) return;
-  const k = mmD / mm.width, s = 1.6 * k, h = mmD / 2;
+  const k = mmD / mm.width, s = MM_UPM / MMR * k, h = mmD / 2;
   mmBase.style.transform = `translate(${h}px,${h}px) rotate(${-heading}rad) scale(${s}) translate(${(-(x - X0) * MMR).toFixed(2)}px,${(-(z - Z0) * MMR).toFixed(2)}px)`;
-  const r = h - 18 * k, nx = h + Math.sin(-heading) * r, ny = h - Math.cos(-heading) * r;
-  mmN.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px) translate(-50%,-50%)`;
+  mmRing.style.transform = `rotate(${(-heading).toFixed(4)}rad)`;
+}
+
+// ---------- the big map (v1.43) ----------
+// Tap the small map: a big north-up map centred on the player (drag to look around, + / − to zoom, ◎ back to me),
+// with the same marks (health posts, the market, near bots, team mates in 🤝 Takım with their names; never the rivals
+// in ⚔️ Kapışma). Tap it again or ✕ to go back. Drawn ~15 times a second while open; nothing at all while closed.
+const big = { el: document.getElementById('mmBig'), cv: document.getElementById('mmBigC'), open: false, upm: 0.75, panX: 0, panZ: 0, t: 0, size: 0 };
+big.ctx = big.cv.getContext('2d');
+const bigPt = [0, 0];
+function openBigMap() {
+  if (!mmReady || big.open || mode === 'orbit') return;
+  if (document.pointerLockElement) document.exitPointerLock();
+  if (game && game.state) game.state.firing = false;
+  big.open = true; big.panX = big.panZ = 0; big.el.classList.add('show'); big.el.setAttribute('aria-hidden', 'false'); big.size = 0; drawBigMap();
+}
+function closeBigMap() { if (!big.open) return; big.open = false; big.el.classList.remove('show'); big.el.setAttribute('aria-hidden', 'true'); }
+function bigToPx(wx, wz) { const cx = mmPos.x + big.panX, cz = mmPos.z + big.panZ; bigPt[0] = 170 + (wx - cx) * big.upm; bigPt[1] = 170 + (wz - cz) * big.upm; return bigPt; }
+function drawBigMap() {
+  if (!big.open) return;
+  const cv = big.cv;
+  if (!big.size) { const d = cv.clientWidth, n = Math.min(1400, Math.round(d * Math.min(2.5, devicePixelRatio || 1))); if (!n) return; big.size = n; cv.width = cv.height = n; }
+  const c = big.ctx, n = big.size, k = n / 340, cx = mmPos.x + big.panX, cz = mmPos.z + big.panZ;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#d6c8aa'; c.fillRect(0, 0, n, n);
+  // only the part of the base image in view is copied
+  const half = 170 / big.upm, sw = 2 * half * MMR;
+  c.imageSmoothingEnabled = true; c.drawImage(mmBase, (cx - half - X0) * MMR, (cz - half - Z0) * MMR, sw, sw, 0, 0, n, n);
+  c.setTransform(k, 0, 0, k, 0, 0);
+  if (mode === 'game' && game) game.drawMinimap(c, bigToPx, true);
+  const me = bigToPx(mmPos.x, mmPos.z); drawArrow(c, me[0], me[1], mmPos.h, 1.3);
+}
+{
+  const stop = e => e.stopPropagation();
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) { mmEl.addEventListener(ev, stop); big.el.addEventListener(ev, stop); }
+  mmEl.addEventListener('click', openBigMap);
+  mmEl.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBigMap(); } });
+  document.getElementById('mmX').addEventListener('click', closeBigMap);
+  const zoom = f => { big.upm = Math.max(0.25, Math.min(4, big.upm * f)); drawBigMap(); };
+  document.getElementById('mmZin').addEventListener('click', () => zoom(1.5));
+  document.getElementById('mmZout').addEventListener('click', () => zoom(1 / 1.5));
+  document.getElementById('mmMe').addEventListener('click', () => { big.panX = big.panZ = 0; drawBigMap(); });
+  // drag = look around; a tap that does not move closes it (on the map or on the dark area round it)
+  let drag = null;
+  big.el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, px: big.panX, pz: big.panZ, moved: false }; try { big.el.setPointerCapture(e.pointerId); } catch (_) {} });
+  big.el.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
+    const perPx = 340 / (big.cv.clientWidth || 1) / big.upm; big.panX = drag.px - dx * perPx; big.panZ = drag.pz - dy * perPx; drawBigMap();
+  });
+  const up = e => { if (!drag || e.pointerId !== drag.id) return; const tap = !drag.moved && e.type === 'pointerup'; drag = null; if (tap) closeBigMap(); };
+  big.el.addEventListener('pointerup', up); big.el.addEventListener('pointercancel', up);
+  big.el.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY < 0 ? 1.25 : 0.8); }, { passive: false });
+  addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (e.code === 'KeyM' && mode !== 'orbit') { big.open ? closeBigMap() : openBigMap(); } else if (e.code === 'Escape') closeBigMap(); });
+  addEventListener('resize', () => { big.size = 0; });
 }
 
 // ---------- loop ----------
@@ -1443,7 +1562,7 @@ if (LITE) window.__dbg = { CS, carStep, keys, touchIn, P, walkStep, surfaceAt, g
 // bots on the minimap, in the frame drawMinimap uses (heading up, player in the middle); returns a shared [x, y]
 const mmPt = [0, 0];
 function botToMinimap(bx, bz) {
-  const W = mm.width, sc = 1.6, c = Math.cos(P.yaw), s = Math.sin(P.yaw), u = (bx - P.x) * MMR, v = (bz - P.z) * MMR;
+  const W = mm.width, sc = 1, c = Math.cos(P.yaw), s = Math.sin(P.yaw), u = (bx - P.x) * MM_UPM, v = (bz - P.z) * MM_UPM;
   const px = W / 2 + sc * (u * c - v * s), py = W / 2 + sc * (u * s + v * c), dx = px - W / 2, dy = py - W / 2, d = Math.sqrt(dx * dx + dy * dy), r = W / 2 - 8;
   if (d > r) { mmPt[0] = W / 2 + dx * r / d; mmPt[1] = W / 2 + dy * r / d; } else { mmPt[0] = px; mmPt[1] = py; }
   return mmPt;
@@ -1494,6 +1613,7 @@ renderer.setAnimationLoop(now => {
     focus = car.position; drawMinimap(CS.x, CS.z, Math.PI / 2 - CS.h); updateHud();
     carYawOff *= Math.exp(-dt * (lookId === null ? 2 : 0)); carPitchOff *= Math.exp(-dt * (lookId === null ? 2 : 0));
   }
+  if (big.open && mmDue && (big.t ^= 1)) drawBigMap();   // v1.43: the big map, ~15 times a second while open
   // small village details and far grass patches: shown / hidden by distance (re-checked every 4 m of camera movement)
   // shadow camera follows the focus. v1.0: the shadow map is static and redrawn only when the focus has moved a few
   // metres (6 m on foot, 4 % of the view size in orbit), the view size changed, the Toros drives (it casts a shadow),
