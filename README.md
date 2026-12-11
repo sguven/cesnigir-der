@@ -291,7 +291,7 @@ Bu yüzden gece görevi başlık ve ilk cümleyi şöyle yazar (görevin talimat
 - En fazla ~60 karakter; "Son dakika", "Flaş", "Önemli", "Dikkat" gibi boş sözler, ünlem ve tamamen büyük harf yok. Başlık tek başına okunduğunda haber anlaşılır.
 - Metnin ilk cümlesi yer adını ve haberin özünü tek cümlede söyler (Google ve Instagram açıklaması bu cümleyi öne çıkarır).
 - Kapak görselinin alt satırında yer adı ve tarih bulunur (ör. "Keskin merkez, 24 Kasım").
-- Bu şablon kapak artık yedektir: asıl kapak haberin kendi fotoğrafıdır (aşağıda "Bölge haberlerinin kapağı haberin kendi fotoğrafıdır"); fotoğrafta yer adı ve tarih olmadığı için bunlar başlıkta durur.
+- Bölge haberlerinin kapağı bu şablon kapaktır (aşağıda "Bölge haberlerinin kapağı şablon kapaktır"); Canva ya da gazete fotoğrafı kullanılmaz.
 
 **Sayı hedefi yok: kayda değer haber yoksa hiç haber girilmez (Serhat, 6 Aralık 2026: "eğer kayda değer güzel haber yoksa hiç haber girilmesin daha iyi") — bu kural görev talimatındaki "her gün 2 tane", "2'ye ulaşamazsan bölgeyi genişlet" ve "doğrulanmış 2 haber yoksa ne bulduysan onu ekle" sözlerinin yerine geçer:**
 Günlük haber sayısı için hedef yoktur; **0 haber olağan bir sonuçtur.** Görev yalnız aşağıdaki "haber değeri düşük" ölçüsünü geçen, köylünün hayatını
@@ -331,7 +331,7 @@ yönetim panelinin ana sayfasında "Onay bekleyen bölge haberleri" olarak çık
 - **Onaya da sunulmaz** (kesin kurallar gevşemez): hafta sonu (cumartesi-pazar onay listesine de yazılmaz), yayın tarihi açıkça yazmayan, 48 saatten eski,
   `elenebilir`/haber değeri düşük (gezi, ziyaret, tebrik, spor...), vefat, kaza, asayiş, parti siyaseti, reklam, sitede ya da onay listesinde zaten olan haber.
 - Günde **en fazla 3** haber onaya sunulur; en önemlisi önce.
-- Kayıt, `data/duyurular.json`'daki haberle aynı biçimdedir (`tur`, `tarih`, `baslik`, `metin`, `foto` kapak görseli aynı yolla üretilir (şablon kapak + `"foto_indir": true`), `kaynak`, `link`;
+- Kayıt, `data/duyurular.json`'daki haberle aynı biçimdedir (`tur`, `tarih`, `baslik`, `metin`, `foto` kapak görseli aynı yolla üretilir (şablon kapak), `kaynak`, `link`;
   aynı başlık ve metin kuralları) ve ayrıca şu üç alanı taşır: `"id": "ho-YYYYAAGG-<ad>"`, `"onaya_sunuldu": "YYYY-AA-GG"` ve
   `"neden"`: yöneticiye sade bir cümleyle neden sorulduğu (ör. "Yalnız Kırıkkale Haber yazdı, ikinci bir kaynakta bulunamadı.",
   "Kırıkkale'yi de kapsayıp kapsamadığı haberde açık değil.", "Bugün 2 haber eklendiği için siteye konmadı; isterseniz yayınlayın.").
@@ -394,13 +394,10 @@ fotoğrafı indirir, küçültür (en fazla 1200 piksel, 250 KB altı), `images/
 `foto_aciklama`ya "Fotoğraf: <kaynak>" yazar ve paylaşım sayfalarını yeniden üretip yayınlar (2-4 dakika). İndirilemezse eski kapak görseli kalır.
 Elle çalıştırmak: GitHub → Actions → Haber fotoğrafları → Run workflow.
 
-**Bölge haberlerinin kapağı haberin kendi fotoğrafıdır (Serhat, 10 Aralık 2026: "direkt haber sitesinden çekelim, zaten kaynak gösteriyoruz") — bu kural 9 Aralık'taki "Her habere Canva ile üret" kararının ve görev talimatındaki "Gazete fotoğraflarını KULLANMA" sözünün yerine geçer:**
-Haber görevi, `data/haber-onay.json`'a yazılan haberler ve Claude'a sohbette link verilerek elle eklenen haberler için geçerlidir. Geçmiş haberlere dokunulmaz. Canva kullanılmaz.
-
-1. Önce **yedek kapak** her zamanki gibi üretilir: `python3 araclar/haber-gorseli.py <ad> <tema> "<ETİKET>" "<alt satır>"` → `images/gorsel-<ad>.jpg`; kaydın `foto` alanı bu dosyadır.
-2. Kayda `"foto_indir": true` yazılır. Fotoğrafın doğrudan adresi biliniyorsa (ör. resmî kurum sayfasındaki haber fotoğrafı) `"foto_url"` da yazılır; yoksa iş akışı haber sayfasının og:image'ını alır.
-3. Fotoğrafı Claude indirmez ve açmaz: kayıt main'e gönderilince **Haber fotoğrafları** iş akışı (yukarıda) 2-4 dakika içinde indirir, `foto` alanını `images/haber/...` dosyasına çevirir ve `foto_aciklama`ya "Fotoğraf: <kaynak>" yazar. İndirilemezse yedek kapak kalır; haber bu yüzden bekletilmez ya da atlanmaz.
-4. Fotoğraf, haberin bağlantısı ve kaynak adıyla birlikte yayınlanır; kaynak sitesi fotoğrafın kaldırılmasını isterse fotoğraf silinir ve yedek kapağa dönülür.
+**Bölge haberlerinin kapağı şablon kapaktır (Serhat, 10 Aralık 2026: "şablon kapaklı haber koyalım, direkt onların fotosunu kullanmayalım") — bu kural 9 Aralık'taki "Her habere Canva ile üret" kararının yerine geçer:**
+Haber görevi, `data/haber-onay.json`'a yazılan haberler ve Claude'a sohbette link verilerek elle eklenen haberler için geçerlidir. Geçmiş haberlere dokunulmaz.
+Kapak `python3 araclar/haber-gorseli.py <ad> <tema> "<ETİKET>" "<alt satır>"` ile üretilir → `images/gorsel-<ad>.jpg` (aşağıda "Yedek kapak görseli"). Canva kullanılmaz; gazete ya da ajans fotoğrafı indirilmez, kayda `foto_indir` yazılmaz.
+Panelden yöneticinin girdiği haberler eskisi gibi kendi seçtikleri fotoğrafı ya da `foto_indir`'i kullanabilir; bu yöneticinin kararıdır.
 
 **Yedek kapak görseli** (her habere önce bu konur, fotoğraf indirilemezse o kalır) sitenin tarzında üretilir:
 
