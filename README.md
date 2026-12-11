@@ -232,7 +232,7 @@ proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
 
 1. **Sert kurallar** (puan bunları delmez): paylaşılmış kayıt bir daha paylaşılmaz; araba ilanı, onaysız fotoğraf, kapaksız video paylaşılmaz;
    bölge haberi en çok **48 saat**, panel duyurusu 72 saat; **başlığındaki tarih geçmiş** haber paylaşılmaz ("son gün 4 Aralık");
-   öğleden sonra günde en çok **2 haber/duyuru**; sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu/vefat ve
+   öğleden sonra tek slot (19.40) olduğu için günde en çok **1** paylaşım (araçtaki `HABER_GUNLUK = 2` sınırı bu yüzden devreye girmez); sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu/vefat ve
    **Keskin/Köprüköy acil haberi** (kar tatili, kapanan yol, kesinti; Serhat, 5 Aralık 2026) içindir ve kotaya sayılmaz.
 2. **Zorunlu sıra:** o günün özel gün duyurusu, sonra pazar günkü Tarihimizden Notlar.
 3. **Puan** (bileşenleri `bekleyen` çıktısındaki `neden`de yazar):
