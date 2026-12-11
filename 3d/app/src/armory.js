@@ -250,7 +250,7 @@ export function createArmory(o) {
     { id: 'armor', group: 'Ekipman', name: 'Çelik yelek', note: 'hasarın yarısını alır' }, { id: 'ammo', group: 'Ekipman', name: 'Cephane', note: 'bütün şarjörler dolar' },
   ];
   const NOTE = { glock: 'hafif, hızlı', deagle: 'güçlü tabanca', mp5: 'çok hızlı, yakın', m3: 'pompalı, çok yakın', ak47: 'güçlü, sert teper', m4a1: 'isabetli', awp: 'dürbünlü, tek atış', m249: '100 mermi' };
-  const MAX = { he: 3, smoke: 2 };
+  const MAX = { he: 10, smoke: 10 };   // v1.44 (owner): 10 of each
   const panel = document.createElement('div'); panel.id = 'ghShop'; panel.className = 'gh-shop';
   panel.innerHTML = `<div class="gs-box"><div class="gs-head"><b>SİLAHÇI</b><span id="gsMoney"></span><button id="gsClose" type="button">KAPAT</button></div><div class="gs-grid" id="gsGrid"></div><small>${isTouch ? 'Dokun: satın al' : 'Tıkla ya da 1–9: satın al · B / Esc: kapat'}</small></div>`;
   document.body.appendChild(panel);   // above the touch buttons and the top bar
