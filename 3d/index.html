@@ -101,6 +101,19 @@
     .strikeKart li{padding:4px 0;font-size:16.5px}.strikeKart .birlikte{padding:6px 10px;font-size:15.5px;margin-bottom:8px}.strikeKart .basla{min-height:52px}
     .strikeKart .not{margin-top:6px}body.strike .strikeKart{padding:12px 14px 10px}}
   @media (min-width:600px) and (min-height:760px){.strikeKart .logo{width:120px;height:120px}}
+  /* Oyun Odası'ndaki Çeşnigir Toros Sürüşü kartından gelince (?mod=toros): aynı kart düzeni, sürüş anlatımı, kamera ve müzik seçimi */
+  body.toros #strikeKart, body:not(.toros) .torosKart{display:none}
+  .torosKart .logo{background:#111417}
+  .torosKart h2{margin:8px 0 6px;font-size:17px;color:var(--bordo)}
+  .torosKart .secim{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}
+  .torosKart .secim.iki{grid-template-columns:1fr 1fr}
+  .torosKart .secim button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 4px;
+    border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:15.5px;font-weight:700;line-height:1.15;cursor:pointer}
+  .torosKart .secim button i{font-style:normal;font-size:20px}
+  .torosKart .secim button small{font-size:12.5px;font-weight:600;color:var(--ink2)}
+  .torosKart .secim button[aria-pressed="true"]{border-color:var(--bordo);background:#F6E5DC;box-shadow:inset 0 0 0 1px var(--bordo)}
+  .torosKart .basla{margin-top:10px}
+  @media (max-height:700px){.torosKart h2{margin:6px 0 4px;font-size:16px}.torosKart .secim button{min-height:52px}}
 </style>
 </head>
 <body>
@@ -140,6 +153,33 @@
       <p class="yanCevir">📱 Telefonu <b>yan çevirirseniz</b> daha rahat oynarsınız.</p>
       <p class="not">İlk açılış yaklaşık 25 MB indirir, Wi-Fi önerilir.</p>
     </div>
+    <div class="kart strikeKart torosKart" id="torosKart">
+      <div class="bas">
+        <img class="logo" src="../images/toros-surusu-360.webp" width="92" height="92" alt="Çeşnigir Toros Sürüşü">
+        <div><h1>Toros'la köyü gezin</h1>
+        <p class="ozet">Köprüköy'ün <b>birebir aynı</b> 3D modelinde: çarşı, sokaklar ve Çeşnigir Köprüsü.</p></div>
+      </div>
+      <ul>
+        <li id="tDir"><i>🕹️</i><span>Soldaki tutamakla <b>direksiyonu</b> çevirin.</span></li>
+        <li id="tGaz"><i>⛽</i><span><b>GAZ</b> ile gidin. <b>FREN</b>'e basılı tutarsanız durur, sonra geri gider.</span></li>
+        <li id="tBak"><i>👆</i><span>Sağ tarafı kaydırıp etrafa bakın.</span></li>
+        <li id="tKam"><i>🎥</i><span>Sürerken <b>KAMERA</b> düğmesiyle bakışı değiştirebilirsiniz.</span></li>
+      </ul>
+      <h2>Kamera</h2>
+      <div class="secim" id="kamSecim" role="group" aria-label="Kamera">
+        <button type="button" data-kam="0" aria-pressed="true"><i>🚗</i>Arkadan<small>takip</small></button>
+        <button type="button" data-kam="1" aria-pressed="false"><i>🧑‍✈️</i>Sürücü<small>koltuğu</small></button>
+        <button type="button" data-kam="2" aria-pressed="false"><i>🛣️</i>Ön<small>kaput üstü</small></button>
+      </div>
+      <h2>Müzik</h2>
+      <div class="secim iki" id="muzikSecim" role="group" aria-label="Müzik">
+        <button type="button" data-muzik="koy" aria-pressed="true"><i>🎵</i>Köy havası<small>açık</small></button>
+        <button type="button" data-muzik="0" aria-pressed="false"><i>🔇</i>Müziksiz<small>yalnız motor sesi</small></button>
+      </div>
+      <button type="button" class="basla" id="tBasla">🚗 Sürüşe başla</button>
+      <p class="yanCevir">📱 Telefonu <b>yan çevirirseniz</b> daha rahat sürersiniz.</p>
+      <p class="not">İlk açılış yaklaşık 25 MB indirir, Wi-Fi önerilir.</p>
+    </div>
   </div>
 </main>
 <script>
@@ -150,6 +190,34 @@
   var oyunMu = /[?&]mod=oyun\b/.test(location.search);
   // Bu akışta yalnız oyunu anlatan kart görünür (genel gezinme metni, iPhone "Ana Ekrana Ekle" kutusu ve "Yeni sekmede aç" görünmez).
   var birlikteMi = false;
+  // Oyun Odası'ndaki "Çeşnigir Toros Sürüşü" kartı ?mod=toros ile gelir: kamera ve müzik seçilir, model açılınca doğrudan Toros
+  var torosMu = /[?&]mod=toros\b/.test(location.search), torosEk = '';
+  if (torosMu) {
+    document.body.classList.add('strike', 'toros');
+    document.querySelector('#bar b').textContent = 'Toros Sürüşü';
+    document.title = 'Çeşnigir Toros Sürüşü: Köprüköy\'ün 3D modelinde Toros\'la gezin · Çeşnigir-Der';
+    if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) {   // bilgisayarda klavye
+      document.querySelector('#tDir span').innerHTML = '<b>← →</b> ya da <b>A D</b> ile direksiyonu çevirin.';
+      document.querySelector('#tGaz span').innerHTML = '<b>↑ / W</b> gaz, <b>↓ / S</b> fren ve geri, <b>Boşluk</b> el freni.';
+      document.querySelector('#tBak span').innerHTML = 'Fareyle sürükleyip etrafa bakın, <b>L</b> farları yakar.';
+      document.querySelector('#tKam span').innerHTML = 'Sürerken <b>C</b> tuşuyla kamerayı değiştirebilirsiniz.';
+    }
+    // seçimler bu telefonda hatırlanır
+    var sec = { kam: '0', muzik: 'koy' };
+    try { var k0 = localStorage.getItem('kk_toros_kam'), m0 = localStorage.getItem('kk_toros_muzik'); if (/^[012]$/.test(k0)) sec.kam = k0; if (m0 === 'koy' || m0 === '0') sec.muzik = m0; } catch (e) {}
+    var isaretle = function (kutu, ad) {
+      [].forEach.call(document.querySelectorAll('#' + kutu + ' button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-' + ad) === sec[ad])); });
+    };
+    [['kamSecim', 'kam'], ['muzikSecim', 'muzik']].forEach(function (x) {
+      isaretle(x[0], x[1]);
+      document.getElementById(x[0]).addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        sec[x[1]] = b.getAttribute('data-' + x[1]); isaretle(x[0], x[1]);
+        try { localStorage.setItem('kk_toros_' + x[1], sec[x[1]]); } catch (er) {}
+      });
+    });
+    document.getElementById('tBasla').addEventListener('click', function (e) { torosEk = '&mod=toros&kam=' + sec.kam + '&muzik=' + sec.muzik; ac(e); });
+  }
   if (oyunMu) {
     document.body.classList.add('strike');
     document.querySelector('#bar b').textContent = 'Çeşnigir Strike';
@@ -215,7 +283,7 @@
     // tam ekran olamıyorsa (iPhone) ya da ana ekrandan açıldıysa: sitenin üst çubuğu gizlenir, model bütün alanı kaplar
     if (!tam && (uygulama || (dokunmatik && !tamVar))) { document.body.classList.add('tamekran'); tam = true; }
     var f = document.createElement('iframe');
-    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '') + (birlikteMi ? '#birlikte' : '');
+    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '') + torosEk + (birlikteMi ? '#birlikte' : '');
     f.title = 'Köprüköy 3D modeli';
     f.allow = 'fullscreen; autoplay; gyroscope; accelerometer; xr-spatial-tracking';
     f.setAttribute('allowfullscreen', '');
