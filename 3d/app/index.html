@@ -64,7 +64,10 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 /* v1.46 (owner): in the Toros and the Strike the top bar (‹ Site, title, mode tabs, Yerler, Türkü) is gone: the screen is the game's.
    Only a small faint ‹ at the top left leaves (back to the Oyun Odası when it came from there, otherwise to Bakış). */
 body[data-mode="game"] .topbar .brand, body[data-mode="game"] .topbar .modes, body[data-mode="game"] #musicBtn,
-body[data-mode="car"] .topbar .siteBtn, body[data-mode="car"] .topbar .brand, body[data-mode="car"] .topbar .modes, body[data-mode="car"] #musicBtn { display: none !important; }
+body[data-mode="car"] .topbar .siteBtn, body[data-mode="car"] .topbar .brand, body[data-mode="car"] .topbar .modes { display: none !important; }
+/* v1.49 (owner): the Toros keeps a small "🎵 Türkü aç" next to ‹ and ⛶ at the top left (v1.46 had hidden it with the bar) */
+body[data-mode="car"] #musicBtn { order: -1; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: rgba(20,22,24,0.45); color: #fff; font: 700 14px/34px var(--body); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+body[data-mode="car"] #musicBtn.on { background: rgba(122,46,28,0.85); }
 #exitBtn { display: none; pointer-events: auto; flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(20,22,24,0.32); color: rgba(255,255,255,0.85); font: 700 22px/32px var(--display); cursor: pointer; opacity: 0.7; -webkit-tap-highlight-color: transparent; }
 #exitBtn:hover, #exitBtn:focus-visible { opacity: 1; }
 body[data-mode="game"] #exitBtn, body[data-mode="car"] #exitBtn { display: block; }
@@ -430,7 +433,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.48</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.49</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
