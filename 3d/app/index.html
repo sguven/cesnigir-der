@@ -47,6 +47,10 @@ body { background: #cdd8de; color: var(--ink); font: 15px/1.45 var(--body); over
 body.is-touch { touch-action: none; position: fixed; inset: 0; }
 #scene { position: fixed; left: 0; top: 0; width: 100%; height: var(--app-h, 100%); }
 canvas { display: block; touch-action: none; }
+/* v1.47 (owner: fast taps on GAZ / ZIPLA selected and zoomed like a PDF): no selection, callout, tap flash or double-tap zoom
+   on any control; only text boxes (the name box) stay selectable */
+button, .tc, .kbtn, #gameHud, #gameHud *, #hud, #hud * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+input, textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 #labels { position: fixed; left: 0; top: 0; width: 100%; height: var(--app-h, 100%); pointer-events: none; overflow: hidden; }
 .lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); will-change: transform; white-space: nowrap; font: 600 12px/1 var(--body); padding: 5px 8px; border-radius: 4px; background: rgba(43, 38, 32, 0.82); color: #fff; }
 .lbl.tarihi { background: var(--accent); }
@@ -399,7 +403,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.46</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.47</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -538,7 +542,7 @@ import { pruneOldVillage, pruneRocks, LIFT } from './src/village.js';
 import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples } from './src/bridge.js';
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
-import { createGame } from './src/game.js?v=146';
+import { createGame } from './src/game.js?v=147';
 import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
@@ -556,6 +560,14 @@ const LITE = location.hash === '#lite';
 document.body.classList.toggle('is-touch', isTouch); document.body.dataset.mode = 'orbit';
 // iOS Safari ignores user-scalable=no: block pinch-zoom of the page itself (the map handles its own pinch on the canvas)
 if (isTouch) for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+// v1.47 (owner): rapid taps on GAZ / ZIPLA must not zoom, open the long-press menu or leave a blue text selection
+if (isTouch) {
+  const inText = e => e.target && e.target.closest && e.target.closest('input, textarea');
+  document.addEventListener('dblclick', e => { if (!inText(e)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('contextmenu', e => { if (!inText(e)) e.preventDefault(); });
+  document.addEventListener('selectstart', e => { if (!inText(e)) e.preventDefault(); });
+  document.addEventListener('selectionchange', () => { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; const s = getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); });
+}
 const FULL_VILLAGE = !/\bcentre-only\b/.test(location.hash);   // v0.9: the whole village is rebuilt from Google Maps; #centre-only restores v0.8
 // render quality tier: 0 = lite, 1 = mobile, 2 = desktop
 const QUALITY = LITE ? 0 : isTouch ? 1 : 2;
