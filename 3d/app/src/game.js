@@ -1335,7 +1335,8 @@ export function createGame(ctx) {
     if (mpBtnB.textContent !== b1) mpBtnB.textContent = b1;
     if (mpBtnS.textContent !== b2) mpBtnS.textContent = b2;
     mpBtn.classList.toggle('on', on);
-    mpBtn.hidden = !on;   // v1.44 (owner): playing alone the in-game "Birlikte oyna" button is not needed (it is chosen on the start card); in a room it stays, to leave
+    // v1.44 (owner): no in-game "Birlikte oyna" / "Takım · Ayrıl" button at all; rooms are chosen on the start card
+    // (or with #birlikte), the team mates are on the map, and leaving the Game (another mode or the page) leaves the room
     let h = '';
     if (on) {
       const rows = [{ name: myName + ' (siz)', k: G.kills, d: G.deaths, me: true }, ...[...remotes.values()].map(b => ({ name: b.name, k: b.kills, d: b.deaths }))].sort((a, b) => b.k - a.k || a.d - b.d);
