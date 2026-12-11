@@ -1389,3 +1389,61 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .ana .m-son-i:nth-of-type(n+3){display:none}
   .ana .vids>:nth-child(n+2){display:none}
 }
+
+/* ---------- Telefon: yeni Keskin FM kartı ve alttaki sabit menü (Serhat, 11 Aralık 2026) ----------
+   Yalnız 640 pikselden dar ekranlarda; bilgisayar ve tablet görünümü değişmez (yeni parçalar orada gizli). */
+.r-dalga,.r-yayin,.r-sag,.alt-cubuk{display:none}
+@media (max-width:640px){
+  /* radyo kartı: pembe tonlu kart, büyük oynat düğmesi, ses dalgası (çalarken oynar), "Şimdi Yayında" */
+  .radyo-btn{min-height:92px;padding:12px 10px 12px 12px;gap:9px;border:1px solid #DDB9AC;border-radius:16px;
+    background:linear-gradient(180deg,#FBF0EB,#F5E3DC);box-shadow:0 2px 8px rgba(90,31,18,.1)}
+  .radyo-btn:hover{background:linear-gradient(180deg,#FBF0EB,#F5E3DC)}
+  .radyo-ic{width:54px;height:54px;box-shadow:0 2px 6px rgba(90,31,18,.3)}
+  .radyo-ic svg{width:28px;height:28px}
+  .r-dalga{display:flex;align-items:center;gap:2px;height:38px;flex:none}
+  .r-dalga i{display:block;width:3px;border-radius:2px;background:#B96A55;height:40%}
+  .r-dalga i:nth-child(2),.r-dalga i:nth-child(8){height:65%}
+  .r-dalga i:nth-child(3),.r-dalga i:nth-child(6){height:90%}
+  .r-dalga i:nth-child(4),.r-dalga i:nth-child(9){height:55%}
+  .r-dalga i:nth-child(5){height:100%}
+  .r-dalga i:nth-child(7){height:75%}
+  .radyo-btn[data-st="play"] .r-dalga i{animation:rBar 1s ease-in-out infinite;transform-origin:center}
+  .radyo-btn[data-st="play"] .r-dalga i:nth-child(odd){animation-delay:.35s}
+  .radyo-btn[data-st="play"] .r-dalga i:nth-child(3n){animation-delay:.7s}
+  .radyo-tx{flex:1 1 auto}
+  .radyo-tx b{font-size:18.5px;white-space:nowrap}
+  .radyo-tx small{font-size:14.5px;line-height:1.3}
+  .r-yayin{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:5px;padding:2px 9px;border-radius:6px;background:#EBCFC5;color:var(--bordo-dark);font-size:14px;font-weight:600}
+  .r-yayin svg{width:15px;height:15px}
+  .r-sag{display:flex;align-items:center;gap:6px;flex:none;color:var(--bordo-dark)}
+  .r-sag>svg{width:24px;height:24px}
+  .r-sinyal{display:flex;align-items:flex-end;gap:2px;height:16px}
+  .r-sinyal i{display:block;width:3px;border-radius:1px;background:#C08A7A}
+  .r-sinyal i:nth-child(1){height:35%}.r-sinyal i:nth-child(2){height:55%}.r-sinyal i:nth-child(3){height:78%}.r-sinyal i:nth-child(4){height:100%;opacity:.45}
+  .radyo-btn[data-st="play"] .r-sag>svg,.radyo-btn[data-st="load"] .r-sag>svg{display:none}
+  @media (max-width:430px){ .r-sinyal{display:none} }
+  @media (max-width:375px){ .r-dalga{display:none} }
+  @media (max-width:330px){ .r-sag{display:none} }
+  /* alttaki sabit menü */
+  .alt-var .alt-cubuk{display:flex;position:fixed;z-index:30;left:0;right:0;bottom:0;padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left));
+    background:#FFFDF9;border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(35,26,20,.08)}
+  .alt-sek{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:6px 2px 4px;
+    color:#6E6259;text-decoration:none;font-size:13.5px;font-weight:600;line-height:1.15;-webkit-tap-highlight-color:transparent}
+  .alt-sek span:last-child{white-space:nowrap}
+  .alt-ic{display:block;width:28px;height:28px}
+  .alt-ic svg{width:28px;height:28px}
+  .alt-sek[aria-current="page"]{color:var(--bordo)}
+  .alt-sek[aria-current="page"] .alt-ic svg{fill:rgba(122,46,28,.14)}
+  .alt-sek:active{background:var(--bordo-soft)}
+  /* çubuğun altında içerik kalmasın; radyonun küçük düğmesi ve "Yukarı" çubuğun üstüne çıkar */
+  .alt-var body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .alt-var .radyo-pill{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .alt-var .to-top{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .alt-var body.radyo-acik .to-top{bottom:calc(128px + env(safe-area-inset-bottom))}
+  /* oyun masasında, sohbet penceresinde ve klavye açıkken çubuk yok */
+  .ok-modu .alt-cubuk,.khm-acik .alt-cubuk,.klavye .alt-cubuk{display:none!important}
+  .ok-modu body,.khm-acik body,.klavye body{padding-bottom:0}
+  .ok-modu .radyo-pill,.khm-acik .radyo-pill,.klavye .radyo-pill{bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media (max-width:640px) and (prefers-reduced-motion:reduce){ .radyo-btn[data-st="play"] .r-dalga i{animation:none} }
+@media print{ .alt-cubuk{display:none!important} }

@@ -2615,6 +2615,9 @@
     if (ilkAcilis) ilkAcilis = false; else { main.classList.remove('gir'); void main.offsetWidth; main.classList.add('gir'); }   // ilk açılışta beklemeden görünsün
     var navKey = page === 'okey' || page === 'kahve' ? 'oyun' : page === 'duyuru' ? 'duyurular' : page === 'etkinlik' ? 'etkinlikler' : page === 'ilan' ? 'pazar' : page === 'isletme' ? 'rehber' : page === 'konu' ? 'meydan' : page === 'foto' ? 'fotograflar' : page === 'bize-ulasin' ? 'hakkimizda' : page;
     if (page === 'etkinlik' || page === 'ilan' || page === 'isletme' || page === 'duyuru') { var sp = main.querySelector('[data-share-photo]'); if (sp) C.warmSonra(sp.getAttribute('data-share-photo')); }
+    document.querySelectorAll('[data-tab]').forEach(function (a) {
+      if (a.getAttribute('data-tab') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     document.querySelectorAll('[data-nav]').forEach(function (a) {
       if (a.getAttribute('data-nav') === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -2655,6 +2658,29 @@
       k = Math.round(k * 100) / 100;
       if (k !== hfLast) { hfLast = k; document.querySelector('.header').style.setProperty('--hf', k); }   // yalnız başlıkta: kaydırırken bütün sayfa yeniden hesaplanmaz (zayıf telefonlarda akıcı)
     });
+  }
+
+  /* Telefonda ekranın altında sabit beş sekme (Serhat, 11 Aralık 2026): Ana Sayfa, Duyurular, Oyun, Galeri, Hakkımızda.
+     Görünürlük site.css'te: yalnız 640 pikselden dar ekranda; oyun masasında (ok-modu), sohbet penceresinde (khm-acik)
+     ve yazı yazarken (klavye açıkken) gizlenir. Radyonun sağ alttaki küçük düğmesi ve "Yukarı" çubuğun üstüne çıkar. */
+  function altCubuk() {
+    if ($('altCubuk')) return;
+    var sv = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+    var T = [
+      ['', 'Ana Sayfa', sv('<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>')],
+      ['duyurular', 'Duyurular', sv('<path d="M3 10v4h3l6 4V6L6 10H3Z"/><path d="M16 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>')],
+      ['oyun', 'Oyun', sv('<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/><path d="M9 11.5c0 1.2-1.5 2-1.5 3.5h3c0-1.5-1.5-2.3-1.5-3.5Z"/>')],
+      ['fotograflar', 'Galeri', sv('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>')],
+      ['hakkimizda', 'Hakkımızda', sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/>')]
+    ];
+    document.body.insertAdjacentHTML('beforeend', '<nav id="altCubuk" class="alt-cubuk" aria-label="Alt menü">' + T.map(function (t) {
+      return '<a class="alt-sek" href="#/' + t[0] + '" data-tab="' + t[0] + '"><span class="alt-ic">' + t[2] + '</span><span>' + t[1] + '</span></a>';
+    }).join('') + '</nav>');
+    document.documentElement.classList.add('alt-var');
+    realLinks($('altCubuk'));
+    // telefonda klavye açılınca çubuk yazı kutusunun üstüne binmesin
+    var kl = function (e) { var t = e.target; document.documentElement.classList.toggle('klavye', e.type === 'focusin' && !!t.matches && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]),textarea,select,[contenteditable]')); };
+    document.addEventListener('focusin', kl); document.addEventListener('focusout', kl);
   }
 
   function setMenu(open) {
@@ -2921,11 +2947,14 @@
   var R_KISA = { idle: 'Dinlemek için dokunun', load: 'Bağlanıyor…', play: 'Çalıyor · durdurmak için dokunun', err: 'Ulaşılamadı · yeniden deneyin' };
   var R_IC = '<svg class="r-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg>' +
     '<svg class="r-stop" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>';
+  var I_YAYIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>';
   function radyoOn() { return rSt === 'play' || rSt === 'load'; }
   function radyoHtml() {
     if (!RADYO_GOSTER) return '';
     return '<div class="radyo"><button type="button" class="radyo-btn" id="radyoBtn" data-st="' + rSt + '" aria-pressed="' + radyoOn() + '">' +
-      '<span class="radyo-ic">' + R_IC + '</span><span class="radyo-tx"><b>Keskin FM 102.1</b><small aria-live="polite">' + R_TX[rSt] + '</small></span></button></div>';
+      '<span class="radyo-ic">' + R_IC + '</span><span class="r-dalga" aria-hidden="true">' + new Array(10).join('<i></i>') + '</span>' +
+      '<span class="radyo-tx"><b>Keskin FM 102.1</b><small aria-live="polite">' + R_TX[rSt] + '</small><span class="r-yayin" aria-hidden="true">' + I_YAYIN + 'Şimdi Yayında</span></span>' +
+      '<span class="r-sag" aria-hidden="true"><i class="r-sinyal"><i></i><i></i><i></i><i></i></i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7L8 5Z"/></svg></span></button></div>';
   }
   // Radyo bir kez açıldıktan sonra sağ alttaki küçük düğme kaybolmaz: çalarken durdurur, durmuşken yeniden başlatır
   // (sayfa yenilense de aynı sekmede kalır).
@@ -3206,6 +3235,7 @@
         requestAnimationFrame(function () { ttTick = false; $('toTop').hidden = window.pageYOffset < 1200; });
       }, { passive: true });
     }
+    if (!E) altCubuk();
     $('menuBtn').addEventListener('click', function () { setMenu(!$('nav').classList.contains('open')); });
     document.addEventListener('click', function (e) {
       // menü açıkken dışına dokunmak yalnızca menüyü kapatır
