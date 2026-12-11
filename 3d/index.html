@@ -42,6 +42,9 @@
   .bar.acik .tam{display:inline-flex}
   main{position:relative;flex:1;min-height:0}
   iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#cfc7b8}
+  /* model açıkken: hızlı hızlı GAZ / ZIPLA'ya basınca sayfa yakınlaşmasın, mavi seçim ve uzun basma menüsü çıkmasın */
+  body.oyunda{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  body.oyunda main,body.oyunda iframe{touch-action:none}
   .giris{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:18px;
     background:#3a2e26 url(../images/koprukoy-3d-buyuk.jpg) center/cover no-repeat}
   .kart{width:100%;max-width:520px;background:var(--cream);border-radius:14px;padding:22px 20px;box-shadow:0 10px 30px rgba(0,0,0,.35);
@@ -281,6 +284,10 @@
     if (tamEkranMi()) { cikiyor = true; (document.exitFullscreen || document.webkitExitFullscreen).call(document); }   // tamDegisti siteye götürür
     else siteyeDon();
   });
+  // iPhone Safari user-scalable=no'yu dinlemez: oyun açıkken iki parmak ve çift dokunuş yakınlaştırması, seçim engellenir
+  ['gesturestart', 'gesturechange', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (document.body.classList.contains('oyunda')) e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('contextmenu', function (e) { if (document.body.classList.contains('oyunda')) e.preventDefault(); });
+  document.addEventListener('selectionchange', function () { if (!document.body.classList.contains('oyunda')) return; var s = window.getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); });
   function ac(e) {
     var tam = !!e && dokunmatik && tamEkranaGec();
     // tam ekran olamıyorsa (iPhone) ya da ana ekrandan açıldıysa: sitenin üst çubuğu gizlenir, model bütün alanı kaplar
@@ -293,6 +300,9 @@
     alan.innerHTML = '';
     alan.appendChild(f);
     bar.classList.add('acik');
+    // oyun açılınca sayfa yakınlaştırılamaz (kart ekranında yaşlılar için yakınlaştırma açık kalır)
+    document.body.classList.add('oyunda');
+    var vp = document.querySelector('meta[name=viewport]'); if (vp) vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
     f.addEventListener('load', function () { try { f.focus(); } catch (e) {} kenarGonder(); });
   }
   // Çentik (notch) ve ev çubuğu payı: model bir iframe içinde açılıyor ve tarayıcılar iframe'in içine
