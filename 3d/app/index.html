@@ -101,7 +101,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .hint { position: fixed; right: 16px; bottom: 16px; font-size: 12px; background: var(--paper); border: 1px solid var(--line); padding: 7px 11px; border-radius: 8px; max-width: 320px; }
 .toast { position: fixed; z-index: 35; top: 40%; left: 50%; transform: translate(-50%, -50%); max-width: 86vw; text-align: center; background: rgba(30, 27, 23, 0.86); color: #fff; font: 700 22px var(--display); padding: 12px 20px; border-radius: 10px; display: none; letter-spacing: 0.03em; }
 #minimap { position: fixed; right: calc(16px + var(--sr)); top: calc(74px + var(--st)); width: 190px; height: 190px; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.35); display: none; cursor: zoom-in; touch-action: none; -webkit-tap-highlight-color: transparent; }
-#minimap.show { display: block; }
+#minimap.show { display: block; opacity: 0.8; }   /* v1.44 (owner): a little see-through */
 /* v1.12: the map is moved and turned by the compositor (a CSS transform every frame) instead of being redrawn into a canvas 30 times a second */
 /* v1.43: the owner's compass frame (tex/ui/mm-cerceve.webp) around it; the map sits in its hole (83.8 % of the width)
    and the frame turns with the view so that its K always points north */
@@ -133,6 +133,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .kb-silah img { height: 18px; } .kb-bot img { height: 24px; }
 .kbtn[hidden] { display: none; }
 .tacBtns { display: flex; gap: 6px; pointer-events: none; align-items: flex-start; }
+.tacBtns .kbtn { opacity: 0.62; } .tacBtns .kbtn:active, .tacBtns .kbtn[aria-expanded="true"] { opacity: 1; }   /* v1.44 (owner): see the game through them */
 #panel[data-only="wpn"] .botPart, #panel[data-only="bot"] .wpnPart { display: none; }
 #panel[data-only="bot"] .botPart .group-title { margin-top: 0 !important; }
 .kbtn[aria-expanded="true"] { filter: brightness(1.2) drop-shadow(0 0 7px rgba(255,160,40,0.9)); }
@@ -257,7 +258,7 @@ body:has(#ghMpDlg[style*="grid"]) #cross { visibility: hidden; }
 body:not([data-mode="game"]) #mpLabels { display: none; }
 body.is-touch #gameHud #ghMp { left: calc(10px + var(--sl)); top: calc(92px + var(--st)); }
 body.is-touch #gameHud #ghPlayers { left: calc(14px + var(--sl)); top: calc(92px + var(--st)); font-size: 12px; min-width: 140px; }
-@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(132px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(240px + var(--st)); } }
+@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(132px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(184px + var(--st)); } }
 /* oyun HUD'u dokunmatik ekranda: köşelere küçük, butonların altında kalmayacak şekilde */
 body.is-touch .modes button:disabled { display: none; }
 body.is-touch .hint { display: none; }
@@ -315,7 +316,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
    pushed off the right edge (cut in half, its text on three lines). It now sits under the top row on the left, in one
    line, clear of the score (centre), the health bar (below it) and the minimap (right). */
 @media (orientation: portrait) and (max-width: 560px) {
-  body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(10px + var(--sl)); top: calc(190px + var(--st)); }
+  body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(10px + var(--sl)); top: calc(134px + var(--st)); }
   body.is-touch[data-mode="game"] .modes { flex: 1 1 auto; min-width: 0; }
   body.is-touch[data-mode="game"] .modes button { flex: 1 1 auto; padding: 9px 6px; }
 }
