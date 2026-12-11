@@ -65,3 +65,15 @@ begin
 end $$;
 revoke all on function public.oyun_sayac(text) from public;
 grant execute on function public.oyun_sayac(text) to anon, authenticated;
+
+-- 11 Aralık 2026: Çeşnigir Strike ve Toros Sürüşü (3D köy, hakem yok). 3D sayfa Oyun/Toros moduna girince bir kez çağırır.
+-- Aynı tabloya yazar (tablo değişmez). kod: cihazın rastgele kodu; saklanan yalnız md5(kod || gün). Yalnız bu iki tür kabul edilir.
+create or replace function public.oyun_say(tur text, kod text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare g date := (now() at time zone 'Europe/Istanbul')::date;
+begin
+  if tur not in ('strike', 'toros') or kod is null or length(kod) not between 6 and 64 then return; end if;
+  insert into ozel.oyun_gunluk (gun, tur, kisi) values (g, tur, md5(kod || '|' || g::text)) on conflict do nothing;
+end $$;
+revoke all on function public.oyun_say(text, text) from public;
+grant execute on function public.oyun_say(text, text) to anon, authenticated;

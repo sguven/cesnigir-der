@@ -147,7 +147,7 @@
 
   /* ---------- Oyun Odası günlük sayacı (araclar/supabase-oyun-sayac.sql: oyun_sayac) ----------
      Her gün kaç farklı gerçek kişi, hangi oyunda oynadı (bot yok; isim/IP saklanmaz). Sayı anında güncellenir. */
-  var OYUN_AD = { duz: 'Okey', '101': '101 Okey', tavla: 'Tavla', batak: 'Batak', king: 'King', pisti: 'Pişti', bric: 'Briç' };
+  var OYUN_AD = { duz: 'Okey', '101': '101 Okey', tavla: 'Tavla', batak: 'Batak', king: 'King', pisti: 'Pişti', bric: 'Briç', strike: 'Çeşnigir Strike', toros: 'Toros Sürüşü' };
   var oyun = null;   // { gunler: [...] } | { hata: 'kurulmadi' | 'baglanti' }
   function oyunYukle() {
     var P = window.CD_PANEL;
@@ -177,7 +177,7 @@
     h += '<ul class="ed-oy-liste">' + g.slice(1).map(function (x, i) {
       return '<li><span>' + esc(gunAd(x.gun, i + 1)) + (x.kisi ? '<small>' + turYazi(x.tur) + '</small>' : '') + '</span><b>' + sayi(x.kisi) + ' kişi</b></li>';
     }).join('') + '</ul>' +
-      '<p class="small muted ed-tr-not">Botlar sayılmaz. Bir kişi gün içinde birkaç oyun oynadıysa toplamda bir kez, her oyunda ayrı sayılır. ' +
+      '<p class="small muted ed-tr-not">Botlar sayılmaz. Bir kişi gün içinde birkaç oyun oynadıysa her oyunda ayrı sayılır. Masalarda oynayan toplamda bir kez sayılır; Çeşnigir Strike ve Toros Sürüşü oyuna giren cihazı sayar, aynı kişi masada da oynadıysa toplamda iki kez görünebilir. ' +
       'Yöneticiler oynadıysa onlar da sayılır. İsim, IP saklanmaz.</p>';
     return h;
   }
