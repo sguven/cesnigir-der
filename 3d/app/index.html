@@ -69,6 +69,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 #csTitle.show { opacity: 1; }
 #csTitle b { display: block; font: 800 clamp(30px, 7vw, 64px)/1 var(--display); letter-spacing: 0.06em; }
 #csTitle b i { font-style: normal; color: #f2c14e; }
+#csTitle img { display: block; margin: 0 auto; width: clamp(150px, 34vmin, 260px); height: auto; border-radius: 22px; box-shadow: 0 8px 30px rgba(0,0,0,0.55); }
 #csTitle span { display: block; margin-top: 8px; font: 600 clamp(13px, 2.4vw, 18px)/1.2 var(--body, sans-serif); opacity: 0.92; }
 .modes button:disabled { opacity: 0.35; cursor: not-allowed; }
 .modes button:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -352,7 +353,7 @@ if (window.parent !== window) {
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.41</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.42</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -1172,7 +1173,7 @@ document.getElementById('hint').textContent = HINTS.orbit;
 // v1.37: the Game starts only once loading has finished. The tabs can be tapped under "Model yükleniyor…", and a Game
 // started then was switched off again by the warm-up frame at the end of loading (warmScene): the whole Arena (bots,
 // other players, the gun in the hands, tracers) stayed hidden for that visit, while names and the minimap still showed.
-let wantGame = false;
+let wantGame = /[?&]mod=oyun\b/.test(location.search);   // v1.42: ?mod=oyun (Oyun Odası'ndaki Çeşnigir Strike kartı) model yüklenince Oyun'u açar
 function setMode(m) {
   if (!D) return;
   if (!sceneReady) { wantGame = m === 'game'; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
@@ -1219,6 +1220,7 @@ function setMode(m) {
   if (m === 'orbit' && prev !== 'orbit') { controls.target.set(camera.position.x + (prev === 'car' ? 0 : 0), camera.position.y, camera.position.z); const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); controls.target.copy(camera.position).addScaledVector(fwd, 60); controls.repin(); }
 }
 document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => { if (!b.disabled) setMode(b.dataset.mode); }));
+if (wantGame) document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'game'));   // ?mod=oyun: Oyun seçili görünsün
 let toastT = 0; function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = t ? 'block' : 'none'; toastT = t ? 2 : 0; }
 
 // ---------- viewpoints ----------

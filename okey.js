@@ -381,7 +381,10 @@
           var bu = aciliyor === x[0];
           return '<button type="button" class="oo2-oyun' + (KART_TUR[x[0]] ? ' kart' : '') + (bu ? ' aciliyor' : '') + '" data-yeni="' + x[0] + '"' + (aciliyor ? ' disabled' : '') + '>' + ikon(x[0]) +
             '<b>' + x[1] + '</b><small>' + (bu ? 'Masa açılıyor…' : x[2]) + '</small></button>';
-        }).join('') + '</div></section>';
+        }).join('') +
+        // Çeşnigir Strike: masa değil, köyün 3D modelinde Oyun kısmına götüren bağlantı (3d/?mod=oyun)
+        '<a class="oo2-oyun strike" href="3d/?mod=oyun"><img class="oo2-strike-logo" src="images/cesnigir-strike-192.webp" width="96" height="96" alt="" loading="lazy" decoding="async">' +
+        '<b>Çeşnigir Strike</b><small>3D köyde, botlara karşı</small></a></div></section>';
     }
     h += radyoSerit();
     h += '<section class="oo2-bolum"><h2 class="oo2-h">Açık masalar' + (masalar.length ? ' <small>' + masalar.length + '</small>' : '') + '</h2>';

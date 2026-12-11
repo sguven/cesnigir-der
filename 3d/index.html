@@ -87,6 +87,12 @@
 (function () {
   var ADRES = 'app/';   // model bu sitenin içinde: 3d/app/
   var bar = document.getElementById('bar'), alan = document.getElementById('alan');
+  // Oyun Odası'ndaki "Çeşnigir Strike" kartı buraya ?mod=oyun ile gelir: model açılınca doğrudan Oyun kısmı açılır
+  var oyunMu = /[?&]mod=oyun\b/.test(location.search);
+  if (oyunMu) {
+    document.getElementById('basla').textContent = 'Çeşnigir Strike\'ı başlat';
+    var yeniS = document.querySelector('a.yeni'); if (yeniS) yeniS.href = 'app/?mod=oyun';
+  }
   // Telefonda (dokunmatik ekran) "Başlat"a dokununca sayfa tam ekrana geçer: tarayıcının adres çubuğu ve sekmeler
   // kaybolur. Tam ekrandan çıkınca (geri tuşu ya da modeldeki "Siteye dön") ana sayfaya dönülür.
   var dokunmatik = window.matchMedia && matchMedia('(pointer: coarse)').matches;
@@ -140,7 +146,7 @@
     // tam ekran olamıyorsa (iPhone) ya da ana ekrandan açıldıysa: sitenin üst çubuğu gizlenir, model bütün alanı kaplar
     if (!tam && (uygulama || (dokunmatik && !tamVar))) { document.body.classList.add('tamekran'); tam = true; }
     var f = document.createElement('iframe');
-    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '');
+    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '');
     f.title = 'Köprüköy 3D modeli';
     f.allow = 'fullscreen; autoplay; gyroscope; accelerometer; xr-spatial-tracking';
     f.setAttribute('allowfullscreen', '');

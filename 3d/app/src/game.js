@@ -1346,7 +1346,7 @@ export function createGame(ctx) {
   // ------------------------------------------------------------------ lifecycle
   // v1.39: the Game's name, shown for a moment as it starts
   const csTitle = document.createElement('div'); csTitle.id = 'csTitle'; csTitle.setAttribute('aria-hidden', 'true');
-  csTitle.innerHTML = '<b>ÇEŞNİGİR <i>STRIKE</i></b><span>Köprüköy\'de dedelere ve gulyabanilere karşı</span>'; document.body.appendChild(csTitle);
+  csTitle.innerHTML = '<img src="tex/cesnigir-strike-480.webp" width="240" height="240" alt="Çeşnigir Strike" decoding="async"><span>Köprüköy\'de dedelere ve gulyabanilere karşı</span>'; document.body.appendChild(csTitle);
   let csT = 0;
   function showTitle() { clearTimeout(csT); csTitle.classList.add('show'); csT = setTimeout(() => csTitle.classList.remove('show'), 2600); }
   function start() {
