@@ -401,7 +401,7 @@ if (window.parent !== window) {
   </div>
   <div class="spacer"></div>
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="gear" id="musicBtn" hidden aria-pressed="false" title="Müzik">🎵 Müzik</button>
+  <button class="gear" id="musicBtn" hidden aria-pressed="false" title="Türkü: kendi kaydımız">🎵 Türkü aç</button>
   <button class="gear" id="gearBtn" aria-expanded="false">📍 Yerler</button>
   <span class="tacBtns"><button type="button" class="kbtn kb-silah" id="wpnBtn" hidden aria-expanded="false"><img src="tex/ui/ic-silah.webp" alt="" width="54" height="18">SİLAH</button><button type="button" class="kbtn kb-bot" id="botBtn" hidden aria-expanded="false"><img src="tex/ui/ic-bot.webp" alt="" width="26" height="24">BOT</button></span>
 </div>
@@ -465,7 +465,7 @@ if (window.parent !== window) {
       <label class="chip"><input type="checkbox" id="optRack"> Üst bagaj</label>
       <label class="chip"><input type="checkbox" id="optLights"> Farlar</label>
       <label class="chip"><input type="checkbox" id="optSound" checked> Motor sesi</label>
-      <label class="chip"><input type="checkbox" id="optMusic"> Müzik</label>
+      <label class="chip"><input type="checkbox" id="optMusic" checked> Müzik</label>
     </div>
   </div>
   <div>
@@ -534,6 +534,7 @@ import { createGame } from './src/game.js?v=145';
 import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
+import { createKoyHavasi } from './src/koyhavasi.js';
 import { PERF, DistanceCuller, createPerfMeter } from './src/perf.js';
 import { createCarShadow } from './src/carshadow.js';
 import { createAvatar } from './src/avatar.js';
@@ -841,6 +842,7 @@ loadAll().then(gltf => {
   warming = false;
   try { warmScene(); } catch (e) { console.error(e); }
   document.getElementById('loading').remove(); sceneReady = true;
+  if (wantCar) { wantCar = false; setMode('car'); }   // v1.46: ?mod=toros (Oyun Odası'ndaki Toros Sürüşü kartı)
   if (wantGame) { wantGame = false; setMode('game'); }   // v1.37: Oyun was tapped while this was still loading
   if (thirdPerson) setTimeout(getAvatar, 1500);   // v1.18: fetch the walking character in the background
   setTimeout(buildSolids, 800);
@@ -1062,19 +1064,33 @@ function updateEngine(thr) {
 // outside the Toros, when "Music" is unchecked or when the tab is hidden; it carries on from where it stopped
 const radio = new Audio(new URL('./audio/toros_radio.m4a', import.meta.url).href);
 radio.loop = true; radio.preload = 'none'; radio.volume = 0.6;
+// v1.46 (owner): in the Toros "Köy havası" plays by default, a tune made here with WebAudio (src/koyhavasi.js, no
+// recording, no copyright). The "🎵 Türkü aç" button switches to the owner's recording above instead; never both at once.
+// "Müziksiz" on the Toros Sürüşü start card (?muzik=0) turns the default tune off (optMusic), the Türkü button still works.
+const URLQ = new URLSearchParams(location.search);
+let koyHavasi = null, turku = false;
 function updateRadio() {
-  const on = mode === 'car' && document.getElementById('optMusic').checked && !document.hidden;
-  if (on && radio.paused) radio.play().catch(() => {});
-  else if (!on && !radio.paused) radio.pause();
+  const car = mode === 'car' && !document.hidden;
+  const wantTurku = car && turku, wantKoy = car && !turku && document.getElementById('optMusic').checked;
+  if (wantTurku && radio.paused) radio.play().catch(() => {});
+  else if (!wantTurku && !radio.paused) radio.pause();
+  if (wantKoy) { initAudio(); if (!audio) return; if (!koyHavasi) koyHavasi = createKoyHavasi(audio.ac, audio.ac.destination);
+    if (audio.ac.state === 'running') koyHavasi.start();
+    else audio.ac.resume().then(() => { if (mode === 'car' && !document.hidden && !turku && document.getElementById('optMusic').checked) koyHavasi.start(); }).catch(() => {}); }
+  else if (koyHavasi) koyHavasi.stop();
 }
 document.getElementById('optMusic').addEventListener('change', updateRadio);
-{ const mb = document.getElementById('musicBtn'), om = document.getElementById('optMusic');
-  mb.addEventListener('click', () => { om.checked = !om.checked; mb.classList.toggle('on', om.checked); mb.setAttribute('aria-pressed', String(om.checked)); mb.textContent = om.checked ? '🎵 Müzik açık' : '🎵 Müzik'; updateRadio(); }); }
+{ const mb = document.getElementById('musicBtn');
+  mb.addEventListener('click', () => { turku = !turku; mb.classList.toggle('on', turku); mb.setAttribute('aria-pressed', String(turku)); mb.textContent = turku ? '🎵 Türkü kapat' : '🎵 Türkü aç'; updateRadio(); });
+  if (URLQ.get('mod') === 'toros' && URLQ.get('muzik') === '0') document.getElementById('optMusic').checked = false; }
 // v1.21: nature sounds (src/ambience.js). Browsers only allow sound after a tap / key press, so the first one starts it.
 const optAmb = document.getElementById('optAmb');
 optAmb.addEventListener('change', () => { try { localStorage.setItem('kk_amb', optAmb.checked ? '1' : '0'); } catch (_) {} });
 const kickAudio = () => { if (!optAmb.checked && mode !== 'car') return; initAudio(); if (audio && audio.ac.state === 'suspended') audio.ac.resume(); };
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, kickAudio, { passive: true });
+// v1.46: the Toros Sürüşü opens straight into the Toros after loading, with no tap inside the model; where the browser
+// kept the sound locked until then, the first touch (GAZ, the wheel) starts the music
+{ const first = () => { if (mode !== 'car') return; removeEventListener('pointerdown', first, true); updateRadio(); }; addEventListener('pointerdown', first, true); }
 let ambT = 0;
 function updateAmbience(dt) {
   if (!audio || !audio.amb || (ambT -= dt) > 0) return; ambT = 0.25;
@@ -1217,9 +1233,12 @@ document.getElementById('hint').textContent = HINTS.orbit;
 // started then was switched off again by the warm-up frame at the end of loading (warmScene): the whole Arena (bots,
 // other players, the gun in the hands, tracers) stayed hidden for that visit, while names and the minimap still showed.
 let wantGame = /[?&]mod=oyun\b/.test(location.search);   // v1.42: ?mod=oyun (Oyun Odası'ndaki Çeşnigir Strike kartı) model yüklenince Oyun'u açar
+// v1.46: ?mod=toros (Oyun Odası'ndaki Çeşnigir Toros Sürüşü kartı): model yüklenince Toros açılır; &kam=0|1|2 seçilen kamera
+let wantCar = /[?&]mod=toros\b/.test(location.search);
+{ const k = +new URLSearchParams(location.search).get('kam'); if (wantCar && (k === 1 || k === 2)) CS.cam = k; }
 function setMode(m) {
   if (!D) return;
-  if (!sceneReady) { wantGame = m === 'game'; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
+  if (!sceneReady) { wantGame = m === 'game'; if (m !== 'car') wantCar = false; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
   const prev = mode, basePRwas = basePixelRatio(); mode = m;
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
@@ -1265,6 +1284,7 @@ function setMode(m) {
 }
 document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => { if (!b.disabled) setMode(b.dataset.mode); }));
 if (wantGame) document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'game'));   // ?mod=oyun: Oyun seçili görünsün
+if (wantCar) document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'car'));   // ?mod=toros: Toros seçili görünsün
 let toastT = 0; function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = t ? 'block' : 'none'; toastT = t ? 2 : 0; }
 
 // ---------- viewpoints ----------
