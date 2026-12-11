@@ -1308,6 +1308,7 @@ export function createGame(ctx) {
       const net = await joinRoom(ROOMS[G.mode], onMsg);
       if (!G.on) { net.close(); return; }
       G.mp = net; G.joinT = Date.now(); G.joinG = G.time; G.isHost = true; mpDlg.style.display = 'none'; mpSendT = 0;
+      showTitle(); G.botWake = G.time + 10;   // v1.45 (owner): the title after joining a room too, and 10 s before the bots move
       G.roundOver = false; respawnPlayer(); net.send({ t: 'hi' }); sendState();
       feed(G.mode === 'takim' ? 'Takım odasına katıldınız: birlikte botlara karşı. Takım arkadaşlarınız haritada mavi; haritaya dokunursanız büyür.' : 'Kapışma odasına katıldınız: oyuncular birbirini vurur, botlar da herkese saldırır. Rakipler haritada görünmez.'); drawPlayers();
     } catch (err) {
@@ -1371,7 +1372,7 @@ export function createGame(ctx) {
   function newRound() {
     G.kills = 0; G.deaths = 0; G.roundT = 300; G.roundOver = false; G.dead = 0; G.feed = [];
     G.money = 800; G.armor = 0; G.nades.he = 10; G.nades.smoke = 10; G.secondary = 'deagle'; G.primary = G.basePrimary || G.primary; arm.reset();
-    respawnPlayer(); clearHoles();
+    respawnPlayer(); clearHoles(); G.botWake = G.time + 10;
     for (const b of G.bots) if (!b.remote) respawnBot(b);
   }
   function stop() {
@@ -1437,7 +1438,9 @@ export function createGame(ctx) {
     for (let i = 0; i < G.feed.length; i++) G.feed[i].t -= dt;
     while (G.feed.length && G.feed[G.feed.length - 1].t <= 0) G.feed.pop();   // newest first: the oldest lines expire at the end
     markVisibleBots(); losLeft = LOS_PER_FRAME;
-    for (let i = 0; i < G.bots.length; i++) { const b = G.bots[i]; if (b.remote) remoteStep(b, dt); else if (G.isHost && remotes.size) botStepTeam(b, dt); else botStep(b, dt); }
+    // v1.45 (owner): the bots stand still and hold fire for the first 10 s of a game (and of a room just joined)
+    const botsAwake = G.time >= (G.botWake || 0);
+    for (let i = 0; i < G.bots.length; i++) { const b = G.bots[i]; if (b.remote) remoteStep(b, dt); else if (!botsAwake) continue; else if (G.isHost && remotes.size) botStepTeam(b, dt); else botStep(b, dt); }
     mpUpdate(dt);
     if (isTouch) aimAssist();
     animateChars(dt);

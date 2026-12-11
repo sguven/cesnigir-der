@@ -66,7 +66,7 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
     c.font = 'bold 92px sans-serif'; c.fillText('KÖPRÜ', 520, 118); c.font = 'bold 54px sans-serif'; c.fillText('BELEDİYESİ', 520, 196);
     c.fillStyle = '#e30a17'; c.fillRect(820, 42, 170, 158); c.fillStyle = '#fff'; c.beginPath(); c.arc(880, 121, 46, 0, Math.PI * 2); c.fill(); c.fillStyle = '#e30a17'; c.beginPath(); c.arc(892, 121, 37, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI + i * Math.PI / 5, rr = i % 2 ? 9 : 23; c.lineTo(945 + Math.cos(a) * rr, 121 + Math.sin(a) * rr); } c.closePath(); c.fill();
-  }), roughness: 0.6 });
+  }), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });   // v1.45: drawn in front of the frame behind it, no flicker
   M.granite = triplanarMaterial({ set: stone, scale: 1.2, normalScale: 0.5, antiTile: 0.3, sharp: 8, tint: new THREE.Color(0x8e8c88), roughBase: 0.6, cacheKey: 'granite', extraFrag: 'albedo = vec3(dot(albedo, vec3(0.33))) * 1.05;' });   // light grey pedestal granite (photo 02)
   M.wood = pick('Ahsap'); M.rock = rockMaterial(lib);
   // dry-stone / rubble garden walls of granite boulders (Street View 07, 08, 12)

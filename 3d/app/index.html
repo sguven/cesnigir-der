@@ -278,7 +278,7 @@ body.is-touch #gameHud .gh-slots span.on { opacity: 1; }
 body.is-touch #gameHud .gh-end { pointer-events: auto; }
 @media (orientation: portrait) {
   body.is-touch #gameHud .gh-health { top: calc(108px + var(--st)); }
-  body.is-touch #gameHud .gh-feed { top: calc(140px + var(--st)); }
+  body.is-touch #gameHud .gh-feed { top: calc(202px + var(--st)); left: auto; right: calc(10px + var(--sr)); transform: none; text-align: right; max-width: 50vw; }   /* v1.45: under the map, clear of SİLAH / BOT and the player list */
   body.is-touch #gameHud .gh-ammo { right: calc(18px + var(--sr)); bottom: calc(272px + var(--sb)); }
   body.is-touch #gameHud .gh-slots { right: calc(14px + var(--sr)); bottom: calc(222px + var(--sb)); }
   body.is-touch #gameHud .gh-slots span { padding: 9px 8px; font-size: 13px; }
@@ -391,7 +391,7 @@ if (window.parent !== window) {
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.44</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.45</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -530,7 +530,7 @@ import { pruneOldVillage, pruneRocks, LIFT } from './src/village.js';
 import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples } from './src/bridge.js';
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
-import { createGame } from './src/game.js?v=144';
+import { createGame } from './src/game.js?v=145';
 import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
@@ -778,7 +778,7 @@ async function loadAll() {
     for (let k = 0; k < oldR.length; k += 4) if (!inRegion(oldR[k], oldR[k + 1]) || oldR[k + 3] > 5) keepR.push(oldR[k], oldR[k + 1], oldR[k + 2], oldR[k + 3]);
     VILLAGE = buildVillageLayout(terrH, keepR);
     D.roads = keepR.concat(roadSamples(VILLAGE.roads, terrH, kind => LIFT[kind]));
-    D.spawn = { car: [253.0, 132.9], carFace: [312.9, 179.9], walk: [250, 138] };   // Toros: on the çarşı square in front of the old municipality, facing the mosque
+    D.spawn = { car: [255.6, 137.6], carFace: [236.6, 134.3], walk: [250, 138] };   // Toros: on the çarşı square; v1.45 (owner's screenshot 11 Dec): about 19 m out from the old municipality's façade, looking straight at it, Çeşnigir-Der on the left (was [253.0, 132.9] facing the mosque [312.9, 179.9])
   } else VILLAGE = buildCentreLayout(terrH);
   D.roads = D.roads.concat(squareSamples(VILLAGE.sites, terrH, LIFT.square));   // the çarşı square is walkable / drivable ground
   D.roads = D.roads.concat(cesnigirSamples(terrH));   // v1.10: Çeşnigir park, plazas and pier
