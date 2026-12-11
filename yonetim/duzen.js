@@ -1844,7 +1844,7 @@
      Özel bildirim: 08.00-22.30 arası, günde en çok 2 ve günlük 5 sınırına sayılır; link yalnız site içi. Önce "Bu cihaza dene",
      sonra "Herkese gönder" + onay penceresi. Kurallar fonksiyondadır: supabase/functions/bildirim (islem panel / ozel). */
   var BIL_URL = C.MEYDAN.url.replace(/\/rest\/v1$/, '') + '/functions/v1/bildirim';
-  var BIL_SAYFA = [['', 'Ana sayfa'], ['#/duyurular', 'Duyurular'], ['#/etkinlikler', 'Takvim'], ['#/fotograflar', 'Fotoğraf & Video'],
+  var BIL_SAYFA = [['', 'Ana sayfa'], ['#/duyurular', 'Duyurular'], ['#/etkinlikler', 'Takvim'], ['#/fotograflar', 'Galeri'],
     ['#/meydan', 'Sizden Gelenler'], ['#/oyun', 'Oyun Odası'], ['#/pazar', 'Market'], ['#/rehber', 'Esnaf Rehberi'], ['#/tarihimiz', 'Tarihimiz']];
   var bilV = null, bilDuy = [], bilEp = null;
   function bilIstek(b) {

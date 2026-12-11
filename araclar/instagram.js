@@ -547,8 +547,8 @@ function etiketler(k) {
 // Instagram açıklamasında bağlantıya dokunulamaz: okuyanı profildeki (biyografideki) bağlantıya yönlendiririz,
 // elle yazılabilsin diye sitenin kısa, yalın adresi de verilir (Serhat, 27 Kasım 2026)
 var DETAY = 'Ayrıntılar profildeki linkte 👉 cesnigirder.org';         // etkinlik, pazar ilanı
-var DETAY_VIDEO = 'Videoyu izlemek için profildeki linkte 👉 cesnigirder.org (Fotoğraf & Video)';
-var DETAY_FOTO = 'Daha fazla fotoğraf profildeki linkte 👉 cesnigirder.org (Fotoğraf & Video)';
+var DETAY_VIDEO = 'Videoyu izlemek için profildeki linkte 👉 cesnigirder.org (Galeri)';
+var DETAY_FOTO = 'Daha fazla fotoğraf profildeki linkte 👉 cesnigirder.org (Galeri)';
 var DETAY_SIZDEN = 'Sizden Gelenler sayfamızda 👉 cesnigirder.org (profildeki linkte)';
 var DEVAMI_SIZDEN = 'Devamı sayfamızda 👉 cesnigirder.org (Sizden Gelenler, profildeki linkte)';
 var DETAY_HABER = 'Haberin tamamı profildeki linkte 👉 cesnigirder.org';   // duyuru, haber, vefat…
@@ -558,8 +558,8 @@ var UCRETSIZ = 'Bu paylaşım ücretsizdir. Derneğimiz köylülerimizi ve esnaf
 // Ziyaretçi içeriği paylaşımlarında okuyanı kendi içeriğini göndermeye çağırırız (Serhat, 5 Aralık 2026).
 // Düğme adları sitedekiyle aynı; haber, duyuru, etkinlik ve Tarihten notlarında yoktur.
 var DAVET = {
-  f: '📷 Siz de köyümüzden fotoğraf göndermek isterseniz: cesnigirder.org › Fotoğraf & Video › "Fotoğraf gönderin"',
-  v: '🎬 Siz de video göndermek isterseniz: cesnigirder.org › Fotoğraf & Video › "Video gönderin"',
+  f: '📷 Siz de köyümüzden fotoğraf göndermek isterseniz: cesnigirder.org › Galeri › "Fotoğraf gönderin"',
+  v: '🎬 Siz de video göndermek isterseniz: cesnigirder.org › Galeri › "Video gönderin"',
   s: '✍️ Siz de yazmak isterseniz: cesnigirder.org › Sizden Gelenler › "Siz de yazın"',
   r: '🏪 Siz de işletmenizi eklemek isterseniz: cesnigirder.org › Esnaf Rehberi › "İşletmenizi ekleyin"',
   i: '🛒 Siz de ilan vermek isterseniz: cesnigirder.org › Market › "İlan ver"'
