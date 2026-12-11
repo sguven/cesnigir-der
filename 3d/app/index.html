@@ -66,13 +66,13 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 body[data-mode="game"] .topbar .brand, body[data-mode="game"] .topbar .modes, body[data-mode="game"] #musicBtn,
 body[data-mode="car"] .topbar .siteBtn, body[data-mode="car"] .topbar .brand, body[data-mode="car"] .topbar .modes { display: none !important; }
 /* v1.49 (owner): the Toros keeps a small "🎵 Türkü aç" next to ‹ and ⛶ at the top left (v1.46 had hidden it with the bar) */
-body[data-mode="car"] #musicBtn { order: -1; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: rgba(20,22,24,0.45); color: #fff; font: 700 14px/34px var(--body); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-body[data-mode="car"] #musicBtn.on { background: rgba(122,46,28,0.85); }
+body[data-mode="car"] #musicBtn { order: -1; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.35); border-radius: 17px; background: rgba(20,22,24,0.28); text-shadow: 0 1px 2px rgba(0,0,0,0.5); color: #fff; font: 700 14px/32px var(--body); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+body[data-mode="car"] #musicBtn.on { background: rgba(122,46,28,0.5); }
 /* v1.50 (owner): Keskin FM 102.1 live radio in the Toros, next to the Türkü button (only one of the two plays at a time) */
 #fmBtn { display: none; }
-body[data-mode="car"] #fmBtn { display: block; order: -1; pointer-events: auto; height: 34px; padding: 0 12px; border: 0; border-radius: 17px; background: rgba(20,22,24,0.45); color: #fff; font: 700 14px/34px var(--body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-body[data-mode="car"] #fmBtn.on { background: rgba(122,46,28,0.85); }
-body[data-mode="car"] #fmBtn[data-st="err"] { background: rgba(20,22,24,0.6); color: #ffd7c9; }
+body[data-mode="car"] #fmBtn { display: block; order: -1; pointer-events: auto; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.35); border-radius: 17px; background: rgba(20,22,24,0.28); text-shadow: 0 1px 2px rgba(0,0,0,0.5); color: #fff; font: 700 14px/32px var(--body); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body[data-mode="car"] #fmBtn.on { background: rgba(122,46,28,0.5); }
+body[data-mode="car"] #fmBtn[data-st="err"] { color: #ffd7c9; }
 #exitBtn { display: none; pointer-events: auto; flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(20,22,24,0.32); color: rgba(255,255,255,0.85); font: 700 22px/32px var(--display); cursor: pointer; opacity: 0.7; -webkit-tap-highlight-color: transparent; }
 #exitBtn:hover, #exitBtn:focus-visible { opacity: 1; }
 body[data-mode="game"] #exitBtn, body[data-mode="car"] #exitBtn { display: block; }
@@ -393,9 +393,10 @@ body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* 
   body.is-touch[data-mode="game"] #gameHud .gh-health { top: calc(52px + var(--st)); }
   body.is-touch[data-mode="game"] .tacBtns { top: calc(80px + var(--st)); margin-right: 0; }
   body.is-touch[data-mode="game"] #gameHud #ghPlayers { top: calc(132px + var(--st)); }
-  /* v1.50: a narrow phone held upright has no room for the radio in the top row (the map is on the right): it sits
-     under the speed box at the left instead */
-  body.is-touch[data-mode="car"] #fmBtn { position: fixed; left: calc(12px + var(--sl)); top: calc(124px + var(--st)); }
+  /* v1.50 (owner): a narrow phone held upright has no room in the top row (the map is on the right): CD and radio sit
+     one under the other at the left, under the speed box */
+  body.is-touch[data-mode="car"] #musicBtn { position: fixed; left: calc(12px + var(--sl)); top: calc(124px + var(--st)); }
+  body.is-touch[data-mode="car"] #fmBtn { position: fixed; left: calc(12px + var(--sl)); top: calc(166px + var(--st)); }
 }
 @media (orientation: landscape) and (max-height: 430px) {
   body.is-touch[data-mode="game"] #minimap { top: calc(6px + var(--st)); }
@@ -451,7 +452,7 @@ if (window.parent !== window) {
   </div>
   <div class="spacer"></div>
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="gear" id="musicBtn" hidden aria-pressed="false" title="Türkü: kendi kaydımız">🎵 Türkü aç</button>
+  <button class="gear" id="musicBtn" hidden aria-pressed="false" title="CD: köyümüzün türküsü, kendi kaydımız">💿 CD tak</button>
   <button type="button" id="fmBtn" aria-pressed="false" data-st="idle" title="Keskin FM 102.1 canlı yayın">📻 Radyo aç</button>
   <button class="gear" id="gearBtn" aria-expanded="false">📍 Yerler</button>
   <span class="tacBtns"><button type="button" class="kbtn kb-silah" id="wpnBtn" hidden aria-expanded="false"><img src="tex/ui/ic-silah.webp" alt="" width="54" height="18">SİLAH</button><button type="button" class="kbtn kb-bot" id="botBtn" hidden aria-expanded="false"><img src="tex/ui/ic-bot.webp" alt="" width="26" height="24">BOT</button></span>
@@ -1176,7 +1177,7 @@ function updateRadio() {
 }
 document.getElementById('optMusic').addEventListener('change', updateRadio);
 { const mb = document.getElementById('musicBtn');
-  const setTurku = (v) => { turku = v; mb.classList.toggle('on', turku); mb.setAttribute('aria-pressed', String(turku)); mb.textContent = turku ? '🎵 Türkü kapat' : '🎵 Türkü aç'; };
+  const setTurku = (v) => { turku = v; mb.classList.toggle('on', turku); mb.setAttribute('aria-pressed', String(turku)); mb.textContent = turku ? '💿 CD çıkar' : '💿 CD tak'; };
   mb.addEventListener('click', () => { setTurku(!turku); if (turku && fm) { fm = false; fmSt = 'idle'; fmSync(); } updateRadio(); });
   document.getElementById('fmBtn').addEventListener('click', () => { fm = !fm; fmSt = fm ? 'load' : 'idle'; if (fm && turku) setTurku(false); updateRadio(); fmSync(); });
   if (URLQ.get('mod') === 'toros' && URLQ.get('muzik') === '0') document.getElementById('optMusic').checked = false; }
