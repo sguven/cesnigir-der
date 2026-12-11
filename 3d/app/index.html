@@ -778,7 +778,7 @@ async function loadAll() {
     for (let k = 0; k < oldR.length; k += 4) if (!inRegion(oldR[k], oldR[k + 1]) || oldR[k + 3] > 5) keepR.push(oldR[k], oldR[k + 1], oldR[k + 2], oldR[k + 3]);
     VILLAGE = buildVillageLayout(terrH, keepR);
     D.roads = keepR.concat(roadSamples(VILLAGE.roads, terrH, kind => LIFT[kind]));
-    D.spawn = { car: [253.0, 132.9], carFace: [233.4, 173.2], walk: [250, 138] };   // Toros: on the çarşı square in front of the old municipality; v1.45 (owner): turned round, looking diagonally at the municipality and the Çeşnigir-Der building (was facing the mosque, [312.9, 179.9])
+    D.spawn = { car: [255.6, 137.6], carFace: [236.6, 134.3], walk: [250, 138] };   // Toros: on the çarşı square; v1.45 (owner's screenshot 11 Dec): about 19 m out from the old municipality's façade, looking straight at it, Çeşnigir-Der on the left (was [253.0, 132.9] facing the mosque [312.9, 179.9])
   } else VILLAGE = buildCentreLayout(terrH);
   D.roads = D.roads.concat(squareSamples(VILLAGE.sites, terrH, LIFT.square));   // the çarşı square is walkable / drivable ground
   D.roads = D.roads.concat(cesnigirSamples(terrH));   // v1.10: Çeşnigir park, plazas and pier
