@@ -57,6 +57,13 @@ canvas { display: block; touch-action: none; }
 .topbar { position: fixed; z-index: 40; top: calc(12px + var(--st)); left: calc(12px + var(--sl)); right: calc(12px + var(--sr)); display: flex; gap: 10px; align-items: flex-start; pointer-events: none; }
 .siteBtn { pointer-events: auto; font-weight: 700; }
 body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap at the screen edge must not leave the model */
+/* v1.46 (owner): in the Toros and the Strike the top bar (‹ Site, title, mode tabs, Yerler, Türkü) is gone: the screen is the game's.
+   Only a small faint ‹ at the top left leaves (back to the Oyun Odası when it came from there, otherwise to Bakış). */
+body[data-mode="game"] .topbar .brand, body[data-mode="game"] .topbar .modes, body[data-mode="game"] #musicBtn,
+body[data-mode="car"] .topbar .siteBtn, body[data-mode="car"] .topbar .brand, body[data-mode="car"] .topbar .modes, body[data-mode="car"] #musicBtn { display: none !important; }
+#exitBtn { display: none; pointer-events: auto; flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(20,22,24,0.32); color: rgba(255,255,255,0.85); font: 700 22px/32px var(--display); cursor: pointer; opacity: 0.7; -webkit-tap-highlight-color: transparent; }
+#exitBtn:hover, #exitBtn:focus-visible { opacity: 1; }
+body[data-mode="game"] #exitBtn, body[data-mode="car"] #exitBtn { display: block; }
 .brand { pointer-events: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 .brand h1 { font: 700 24px/1 var(--display); margin: 0; letter-spacing: 0.01em; }
 .brand .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -390,8 +397,9 @@ if (window.parent !== window) {
 <div id="perf" aria-live="off">– FPS</div>
 
 <div class="topbar">
+  <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.45</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.46</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -530,7 +538,7 @@ import { pruneOldVillage, pruneRocks, LIFT } from './src/village.js';
 import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples } from './src/bridge.js';
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
-import { createGame } from './src/game.js?v=145';
+import { createGame } from './src/game.js?v=146';
 import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
@@ -1052,7 +1060,12 @@ let audio = null;
 function initAudio() {
   if (audio) return; try {
     const ac = new (window.AudioContext || window.webkitAudioContext)();
-    audio = { ac, eng: createEngine(ac, ac.destination), amb: createAmbience(ac, ac.destination) };
+    // v1.46 (owner: "Müziksiz" Toros had no engine sound on the phone): the engine and nature sounds are built only once
+    // the context really runs (after a tap). Sources started in a context that was still locked could stay silent on
+    // iPhone/iPad; with the music on, the tune's fresh sources had hidden that.
+    audio = { ac, eng: { set() {} }, amb: null };
+    const build = () => { if (ac.state !== 'running' || audio.amb) return; audio.eng = createEngine(ac, ac.destination); audio.amb = createAmbience(ac, ac.destination); };
+    ac.addEventListener('statechange', build); build();
   } catch (e) { audio = null; }
 }
 function updateEngine(thr) {
@@ -1086,7 +1099,14 @@ document.getElementById('optMusic').addEventListener('change', updateRadio);
 // v1.21: nature sounds (src/ambience.js). Browsers only allow sound after a tap / key press, so the first one starts it.
 const optAmb = document.getElementById('optAmb');
 optAmb.addEventListener('change', () => { try { localStorage.setItem('kk_amb', optAmb.checked ? '1' : '0'); } catch (_) {} });
-const kickAudio = () => { if (!optAmb.checked && mode !== 'car') return; initAudio(); if (audio && audio.ac.state === 'suspended') audio.ac.resume(); };
+// v1.46: iOS can report 'interrupted' rather than 'suspended', so any state but 'running' is woken; a one-sample silent
+// buffer played inside the tap is what really unlocks Web Audio on older iPhones
+function unlockAudio() {
+  if (!audio || audio.ac.state === 'running') return;
+  audio.ac.resume().catch(() => {});
+  try { const b = audio.ac.createBufferSource(); b.buffer = audio.ac.createBuffer(1, 1, 22050); b.connect(audio.ac.destination); b.start(0); } catch (e) {}
+}
+const kickAudio = () => { if (!optAmb.checked && mode !== 'car') return; initAudio(); unlockAudio(); };
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, kickAudio, { passive: true });
 // v1.46: the Toros Sürüşü opens straight into the Toros after loading, with no tap inside the model; where the browser
 // kept the sound locked until then, the first touch (GAZ, the wheel) starts the music
@@ -1276,7 +1296,9 @@ function setMode(m) {
   else if (prev === 'game' && game) game.stop();
   // on foot the field of view is the player's setting; orbit and the Toros keep 55°
   eyeY = null; const fovNow = m === 'walk' || m === 'fly' || m === 'game' ? LOOK.fov : stdFov(); if (camera.fov !== fovNow) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
-  if (m === 'car') { initAudio(); if (audio && audio.ac.state === 'suspended') audio.ac.resume(); carYawOff = 0; carPitchOff = 0; }
+  // v1.46: in the Toros the sound plays like a game's (on iPhone not muted by the silent switch); elsewhere the default again
+  try { if (navigator.audioSession) navigator.audioSession.type = m === 'car' ? 'playback' : 'auto'; } catch (e) {}
+  if (m === 'car') { initAudio(); unlockAudio(); carYawOff = 0; carPitchOff = 0; }
   updateRadio();
   // the engine is only driven from carStep(), so leaving the Toros must switch it off here or it keeps sounding in every other mode
   if (audio && m !== 'car') audio.eng.set(CS.rpm, 0, false);
@@ -1329,6 +1351,12 @@ if (inSite) {
   sb.addEventListener('click', () => window.parent.postMessage({ kk: 'siteyeDon' }, '*'));
   if (/[?&]tam=1\b/.test(location.search)) fsBtn.hidden = true;
 }
+// v1.46 (owner): the small ‹ in the Toros and the Strike: from the Oyun Odası card (?mod=…) back there, otherwise to Bakış
+const fromCard = /[?&]mod=(oyun|toros)\b/.test(location.search);
+document.getElementById('exitBtn').addEventListener('click', () => {
+  if (inSite && fromCard) window.parent.postMessage({ kk: 'siteyeDon' }, '*');
+  else setMode('orbit');
+});
 fsBtn.addEventListener('click', async () => {
   try {
     if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }

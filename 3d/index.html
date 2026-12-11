@@ -253,7 +253,8 @@
     try { var r = f.call(kok, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () { document.body.classList.remove('tamekran'); }); } catch (e) { return false; }
     return true;
   }
-  function siteyeDon() { location.href = '../'; }
+  // Oyun Odası kartından gelindiyse (Strike / Toros) çıkış Oyun Odası'na döner
+  function siteyeDon() { location.href = (oyunMu || torosMu) ? '../#/oyun' : '../'; }
   var cikiyor = false, geriTam = null;
   // Tam ekrandan çıkınca (ekranın kenarından kaydırma, geri tuşu) site açılmaz ve oyun durmaz: yalnız üstte küçük bir
   // "Tam ekran" düğmesi çıkar. Siteye dönmek için modeldeki "‹ Site" düğmesi ya da telefonun geri tuşu yeter.
