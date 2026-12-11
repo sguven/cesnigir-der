@@ -1394,9 +1394,6 @@
       '<div class="box box-pad"><h3>Gezilecek Yerler</h3><p>Çeşnigir Kanyonu mesire alanı, seyir terasları, tekne turu, yürüyüş yolu, Büklükale ören yeri ve Sulu Mağara.</p>' +
       '<a class="btn" href="#/gezilecek-yerler">Gezilecek yerleri gör</a></div>' +
       '</div>' +
-      '<p class="muted small" id="gizlilik" style="margin:22px 0 0"><b>Gizlilik:</b> Sitemiz kaç kişinin girdiğini ve hangi illerden girildiğini yalnız toplam sayı olarak tutar ' +
-      '(örneğin "bugün Kırıkkale\'den 12 kişi"). Bunun için internet adresinizden yaklaşık il bulunur; internet adresiniz, adınız ya da telefonunuz kaydedilmez, ' +
-      'kimin girdiği bilinmez. Ziyaret sayıları için çerez kullanmayan GoatCounter kullanılır.</p>' +
       '</div></section>';
   }
 
