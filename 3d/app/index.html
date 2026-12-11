@@ -401,7 +401,7 @@ if (window.parent !== window) {
   </div>
   <div class="spacer"></div>
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button class="gear" id="musicBtn" hidden aria-pressed="false" title="Müzik">🎵 Müzik</button>
+  <button class="gear" id="musicBtn" hidden aria-pressed="false" title="Türkü: kendi kaydımız">🎵 Türkü aç</button>
   <button class="gear" id="gearBtn" aria-expanded="false">📍 Yerler</button>
   <span class="tacBtns"><button type="button" class="kbtn kb-silah" id="wpnBtn" hidden aria-expanded="false"><img src="tex/ui/ic-silah.webp" alt="" width="54" height="18">SİLAH</button><button type="button" class="kbtn kb-bot" id="botBtn" hidden aria-expanded="false"><img src="tex/ui/ic-bot.webp" alt="" width="26" height="24">BOT</button></span>
 </div>
@@ -465,7 +465,7 @@ if (window.parent !== window) {
       <label class="chip"><input type="checkbox" id="optRack"> Üst bagaj</label>
       <label class="chip"><input type="checkbox" id="optLights"> Farlar</label>
       <label class="chip"><input type="checkbox" id="optSound" checked> Motor sesi</label>
-      <label class="chip"><input type="checkbox" id="optMusic"> Müzik</label>
+      <label class="chip"><input type="checkbox" id="optMusic" checked> Müzik</label>
     </div>
   </div>
   <div>
@@ -1064,35 +1064,33 @@ function updateEngine(thr) {
 // outside the Toros, when "Music" is unchecked or when the tab is hidden; it carries on from where it stopped
 const radio = new Audio(new URL('./audio/toros_radio.m4a', import.meta.url).href);
 radio.loop = true; radio.preload = 'none'; radio.volume = 0.6;
-// v1.46: from the Oyun Odası "Çeşnigir Toros Sürüşü" card (?mod=toros&muzik=koy|0) the music is "Köy havası", a tune made
-// here with WebAudio (src/koyhavasi.js), not the recording; the 🎵 button then switches that one on and off
+// v1.46 (owner): in the Toros "Köy havası" plays by default, a tune made here with WebAudio (src/koyhavasi.js, no
+// recording, no copyright). The "🎵 Türkü aç" button switches to the owner's recording above instead; never both at once.
+// "Müziksiz" on the Toros Sürüşü start card (?muzik=0) turns the default tune off (optMusic), the Türkü button still works.
 const URLQ = new URLSearchParams(location.search);
-const koyMuzik = URLQ.get('mod') === 'toros' && URLQ.has('muzik');
-let koyHavasi = null;
+let koyHavasi = null, turku = false;
 function updateRadio() {
-  const on = mode === 'car' && document.getElementById('optMusic').checked && !document.hidden;
-  if (koyMuzik) {
-    if (on) { initAudio(); if (!audio) return; if (!koyHavasi) koyHavasi = createKoyHavasi(audio.ac, audio.ac.destination);
-      if (audio.ac.state === 'running') koyHavasi.start(); else audio.ac.resume().then(() => { if (mode === 'car' && document.getElementById('optMusic').checked && !document.hidden) koyHavasi.start(); }).catch(() => {}); }
-    else if (koyHavasi) koyHavasi.stop();
-    return;
-  }
-  if (on && radio.paused) radio.play().catch(() => {});
-  else if (!on && !radio.paused) radio.pause();
+  const car = mode === 'car' && !document.hidden;
+  const wantTurku = car && turku, wantKoy = car && !turku && document.getElementById('optMusic').checked;
+  if (wantTurku && radio.paused) radio.play().catch(() => {});
+  else if (!wantTurku && !radio.paused) radio.pause();
+  if (wantKoy) { initAudio(); if (!audio) return; if (!koyHavasi) koyHavasi = createKoyHavasi(audio.ac, audio.ac.destination);
+    if (audio.ac.state === 'running') koyHavasi.start();
+    else audio.ac.resume().then(() => { if (mode === 'car' && !document.hidden && !turku && document.getElementById('optMusic').checked) koyHavasi.start(); }).catch(() => {}); }
+  else if (koyHavasi) koyHavasi.stop();
 }
 document.getElementById('optMusic').addEventListener('change', updateRadio);
-{ const mb = document.getElementById('musicBtn'), om = document.getElementById('optMusic');
-  const musicLabel = () => { mb.classList.toggle('on', om.checked); mb.setAttribute('aria-pressed', String(om.checked)); mb.textContent = om.checked ? '🎵 Müzik açık' : '🎵 Müzik'; };
-  mb.addEventListener('click', () => { om.checked = !om.checked; musicLabel(); updateRadio(); });
-  if (koyMuzik) { om.checked = URLQ.get('muzik') !== '0'; musicLabel(); } }
+{ const mb = document.getElementById('musicBtn');
+  mb.addEventListener('click', () => { turku = !turku; mb.classList.toggle('on', turku); mb.setAttribute('aria-pressed', String(turku)); mb.textContent = turku ? '🎵 Türkü kapat' : '🎵 Türkü aç'; updateRadio(); });
+  if (URLQ.get('mod') === 'toros' && URLQ.get('muzik') === '0') document.getElementById('optMusic').checked = false; }
 // v1.21: nature sounds (src/ambience.js). Browsers only allow sound after a tap / key press, so the first one starts it.
 const optAmb = document.getElementById('optAmb');
 optAmb.addEventListener('change', () => { try { localStorage.setItem('kk_amb', optAmb.checked ? '1' : '0'); } catch (_) {} });
 const kickAudio = () => { if (!optAmb.checked && mode !== 'car') return; initAudio(); if (audio && audio.ac.state === 'suspended') audio.ac.resume(); };
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, kickAudio, { passive: true });
 // v1.46: the Toros Sürüşü opens straight into the Toros after loading, with no tap inside the model; where the browser
-// kept the sound locked until then, the first touch (GAZ, the wheel) starts the chosen music
-if (koyMuzik) { const first = () => { if (mode !== 'car') return; removeEventListener('pointerdown', first, true); updateRadio(); }; addEventListener('pointerdown', first, true); }
+// kept the sound locked until then, the first touch (GAZ, the wheel) starts the music
+{ const first = () => { if (mode !== 'car') return; removeEventListener('pointerdown', first, true); updateRadio(); }; addEventListener('pointerdown', first, true); }
 let ambT = 0;
 function updateAmbience(dt) {
   if (!audio || !audio.amb || (ambT -= dt) > 0) return; ambT = 0.25;
