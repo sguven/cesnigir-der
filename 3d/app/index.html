@@ -1174,8 +1174,8 @@ const walkG = { y: 0, road: false, water: false }, walkQ = { x: 0, z: 0 };   // 
 // v1.1: look settings (Settings › Controls, kept in localStorage) and the smoothed eye height
 const LOOK = { sens: 1, fov: 55 };
 // v1.50 (owner): a phone held sideways (wider than 1.6:1) saw the Game too wide (55° tall ≈ 96° across), bots looked small.
-// There the Game uses 45° tall (≈ 1.3× closer); portrait, iPad and desktop keep the player's 55°.
-LOOK.gameFov = () => (isTouch && VP.w > VP.h * 1.6 ? Math.round(LOOK.fov * 45 / 55) : LOOK.fov);
+// There the Game uses 40° tall (≈ 1.45× closer; 45° was still too wide for the owner); portrait, iPad and desktop keep the player's 55°.
+LOOK.gameFov = () => (isTouch && VP.w > VP.h * 1.6 ? Math.round(LOOK.fov * 40 / 55) : LOOK.fov);
 let eyeY = null;   // camera height on foot: follows the feet with a short lag over kerbs and road edges (null = snap)
 function walkStep(dt, fly) {
   // touch: pushing the joystick to its rim runs
@@ -1541,7 +1541,7 @@ function drawBigMap() {
 function fit(force) {
   if (!measureVP() && force !== true) return;
   camera.aspect = VP.w / VP.h; if (mode === 'orbit' || mode === 'car') camera.fov = stdFov();
-  else if (mode === 'game' && !(game && game.state.scoped)) camera.fov = LOOK.gameFov();   // v1.50: turning the phone switches 55° ↔ 45°
+  else if (mode === 'game' && !(game && game.state.scoped)) camera.fov = LOOK.gameFov();   // v1.50: turning the phone switches 55° ↔ 40°
   camera.updateProjectionMatrix(); renderer.setSize(VP.w, VP.h);
   if (isTouch) try { perf.refresh(); } catch (_) {}   // v1.26: the touch pixel budget depends on the size (perf is set up below)
 }
