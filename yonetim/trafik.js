@@ -27,7 +27,7 @@
     ['Etkinlikler', ['/#/etkinlikler', '/etkinlikler/']],
     ['Sizden Gelenler', ['/#/meydan', '/#/meydan/yaz', '/#/meydan/buyuklerimiz']],
     ['Oyun Odası', ['/#/oyun', '/#/okey', '/#/kahve', '/#/oyun/sohbet', '/#/sohbet']],
-    ['Fotoğraf & Video', ['/#/fotograflar', '/fotograflar/', '/#/fotograflar/koy', '/#/fotograflar/dernek', '/#/fotograflar/video']],
+    ['Galeri', ['/#/fotograflar', '/fotograflar/', '/#/fotograflar/koy', '/#/fotograflar/dernek', '/#/fotograflar/video']],
     ['Market', ['/#/pazar']],
     ['Esnaf Rehberi', ['/#/rehber']],
     ['Gezilecek Yerler', ['/#/gezilecek-yerler', '/gezilecek-yerler/', '/#/gezilecek-yerler/en', '/#/gezi']],

@@ -562,7 +562,7 @@
       '<span><b>Oyun Odası</b><small>Okey, 101, pişti, batak, king, briç · masada sohbet</small></span><i aria-hidden="true">›</i></a>';
   }
   function quickLinks() {
-    var L = [['duyurular', 'Duyurular'], ['etkinlikler', 'Etkinlikler'], ['meydan', 'Sizden Gelenler'], ['fotograflar', 'Fotoğraf & Video'], ['pazar', 'Market'], ['rehber', 'Esnaf Rehberi'], ['gezilecek-yerler', 'Gezilecek Yerler'], ['tarihimiz', 'Tarihimiz'], ['hakkimizda', 'Hakkımızda']];
+    var L = [['duyurular', 'Duyurular'], ['etkinlikler', 'Etkinlikler'], ['meydan', 'Sizden Gelenler'], ['fotograflar', 'Galeri'], ['pazar', 'Market'], ['rehber', 'Esnaf Rehberi'], ['gezilecek-yerler', 'Gezilecek Yerler'], ['tarihimiz', 'Tarihimiz'], ['hakkimizda', 'Hakkımızda']];
     // Market kapalıyken 3x3 düzen bozulmasın: Market'in yerine Fotoğraflar ve Videolar ayrı iki kutu olur
     if (!MARKET) L = data.videolar.length ? L.slice(0, 3).concat([['fotograflar', 'Fotoğraflar'], ['fotograflar/video', 'Videolar']], L.slice(5)) :
       L.slice(0, 4).concat([['ara', 'Sitede Ara']], L.slice(5));
@@ -736,13 +736,13 @@
       return '<a class="f-tab" href="#/fotograflar/' + k + '"' + (k === kat ? ' aria-current="page"' : '') + '>' + (k === 'video' ? 'Videolar' : FOTO_KAT[k][1]) + ' <small>(' + say[k] + ')</small></a>';
     }).join('') + '</nav>';
     if (kat === 'video' && !E) setTimeout(vHazirla, 0);
-    if (kat === 'video') return band('Fotoğraf & Video', 'Köyümüzden ve derneğimizden videolar. İzlemek için videoya dokunun.') +
+    if (kat === 'video') return band('Galeri', 'Köyümüzden ve derneğimizden videolar. İzlemek için videoya dokunun.') +
       '<section class="section"><div class="container"' + ed('ekle:videolar') + '>' + sekme +
       (E ? '' : '<div id="vYeni" class="yer-ayir"' + (vVar === false ? ' hidden' : '') + '></div>') +
       (say.video ? videoList(data.videolar) : '<div class="box empty"><b>Henüz video yok</b>Yeni videolar burada görünecek.</div>') + '</div></section>';
     var list = data.galeri.filter(function (x) { return fKat(x) === kat; });
     if (!E) setTimeout(fHazirla, 0);
-    return band('Fotoğraf & Video', 'Köyümüzden ve derneğimizden kareler. Büyütmek için fotoğrafa dokunun; altındaki "Yorumlar" düğmesiyle yorum yazabilirsiniz.') +
+    return band('Galeri', 'Köyümüzden ve derneğimizden kareler. Büyütmek için fotoğrafa dokunun; altındaki "Yorumlar" düğmesiyle yorum yazabilirsiniz.') +
       '<section class="section"><div class="container"' + ed('ekle:galeri') + '>' + sekme +
       (E ? '' : '<div id="fYeni" class="yer-ayir"' + (fVar === false ? ' hidden' : '') + '></div>') +
       (list.length ? galleryGrid(list, '', kat) : '<div class="box empty"><b>Bu bölümde henüz fotoğraf yok</b>Yeni fotoğraflar burada görünecek.</div>') + '</div></section>';
@@ -1401,7 +1401,7 @@
     return '<ul class="facts">' + list.map(function (r) { return '<li><span>' + r[0] + '</span>' + r[1] + '</li>'; }).join('') + '</ul>';
   }
 
-  /* Hakkımızda: başkanın fotoğrafı ve derneğin toplu fotoğrafı (ikisi de Fotoğraf & Video > Derneğimizden'deki kareler).
+  /* Hakkımızda: başkanın fotoğrafı ve derneğin toplu fotoğrafı (ikisi de Galeri > Derneğimizden'deki kareler).
      Fotoğraflar kırpılmaz (16:9, tam hâli); toplu fotoğraf ve düğme Derneğimizden sekmesine götürür. */
   function dernekFotoSection(d) {
     var bf = B + 'images/galeri-26.jpg', tf = B + 'images/galeri-07.jpg', ad = d.baskan || 'Bekir BAŞKAYA';
@@ -2227,7 +2227,7 @@
     var kat = fKat(x), list = data.galeri.filter(function (y) { return fKat(y) === kat; }), i = list.indexOf(x), gi = data.galeri.indexOf(x);
     var n = list.length, prev = list[(i - 1 + n) % n], next = list[(i + 1) % n], cap = x.aciklama || '';
     fotoSekme = kat;
-    return '<div class="page-band"><div class="container"><div class="crumb"><a href="#/">Ana Sayfa</a> › <a href="#/fotograflar">Fotoğraf &amp; Video</a> › <a href="#/fotograflar/' + kat + '">' + FOTO_KAT[kat][1] + '</a></div></div></div>' +
+    return '<div class="page-band"><div class="container"><div class="crumb"><a href="#/">Ana Sayfa</a> › <a href="#/fotograflar">Galeri</a> › <a href="#/fotograflar/' + kat + '">' + FOTO_KAT[kat][1] + '</a></div></div></div>' +
       '<section class="section"><div class="container"><article class="article" data-gk="' + kat + '">' +
       '<button type="button" class="article-img" data-gal="' + gi + '" aria-label="Fotoğrafı büyüt"><img ' + kSet(img(x.foto)) + ' alt="' + esc(fAlt(x)) + '" style="aspect-ratio:auto;object-fit:contain"></button>' +
       (cap ? '<h1 class="f-cap">' + esc(cap) + '</h1>' : '<h1 class="f-cap">' + FOTO_KAT[kat][0] + ' · ' + (i + 1) + '\u00a0/\u00a0' + n + '</h1>') +
@@ -2259,7 +2259,7 @@
     ['Oyun Odası genel sohbet', '#/oyun/sohbet', 'sohbet kahve kahvehane canlı mesaj yazış'],
     ['Üye Girişi', '#/uye', 'üye üyelik giriş şifre aidat toplantı kararı'],
     ['Etkinlik takvimi', '#/etkinlikler', 'takvim düğün nişan mevlit toplantı bayram kandil özel gün etkinlik bildir'],
-    ['Fotoğraf & Video', '#/fotograflar', 'fotoğraf resim video galeri gönder'],
+    ['Galeri', '#/fotograflar', 'fotoğraf resim video galeri gönder'],
     ['Esnaf Rehberi', '#/rehber', 'esnaf dükkan işletme usta rehber'],
     ['Sizden Gelenler', '#/meydan', 'forum yazı hatıra selam gurbet soru cevap'],
     ['Gezilecek Yerler', '#/gezilecek-yerler', 'gezi kanyon tekne turu seyir terası mesire piknik harita yol'],
