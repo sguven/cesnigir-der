@@ -1286,7 +1286,8 @@ export function buildVillage(ctx, layout, M) {
             holes.push({ x: x - 1.0, y: fy + 1.55, w: 0.7, h: 1.2 }); panes.push({ x: x - 1.0, y: fy + 1.55, w: 0.7, h: 1.2 });
             grille(x - 1.0, fy + 1.55, 0.7, 1.2, fm);
             for (let st = 0; st < 3; st++) add('step', box(2.2 - st * 0.2, 0.17, 1.2 - st * 0.35, dx, 0.085 + st * 0.17, 0.6 - st * 0.175), fm);
-            const sg = new THREE.PlaneGeometry(3.3, 0.78); sg.translate(x + 0.15, fy + 2.95, 0.2); sg.applyMatrix4(fm); bat.add('signMuni', sg, frame, bld);
+            const sg = new THREE.PlaneGeometry(3.3, 0.78); sg.translate(x + 0.15, fy + 2.95, 0.24);   // v1.45: 5 cm clear of its metal frame (at 0.2 it flickered against the frame's face at 0.19)
+            sg.applyMatrix4(fm); bat.add('signMuni', sg, frame, bld);
             add('metalDark', box(3.4, 0.86, 0.06, x + 0.15, fy + 2.95, 0.16), fm);
             continue;
           }
