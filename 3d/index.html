@@ -63,6 +63,30 @@
   body.ios .iphone{display:block}
   body.tamyok .bar .tam{display:none}
   .yeni{display:block;text-align:center;margin-top:12px;color:var(--bordo);font-weight:700;font-size:16px}
+  /* Oyun Odası'ndaki Çeşnigir Strike kartından gelince (?mod=oyun): genel gezinme kartı yerine yalnız oyunu anlatan kart */
+  .strikeKart{display:none}
+  body.strike .giris{align-items:center;padding:10px;overflow-y:auto;
+    background:linear-gradient(rgba(15,11,9,.6),rgba(15,11,9,.6)),#15110e url(../images/koprukoy-3d-buyuk.jpg) center/cover no-repeat}
+  body.strike .genelKart{display:none}
+  body.strike .strikeKart{display:block;margin:auto;padding:14px 16px 12px}
+  .strikeKart .bas{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+  .strikeKart .logo{flex:none;width:92px;height:92px;border-radius:16px;background:#161a1e;object-fit:contain}
+  .strikeKart h1{font-size:21px;margin:0 0 4px}
+  .strikeKart .ozet{font-size:16.5px;line-height:1.35;margin:0}
+  .strikeKart ul{list-style:none;margin:0 0 8px;padding:0}
+  .strikeKart li{display:flex;gap:8px;align-items:center;font-size:17px;line-height:1.3;padding:6px 0;border-top:1px solid var(--line)}
+  .strikeKart li i{flex:none;width:26px;font-style:normal;font-size:20px;text-align:center}
+  .strikeKart .birlikte{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#F1E7D6;font-size:16.5px;line-height:1.4}
+  .strikeKart .dugmeler{display:flex;gap:8px}
+  .strikeKart .basla{flex:1.3;margin-top:0;min-height:56px;font-size:20px;line-height:1.15}
+  .strikeKart .ikinci{flex:1;background:#fff;color:var(--bordo);border:2px solid var(--bordo);font-size:17px}
+  .strikeKart .ikinci:active{background:#F1E7D6}
+  .strikeKart .not{margin:8px 0 0;text-align:center;font-size:15px}
+  /* kısa ekranlı telefonlarda (iPhone Safari çubuklarıyla, küçük Android) da tek ekrana sığsın */
+  @media (max-height:700px){.strikeKart .logo{width:72px;height:72px}.strikeKart h1{font-size:19px}.strikeKart .ozet{font-size:15.5px}
+    .strikeKart li{padding:4px 0;font-size:16.5px}.strikeKart .birlikte{padding:6px 10px;font-size:15.5px;margin-bottom:8px}.strikeKart .basla{min-height:52px}
+    .strikeKart .not{margin-top:6px}body.strike .strikeKart{padding:12px 14px 10px}}
+  @media (min-width:600px) and (min-height:760px){.strikeKart .logo{width:120px;height:120px}}
 </style>
 </head>
 <body>
@@ -73,13 +97,33 @@
 </header>
 <main id="alan">
   <div class="giris" id="giris">
-    <div class="kart">
+    <div class="kart genelKart">
       <h1>Köyümüzü 3 boyutlu gezin</h1>
       <p>Köprüköy'ün sokakları, evleri ve tarihi Çeşnigir Köprüsü. Köyün içinde yürüyün, yukarıdan uçun, Toros'la dolaşın ya da Çeşnigir Strike oyununu oynayın.</p>
       <p class="not">Model büyüktür (yaklaşık 25 MB). Wi-Fi'de açmanızı öneririz. Açılması telefona göre yarım dakika kadar sürebilir.</p>
       <button type="button" class="basla" id="basla">Başlat</button>
       <p class="iphone"><b>iPhone ve iPad'de tam ekran için:</b> Safari'nin alttaki Paylaş düğmesine (kare ve yukarı ok) dokunun, "Ana Ekrana Ekle"yi seçin. Sonra ana ekrandaki Köprüköy 3D simgesinden açın; tarayıcı çubukları olmadan açılır.</p>
       <a class="yeni" href="app/" target="_blank" rel="noopener">Yeni sekmede aç</a>
+    </div>
+    <div class="kart strikeKart" id="strikeKart">
+      <div class="bas">
+        <img class="logo" src="../images/cesnigir-strike-360.webp" width="92" height="92" alt="Çeşnigir Strike">
+        <div><h1>Köyümüzde oynanan oyun</h1>
+        <p class="ozet">Köprüköy'ün <b>birebir aynı</b> 3D modelinde: aynı sokaklar, evler ve köprü.</p></div>
+      </div>
+      <ul>
+        <li id="sYuru"><i>🕹️</i><span>Soldaki daireyle yürüyün.</span></li>
+        <li id="sAtes"><i>👆</i><span>Kaydırıp nişan alın, <b>dokununca ateş</b> edin.</span></li>
+        <li><i>🤖</i><span>Köylü, <b>dede</b> ve <b>gulyabani</b> botlarını vurun.</span></li>
+        <li><i>❤️</i><span>Camide ve belediyede canınızı doldurun.</span></li>
+        <li><i>🛒</i><span>Vurdukça para kazanın, marketten silah alın.</span></li>
+      </ul>
+      <p class="birlikte"><b>👥 Birlikte oyna:</b> arkadaşlarınızla aynı köyde. <b>🤝 Takım</b> botlara karşı birlikte, <b>⚔️ Kapışma</b> herkes birbirine karşı.</p>
+      <div class="dugmeler">
+        <button type="button" class="basla" id="sBasla">Oyunu başlat</button>
+        <button type="button" class="basla ikinci" id="sBirlikte">👥 Birlikte oyna</button>
+      </div>
+      <p class="not">İlk açılış yaklaşık 25 MB indirir, Wi-Fi önerilir.</p>
     </div>
   </div>
 </main>
@@ -89,9 +133,19 @@
   var bar = document.getElementById('bar'), alan = document.getElementById('alan');
   // Oyun Odası'ndaki "Çeşnigir Strike" kartı buraya ?mod=oyun ile gelir: model açılınca doğrudan Oyun kısmı açılır
   var oyunMu = /[?&]mod=oyun\b/.test(location.search);
+  // Bu akışta yalnız oyunu anlatan kart görünür (genel gezinme metni, iPhone "Ana Ekrana Ekle" kutusu ve "Yeni sekmede aç" görünmez).
+  var birlikteMi = false;
   if (oyunMu) {
-    document.getElementById('basla').textContent = 'Çeşnigir Strike\'ı başlat';
-    var yeniS = document.querySelector('a.yeni'); if (yeniS) yeniS.href = 'app/?mod=oyun';
+    document.body.classList.add('strike');
+    document.querySelector('#bar b').textContent = 'Çeşnigir Strike';
+    document.title = 'Çeşnigir Strike: Köprüköy\'ün 3D modelinde oyun · Çeşnigir-Der';
+    if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) {   // bilgisayarda klavye ve fare
+      document.querySelector('#sYuru span').innerHTML = '<b>W A S D</b> tuşlarıyla yürüyün.';
+      document.querySelector('#sAtes span').innerHTML = 'Fareyle nişan alın, <b>tıklayınca ateş</b> edin.';
+    }
+    document.getElementById('sBasla').addEventListener('click', function (e) { ac(e); });
+    // "Birlikte oyna": oyun açılınca ad kutusu ve Takım / Kapışma seçimi kendiliğinden çıkar (modeldeki #birlikte)
+    document.getElementById('sBirlikte').addEventListener('click', function (e) { birlikteMi = true; ac(e); });
   }
   // Telefonda (dokunmatik ekran) "Başlat"a dokununca sayfa tam ekrana geçer: tarayıcının adres çubuğu ve sekmeler
   // kaybolur. Tam ekrandan çıkınca (geri tuşu ya da modeldeki "Siteye dön") ana sayfaya dönülür.
@@ -146,7 +200,7 @@
     // tam ekran olamıyorsa (iPhone) ya da ana ekrandan açıldıysa: sitenin üst çubuğu gizlenir, model bütün alanı kaplar
     if (!tam && (uygulama || (dokunmatik && !tamVar))) { document.body.classList.add('tamekran'); tam = true; }
     var f = document.createElement('iframe');
-    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '');
+    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '') + (birlikteMi ? '#birlikte' : '');
     f.title = 'Köprüköy 3D modeli';
     f.allow = 'fullscreen; autoplay; gyroscope; accelerometer; xr-spatial-tracking';
     f.setAttribute('allowfullscreen', '');
