@@ -367,6 +367,33 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   body.is-touch #gameHud .gh-slots { right: calc(252px + var(--sr)); bottom: calc(8px + var(--sb)); gap: 4px; }
   body.is-touch #gameHud .gh-slots span { font-size: 11px; padding: 7px 7px; }
 }
+/* v1.48 (owner, iPhone screenshot): with the top bar gone (v1.46) the score, health, SİLAH / BOT and the map move up into
+   its place, under only the safe-area inset; the small ‹ (and ⛶) keep the top-left corner. */
+body.is-touch[data-mode="game"] #minimap { top: calc(8px + var(--st)); }
+body.is-touch[data-mode="game"] #gameHud .gh-top { top: calc(10px + var(--st)); }
+body.is-touch[data-mode="game"] #gameHud .gh-health { top: calc(54px + var(--st)); }
+body.is-touch[data-mode="game"] #gameHud .gh-feed { top: calc(48px + var(--st)); }
+body.is-touch[data-mode="game"] .tacBtns { margin-right: 150px; }   /* tablets: in the top row, left of the map */
+body.is-touch[data-mode="car"] #minimap { top: calc(8px + var(--st)); }
+body[data-mode="game"] #exitBtn, body[data-mode="car"] #exitBtn { order: -2; }
+body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* ⛶ next to ‹ at the left, the right corner is the map's */
+@media (orientation: portrait) {
+  body.is-touch[data-mode="game"] #gameHud .gh-feed { top: calc(148px + var(--st)); }
+  body.is-touch[data-mode="car"] .hud { top: calc(50px + var(--st)); }
+}
+@media (orientation: portrait) and (max-width: 560px) {
+  body.is-touch[data-mode="game"] #gameHud .gh-health { top: calc(52px + var(--st)); }
+  body.is-touch[data-mode="game"] .tacBtns { top: calc(80px + var(--st)); margin-right: 0; }
+  body.is-touch[data-mode="game"] #gameHud #ghPlayers { top: calc(132px + var(--st)); }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  body.is-touch[data-mode="game"] #minimap { top: calc(6px + var(--st)); }
+  body.is-touch[data-mode="game"] #gameHud .gh-top { top: calc(8px + var(--st)); }
+  body.is-touch[data-mode="game"] #gameHud .gh-health { left: calc(96px + var(--sl)); top: calc(16px + var(--st)); }
+  body.is-touch[data-mode="game"] #gameHud .gh-feed { top: calc(36px + var(--st)); }
+  body.is-touch[data-mode="game"] .tacBtns { position: fixed; right: calc(8px + var(--sr)); top: calc(104px + var(--st)); margin-right: 0; }
+  body.is-touch[data-mode="car"] #minimap { width: 132px; height: 132px; top: calc(8px + var(--st)); right: calc(10px + var(--sr)); }
+}
 </style>
 <script>
 // v1.40: inside the site's iframe env(safe-area-inset-*) is always 0, so on a notched phone in full screen (or opened
@@ -403,7 +430,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.47</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.48</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -542,7 +569,7 @@ import { pruneOldVillage, pruneRocks, LIFT } from './src/village.js';
 import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples } from './src/bridge.js';
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
-import { createGame } from './src/game.js?v=147';
+import { createGame } from './src/game.js?v=148';
 import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
