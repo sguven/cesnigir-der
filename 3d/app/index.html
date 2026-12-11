@@ -433,7 +433,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.49</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.50</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -1173,6 +1173,9 @@ const EYE = 1.7;
 const walkG = { y: 0, road: false, water: false }, walkQ = { x: 0, z: 0 };   // scratch results of walkStep
 // v1.1: look settings (Settings › Controls, kept in localStorage) and the smoothed eye height
 const LOOK = { sens: 1, fov: 55 };
+// v1.50 (owner): a phone held sideways (wider than 1.6:1) saw the Game too wide (55° tall ≈ 96° across), bots looked small.
+// There the Game uses 45° tall (≈ 1.3× closer); portrait, iPad and desktop keep the player's 55°.
+LOOK.gameFov = () => (isTouch && VP.w > VP.h * 1.6 ? Math.round(LOOK.fov * 45 / 55) : LOOK.fov);
 let eyeY = null;   // camera height on foot: follows the feet with a short lag over kerbs and road edges (null = snap)
 function walkStep(dt, fly) {
   // touch: pushing the joystick to its rim runs
@@ -1214,7 +1217,7 @@ function lockPointer() {
 dom.addEventListener('click', () => { if ((mode === 'walk' || mode === 'fly' || mode === 'game') && !isTouch && document.pointerLockElement !== dom) lockPointer(); });
 // look speed: the sensitivity setting, scaled with the zoom (through the AWP scope, fov 14, the mouse used to turn the
 // view as fast as unscoped, about 4× too fast on screen; touch was already scaled)
-const lookK = (base) => base * LOOK.sens * camera.fov / LOOK.fov;
+const lookK = (base) => base * LOOK.sens * camera.fov / (mode === 'game' ? LOOK.gameFov() : LOOK.fov);
 document.addEventListener('mousemove', e => { if (document.pointerLockElement === dom) { const k = lookK(0.0022); P.yaw -= e.movementX * k; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - e.movementY * k)); } });
 // touch look: drag on the screen; unlocked dragging also works on desktop
 // v1.20, phones: a quick flick turns further than a slow drag of the same length (slow drags stay precise, a fast
@@ -1353,7 +1356,7 @@ function setMode(m) {
     /* v1.44 (owner): no "turn the phone" toast here any more (it sat on top of the title); the Strike start card says it */ }
   else if (prev === 'game' && game) game.stop();
   // on foot the field of view is the player's setting; orbit and the Toros keep 55°
-  eyeY = null; const fovNow = m === 'walk' || m === 'fly' || m === 'game' ? LOOK.fov : stdFov(); if (camera.fov !== fovNow) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
+  eyeY = null; const fovNow = m === 'game' ? LOOK.gameFov() : m === 'walk' || m === 'fly' ? LOOK.fov : stdFov(); if (camera.fov !== fovNow) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
   // v1.46: in the Toros the sound plays like a game's (on iPhone not muted by the silent switch); elsewhere the default again
   try { if (navigator.audioSession) navigator.audioSession.type = m === 'car' ? 'playback' : 'auto'; } catch (e) {}
   if (m === 'car') { initAudio(); unlockAudio(); carYawOff = 0; carPitchOff = 0; }
@@ -1538,6 +1541,7 @@ function drawBigMap() {
 function fit(force) {
   if (!measureVP() && force !== true) return;
   camera.aspect = VP.w / VP.h; if (mode === 'orbit' || mode === 'car') camera.fov = stdFov();
+  else if (mode === 'game' && !(game && game.state.scoped)) camera.fov = LOOK.gameFov();   // v1.50: turning the phone switches 55° ↔ 45°
   camera.updateProjectionMatrix(); renderer.setSize(VP.w, VP.h);
   if (isTouch) try { perf.refresh(); } catch (_) {}   // v1.26: the touch pixel budget depends on the size (perf is set up below)
 }
@@ -1573,7 +1577,7 @@ for (const [id, k, set] of [['optFps', 'kk_fps', v => { perf.visible = v; }], ['
 }
 for (const [id, key, lab, fmt, set] of [
   ['optSens', 'kk_sens', 'sensVal', v => v.toFixed(1) + '×', v => { LOOK.sens = v; }],
-  ['optFov', 'kk_fov', 'fovVal', v => Math.round(v) + '°', v => { LOOK.fov = v; if (mode === 'walk' || mode === 'fly' || (mode === 'game' && !(game && game.state.scoped))) { camera.fov = v; camera.updateProjectionMatrix(); } }],
+  ['optFov', 'kk_fov', 'fovVal', v => Math.round(v) + '°', v => { LOOK.fov = v; if (mode === 'walk' || mode === 'fly' || (mode === 'game' && !(game && game.state.scoped))) { camera.fov = mode === 'game' ? LOOK.gameFov() : v; camera.updateProjectionMatrix(); } }],
 ]) {
   const el = document.getElementById(id), out = document.getElementById(lab), lo = +el.min, hi = +el.max;
   let v = +el.value; try { const st = parseFloat(localStorage.getItem(key)); if (isFinite(st)) v = Math.max(lo, Math.min(hi, st)); } catch (_) {}
