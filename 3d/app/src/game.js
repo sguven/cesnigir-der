@@ -30,18 +30,21 @@ const TAKEN = 0.5;
 // v1.33 (weapon polish): recover = seconds for the bloom to settle once the trigger rests, draw = seconds to bring the
 // gun up after a swap, fall = metres over which a round loses all its punch (never below half: see fire()).
 export const WEAPONS = {
-  ak47:  { name: 'AK-47',        slot: 1, dmg: 36, head: 4.0, rate: 10.0, mag: 30, reserve: 90,  reload: 2.5, spread: 0.0040, moveSpread: 0.022, kick: 1.15, climb: 0.0030, auto: true,  range: 260, botAcc: 0.30, recover: 0.45, draw: 0.38, fall: 520 },
-  m4a1:  { name: 'M4A1',         slot: 1, dmg: 33, head: 4.0, rate: 11.0, mag: 30, reserve: 90,  reload: 3.1, spread: 0.0032, moveSpread: 0.018, kick: 0.9,  climb: 0.0021, auto: true,  range: 260, botAcc: 0.33, recover: 0.4,  draw: 0.38, fall: 560 },
-  mp5:   { name: 'MP5 Navy',     slot: 1, dmg: 26, head: 4.0, rate: 13.3, mag: 30, reserve: 120, reload: 2.6, spread: 0.0060, moveSpread: 0.012, kick: 0.6,  climb: 0.0013, auto: true,  range: 180, botAcc: 0.27, recover: 0.3,  draw: 0.3,  fall: 300 },
-  awp:   { name: 'AWP',          slot: 1, dmg: 115, head: 4.0, rate: 0.68, mag: 10, reserve: 30,  reload: 3.6, spread: 0.0010, moveSpread: 0.06,  kick: 2.6,  climb: 0,      auto: false, range: 400, botAcc: 0.55, scope: true, recover: 0.3, draw: 0.55, fall: 4000 },
-  deagle:{ name: 'Desert Eagle', slot: 2, dmg: 54, head: 4.0, rate: 2.8,  mag: 7,  reserve: 35,  reload: 2.2, spread: 0.0045, moveSpread: 0.024, kick: 2.4,  climb: 0.0095, maxHeat: 0.035, auto: false, range: 200, botAcc: 0.32, recover: 0.4,  draw: 0.3,  fall: 320 },
+  // v1.44 (owner): every gun holds three times the rounds in a magazine and carries three times the spare ammunition
+  ak47:  { name: 'AK-47',        slot: 1, dmg: 36, head: 4.0, rate: 10.0, mag: 90, reserve: 270,  reload: 2.5, spread: 0.0040, moveSpread: 0.022, kick: 1.15, climb: 0.0030, auto: true,  range: 260, botAcc: 0.30, recover: 0.45, draw: 0.38, fall: 520 },
+  m4a1:  { name: 'M4A1',         slot: 1, dmg: 33, head: 4.0, rate: 11.0, mag: 90, reserve: 270,  reload: 3.1, spread: 0.0032, moveSpread: 0.018, kick: 0.9,  climb: 0.0021, auto: true,  range: 260, botAcc: 0.33, recover: 0.4,  draw: 0.38, fall: 560 },
+  mp5:   { name: 'MP5 Navy',     slot: 1, dmg: 26, head: 4.0, rate: 13.3, mag: 90, reserve: 360, reload: 2.6, spread: 0.0060, moveSpread: 0.012, kick: 0.6,  climb: 0.0013, auto: true,  range: 180, botAcc: 0.27, recover: 0.3,  draw: 0.3,  fall: 300 },
+  awp:   { name: 'AWP',          slot: 1, dmg: 115, head: 4.0, rate: 0.68, mag: 30, reserve: 90,  reload: 3.6, spread: 0.0010, moveSpread: 0.06,  kick: 2.6,  climb: 0,      auto: false, range: 400, botAcc: 0.55, scope: true, recover: 0.3, draw: 0.55, fall: 4000 },
+  deagle:{ name: 'Desert Eagle', slot: 2, dmg: 54, head: 4.0, rate: 2.8,  mag: 21,  reserve: 105,  reload: 2.2, spread: 0.0045, moveSpread: 0.024, kick: 2.4,  climb: 0.0095, maxHeat: 0.035, auto: false, range: 200, botAcc: 0.32, recover: 0.4,  draw: 0.3,  fall: 320 },
   knife: { name: 'Bıçak',        slot: 3, dmg: 50, head: 1.6, rate: 2.0,  mag: Infinity, reserve: 0, reload: 0, spread: 0, moveSpread: 0, kick: 0.3, climb: 0, auto: true, range: 2.4, melee: true, recover: 0.1, draw: 0.2, fall: 1e9 },
   // v1.25: three more guns, sold in the shop (Güvendioğlu Market became the gun shop in the Game)
-  glock: { name: 'Glock-18',     slot: 2, dmg: 25, head: 4.0, rate: 6.5,  mag: 20, reserve: 120, reload: 2.0, spread: 0.0055, moveSpread: 0.016, kick: 0.9,  climb: 0.0025, auto: false, range: 150, botAcc: 0.25, recover: 0.3,  draw: 0.28, fall: 260 },
-  m3:    { name: 'Pompalı M3',   slot: 1, dmg: 19, head: 2.0, rate: 1.15, mag: 8,  reserve: 32,  reload: 3.0, spread: 0.045,  moveSpread: 0.06,  kick: 3.2,  climb: 0,      auto: false, range: 45,  botAcc: 0.3, pellets: 9, recover: 0.3, draw: 0.4, fall: 45 },
-  m249:  { name: 'M249',         slot: 1, dmg: 31, head: 4.0, rate: 12.5, mag: 100, reserve: 200, reload: 4.6, spread: 0.0055, moveSpread: 0.03, kick: 0.85, climb: 0.0022, auto: true,  range: 260, botAcc: 0.3, recover: 0.5, draw: 0.5, fall: 520 },
+  glock: { name: 'Glock-18',     slot: 2, dmg: 25, head: 4.0, rate: 6.5,  mag: 60, reserve: 360, reload: 2.0, spread: 0.0055, moveSpread: 0.016, kick: 0.9,  climb: 0.0025, auto: false, range: 150, botAcc: 0.25, recover: 0.3,  draw: 0.28, fall: 260 },
+  m3:    { name: 'Pompalı M3',   slot: 1, dmg: 19, head: 2.0, rate: 1.15, mag: 24,  reserve: 96,  reload: 3.0, spread: 0.045,  moveSpread: 0.06,  kick: 3.2,  climb: 0,      auto: false, range: 45,  botAcc: 0.3, pellets: 9, recover: 0.3, draw: 0.4, fall: 45 },
+  m249:  { name: 'M249',         slot: 1, dmg: 31, head: 4.0, rate: 12.5, mag: 300, reserve: 600, reload: 4.6, spread: 0.0055, moveSpread: 0.03, kick: 0.85, climb: 0.0022, auto: true,  range: 260, botAcc: 0.3, recover: 0.5, draw: 0.5, fall: 520 },
 };
 // shop prices (Turkish lira of the game); the knife is free and always with you
+// bots keep the magazines they had before v1.44 (the owner tripled the player's), so they are not made harder
+const BOT_MAG = W => W.melee ? W.mag : Math.ceil(W.mag / 3);
 export const PRICES = { glock: 200, deagle: 650, mp5: 1500, m3: 1700, ak47: 2700, m4a1: 3100, awp: 4750, m249: 5200, he: 300, smoke: 300, armor: 650, ammo: 100 };
 
 export function createGame(ctx) {
@@ -60,7 +63,7 @@ export function createGame(ctx) {
   const rnd = () => Math.random();   // looked up at each call: the benchmark swaps in a seeded generator
   const G = {
     on: false, bots: [], botCount: 8, difficulty: 1.0, primary: 'ak47',
-    health: 100, weapon: 'ak47', lastWeapon: 'deagle', secondary: 'deagle', armor: 0, money: 800, nades: { he: 1, smoke: 1 }, shake: 0, rq: 0, rqBack: 0, rqT: 0, spawnSafe: 0, shopOpen: false, ammo: {}, reloading: 0, fireCd: 0, swapT: 0, heat: 0, scoped: false,
+    health: 100, weapon: 'ak47', lastWeapon: 'deagle', secondary: 'deagle', armor: 0, money: 800, nades: { he: 10, smoke: 10 }, shake: 0, rq: 0, rqBack: 0, rqT: 0, spawnSafe: 0, shopOpen: false, ammo: {}, reloading: 0, fireCd: 0, swapT: 0, heat: 0, scoped: false,
     kills: 0, deaths: 0, dead: 0, roundT: 300, roundOver: false, kick: 0, bob: 0, lastShot: -1, feed: [], hurt: 0, firing: false, fired: false, time: 0,
   };
   const resetAmmo = () => { for (const k in WEAPONS) G.ammo[k] = { mag: WEAPONS[k].mag, reserve: WEAPONS[k].reserve }; };
@@ -511,7 +514,7 @@ export function createGame(ctx) {
     const b = { id: i, name: botName(i), weapon, x: p.x, z: p.z, y: surfaceAt(p.x, p.z).y, yaw: rnd() * 6.28, hp: 100,
       state: 'patrol', route: null, pauseT: 0, lookYaw: 0, speedK: 0.85 + rnd() * 0.3, lateral: (rnd() - 0.5) * 2.4,
       seen: 0, lastSeen: null, ls: { x: 0, z: 0 }, hasLos: false, losT: rnd() * 0.3, aimT: 0, reaction: 0.3 + rnd() * 0.4,
-      mag: W.mag, burst: 0, cd: 1 + rnd(), reloadT: 0, walk: 0, stuck: 0, lastX: p.x, lastZ: p.z, dead: 0, flee: 0, side: 1, sideT: 0, crouch: 0,
+      mag: BOT_MAG(W), burst: 0, cd: 1 + rnd(), reloadT: 0, walk: 0, stuck: 0, lastX: p.x, lastZ: p.z, dead: 0, flee: 0, side: 1, sideT: 0, crouch: 0,
       mesh: botMesh(weapon), flashT: 0, acc: rnd() * 0.2, vis: true, char: null, vx: 0, vz: 0, cacc: 0 };
     b.mesh.position.set(b.x, b.y, b.z); group.add(b.mesh);
     attachChar(b);
@@ -622,7 +625,7 @@ export function createGame(ctx) {
     if (b.stuck > 1) { if (moving && len2(b.x - b.lastX, b.z - b.lastZ) < 0.5) { b.route = null; b.side = -b.side; b.pauseT = 0; } b.lastX = b.x; b.lastZ = b.z; b.stuck = 0; }
     // ---- weapon
     b.cd -= dt; b.flashT -= dt;
-    if (b.reloadT > 0) { b.reloadT -= dt; if (b.reloadT <= 0) b.mag = W.mag; }
+    if (b.reloadT > 0) { b.reloadT -= dt; if (b.reloadT <= 0) b.mag = BOT_MAG(W); }
     else if (b.mag <= 0) { b.reloadT = W.reload + 0.4; b.burst = 0; }
     else if (b.hasLos && b.aimT > b.reaction && G.dead <= 0 && !G.roundOver && b.state !== 'flee' && b.cd <= 0) {
       if (b.burst <= 0) b.burst = W.auto ? (b.state === 'chase' ? 2 + Math.floor(rnd() * 3) : 3 + Math.floor(rnd() * 4)) : 1;
@@ -910,7 +913,7 @@ export function createGame(ctx) {
     P.x = sx; P.z = sz; P.y = surfaceAt(sx, sz).y; P.vy = 0; G.health = 100; G.reloading = 0; G.heat = 0; G.rq = 0; G.rqBack = 0; G.spawnSafe = random ? 2 : 0;
     if (random) { P.yaw = rnd() * Math.PI * 2; P.pitch = 0; for (const k in WEAPONS) G.ammo[k] = { mag: WEAPONS[k].mag, reserve: WEAPONS[k].reserve }; }
     else resetAmmo();
-    if (G.nades.he < 1) G.nades.he = 1;   // one hand grenade with every life
+    if (G.nades.he < 10) G.nades.he = 10; if (G.nades.smoke < 10) G.nades.smoke = 10;   // v1.44 (owner): 10 of each grenade, filled again with every life
     G.weapon = G.primary; G.lastWeapon = G.secondary; for (const m in models) models[m].visible = m === G.weapon; G.swapT = G.swapDur = 0.3;
   }
   function payKill(head) { const pay = 300 + (head ? 100 : 0); G.money = Math.min(16000, G.money + pay); return pay; }
@@ -1270,7 +1273,7 @@ export function createGame(ctx) {
 
   // ---- the button, the name box and the list of players
   // v1.43: the owner's framed button (tex/ui/btn-birlikte.webp as a border-image), the words stay live text
-  const mpBtn = document.createElement('button'); mpBtn.id = 'ghMp'; mpBtn.type = 'button'; mpBtn.className = 'kbtn kb-birlikte';
+  const mpBtn = document.createElement('button'); mpBtn.id = 'ghMp'; mpBtn.type = 'button'; mpBtn.className = 'kbtn kb-birlikte'; mpBtn.hidden = true;
   mpBtn.innerHTML = '<img src="tex/ui/ic-birlikte.webp" alt="" width="40" height="32"><span class="kt"><b>BİRLİKTE OYNA</b><small>Çok oyunculu</small></span>';
   const mpBtnB = mpBtn.querySelector('b'), mpBtnS = mpBtn.querySelector('small');
   hud.appendChild(mpBtn);
@@ -1335,6 +1338,8 @@ export function createGame(ctx) {
     if (mpBtnB.textContent !== b1) mpBtnB.textContent = b1;
     if (mpBtnS.textContent !== b2) mpBtnS.textContent = b2;
     mpBtn.classList.toggle('on', on);
+    // v1.44 (owner): no in-game "Birlikte oyna" / "Takım · Ayrıl" button at all; rooms are chosen on the start card
+    // (or with #birlikte), the team mates are on the map, and leaving the Game (another mode or the page) leaves the room
     let h = '';
     if (on) {
       const rows = [{ name: myName + ' (siz)', k: G.kills, d: G.deaths, me: true }, ...[...remotes.values()].map(b => ({ name: b.name, k: b.kills, d: b.deaths }))].sort((a, b) => b.k - a.k || a.d - b.d);
@@ -1365,7 +1370,7 @@ export function createGame(ctx) {
   }
   function newRound() {
     G.kills = 0; G.deaths = 0; G.roundT = 300; G.roundOver = false; G.dead = 0; G.feed = [];
-    G.money = 800; G.armor = 0; G.nades.he = 1; G.nades.smoke = 1; G.secondary = 'deagle'; G.primary = G.basePrimary || G.primary; arm.reset();
+    G.money = 800; G.armor = 0; G.nades.he = 10; G.nades.smoke = 10; G.secondary = 'deagle'; G.primary = G.basePrimary || G.primary; arm.reset();
     respawnPlayer(); clearHoles();
     for (const b of G.bots) if (!b.remote) respawnBot(b);
   }

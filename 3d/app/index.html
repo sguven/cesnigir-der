@@ -101,7 +101,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .hint { position: fixed; right: 16px; bottom: 16px; font-size: 12px; background: var(--paper); border: 1px solid var(--line); padding: 7px 11px; border-radius: 8px; max-width: 320px; }
 .toast { position: fixed; z-index: 35; top: 40%; left: 50%; transform: translate(-50%, -50%); max-width: 86vw; text-align: center; background: rgba(30, 27, 23, 0.86); color: #fff; font: 700 22px var(--display); padding: 12px 20px; border-radius: 10px; display: none; letter-spacing: 0.03em; }
 #minimap { position: fixed; right: calc(16px + var(--sr)); top: calc(74px + var(--st)); width: 190px; height: 190px; border-radius: 50%; box-shadow: 0 4px 16px rgba(0,0,0,0.35); display: none; cursor: zoom-in; touch-action: none; -webkit-tap-highlight-color: transparent; }
-#minimap.show { display: block; }
+#minimap.show { display: block; opacity: 0.8; }   /* v1.44 (owner): a little see-through */
 /* v1.12: the map is moved and turned by the compositor (a CSS transform every frame) instead of being redrawn into a canvas 30 times a second */
 /* v1.43: the owner's compass frame (tex/ui/mm-cerceve.webp) around it; the map sits in its hole (83.8 % of the width)
    and the frame turns with the view so that its K always points north */
@@ -133,6 +133,7 @@ body[data-mode="game"] .siteBtn { display: none; }   /* v1.24: in the Game a tap
 .kb-silah img { height: 18px; } .kb-bot img { height: 24px; }
 .kbtn[hidden] { display: none; }
 .tacBtns { display: flex; gap: 6px; pointer-events: none; align-items: flex-start; }
+.tacBtns .kbtn { opacity: 0.62; } .tacBtns .kbtn:active, .tacBtns .kbtn[aria-expanded="true"] { opacity: 1; }   /* v1.44 (owner): see the game through them */
 #panel[data-only="wpn"] .botPart, #panel[data-only="bot"] .wpnPart { display: none; }
 #panel[data-only="bot"] .botPart .group-title { margin-top: 0 !important; }
 .kbtn[aria-expanded="true"] { filter: brightness(1.2) drop-shadow(0 0 7px rgba(255,160,40,0.9)); }
@@ -234,7 +235,7 @@ body[data-mode="car"] .joyzone .jlabel { width: 184px; bottom: calc(126px + var(
 @media (max-width: 720px) and (pointer: fine) { #gameHud .gh-top { top: 60px; font-size: 18px; } #gameHud .gh-health { bottom: 150px; } #gameHud .gh-ammo { bottom: 150px; right: 16px; font-size: 28px; } }
 /* v1.24 Birlikte oyna: button, name box, list of players, names over the other players */
 #gameHud #ghMp { position: absolute; left: 20px; top: 86px; pointer-events: auto; }
-#gameHud #ghPlayers { position: absolute; left: 20px; top: 148px; display: none; min-width: 170px; max-width: 46vw; background: rgba(30,27,23,0.55); border-radius: 10px; padding: 6px 10px; font: 600 13px var(--display); }
+#gameHud #ghPlayers { position: absolute; left: 20px; top: 86px; display: none; min-width: 170px; max-width: 46vw; background: rgba(30,27,23,0.55); border-radius: 10px; padding: 6px 10px; font: 600 13px var(--display); }
 #gameHud #ghPlayers div { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gameHud #ghPlayers div.me { color: #9fd0ff; } #gameHud #ghPlayers div.wait, #gameHud #ghPlayers div.mode { opacity: 0.75; font-size: 12px; }
 #gameHud #ghMpDlg { position: absolute; inset: 0; display: none; place-items: center; background: rgba(20,16,12,0.55); pointer-events: auto; text-shadow: none; z-index: 5; }
@@ -256,8 +257,8 @@ body:has(#ghMpDlg[style*="grid"]) #cross { visibility: hidden; }
 #mpLabels span.dead { background: rgba(80,80,80,0.75); }
 body:not([data-mode="game"]) #mpLabels { display: none; }
 body.is-touch #gameHud #ghMp { left: calc(10px + var(--sl)); top: calc(92px + var(--st)); }
-body.is-touch #gameHud #ghPlayers { left: calc(14px + var(--sl)); top: calc(152px + var(--st)); font-size: 12px; min-width: 140px; }
-@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(132px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(248px + var(--st)); } }
+body.is-touch #gameHud #ghPlayers { left: calc(14px + var(--sl)); top: calc(92px + var(--st)); font-size: 12px; min-width: 140px; }
+@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(132px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(184px + var(--st)); } }
 /* oyun HUD'u dokunmatik ekranda: köşelere küçük, butonların altında kalmayacak şekilde */
 body.is-touch .modes button:disabled { display: none; }
 body.is-touch .hint { display: none; }
@@ -315,7 +316,7 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
    pushed off the right edge (cut in half, its text on three lines). It now sits under the top row on the left, in one
    line, clear of the score (centre), the health bar (below it) and the minimap (right). */
 @media (orientation: portrait) and (max-width: 560px) {
-  body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(10px + var(--sl)); top: calc(190px + var(--st)); }
+  body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(10px + var(--sl)); top: calc(134px + var(--st)); }
   body.is-touch[data-mode="game"] .modes { flex: 1 1 auto; min-width: 0; }
   body.is-touch[data-mode="game"] .modes button { flex: 1 1 auto; padding: 9px 6px; }
 }
@@ -390,7 +391,7 @@ if (window.parent !== window) {
 
 <div class="topbar">
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.43</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.44</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -529,7 +530,7 @@ import { pruneOldVillage, pruneRocks, LIFT } from './src/village.js';
 import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples } from './src/bridge.js';
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
-import { createGame } from './src/game.js?v=143';
+import { createGame } from './src/game.js?v=144';
 import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
@@ -1252,7 +1253,7 @@ function setMode(m) {
   if (m === 'walk' && thirdPerson) getAvatar();
   syncAvatar(m === 'walk');
   if (m === 'game') { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); game.start();
-    if (isTouch && innerHeight > innerWidth && !rotateTold) { rotateTold = true; toast('Daha iyi görmek için telefonu yan çevirin'); toastT = 3.5; } }
+    /* v1.44 (owner): no "turn the phone" toast here any more (it sat on top of the title); the Strike start card says it */ }
   else if (prev === 'game' && game) game.stop();
   // on foot the field of view is the player's setting; orbit and the Toros keep 55°
   eyeY = null; const fovNow = m === 'walk' || m === 'fly' || m === 'game' ? LOOK.fov : stdFov(); if (camera.fov !== fovNow) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
