@@ -1268,10 +1268,26 @@ let wantGame = /[?&]mod=oyun\b/.test(location.search);   // v1.42: ?mod=oyun (Oy
 // v1.46: ?mod=toros (Oyun Odası'ndaki Çeşnigir Toros Sürüşü kartı): model yüklenince Toros açılır; &kam=0|1|2 seçilen kamera
 let wantCar = /[?&]mod=toros\b/.test(location.search);
 { const k = +new URLSearchParams(location.search).get('kam'); if (wantCar && (k === 1 || k === 2)) CS.cam = k; }
+// Panel "Oyun Odası: kaç kişi oynadı" sayacı (araclar/supabase-oyun-sayac.sql: oyun_say). Strike (Oyun) ve Toros'a girişte,
+// sayfa başına bir kez; isim/IP yok, yalnız bu cihazın rastgele kodu (sunucuda günlük md5'lenir). Hata olursa sessizce geçer.
+const sayildi = {};
+function oyunSay(tur) {
+  if (sayildi[tur] || !/cesnigirder\.org$/.test(location.hostname)) return;
+  sayildi[tur] = 1;
+  try {
+    let k = localStorage.getItem('kk_oyun_kod');
+    if (!k) { k = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('kk_oyun_kod', k); }
+    const key = 'sb_publishable_Ory-OQ3Xxt8Fzf8oq_P8BA_p3Loet-w';
+    fetch('https://hdztvyindbhhpveukvox.supabase.co/rest/v1/rpc/oyun_say', { method: 'POST', keepalive: true,
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tur, kod: k }) }).catch(() => {});
+  } catch (_) { /* sayaç oyunu bozmasın */ }
+}
 function setMode(m) {
   if (!D) return;
   if (!sceneReady) { wantGame = m === 'game'; if (m !== 'car') wantCar = false; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
   const prev = mode, basePRwas = basePixelRatio(); mode = m;
+  if (m !== prev && (m === 'game' || m === 'car')) setTimeout(() => oyunSay(m === 'game' ? 'strike' : 'toros'), 1500);
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
   document.getElementById('hint').textContent = HINTS[m];
