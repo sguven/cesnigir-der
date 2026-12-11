@@ -234,7 +234,7 @@ body[data-mode="car"] .joyzone .jlabel { width: 184px; bottom: calc(126px + var(
 @media (max-width: 720px) and (pointer: fine) { #gameHud .gh-top { top: 60px; font-size: 18px; } #gameHud .gh-health { bottom: 150px; } #gameHud .gh-ammo { bottom: 150px; right: 16px; font-size: 28px; } }
 /* v1.24 Birlikte oyna: button, name box, list of players, names over the other players */
 #gameHud #ghMp { position: absolute; left: 20px; top: 86px; pointer-events: auto; }
-#gameHud #ghPlayers { position: absolute; left: 20px; top: 148px; display: none; min-width: 170px; max-width: 46vw; background: rgba(30,27,23,0.55); border-radius: 10px; padding: 6px 10px; font: 600 13px var(--display); }
+#gameHud #ghPlayers { position: absolute; left: 20px; top: 86px; display: none; min-width: 170px; max-width: 46vw; background: rgba(30,27,23,0.55); border-radius: 10px; padding: 6px 10px; font: 600 13px var(--display); }
 #gameHud #ghPlayers div { display: flex; justify-content: space-between; gap: 14px; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #gameHud #ghPlayers div.me { color: #9fd0ff; } #gameHud #ghPlayers div.wait, #gameHud #ghPlayers div.mode { opacity: 0.75; font-size: 12px; }
 #gameHud #ghMpDlg { position: absolute; inset: 0; display: none; place-items: center; background: rgba(20,16,12,0.55); pointer-events: auto; text-shadow: none; z-index: 5; }
@@ -256,8 +256,8 @@ body:has(#ghMpDlg[style*="grid"]) #cross { visibility: hidden; }
 #mpLabels span.dead { background: rgba(80,80,80,0.75); }
 body:not([data-mode="game"]) #mpLabels { display: none; }
 body.is-touch #gameHud #ghMp { left: calc(10px + var(--sl)); top: calc(92px + var(--st)); }
-body.is-touch #gameHud #ghPlayers { left: calc(14px + var(--sl)); top: calc(152px + var(--st)); font-size: 12px; min-width: 140px; }
-@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(132px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(248px + var(--st)); } }
+body.is-touch #gameHud #ghPlayers { left: calc(14px + var(--sl)); top: calc(92px + var(--st)); font-size: 12px; min-width: 140px; }
+@media (orientation: portrait) { body.is-touch #gameHud #ghMp { top: calc(132px + var(--st)); } body.is-touch #gameHud #ghPlayers { top: calc(240px + var(--st)); } }
 /* oyun HUD'u dokunmatik ekranda: köşelere küçük, butonların altında kalmayacak şekilde */
 body.is-touch .modes button:disabled { display: none; }
 body.is-touch .hint { display: none; }
