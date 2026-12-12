@@ -40,7 +40,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Video kapakları indirildi"
           for i in 1 2 3; do
-            if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
+            if sh araclar/git-cek.sh && git push -q origin HEAD:main; then exit 0; fi
             echo "Push denemesi $i başarısız, tekrar deneniyor"; sleep 5
           done
           exit 1

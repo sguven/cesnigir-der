@@ -1100,11 +1100,11 @@
       (src ? '<button type="button" class="btn btn-light ed-redline" data-photo-clear>' + icon('trash') + 'Kaldır</button>' : '') + '</div>';
   }
   function redrawPhoto(root) { var b = root.querySelector('.ed-photo'); if (b) b.innerHTML = photoInner(); }
-  var VEFAT_FOTO = 'images/vefat.jpg';
+  var VEFAT_FOTO = 'images/ilan/sablon-vefat.jpg';   // görsel çizilene kadar şablonun boş hâli (eski stok vefat.jpg yerine)
   function applyVefatPhoto(root, tur) {
     var p = form.photo;
     if (tur === 'Vefat' && !p.path && !p.b64) form.photo = { path: VEFAT_FOTO, b64: '', preview: '' };
-    else if (tur !== 'Vefat' && p.path === VEFAT_FOTO && !p.b64) form.photo = { path: '', b64: '', preview: '' };
+    else if (tur !== 'Vefat' && (p.path === VEFAT_FOTO || p.path === 'images/vefat.jpg') && !p.b64) form.photo = { path: '', b64: '', preview: '' };
     else return;
     redrawPhoto(root);
   }
@@ -1234,7 +1234,7 @@
         if (!v) return;
         Object.keys(v).forEach(function (k) { if (/^i_/.test(k)) delete v[k]; });
         if (form.ilan) {
-          // başlık ve metin ilandan yazılır; görseli GitHub Actions çizer (araclar/ilan-gorseli.js), o zamana kadar vefatta vefat.jpg görünür
+          // başlık ve metin ilandan yazılır; görseli GitHub Actions çizer (araclar/ilan-gorseli.js), o zamana kadar vefatta şablonun boş hâli görünür
           var cz = ilanOku(root), m = C.ilanMetin(form.ilan, cz), ayni = item.tur === form.ilan && JSON.stringify(cz) === JSON.stringify(item.ilan || null);
           v.baslik = m.baslik; v.metin = m.metin; v.ilan = cz;
           var eskiIlan = /^images\/ilan\//.test(item.foto || '') ? item.foto : '';
