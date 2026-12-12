@@ -1,5 +1,22 @@
 [
   {
+    "tur": "Vefat",
+    "tarih": "2026-12-12",
+    "baslik": "İsmail oğlu Ali ALTIN Hakk’ın rahmetine kavuşmuştur",
+    "metin": "Köyümüz sakinlerinden İsmail oğlu Ali ALTIN Hakk’ın rahmetine kavuşmuştur.\nMerhuma Allah’tan rahmet; kederli ailesine, yakınlarına ve tüm sevenlerine başsağlığı ve sabır dileriz.\n• Cenaze tarihi: 13 Aralık 2026, Pazar\n• Vakit: Öğle namazını müteakip\n• Yer: Ankara Karşıyaka mezarlığı\n• Defin: Ankara Karşıyaka mezarlığı",
+    "ilan": {
+      "ad": "İsmail oğlu Ali ALTIN",
+      "cins": "Erkek",
+      "giris": "Köyümüz sakinlerinden",
+      "tarih": "2026-12-13",
+      "vakit": "Öğle",
+      "yer": "Ankara Karşıyaka mezarlığı",
+      "defin": "Ankara Karşıyaka mezarlığı"
+    },
+    "ilan_ciz": true,
+    "foto": "images/vefat.jpg"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-11",
     "baslik": "Keskin ve çevresinde IPARD III hibe eğitimi verildi",
