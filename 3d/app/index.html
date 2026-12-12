@@ -402,8 +402,10 @@ body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* 
   body.is-touch[data-mode="game"] #minimap { top: calc(6px + var(--st)); }
   body.is-touch[data-mode="game"] #gameHud .gh-top { top: calc(8px + var(--st)); }
   body.is-touch[data-mode="game"] #gameHud .gh-health { left: calc(96px + var(--sl)); top: calc(16px + var(--st)); }
-  body.is-touch[data-mode="game"] #gameHud .gh-feed { top: calc(36px + var(--st)); }
-  body.is-touch[data-mode="game"] .tacBtns { position: fixed; right: calc(8px + var(--sr)); top: calc(104px + var(--st)); margin-right: 0; }
+  body.is-touch[data-mode="game"] #gameHud .gh-feed { top: calc(104px + var(--st)); left: auto; right: calc(10px + var(--sr)); transform: none; text-align: right; max-width: 45vw; }   /* v1.51: kill feed takes SİLAH / BOT's old place under the map */
+  /* v1.51 (owner): on a landscape phone SİLAH / BOT go up to the top-left, right under the health / money line,
+     so they no longer sit in the middle of the right half where the thumb aims and fires */
+  body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(96px + var(--sl)); right: auto; top: calc(40px + var(--st)); margin-right: 0; }
   body.is-touch[data-mode="car"] #minimap { width: 132px; height: 132px; top: calc(8px + var(--st)); right: calc(10px + var(--sr)); }
 }
 </style>
@@ -442,7 +444,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.50</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.51</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
