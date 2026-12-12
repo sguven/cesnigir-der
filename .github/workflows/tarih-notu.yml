@@ -45,7 +45,7 @@ jobs:
           done
           git commit -q -m "Tarihimizden Notlar: haftanın notu eklendi"
           for i in 1 2 3; do
-            git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0
+            sh araclar/git-cek.sh && git push -q origin HEAD:main && exit 0
             echo "Push denemesi $i başarısız, tekrar deneniyor"; sleep 5
           done
           exit 1

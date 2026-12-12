@@ -156,6 +156,8 @@
   function ilanli(p) { return C.ilanVar(p.tur) && p.ilan && (p.ilan.ad || p.ilan.konu); }
   function newsCard(p, kisa) {
     var src = img(p.foto);
+    // hazır ilanın görseli henüz çizilmediyse (foto images/ilan/ altında değil; ör. eski stok vefat.jpg) ana sayfa listesinde ilanın kendi şablonu görünür
+    if (ilanli(p) && kisa && !/^images\/ilan\//.test(p.foto || '')) src = img('images/ilan/sablon-' + C.slug(p.tur) + '.jpg');
     // hazır ilan (vefat, toplantı, mevlit): listede de fotoğraf yerine ilanın kendisi (ortak.js ilanKart) küçük hâliyle görünür.
     // kisa: ana sayfanın sıkışık listesi (telefonda küçük resim solda, başlık sağda); orada ilan yerine fotoğrafı ya da amblem görünür
     var gorsel = ilanli(p) && !kisa ? '<div class="news-img ilan"><div class="ni-ilan">' + C.ilanKart(p.tur, p.ilan, { kok: B }) + '</div></div>' :
