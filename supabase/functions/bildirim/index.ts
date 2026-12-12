@@ -127,7 +127,7 @@ async function yolla(aboneler: Abone[], yuk: Record<string, unknown>, acil: bool
       } catch (e: any) {
         const k = e && e.statusCode;
         console.error("push hata", k, String((e && (e.body || e.message)) || e).slice(0, 300), a.endpoint.slice(0, 40));
-        if (k === 410) silinecek.push(a.endpoint); else hatali.push(a.endpoint);
+        if (k === 404 || k === 410) silinecek.push(a.endpoint); else hatali.push(a.endpoint);   // 404/410: abonelik yok (sahte ya da bırakılmış)
       }
     }));
   }
@@ -304,6 +304,15 @@ async function ozelGonder(b: any) {
   return { status: 200, kisi, toplam: toplam || 0 };
 }
 
+// Aynı adresten kısa sürede çok abonelik (sahte kayıtla listeyi şişirme) engellenir: saatte en çok 20 (mobil hatlarda çok kişi aynı adresi paylaşır). Yalnız bellekte tutulur, IP yazılmaz.
+const aboneSay = new Map<string, { n: number; t: number }>();
+function aboneFazla(ip: string): boolean {
+  const s = Date.now(), x = aboneSay.get(ip);
+  if (aboneSay.size > 5000) aboneSay.clear();
+  if (!x || s - x.t > 3600e3) { aboneSay.set(ip, { n: 1, t: s }); return false; }
+  return ++x.n > 20;
+}
+
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
@@ -320,6 +329,7 @@ Deno.serve(async (req) => {
       const s = b.abonelik || {}, ep = String(s.endpoint || "");
       if (!PUSH_SUNUCU.test(ep) || ep.length > 1000) return cevap(origin, 400, { hata: "abonelik" });
       if (b.islem === "birak") { await db.from("bildirim_aboneleri").delete().eq("endpoint", ep); return cevap(origin, 200, { tamam: true }); }
+      if (aboneFazla(req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "?")) return cevap(origin, 429, { hata: "Çok fazla deneme, biraz sonra tekrar deneyin." });
       const p = String(s.keys?.p256dh || ""), a = String(s.keys?.auth || "");
       if (!/^[A-Za-z0-9_-]{40,200}$/.test(p) || !/^[A-Za-z0-9_-]{8,100}$/.test(a)) return cevap(origin, 400, { hata: "abonelik" });
       await db.from("bildirim_aboneleri").upsert({ endpoint: ep, p256dh: p, auth: a, hata_sayisi: 0 }, { onConflict: "endpoint" });

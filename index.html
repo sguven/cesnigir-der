@@ -11,7 +11,7 @@
 (function () {
   var m = /[?&]([deirm])=([^&#]+)/.exec(location.search); if (!m) return;
   var k = m[1], v; try { v = decodeURIComponent(m[2].replace(/\+/g, ' ')); } catch (e) { return; }
-  var dir = location.pathname.replace(/[^\/]*$/, '');
+  var dir = location.pathname.replace(/[^\/]*$/, '').replace(/^\/+/, '/');
   if ((k === 'd' || k === 'e') && /^[a-z0-9-]+$/.test(v)) return location.replace(dir + 'p/' + k + '-' + v + '.html');
   location.replace(dir + '#/' + { d: 'duyuru', e: 'etkinlik', i: 'ilan', r: 'isletme', m: 'konu' }[k] + '/' + encodeURIComponent(v));
 })();</script>

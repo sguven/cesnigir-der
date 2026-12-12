@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <!-- adres çubuğundaki giriş anahtarı başka sitelere (YouTube, yazı tipleri, sayaç) gönderilmesin -->
 <meta name="referrer" content="no-referrer">
+<!-- panel başka bir sitenin içine (iframe) gömülürse açılmaz: yöneticiye fark ettirmeden düğmelere bastırılmasın -->
+<script>if (window.top !== window.self) { document.documentElement.style.display = 'none'; throw new Error('cerceve'); }</script>
 <title>Çeşnigir-Der · Yönetim</title>
 <meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-title" content="Dernek Yönetim">
