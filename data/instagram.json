@@ -751,6 +751,20 @@
       "secilen": "d-2026-12-11-kirikkale-de-kar-yagisi-suruyor-gece-eksi-5-derece",
       "puan": 70.4,
       "neden": "taban +45, tazelik +15, yerellik +5, aciliyet +20, denge -10, performans -4.6 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-12T06:41:22.921Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 64,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 63,
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ]
 }
