@@ -1860,7 +1860,7 @@
     return navigator.serviceWorker.getRegistration('/').then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; })
       .then(function (s) { return s ? s.endpoint : null; }).catch(function () { return null; });
   }
-  function bilDuyId(x) { return (C.normIso(x.tarih) || 'x') + '-' + (C.slug(x.baslik).slice(0, 50) || 'duyuru'); }
+  function bilDuyId(x) { return C.shareId('d', x); }
   function bilKisaZaman(z) {
     var d = new Date(z), g = new Date(), dun = new Date(Date.now() - 864e5);
     var s = C.pad(d.getHours()) + '.' + C.pad(d.getMinutes());
@@ -1877,7 +1877,7 @@
         '<span class="bil-b">' + esc(k.baslik) + '</span><span class="bil-k">' + (+k.kisi || 0) + ' cihaz</span></li>';
     }).join('');
     var linkSec = '<select name="link">' + BIL_SAYFA.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>'; }).join('') +
-      (bilDuy.length ? '<optgroup label="Son duyurular">' + bilDuy.map(function (x) { return '<option value="/?d=' + esc(encodeURIComponent(bilDuyId(x))) + '">' + esc(String(x.baslik).length > 60 ? String(x.baslik).slice(0, 58) + '…' : x.baslik) + '</option>'; }).join('') + '</optgroup>' : '') +
+      (bilDuy.length ? '<optgroup label="Son duyurular">' + bilDuy.map(function (x) { return '<option value="/?d=' + esc(encodeURIComponent(bilDuyId(x))) + '">' + esc((function (t) { return t.length > 60 ? t.slice(0, 58) + '…' : t; })(C.vefatAd(x) ? 'Vefat: ' + C.vefatAd(x) : String(x.baslik))) + '</option>'; }).join('') + '</optgroup>' : '') +
       '<option value="*">Başka bir site sayfası (link yapıştır)</option></select>';
     return '<div class="ed-m-pend bil-p"><div class="sec-head" style="margin:0"><h2>' + icon('bell') + ' Telefon bildirimleri</h2>' +
       '<button type="button" class="ed-btn" data-bilp="yenile">Yenile</button></div>' +
