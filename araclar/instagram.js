@@ -37,6 +37,7 @@
    Fotoğraflardan görüntü kalitesi en yüksek olan seçilir: kısa kenarı 800 pikselden küçükler atlanır, kalanlar çözünürlüğe göre sıralanır.
    Market sitede kapalıyken (ortak.js MARKET_GOSTER = false, 8 Aralık 2026) market ilanları ve Market duyurusu aday olmaz, stok uyarısı yazılmaz.
    Market'teki araba/araç ilanları otomatik paylaşılmaz (Serhat, 5 Aralık 2026; aracIlani). Elle "hazirla <kimlik>" yine çalışır.
+   Vefat/cenaze/taziye duyuruları hiç paylaşılmaz, elle de (Serhat, 12 Aralık 2026; cenazeDuyurusu).
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..');
@@ -64,12 +65,22 @@ function kisalt(s, n) {
 }
 
 function ad(k) { return k.key === 'e' ? k.x.ad : k.key === 'f' ? (k.x.aciklama || 'Köprüköy\'den bir fotoğraf') : k.x.baslik; }
-// 1-3. basamak: duyurular, haberler, etkinlikler
-function kayitlar() {
+/* Vefat/cenaze/taziye duyuruları Instagram'da hiç paylaşılmaz (Serhat, 12 Aralık 2026): ne otomatik görev ne elle "hazirla <kimlik>".
+   Sitede aynen durur. Panelin Vefat türü ve başlığında bu kelimeler geçen duyuru/etkinlik sayılır (yalnız başlık: metinde
+   "vefat ilanları" gibi geçen başka duyurular elenmesin). Bölge haberindeki kaza/ölüm haberi bu kurala girmez. */
+var CENAZE_KELIME = /(^| )(vefat\S*|cenaze\S*|taziye\S*|başsağlığı\S*|baş sağlığı\S*|başımız sağ olsun|rahmetine kavuş\S*|rahmete kavuş\S*|rahmetli\S*|defnedil\S*|toprağa veril\S*|ahirete irtihal\S*|mevla\S* kavuş\S*)( |$)/;
+function cenazeDuyurusu(x) {
+  if (!x) return false;
+  if (x.tur === 'Vefat') return true;
+  var t = String(x.baslik || x.ad || '').toLocaleLowerCase('tr').replace(/[’']/g, '').replace(/[^a-z0-9çğıöşüâî]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return CENAZE_KELIME.test(t);
+}
+// 1-3. basamak: duyurular, haberler, etkinlikler. hepsi: vefat duyuruları da (yalnız geçmiş paylaşımların türünü bulmak için)
+function kayitlar(hepsi) {
   var out = [], t = bugun();
   // Market kapalıyken (ortak.js MARKET_GOSTER) Market'i anlatan duyuru da paylaşılmaz
-  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik && (C.MARKET_GOSTER || !C.marketDuyurusu(x))) out.push({ key: 'd', x: x, panel: !x.link }); });
-  read('etkinlikler.json', []).forEach(function (x) { if (x && x.ad && String(x.tarih || '') >= t) out.push({ key: 'e', x: x, panel: true }); });
+  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik && (C.MARKET_GOSTER || !C.marketDuyurusu(x)) && (hepsi || !cenazeDuyurusu(x))) out.push({ key: 'd', x: x, panel: !x.link }); });
+  read('etkinlikler.json', []).forEach(function (x) { if (x && x.ad && String(x.tarih || '') >= t && (hepsi || !cenazeDuyurusu(x))) out.push({ key: 'e', x: x, panel: true }); });
   out.forEach(function (k) { k.kimlik = k.key + '-' + C.shareId(k.key, k.x); });
   return out;
 }
@@ -305,7 +316,7 @@ function istGun(t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe
 // paylaşım geçmişindeki kimliğin sınıf grubu (denge için)
 function grupHaritasi() {
   var o = {};
-  kayitlar().forEach(function (k) { o[k.kimlik] = GRUP[sinifi(k)]; });
+  kayitlar(true).forEach(function (k) { o[k.kimlik] = GRUP[sinifi(k)]; });
   return function (id) { var on = onek(id); return SINIF_ONEK[on] ? GRUP[SINIF_ONEK[on]] : on === 'e' ? 'panel' : o[id] || 'haber'; };
 }
 var SON_SECIM = null;   // son bekleyen() hesabının günlüğü (hazirla/bekleyen bunu yazar)
@@ -784,7 +795,7 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
+module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, cenazeDuyurusu: cenazeDuyurusu, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'saat') {
   console.log(JSON.stringify(saat(), null, 2));
