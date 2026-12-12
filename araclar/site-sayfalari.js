@@ -167,7 +167,7 @@ function build(dom, o) {
     seen[rel] = 1;
     var s = await snap(routeName + '/' + id);
     if (/bulunamadı/.test(s.h1)) return;
-    var name = key === 'e' ? x.ad : x.baslik, iso = C.normIso(x.tarih), foto = abs(x.foto);
+    var name = key === 'e' ? x.ad : C.vefatAd(x) || x.baslik, iso = C.normIso(x.tarih), foto = abs(x.foto);
     var tur = x.tur ? String(x.tur).toLocaleUpperCase('tr') + ': ' : '';
     var det = key === 'e' ? [C.longDate(x.tarih, true), x.saat, x.yer].filter(Boolean).join(' · ') : short(x.metin, 180);
     var url = SITE + rel, data = null;

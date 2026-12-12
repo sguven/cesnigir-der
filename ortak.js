@@ -252,8 +252,12 @@
      o kaydın kendi fotoğrafı ve başlığı çıkar. Sayfayı açan kişi doğrudan sitedeki kayda yönlenir.
      Sayfaları yönetim paneli kaydederken, araclar/paylasim-sayfalari.js ise topluca üretir. */
   var SHARE_COLS = { duyurular: 'd', etkinlikler: 'e', pazar: 'i', rehber: 'r' };
+  // Vefat başlığı herkeste aynı ("Başımız sağ olsun"); adres ve kimlik merhumun adından üretilir
+  // (eski başlıkla aynı biçim: eski vefat duyurularının adresi değişmez, aynı gün iki vefat çakışmaz)
+  var VEFAT_BASLIK = 'Başımız sağ olsun';
+  function vefatAd(x) { return x && x.tur === 'Vefat' && x.ilan && String(x.ilan.ad || '').trim() || ''; }
   function shareId(key, x) {
-    var t = key === 'e' ? x.ad : x.baslik;
+    var t = key === 'e' ? x.ad : vefatAd(x) ? vefatAd(x) + ' Hakk’ın rahmetine kavuşmuştur' : x.baslik;
     return (normIso(x.tarih) || 'x') + '-' + (slug(t).slice(0, 50) || { d: 'duyuru', e: 'etkinlik', i: 'ilan', r: 'isletme' }[key]);
   }
   function sharePath(key, id) { return 'p/' + key + '-' + id + '.html'; }
@@ -535,7 +539,7 @@
       return { baslik: String(c.baslik || '').trim() || ad, metin: oz.mesaj + '\n' + oz.alt + '\nÇeşnigir-Der Yönetimi' };
     }
     if (tur === 'Vefat') {
-      baslik = ad + ' Hakk’ın rahmetine kavuşmuştur';
+      baslik = VEFAT_BASLIK;   // Serhat 12 Aralık 2026: vefat duyurularının başlığı standart; ad şablon kartında ve metinde
       m.push((c.giris || VEFAT_GIRIS[0]) + ' ' + ad + ' Hakk’ın rahmetine kavuşmuştur.', vefatDua(c));
     } else if (tur === 'Toplantı') {
       baslik = 'Toplantı duyurusu: ' + String(c.konu || '').trim();
@@ -629,7 +633,7 @@
   (typeof window !== 'undefined' ? window : globalThis).CD = {
     AY: AY, AY_KISA: AY_KISA, GUN: GUN,
     DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, MARKET_GOSTER: MARKET_GOSTER, marketDuyurusu: marketDuyurusu, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur,
-    slug: slug, badgeClass: badgeClass, esc: esc, pad: pad, normIso: normIso, parts: parts,
+    slug: slug, VEFAT_BASLIK: VEFAT_BASLIK, vefatAd: vefatAd, badgeClass: badgeClass, esc: esc, pad: pad, normIso: normIso, parts: parts,
     todayIso: todayIso, addDays: addDays, daysBetween: daysBetween, longDate: longDate, relDate: relDate,
     SHARE_COLS: SHARE_COLS, shareId: shareId, sharePath: sharePath, shareVer: shareVer, sharePage: sharePage,
     shortCode: shortCode, shortPath: shortPath, shortPage: shortPage,
