@@ -765,6 +765,39 @@
       "ilk3": [],
       "secilen": null,
       "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-12T16:40:59.983Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "haber 48 saatten eski": 1
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-11-keskin-ve-cevresinde-ipard-iii-hibe-egitimi-verild",
+          "sinif": "haber",
+          "puan": 0.4,
+          "neden": "taban +20, tazelik +8, yerellik +15, denge -10, ust_uste -20, saat -8, performans -4.6 (Keskin)"
+        },
+        {
+          "kimlik": "f-2026-11-25-204022-2k8yn",
+          "sinif": "foto",
+          "puan": 44.1,
+          "neden": "taban +30, denge 0, saat +8, performans +6.1"
+        },
+        {
+          "kimlik": "f-2026-12-06-havadan-06",
+          "sinif": "foto",
+          "puan": 44.09,
+          "neden": "taban +30, denge 0, saat +8, performans +6.1"
+        }
+      ],
+      "secilen": "d-2026-12-11-keskin-ve-cevresinde-ipard-iii-hibe-egitimi-verild",
+      "puan": 0.4,
+      "neden": "taban +20, tazelik +8, yerellik +15, denge -10, ust_uste -20, saat -8, performans -4.6 (Keskin)"
     }
   ]
 }
