@@ -561,7 +561,7 @@
   function kahveSerit() {
     return '<a class="kahve-serit" href="#/oyun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/><path d="M9 11.5c0 1.2-1.5 2-1.5 3.5h3c0-1.5-1.5-2.3-1.5-3.5Z"/></svg>' +
-      '<span><b>Oyun Odası</b><small>Okey, 101, pişti, batak, king, briç · masada sohbet</small></span><i aria-hidden="true">›</i></a>';
+      '<span><b>Oyun Odası</b><small>Okey, 101, tavla, iskambil, Çeşnigir Strike ve Toros Sürüşü</small></span><i aria-hidden="true">›</i></a>';
   }
   function quickLinks() {
     var L = [['duyurular', 'Duyurular'], ['etkinlikler', 'Etkinlikler'], ['meydan', 'Sizden Gelenler'], ['fotograflar', 'Galeri'], ['pazar', 'Market'], ['rehber', 'Esnaf Rehberi'], ['gezilecek-yerler', 'Gezilecek Yerler'], ['tarihimiz', 'Tarihimiz'], ['hakkimizda', 'Hakkımızda']];
