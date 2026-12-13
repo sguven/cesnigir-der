@@ -1493,6 +1493,41 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .sine-ust.sine-ilk .nav{animation:none}
 }
 
+/* ---------- Ana sayfa: telefon ve tablette sinematik açılış (13 Aralık 2026) ----------
+   Bilgisayardakinin telefon karşılığı: sayfa en üstteyken köprü fotoğrafı ekranın en üstünden başlar, başlığın zemini, amblem
+   ve ad gizlenir (fotoğrafta zaten var); Ara ve Menü düğmeleri buzlu cam gibi yarı saydam olarak fotoğrafın alt kenarına iner,
+   altta ince koyu bir şerit yazıyı okunur tutar. Biraz kaydırınca (ya da Menü açılınca) başlık yumuşakça bugünkü hâline döner.
+   Yalnız transform/opacity/renk geçişi; sayfa düzeni iki hâlde de aynı (kayma yok), yeni görsel yok. Alttaki menüye dokunulmaz.
+   app.js: --bh (başlık yüksekliği), --sine-y (düğme satırının ineceği mesafe); aşağıdaki değerler onların yaklaşığı. */
+@media (max-width:1180px){
+  .ana-sayfa #icerik{margin-top:calc(-1 * var(--bh,calc(82px + env(safe-area-inset-top,0px))))}
+  .ana-sayfa .header{--sine-y:calc(min(42.42vw,100vh - 90px) - 70px - env(safe-area-inset-top,0px))}
+  .ana-sayfa .hero{position:relative}
+  .ana-sayfa .hero::after{content:"";position:absolute;inset:auto 0 0;height:48%;pointer-events:none;
+    background:linear-gradient(to top,rgba(12,8,5,.6),rgba(12,8,5,.25) 55%,rgba(12,8,5,0));opacity:0;transition:opacity .5s ease}
+  .ana-sayfa .header{transition:background-color .45s ease,border-color .45s ease,box-shadow .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+  .ana-sayfa .header::before,.ana-sayfa .header::after{transition:opacity .45s ease}
+  .ana-sayfa .logo{transition:opacity .4s ease,transform .5s cubic-bezier(.22,.61,.36,1),visibility 0s}
+  .ana-sayfa .ara-btn,.ana-sayfa .menu-btn{transition:transform .6s cubic-bezier(.22,.61,.36,1),color .35s,background-color .35s,border-color .35s}
+
+  /* en üstte: sinematik hâl */
+  .sine-ust .hero::after{opacity:1}
+  .sine-ust .header{background-color:transparent;border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .sine-ust .header::before,.sine-ust .header::after{opacity:0}
+  .sine-ust .logo{opacity:0;transform:translateY(-12px);visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .45s ease,visibility 0s .45s}
+  .sine-ust .ara-btn,.sine-ust .menu-btn{transform:translateY(var(--sine-y)) scale(.85);transform-origin:100% 100%;color:#fff;border-color:rgba(255,255,255,.7);background:rgba(20,13,8,.36);
+    text-shadow:0 1px 3px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3)}
+  .sine-ust .ara-btn:active,.sine-ust .menu-btn:active{background:rgba(20,13,8,.55);color:#fff}
+  /* düğmeler fotoğrafta biraz küçülür (dokunma alanı yine 44 piksel üstü): köprünün gözleri açıkta kalır */
+  .ana-sayfa .ara-btn,.ana-sayfa .menu-btn{transform-origin:100% 100%}
+  /* ilk açılışta düğmeler fotoğrafın üstüne yavaşça gelir (yalnız bir kez) */
+  .sine-ust.sine-ilk .ara-btn,.sine-ust.sine-ilk .menu-btn{animation:sineGelT .9s .2s cubic-bezier(.22,.61,.36,1) both}
+}
+@keyframes sineGelT{from{opacity:0;transform:translateY(calc(var(--sine-y) + 18px)) scale(.85)}to{opacity:1;transform:translateY(var(--sine-y)) scale(.85)}}
+@media (max-width:1180px) and (prefers-reduced-motion:reduce){
+  .ana-sayfa .header,.ana-sayfa .header::before,.ana-sayfa .header::after,.ana-sayfa .hero::after,.ana-sayfa .logo,.ana-sayfa .ara-btn,.ana-sayfa .menu-btn{transition:none}
+  .sine-ust.sine-ilk .ara-btn,.sine-ust.sine-ilk .menu-btn{animation:none}
+}
 /* İç sayfalar. Ana sayfa ve düzenleme modu data-ic kullanmaz. */
 [data-ic]{
   --manzara:url(images/kopru.jpg);
