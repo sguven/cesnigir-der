@@ -687,11 +687,15 @@
   }
 
   var evFilter = 'Tümü';
+  var evHepsi = false;
   function pageEvents() {
     var all = upcoming(365), h = '', cur = '';
     var koyVar = all.some(function (e) { return e.koy; }), resmiVar = all.some(function (e) { return !e.koy; });
     if (!(koyVar && resmiVar)) evFilter = 'Tümü';
     var list = evFilter === 'Tümü' ? all : all.filter(function (e) { return (evFilter === 'Köy etkinlikleri') === !!e.koy; });
+    // bütün yılın resmî/dinî günleri telefonda bitmeyen bir liste olmasın: önce yaklaşık 2 ay, gerisi düğmeyle (köy etkinlikleri hep görünür)
+    var sinir = new Date(Date.now() + 61 * 864e5).toISOString().slice(0, 10), kalan = 0;
+    if (!evHepsi && !E && !navigator.webdriver) list = list.filter(function (e) { if (e.koy || e.iso <= sinir) return true; kalan++; return false; });
     var chips = koyVar && resmiVar ? '<div class="filters" role="group" aria-label="Gün türü">' + ['Tümü', 'Köy etkinlikleri', 'Resmî ve dinî günler'].map(function (t) {
       return '<button type="button" data-evf="' + t + '" aria-pressed="' + (t === evFilter) + '">' + t + '</button>';
     }).join('') + '</div>' : '';
@@ -704,7 +708,8 @@
     if (!E) setTimeout(function () { iHazirla('etkinlik'); }, 0);
     return band('Etkinlikler', 'Düğün, nişan, mevlit, toplantılar; resmî, dinî ve özel günler.') +
       '<section class="section"><div class="container" style="max-width:860px"' + ed('ekle:etkinlikler') + '>' + (E ? '' : '<div id="eYeni" class="yer-ayir"' + (iVar.etkinlik === false ? ' hidden' : '') + '></div>') + chips +
-      (h || '<div class="box empty"><b>Yaklaşan bir gün yok</b><span id="eBos"></span></div>') + '</div></section>';
+      (h || '<div class="box empty"><b>Yaklaşan bir gün yok</b><span id="eBos"></span></div>') +
+      (kalan ? '<p class="more"><button type="button" class="btn btn-light" data-evmore>Sonraki aylar (' + kalan + ' gün daha)</button></p>' : '') + '</div></section>';
   }
 
   // Tek etkinliğin sayfası: paylaşılan bağlantı buraya gelir (geçmiş etkinlikler de açılır)
@@ -1376,7 +1381,8 @@
       '<li>Çeşnigir Köprüsü\'nü ve <a href="#/tarihimiz">Köprüköy\'ün tarihini</a> tanıtıyoruz.</li>' +
       '<li>Köyde yaşayanla gurbetteki hemşehrilerimiz arasındaki bağı canlı tutuyoruz.</li></ul>' +
       '</div><aside><div class="box box-pad"' + ed('dernek:kisiler') + '><h3>Dernek Bilgileri</h3><ul class="facts">' +
-      peopleRows(d, true) +
+      (E ? peopleRows(d, true) : '') +   // ziyaretçide başkan adları burada tekrar etmesin (Derneğimiz ve Kurullar'da zaten var)
+
       '<li><span>Kuruluş</span>Aralık 2025</li>' +
       '<li><span>Açılış töreni</span>6 Eylül 2026</li>' +
       (mail ? '<li><span>E-posta</span><a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a></li>' : '') +
@@ -3262,6 +3268,8 @@
       var f = e.target.closest('[data-filter]');
       if (e.target.closest('[data-more]')) { var seen = newsShown; newsShown += NEWS_STEP; main.innerHTML = pageNews(); realLinks(main); yBadges();
         var nx = main.querySelectorAll('.news')[seen]; if (nx) nx.focus({ preventScroll: true }); return; }
+      if (e.target.closest('[data-evmore]')) { var ne = main.querySelectorAll('.ev').length; evHepsi = true; main.innerHTML = pageEvents(); realLinks(main); yBadges();
+        var nev = main.querySelectorAll('.ev')[ne]; if (nev) { nev.setAttribute('tabindex', '-1'); nev.focus({ preventScroll: true }); } return; }
       var ef = e.target.closest('[data-evf]');
       if (ef) { evFilter = ef.getAttribute('data-evf'); main.innerHTML = pageEvents(); realLinks(main); if (E) E.after('etkinlikler'); yBadges();
         var eb = main.querySelector('[data-evf="' + evFilter + '"]'); if (eb) eb.focus(); return; }
