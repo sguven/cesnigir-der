@@ -266,12 +266,12 @@ function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
       EŞİK (Serhat, 6 Aralık 2026; önce 12 ve günde en az 2): en iyi YEDEK ESIK (25) puanın altındaysa slot boş geçer (haber eşiğe takılmaz);
       yedek günde en çok YEDEK_GUNLUK (1) kez paylaşılır, garanti paylaşım yok (GUNLUK_EN_AZ 0): haber yoksa gün 1 ya da 0 paylaşımla geçer.
       Sınırı dolmuş haber artık "başka tür yok" diye paylaşılmaz.
-      STOK BİR YIL YETSİN (Serhat, 13 Aralık 2026): esnaf/foto/video, 365 / bekleyen stok günde bir; aralık dolmadan çıkmaz, dolunca öne geçer.
+      STOK BİR YIL YETSİN (Serhat, 13 Aralık 2026): esnaf/foto/video/Sizden, 365 / bekleyen stok günde bir; aralık dolmadan çıkmaz, dolunca öne geçer.
    Her seçim ve her boş geçiş data/instagram.json "gunluk"a yazılır (son 60); `node araclar/instagram.js neden` sonuncuyu okunur yazar. */
 // Serhat, 6 Aralık 2026: "eğer haber yoksa tek gönderim yeter ... hiç çıkmasa bile olur, eşiği ona göre arttır".
 // Yedek (video, foto, esnaf, Sizden, market) günde en çok YEDEK_GUNLUK kez ve yalnız ESIK puanı geçerse paylaşılır; garanti paylaşım yok.
 var ESIK = 25, GUNLUK_EN_AZ = 0, YEDEK_GUNLUK = 1;
-var STOK_GUN = 365, STOK_TUR = { esnaf: 'r', foto: 'f', video: 'v' };   // Serhat, 13 Aralık 2026: eldeki stok bir yıl yetsin
+var STOK_GUN = 365, STOK_TUR = { esnaf: 'r', foto: 'f', video: 'v', sizden: 's' };   // Serhat, 13 Aralık 2026: eldeki stok bir yıl yetsin
 // tür başına aralık (gün) = STOK_GUN / bekleyen stok; gecen = o türün son paylaşımından beri geçen gün
 function aralikRaporu(gecmis, stok, now) {
   var o = {};
@@ -415,9 +415,9 @@ function bekleyen(nowArg, slotArg) {
   // yedeklerden (video, foto, esnaf, Sizden, market) önce gelir; puan yalnız haberleri kendi aralarında ve yedekleri kendi aralarında sıralar.
   haberler.sort(function (a, b) { return b.puan - a.puan; });
   sirali.sort(function (a, b) { return b.puan - a.puan; });
-  // STOK BİR YIL YETSİN (Serhat, 13 Aralık 2026): esnaf, fotoğraf ve video için tür aralığı = STOK_GUN / bekleyen stok (gün).
+  // STOK BİR YIL YETSİN (Serhat, 13 Aralık 2026): esnaf, fotoğraf, video ve Sizden Gelenler için tür aralığı = STOK_GUN / bekleyen stok (gün).
   // Aralık dolmadan o tür aday olmaz; dolunca haber olmayan akşam ekstralar arasında öne geçer (en çok gecikmiş tür önce).
-  // Stok artınca aralık kısalır. Sizden Gelenler bu kurala girmez, puanıyla yarışır. Haber önceliği ve günde 1 ekstra sınırı aynı.
+  // Stok artınca aralık kısalır (Sizden Gelenler de, Serhat 13 Aralık 2026). Haber önceliği ve günde 1 ekstra sınırı aynı.
   var araliklar = aralikRaporu(gecmis, stok, now), vadesi = [];
   Object.keys(araliklar).forEach(function (c) {
     var a = araliklar[c], ilk = sirali.filter(function (k) { return k.sinif === c; })[0];
