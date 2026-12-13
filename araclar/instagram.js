@@ -320,9 +320,11 @@ function koyHaberiMi(x) {
 }
 // Başlıktaki en geç tarih ("son gün 4 Aralık", "3 Aralık'ta tatil"); "…'dan itibaren" ise 2 gün pay. Yoksa ''.
 function baslikTarihi(x, yil) {
-  var t = kucuk(x.baslik), m, re = /(\d{1,2}) (ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/g, enGec = '';
+  var t = kucuk(x.baslik), m, ekle = '', re = /(\d{1,2}) (ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/g, enGec = '';
+  if (x.tarih) { var e0 = new Date(Date.parse(C.normIso(x.tarih))); if (!isNaN(e0)) { e0.setUTCDate(e0.getUTCDate() - 60); ekle = e0.toISOString().slice(0, 10); } }   // haberin tarihinden 60 günden eskiyse
   while ((m = re.exec(t))) {
     var d = new Date(Date.UTC(+yil, AY_NO[m[2]] - 1, +m[1]));
+    if (ekle && d.toISOString().slice(0, 10) < ekle) d.setUTCFullYear(d.getUTCFullYear() + 1);   // Aralık haberinde "8 Şubat" gelecek yılın 8 Şubat'ı
     if (/itibaren/.test(t.slice(m.index, m.index + 40))) d.setUTCDate(d.getUTCDate() + 2);
     var iso = d.toISOString().slice(0, 10);
     if (iso > enGec) enGec = iso;
