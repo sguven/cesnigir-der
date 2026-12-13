@@ -291,6 +291,23 @@ function kucuk(t) { return String(t || '').toLocaleLowerCase('tr'); }
 function performans() { var p = read('instagram-performans.json', null); return (p && p.puan) || PERF_VARSAYILAN; }
 function yerellik(x) { var t = kucuk([x.baslik, x.ad, x.metin].join(' ')); for (var i = 0; i < YEREL.length; i++) if (YEREL[i][0].test(t)) return { puan: YEREL[i][1], yer: YEREL[i][2] }; return { puan: 0, yer: '' }; }
 function acilMi(x) { return ACIL.test(sade(x.baslik)); }
+// KÖYLE İLGİLİ HABER (Serhat, 13 Aralık 2026: "direkt köyle alakalı olanları seçelim, rastgele haber değil"): bölge haberi
+// (kaynak linkli haber/duyuru) Instagram'a yalnız BAŞLIKTA köyümüz geçiyorsa otomatik gider: 1) Köprüköy/Çeşnigir, ya da 2) Keskin ve
+// başlık Keskin'in başka bir köyünü/yerini konu almıyor ("Keskin Cabatobası'nda…", "… köyüne…"). Metne bakılmaz: haber metinlerine
+// eklenen "Köprüköy'ün de kıyısında olduğu…" gibi bağlantı cümleleri genel haberi köy haberi yapmasın. Başlığında "köyümüz/derneğimiz"
+// geçen ya da Tarihten türündeki kayıtlar köyün kendi haberidir, geçer.
+// Kırıkkale geneli, Ankara, ulusal haberler sitede kalır, Instagram'a seçilmez. Panel duyurusu, etkinlik, vefat, özel gün, Tarih notu
+// ve yedekler bu kurala girmez; elle `hazirla <kimlik>` yine çalışır.
+var KESKIN_KURUM = /^(belediye|hastane|devlet|kaymakam|ilçe|müftü|halk|tarım|orman|sağlık|emniyet|jandarma|nüfus|tapu|meslek|lise|anadolu|ziraat|organize|sanayi|merkez)/;
+function koyHaberiMi(x) {
+  var b = String(x.baslik || ''), bk = kucuk(b);
+  if (x.tur === 'Tarihten' || /köprüköy|çeşnigir|çaşnigir|köyümüz|derneğimiz/.test(bk)) return true;   // köyün/derneğin kendi haberi
+  if (!/keskin/.test(bk)) return false;
+  if (/(^|[^a-zçğıöşü])köy(ü|ün|üne|ünde|ünden|ler|lerin|lerine|lerinde|e|de|den)?([^a-zçğıöşü]|$)/.test(bk)) return false;   // başka köy
+  var m = b.match(/Keskin\s+([A-ZÇĞİÖŞÜ][^\s]*)/);   // "Keskin Cabatobası'nda" gibi alt yer adı (kurum adları hariç)
+  if (m && /['’]/.test(m[1]) && !KESKIN_KURUM.test(kucuk(m[1]))) return false;
+  return true;
+}
 // Başlıktaki en geç tarih ("son gün 4 Aralık", "3 Aralık'ta tatil"); "…'dan itibaren" ise 2 gün pay. Yoksa ''.
 function baslikTarihi(x, yil) {
   var t = kucuk(x.baslik), m, re = /(\d{1,2}) (ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/g, enGec = '';
@@ -345,6 +362,7 @@ function bekleyen(nowArg, slotArg) {
     if ((c === 'haber' || c === 'acil') && k.yas >= HABER_MAX_SAAT) n = 'haber 48 saatten eski';
     else if ((c === 'panel' || c === 'vefat' || c === 'tarihnotu') && k.key === 'd' && k.yas >= PANEL_MAX_SAAT) n = 'duyuru 72 saatten eski';
     else if (c === 'ozel' && C.normIso(k.x.tarih) !== gun && k.yas >= YENI_SAAT) n = 'özel gün geçti';
+    else if ((c === 'haber' || c === 'acil') && !koyHaberiMi(k.x)) n = 'köyle ilgili değil (bölge haberinin başlığında Köprüköy/Keskin yok)';
     else if ((c === 'haber' || c === 'acil' || c === 'panel') && k.key === 'd') { var bt = baslikTarihi(k.x, yil); if (bt && bt < gun) n = 'başlıktaki tarih geçti (' + bt + ')'; }
     if (!n && c === 'tarihnotu' && C.normIso(k.x.tarih) !== gun) k.sinif = c = 'panel';   // gününde paylaşılamayan not sıradan duyuru gibi
     if (!n && sl.durum === 'sabah') {
@@ -807,7 +825,7 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, cenazeDuyurusu: cenazeDuyurusu, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
+module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, cenazeDuyurusu: cenazeDuyurusu, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, koyHaberiMi: koyHaberiMi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'saat') {
   console.log(JSON.stringify(saat(), null, 2));
