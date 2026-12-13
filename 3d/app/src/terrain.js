@@ -47,7 +47,7 @@ export function terrainMaterial(lib, macroMap, { quality = 2, waterLevel = 0, vi
         float hAbove = vWPos.y - uWater;
         float wRock = smoothstep(0.22, 0.45, slope + (nz2.r - 0.5) * 0.18);
         wRock = max(wRock, smoothstep(0.62, 0.78, nz.b) * smoothstep(0.1, 0.25, slope) * 0.6); // rocky patches on moderate slopes
-        float wShore = (1.0 - smoothstep(0.6, 2.6, hAbove)) * (1.0 - wRock * 0.7);
+        float wShore = (1.0 - smoothstep(0.6, 2.6 + (nz2.r - 0.5) * 1.2, hAbove)) * (1.0 - wRock * 0.7);
         float wGrass = smoothstep(0.02, 0.14, greenness + (nz2.b - 0.5) * 0.08) * (1.0 - smoothstep(0.25, 0.45, slope));
         wGrass = max(wGrass, smoothstep(0.55, 0.75, nz.g) * 0.35 * (1.0 - smoothstep(0.2, 0.4, slope))); // thin steppe grass tufts
         // v0.9.5: inside the village the plots, verges and yards are green in spring (Street View, Apr 2026) while
@@ -67,7 +67,7 @@ export function terrainMaterial(lib, macroMap, { quality = 2, waterLevel = 0, vi
         vec3 albedo = vec3(0.0); vec3 tn = vec3(0.0); float rough = 0.0;
         vec3 wTri = kk_triW(gN, 4.0);
         if (wSoil > 0.004) {
-          vec4 c = kk_planar2(tSoilC, pxz * uSoilS, k); albedo += c.rgb * wSoil;
+          vec4 c = kk_planar2(tSoilC, pxz * uSoilS, k); albedo += c.rgb * vec3(0.98, 0.98, 1.05) * wSoil;
           tn += (texture2D(tSoilN, pxz * uSoilS).xyz * 2.0 - 1.0) * wSoil;
           rough += kk_planar2(tSoilR, pxz * uSoilS, k).r * wSoil;
         }

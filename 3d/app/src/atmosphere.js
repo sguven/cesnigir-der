@@ -30,7 +30,7 @@ export const CLOUD = { height: 1900, cover: 0.5, soft: 0.19 };
 function cloudDome(lite) {
   const uniforms = {
     uT: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 0.95, 0.88) },
-    uZenith: { value: new THREE.Color(0.075, 0.2, 0.62) }, uHorizon: { value: new THREE.Color(0.58, 0.68, 0.82) },
+    uZenith: { value: new THREE.Color(0.105, 0.245, 0.52) }, uHorizon: { value: new THREE.Color(0.58, 0.68, 0.82) },
     uLit: { value: new THREE.Color(1.9, 1.86, 1.8) }, uShade: { value: new THREE.Color(0.62, 0.68, 0.8) },
     uAway: { value: new THREE.Color(0.86, 0.95, 1.08) }, uToSun: { value: new THREE.Color(1.18, 1.04, 0.86) },
     uCover: { value: CLOUD.cover }, uSoft: { value: CLOUD.soft }, uH: { value: CLOUD.height },
@@ -77,7 +77,7 @@ function cloudDome(lite) {
             float lit = clamp(0.7 + (den - den2) * 3.0 - (den - uCover) * 0.9, 0.0, 1.0);
             vec3 c = mix(uShade, uLit, lit);
             c += uSunCol * (pow(max(mu, 0.0), 8.0) * 0.8 + pow(max(mu, 0.0), 40.0) * 1.5) * (1.0 - a * 0.6);
-            float far = smoothstep(0.3, 0.015, d.y);           // far clouds sink into the haze and get thin
+            float far = 1.0 - smoothstep(0.015, 0.3, d.y);           // far clouds sink into the haze and get thin
             c = mix(c, hz * 1.1, far * 0.7);
             a *= smoothstep(0.012, 0.08, d.y) * 0.97;
             col = mix(sky, c, a);
@@ -228,7 +228,7 @@ export function buildOuterLand({ D, terrH, macroImage, R = 8800 }) {
     const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), d = Math.hypot(dx, dz);
     const n = fbm(x / 1400, z / 1400, 4), m = fbm(x / 380 + 3, z / 380 - 8, 3);
     // dry steppe: straw / ochre, with greyer eroded slopes and olive patches
-    let r = 196 + (n - 0.5) * 50 + (m - 0.5) * 26, gg = 178 + (n - 0.5) * 44 + (m - 0.5) * 22, b = 140 + (n - 0.5) * 30 + (m - 0.5) * 16;
+    let r = 181 + (n - 0.5) * 50 + (m - 0.5) * 26, gg = 167 + (n - 0.5) * 44 + (m - 0.5) * 22, b = 151 + (n - 0.5) * 30 + (m - 0.5) * 16;
     const olive = sstep(0.6, 0.72, m) * 0.5; r -= olive * 40; gg -= olive * 18; b -= olive * 34;
     const field = sstep(0.55, 0.62, vnoise(Math.floor(x / 260) * 0.37, Math.floor(z / 190) * 0.41)) * sstep(0.45, 0.3, n);   // ploughed / stubble fields on the low ground
     r -= field * 34; gg -= field * 34; b -= field * 26;

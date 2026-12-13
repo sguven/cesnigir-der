@@ -141,7 +141,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           float tide = 0.35 + 0.75 * age + 0.3 * (kk_fbm(vec2(wp.x * 0.7, 0.0)) - 0.5);
           float damp = (1.0 - smoothstep(tide - 0.18, tide + 0.02, hAbove)) * smoothstep(0.15, 0.4, age);
           albedo = mix(albedo, albedo * vec3(0.64, 0.6, 0.54), damp * 0.85 * vert);
-          float salt = exp(-pow((hAbove - tide - 0.03) / 0.045, 2.0)) * smoothstep(0.15, 0.4, age) * kk_vn(wp * vec2(3.0, 1.0));
+          float salt = exp(-pow(abs(hAbove - tide - 0.03) / 0.045, 2.0)) * smoothstep(0.15, 0.4, age) * kk_vn(wp * vec2(3.0, 1.0));
           albedo = mix(albedo, vec3(0.86, 0.85, 0.81), salt * 0.45 * vert);
           rough = clamp(rough - 0.12 * damp, 0.0, 1.0);
           // hairline cracks: thin ridges of a noise field, only where the render has started to fail
@@ -175,7 +175,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         float splash = (1.0 - smoothstep(0.0, 1.0 + 0.8 * h4, hAbove)) * (0.25 + 0.4 * h4) * (1.0 - 0.8 * fresh);
         albedo = mix(albedo, albedo * vec3(0.62, 0.56, 0.48), splash);
         // streaks running down from the eaves / window sills
-        float streakN = texture2D(tAlb, vec2(kk_local(vWPos).x * 0.9 + bid, vWPos.y * 0.015)).g;
+        float streakN = texture2D(tAlb, vec2(wp.x * 0.9, vWPos.y * 0.015)).g;
         float streak = smoothstep(0.55, 0.9, streakN) * (1.0 - smoothstep(0.0, 1.2 + 3.0 * age, fromTop)) * (0.25 + 0.5 * h3);
         albedo *= 1.0 - (0.22 + 0.2 * age) * streak * (1.0 - fresh);
         // general grime / discolouration patches
@@ -206,7 +206,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         uvr += h2 * 10.0;
         vec4 tc = texture2D(tAlb, uvr * uScale);
         vec3 tn = texture2D(tNor, uvr * uScale).xyz * 2.0 - 1.0;
-        albedo = tc.rgb * mix(vec3(1.0), uTint / 0.38, 0.6) * (0.85 + 0.3 * h3);
+        albedo = tc.rgb * mix(vec3(1.0), uTint / 0.38, 0.6) * (0.81 + 0.38 * h3);
         // perturb geometric normal with the tile relief (UDN, in the roof's local frame)
         vec3 tangent = normalize(abs(ln.x) > abs(ln.y) ? vec3(-s, 0.0, c) : vec3(c, 0.0, s));
         vec3 bitan = normalize(cross(kkN, tangent));
@@ -215,7 +215,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         // moss / dust on the shaded side, lichen on old roofs
         float fresh = step(99999.5, bid);           // v1.53: a new roof (see the façade)
         float age = smoothstep(0.55, 1.0, h1) * (1.0 - fresh);
-        albedo = mix(albedo, albedo * vec3(0.75, 0.8, 0.65), age * 0.5 * smoothstep(0.4, 0.8, kk_tri(tRgh, vWPos * 0.2, kkW).r));
+        albedo = mix(albedo, albedo * vec3(0.70, 0.79, 0.66), age * smoothstep(0.0, 0.38, -kkN.z) * 0.65);
         albedo *= 0.88 + 0.24 * kk_tri(tRgh, vWPos * 0.07 + bid, kkW).r;
         // v1.17: years on the roof. Each tile its own firing (a shade lighter or darker), tiles replaced over the
         // years in a fresher orange or an odd grey-brown, a few cracked or slipped ones showing a dark gap, orange and

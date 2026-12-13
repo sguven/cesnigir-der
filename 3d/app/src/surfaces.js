@@ -98,7 +98,7 @@ export function roughenRocks(mesh, amount = 0.35) {
 
 export function rockMaterial(lib) {
   const rock = lib.set('rock'), soil = lib.set('soil');
-  const mat = triplanarMaterial({ set: rock, scale: rock.size * 0.6, normalScale: 1.2, antiTile: 0.5, sharp: 4, tint: new THREE.Color(0xe4dccd), roughBase: 0.95, vertexColors: false,
+  const mat = triplanarMaterial({ set: rock, scale: rock.size * 0.6, normalScale: 1.2, antiTile: 0.5, sharp: 4, tint: new THREE.Color(0xdcd8d2), roughBase: 0.95, vertexColors: false,
     extraUniforms: { tSoilC: { value: soil.c } }, fragHead: 'uniform sampler2D tSoilC;', cacheKey: 'rock',
     extraFrag: /* glsl */`
       // granite: pale feldspar/quartz with darker mineral speckle, iron staining, lichen on the upper faces
@@ -116,24 +116,26 @@ export function rockMaterial(lib) {
 // ------------------------------------------------------------------ reservoir
 /** Builds a height texture of the terrain grid so the water shader knows the depth under each pixel. */
 export function makeHeightTexture(grid) {
-  const n = grid.seg + 1, data = new Float32Array(n * n);
-  for (let i = 0; i < n * n; i++) data[i] = grid.h[i];
-  const t = new THREE.DataTexture(data, n, n, THREE.RedFormat, THREE.FloatType);
+  const n = grid.seg + 1, data = new Uint16Array(n * n);
+  for (let i = 0; i < n * n; i++) data[i] = THREE.DataUtils.toHalfFloat(grid.h[i]);
+  const t = new THREE.DataTexture(data, n, n, THREE.RedFormat, THREE.HalfFloatType);
   t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
   return t;
 }
 
 export function waterMaterial(lib, grid, { quality = 2 } = {}) {
   const n1 = lib.tex('water1_n.jpg'), n2 = lib.tex('water2_n.jpg');
-  const heightTex = makeHeightTexture(grid);
+  // R16F supports linear filtering in WebGL2 without OES_texture_float_linear.
+  // Heights are grid nodes: align the endpoints to the first and last texel centres.
+  const heightTex = makeHeightTexture(grid), cell = grid.size / grid.seg;
   const mat = new THREE.MeshStandardMaterial({ color: 0x1d3a3c, roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.94, envMapIntensity: 9.0, depthWrite: true });
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       tN1: { value: n1 }, tN2: { value: n2 }, tHeight: { value: heightTex }, uTime: { value: 0 },
-      uGrid: { value: new THREE.Vector4(grid.x0, grid.z0, grid.size, 0) },
-      uShallow: { value: new THREE.Color(0x4e6e5a) }, uDeep: { value: new THREE.Color(0x12302f) },
-      // v1.10: north of the Çeşnigir Bridge the canyon water is bright algae green (owner's photo, autumn)
-      uGreenShallow: { value: new THREE.Color(0x5f9a3a) }, uGreenDeep: { value: new THREE.Color(0x2f6a26) },
+      uGrid: { value: new THREE.Vector4(grid.x0 - cell / 2, grid.z0 - cell / 2, grid.size + cell, 0) },
+      uShallow: { value: new THREE.Color(0x4e6e5a) }, uDeep: { value: new THREE.Color(0x213e40) },
+      // v1.10: north of the Çeşnigir Bridge the canyon water is muted green (drone 15)
+      uGreenShallow: { value: new THREE.Color(0x577a66) }, uGreenDeep: { value: new THREE.Color(0x28514c) },
     });
     addWorldVaryings(shader);
     shader.fragmentShader = shader.fragmentShader
@@ -150,7 +152,7 @@ export function waterMaterial(lib, grid, { quality = 2 } = {}) {
         vec3 w2 = texture2D(tN2, p2).xyz * 2.0 - 1.0;
         float calm = 0.55 + 0.45 * texture2D(tN1, vWPos.xz * 0.0015 + uTime * 0.002).b; // wind patches
         float distFade = 1.0 / (1.0 + camD * 0.0025);
-        vec2 ripple = (w1.xy * 0.55 + w2.xy * 0.45) * 0.42 * calm * distFade;
+        vec2 ripple = (w1.xy * 0.55 + w2.xy * 0.45) * 0.29 * calm * distFade;
         vec3 wN = normalize(vec3(ripple.x, 1.0, ripple.y));
         // colour: turbid green-brown shallows, dark blue-green deep water (an inland reservoir, not the sea)
         float dk = 1.0 - exp(-depth * 0.35);
@@ -164,7 +166,7 @@ export function waterMaterial(lib, grid, { quality = 2 } = {}) {
         wcol = mix(sediment, wcol, smoothstep(0.0, 1.6, depth));
         diffuseColor.rgb = wcol;
         // fresnel: more reflection at grazing angles, softer shoreline
-        float fres = pow(1.0 - max(0.0, dot(V, wN)), 5.0);
+        float fres = pow(1.0 - clamp(dot(V, wN), 0.0, 1.0), 5.0);
         diffuseColor.a = mix(0.86, 0.98, fres) * smoothstep(0.0, 0.9, depth);
         float kkFres = fres;`)
       .replace('#include <normal_fragment_maps>', `normal = kk_viewN(wN);`)
