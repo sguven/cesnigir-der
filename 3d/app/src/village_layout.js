@@ -603,8 +603,8 @@ export const OWNER_FIX_2 = [
   { xz: [537.5, 617.1], set: { gone: true }, note: 'the small building in front of the school: gone (the school yard gets a low stone wall, SCHOOL_YARD)' },
   // two small houses north-west of the school are one L-shaped house: the second wing turned square to the first and
   // joined to its east end, same white render and tile, the same floor level, no wall between them
-  { xz: [505.3, 555.6], set: { ownWall: 'Duvar_Beyaz', roofTile: 'Cati_Kiremit', fresh: true, wall: 'none', lWing: true }, note: 'L-shaped house, main wing' },
-  { xz: [498.8, 566.1], set: { x: 508.7, z: 560.8, yaw: -0.780, w: 7.2, d: 4.6, ownWall: 'Duvar_Beyaz', roofTile: 'Cati_Kiremit', fresh: true, wall: 'none', tree: false, faceFix: 2.36, level: [505.3, 555.6] }, note: 'L-shaped house, second wing' },
+  { xz: [505.3, 555.6], set: { x: 500.9, z: 562.3, w: 11, ownWall: 'Duvar_Beyaz', roofTile: 'Cati_Kiremit', fresh: true, wall: 'none', lWing: true, tree: false }, note: 'L-shaped house, the wing off the west end towards the south-west (owner sketch 13 Dec)' },
+  { xz: [498.8, 566.1], set: { x: 508.7, z: 560.8, yaw: -0.780, w: 7.2, d: 4.6, ownWall: 'Duvar_Beyaz', roofTile: 'Cati_Kiremit', fresh: true, wall: 'none', tree: false, faceFix: 2.36, level: [500.9, 562.3] }, note: 'L-shaped house, long wing' },
   // the white house at the back of the garden plot east of the school: not old any more, its garden planted, hens, cats
   // and a dog, a fence round the plot lined with trees (GARDEN_PLOT)
   { xz: [645.9, 608.6], set: { fresh: true, plain: true }, note: 'renewed white house of the garden plot' },
