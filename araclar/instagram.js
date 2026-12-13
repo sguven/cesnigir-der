@@ -155,7 +155,7 @@ function aracIlani(x) {
 function yedekler(s, tumFotolar) {
   var out = [], gecti = duyurudaGecen(s);
   function ekle(key, yedek, liste, kimlik) {
-    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik] && !s.haric[k.kimlik] && !gecti(key, x)) out.push(k); });
+    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik] && !(s.haric || {})[k.kimlik] && !gecti(key, x)) out.push(k); });
   }
   // Videolar yalnız kendi kapak resmi varsa paylaşılır; kapak yoksa videoya alakasız görsel konmasın diye atlanır (1 Aralık 2026)
   ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link && videoKapak(x); }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
