@@ -861,6 +861,39 @@
      deposundan alıp sitenin deposuna (images/yuklenen/) aktarır, kaydı öteki kayıtlar gibi data/pazar.json ya da data/rehber.json'a yazar
      (ilk fotoğraf kapak, kalanı "fotolar"), paylaşım sayfasını üretir, sonra isteği veritabanından siler.
      Yayınlanan kayıt artık sıradan bir kayıttır: Düzenle / Sil ile değiştirilir. */
+  /* Esnaf Rehberi yazım düzeni (13 Ara 2026): kaydederken ve ziyaretçi isteği onaylanırken uygulanır.
+     Yalnız tamamı BÜYÜK ya da tamamı küçük yazılmış alanlar düzeltilir; karışık yazılanlara dokunulmaz (ALF gibi kısaltmalar korunur).
+     Yetkili adı her zaman "Ad Soyad" biçiminde yazılır. Telefon aynı numara, 05xx… biçiminde saklanır. Rakam geçen parçalara (10/O, 7/24) dokunulmaz. */
+  function esnafDuzelt(v) {
+    function bosluk(s) { return String(s || '').split('\n').map(function (l) { return l.replace(/[ \t]+/g, ' ').trim(); }).join('\n').trim(); }
+    function tekDuze(s) { var u = s.toLocaleUpperCase('tr'), l = s.toLocaleLowerCase('tr'); return u !== l && (s === u || s === l); }
+    function baslikYap(s) {
+      var ilk = true;
+      return s.replace(/[^\s\/(),.:-]+/g, function (w) {
+        var bas = ilk; ilk = false;
+        if (/\d/.test(w) || w === '&') return w;
+        var l = w.toLocaleLowerCase('tr');
+        if (!bas && (l === 've' || l === 'ile')) return l;
+        return l.charAt(0).toLocaleUpperCase('tr') + l.slice(1);
+      });
+    }
+    function cumleYap(s) {
+      return s.toLocaleLowerCase('tr').replace(/(^|[.!?]\s+|\n)(\S)/g, function (m, a, b) { return a + b.toLocaleUpperCase('tr'); });
+    }
+    ['baslik', 'aciklama', 'adres', 'kisi'].forEach(function (k) { if (v[k]) v[k] = bosluk(v[k]); });
+    if (v.baslik && tekDuze(v.baslik)) v.baslik = baslikYap(v.baslik);
+    if (v.adres && tekDuze(v.adres)) v.adres = baslikYap(v.adres);
+    if (v.aciklama && tekDuze(v.aciklama)) v.aciklama = cumleYap(v.aciklama);
+    if (v.kisi) v.kisi = baslikYap(v.kisi);
+    if (v.telefon) {
+      var t = String(v.telefon).replace(/\D/g, '');
+      if (t.length === 12 && t.indexOf('90') === 0) t = '0' + t.slice(2);
+      if (t.length === 10 && t.charAt(0) === '5') t = '0' + t;
+      if (t.length === 11 && t.charAt(0) === '0') v.telefon = t;
+    }
+    return v;
+  }
+
   function istekYayinla(id, tur) {
     var ilan = tur === 'ilan', etk = tur === 'etkinlik';
     var col = ilan ? 'pazar' : etk ? 'etkinlikler' : 'rehber', liste = ilan ? 'ilanlar' : etk ? 'etkinlikler' : 'rehber', ne = ilan ? 'İlan' : etk ? 'Etkinlik' : 'İşletme';
@@ -880,6 +913,7 @@
       item = clean(etk ? { tur: x.tur, tarih: x.tarih, ad: x.baslik, saat: x.saat, yer: x.yer, foto: paths[0] } : ilan ? { tur: x.tur, tarih: C.todayIso(), baslik: x.baslik, fiyat: x.fiyat, aciklama: x.aciklama, kisi: x.ad, telefon: x.telefon, foto: paths[0] } :
         { tur: C.rehberTur(x.tur), tarih: C.todayIso(), baslik: x.baslik, aciklama: x.aciklama, adres: x.adres, kisi: x.ad, telefon: x.telefon, link: C.linkUrl(x.link), foto: paths[0] });
       if (paths.length > 1) item.fotolar = paths.slice(1).map(function (p) { return { foto: p }; });
+      if (col === 'rehber') esnafDuzelt(item);
       return updateJson(COLS[col].file, function (data) { return [item].concat(C.arr(data)); }, 'Panel: ' + COLS[col].one + ' eklendi (ziyaretçinin isteği) – ' + x.baslik);
     }).then(function (list) {
       site.set(col, list);
@@ -1242,6 +1276,7 @@
           if (!ayni || !eskiIlan) v.ilan_ciz = true;
         }
         if (c.autoDate) v.tarih = isNew ? C.todayIso() : (item.tarih || C.todayIso());
+        if (col === 'rehber') esnafDuzelt(v);
         // Linkten hazırlanan haber: fotoğraf seçilmediyse haberin kendi fotoğrafını GitHub Actions indirsin (araclar/haber-foto-indir.py)
         if (linkKutu && form.hz && v.link && !form.photo.path && !form.photo.b64) { v.foto_indir = true; if (form.hz.foto_url) v.foto_url = form.hz.foto_url; }
         saveItem(col, v, orig);
