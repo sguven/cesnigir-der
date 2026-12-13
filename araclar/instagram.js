@@ -266,10 +266,12 @@ function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
       EŞİK (Serhat, 6 Aralık 2026; önce 12 ve günde en az 2): en iyi YEDEK ESIK (25) puanın altındaysa slot boş geçer (haber eşiğe takılmaz);
       yedek günde en çok YEDEK_GUNLUK (1) kez paylaşılır, garanti paylaşım yok (GUNLUK_EN_AZ 0): haber yoksa gün 1 ya da 0 paylaşımla geçer.
       Sınırı dolmuş haber artık "başka tür yok" diye paylaşılmaz.
+      İKİ HAFTADA 1 ESNAF (Serhat, 13 Aralık 2026): 14 gündür esnaf çıkmadıysa ekstralar arasında esnaf öne geçer.
    Her seçim ve her boş geçiş data/instagram.json "gunluk"a yazılır (son 60); `node araclar/instagram.js neden` sonuncuyu okunur yazar. */
 // Serhat, 6 Aralık 2026: "eğer haber yoksa tek gönderim yeter ... hiç çıkmasa bile olur, eşiği ona göre arttır".
 // Yedek (video, foto, esnaf, Sizden, market) günde en çok YEDEK_GUNLUK kez ve yalnız ESIK puanı geçerse paylaşılır; garanti paylaşım yok.
 var ESIK = 25, GUNLUK_EN_AZ = 0, YEDEK_GUNLUK = 1;
+var ESNAF_GARANTI_GUN = 14;   // Serhat, 13 Aralık 2026: iki haftada en az 1 esnaf (haber olmayan ilk günde)
 var TABAN = { vefat: 60, panel: 50, acil: 45, video: 30, foto: 30, sizden: 25, market: 25, haber: 20, esnaf: 20 };
 var YEREL = [[/köprüköy|çeşnigir|çaşnigir/, 25, 'Köprüköy'], [/keskin/, 15, 'Keskin'],
   [/kırıkkale|yahşihan|delice|sulakyurt|karakeçili|balışeyh|çelebi|bahşılı|bahşili|hacılar|kapulukaya/, 5, 'Kırıkkale']];
@@ -402,7 +404,17 @@ function bekleyen(nowArg, slotArg) {
   // ÖNCELİK (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük sınır dolmadıkça haber/duyuru her zaman
   // yedeklerden (video, foto, esnaf, Sizden, market) önce gelir; puan yalnız haberleri kendi aralarında ve yedekleri kendi aralarında sıralar.
   haberler.sort(function (a, b) { return b.puan - a.puan; });
-  sirali = haberler.concat(sirali.sort(function (a, b) { return b.puan - a.puan; }));
+  sirali.sort(function (a, b) { return b.puan - a.puan; });
+  // İKİ HAFTADA 1 ESNAF (Serhat, 13 Aralık 2026): ESNAF_GARANTI_GUN gündür esnaf paylaşılmadıysa, haber olmayan ilk slotta
+  // ekstralar arasında esnaf öne geçer (puan yarışına bakılmaz; haber önceliği ve günlük ekstra sınırı aynen geçerli)
+  var sonEsnaf = gecmis.filter(function (h) { return onek(h.id) === 'r'; })[0];
+  var esnafGun = sonEsnaf ? (now - sonEsnaf.t) / 864e5 : 99, ilkEsnaf = sirali.filter(function (k) { return k.key === 'r'; })[0];
+  if (ilkEsnaf && esnafGun >= ESNAF_GARANTI_GUN) {
+    sirali = [ilkEsnaf].concat(sirali.filter(function (k) { return k !== ilkEsnaf; }));
+    ilkEsnaf.puan = Math.max(ilkEsnaf.puan, ESIK);
+    ilkEsnaf.neden = 'iki haftada 1 esnaf garantisi (' + Math.floor(esnafGun) + ' gündür esnaf yok); ' + ilkEsnaf.neden;
+  }
+  sirali = haberler.concat(sirali);
   gunluk.ilk3 = sirali.slice(0, 3).map(function (k) { return { kimlik: k.kimlik, sinif: k.sinif, puan: k.puan, neden: k.neden }; });
   // eşik ve günde en az GUNLUK_EN_AZ (1): bu slot dahil kalan öğleden sonra slotları ancak yetiyorsa eşik uygulanmaz
   var t = istanbul(now), ogledenSonra = bugunPaylasimlar(s, now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
