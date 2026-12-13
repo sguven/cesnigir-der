@@ -450,15 +450,29 @@ export function buildVillageLayout(terrH, existingRoads = []) {
     }
     if (typeof console !== 'undefined') console.log('[layout] v1.14 houses back on their footprints', back, 'moved clear of a road', moved, 'no clear spot', stuck);
   }
+  // v1.53: the owner's second round of corrections, on the houses as they now stand
+  for (const f of OWNER_FIX_2) {
+    let b = null, best = 4;
+    for (const c of buildings) { const dd = Math.hypot(c.x - f.xz[0], c.z - f.xz[1]); if (dd < best) { best = dd; b = c; } }
+    if (!b) { if (typeof console !== 'undefined') console.warn('[layout] v1.53 fix: no building at', f.xz, f.note); continue; }
+    if (!b.orig) b.orig = { ...b };
+    Object.assign(b, f.set); b.ownerFix = true;
+    if (f.set.faceFix !== undefined) b.face = f.set.faceFix;
+    if (f.set.x !== undefined) setGround(b);
+    if (f.set.level) { const m = buildings.find(c => Math.hypot(c.x - f.set.level[0], c.z - f.set.level[1]) < 0.5); if (m) { b.yTop = m.yTop; b.yLow = Math.min(b.yLow, m.yLow); } }
+  }
   // parks, the small green and the pitch: the whole rectangle moves off the roads, with what stands on it
   const offRoadRect = (g, m = 0.3) => { const t = { yaw: 0, ...g }; if (intr(t) <= 0) return [0, 0]; const sp = clearSpot(t, t.x, t.z, [], m); return sp ? [sp[0] - t.x, sp[1] - t.z] : [0, 0]; };
   const gardens = SITES.gardens.map(g => { if (g.der) return g; const [dx, dz] = offRoadRect(g); if (!dx && !dz) return g;
     return { ...g, x: g.x + dx, z: g.z + dz, ...(g.playAt ? { playAt: [g.playAt[0] + dx, g.playAt[1] + dz, g.playAt[2]] } : {}), ...(g.cardak ? { cardak: { ...g.cardak, x: g.cardak.x + dx, z: g.cardak.z + dz } } : {}) }; });
   const g1 = offRoadRect({ x: SITES.green1.x, z: SITES.green1.z, w: 9, d: 8 }), green1 = { x: SITES.green1.x + g1[0], z: SITES.green1.z + g1[1] };
-  const pt = SITES.pitch ? offRoadRect(SITES.pitch) : [0, 0], pitch = SITES.pitch ? { ...SITES.pitch, x: SITES.pitch.x + pt[0], z: SITES.pitch.z + pt[1] } : SITES.pitch;
+  // v1.53 (owner: "a halı saha, no road over it"): a 24 x 36 m five-a-side pitch between the lanes, 2 m of grass round it
+  const P0 = SITES.pitch ? { ...SITES.pitch, z: 703.5, w: 24, d: 36 } : null;
+  const pt = P0 ? offRoadRect({ ...P0, w: P0.w + 4, d: P0.d + 4 }) : [0, 0], pitch = P0 ? { ...P0, x: P0.x + pt[0], z: P0.z + pt[1] } : SITES.pitch;
   // v1.13: the big cemetery's west side is the retaining wall in SV_SITES, not a low wall 15 m inside it
   const cemeteries = (SITES.cemeteries || []).map(c => ({ ...c, open: SV_OPEN, ...(c.label === 'grave strip' ? { wallEdges: [] } : c.label === 'big cemetery' ? { wallEdges: [0] } : {}) }));
-  const sites = { ...SITES, gardens, green1, pitch, cemeteries, stoneWalls, roseYard: ROSE_YARD, ownerPlot: OWNER_PLOT, sv: SV_SITES };
+  const sites = { ...SITES, gardens, green1, pitch, cemeteries, stoneWalls, roseYard: ROSE_YARD, ownerPlot: OWNER_PLOT, sv: SV_SITES,
+    schoolYard: SCHOOL_YARD, gardenPlot: GARDEN_PLOT, luxGarden: LUX_GARDEN, canyonGrove: CANYON_GROVE };   // v1.53
   // v1.16: settle the walls placed from photographs against each other (no two side by side)
   registerPhotoWalls(wallBook((x, z, m = 0.3) => live.some(r => distToPolyline(x, z, r.line, r.w / 2 + m).d < r.w / 2 + m)), sites, true);
   return { roads, buildings, extra, sites, rnd };
@@ -580,6 +594,31 @@ const OWNER_FIX = [
   // D260 route shield printed on the map as a sheet roof. `gone` also drops its plot trees and chimney smoke.
   { xz: [-175.1, 213.6], set: { gone: true }, note: 'not a house: the blue D260 route shield on the satellite map, on the carriageway' },
 ];
+// v1.53 (owner's Uç screenshots, 13 Dec 2026). Applied at the very end of buildVillageLayout, on the houses where they
+// now stand; like OWNER_FIX a house keeps `orig`, so its random draws are still made and nothing else in the village moves.
+export const OWNER_FIX_2 = [
+  { xz: [268.8, 69.6], set: { gone: true }, note: 'the old row of shops north of the çarşı is gone ("bunları kaldır")' },
+  { xz: [273.5, 56.5], set: { gone: true }, note: 'its north half' },
+  { xz: [-145.3, -581.0], set: { gone: true }, note: 'the lone house on the slope above the bridge, by the canyon: gone, trees planted there (CANYON_GROVE)' },
+  { xz: [537.5, 617.1], set: { gone: true }, note: 'the small building in front of the school: gone (the school yard gets a low stone wall, SCHOOL_YARD)' },
+  // two small houses north-west of the school are one L-shaped house: the second wing turned square to the first and
+  // joined to its east end, same white render and tile, the same floor level, no wall between them
+  { xz: [505.3, 555.6], set: { ownWall: 'Duvar_Beyaz', roofTile: 'Cati_Kiremit', fresh: true, wall: 'none', lWing: true }, note: 'L-shaped house, main wing' },
+  { xz: [498.8, 566.1], set: { x: 508.7, z: 560.8, yaw: -0.780, w: 7.2, d: 4.6, ownWall: 'Duvar_Beyaz', roofTile: 'Cati_Kiremit', fresh: true, wall: 'none', tree: false, faceFix: 2.36, level: [505.3, 555.6] }, note: 'L-shaped house, second wing' },
+  // the white house at the back of the garden plot east of the school: not old any more, its garden planted, hens, cats
+  // and a dog, a fence round the plot lined with trees (GARDEN_PLOT)
+  { xz: [645.9, 608.6], set: { fresh: true, plain: true }, note: 'renewed white house of the garden plot' },
+  // the two-storey white house at the crossroads: a smart house with a recessed balcony on the upper floor and a garden
+  { xz: [654.9, 570.5], set: { fresh: true, lux: true, plain: true, balconyFix: false, stairFix: null }, note: 'smart two-storey house, recessed balcony (LUX_GARDEN)' },
+];
+// v1.53: the yard of the school (stone wall round it), the planted garden plot (fence lined with trees, beds, animals),
+// the smart house's garden and the grove planted where the house by the canyon stood
+export const SCHOOL_YARD = { poly: [[478, 584], [517, 583], [530, 575], [566, 574], [580, 578], [581, 628], [498, 632]], h: 0.8, gaps: [[548, 574.5, 5.0], [580.5, 603, 4.5], [497.5, 607.5, 4.0]] };
+export const GARDEN_PLOT = { poly: [[633.0, 590.0], [663.0, 588.0], [668.0, 600.0], [675.5, 617.0], [676.7, 623.2], [647.0, 634.0], [633.0, 630.0]],
+  beds: { x: 660.0, z: 621.0, w: 18, d: 6 }, hens: [[652, 615], [654.5, 617.5], [657, 614], [659.5, 616.5], [662, 613.5], [655.5, 612], [664, 616]],
+  cats: [[641.5, 617.5, 0.6], [657.0, 611.0, 2.4]], dog: [648.5, 629.0, -0.9] };
+export const LUX_GARDEN = { x: 652.6, z: 581.0, yaw: -2.873, w: 15, d: 7 };
+export const CANYON_GROVE = { x: -145.3, z: -581.0, r: 26, n: 26 };
 // v1.5: what the three panoramas show besides the houses. Model metres (x east, z south). Nothing here takes a draw
 // from the village's random stream, so every other house, tree and detail stays where it was.
 //   walls   free-standing walls as polylines: dry stone (default), `key: 'brick'` bare red brick, `key: 'garden'` whitewash
@@ -644,8 +683,7 @@ export const SV_SITES = {
     // v1.15 (owner's screenshots 0685–0687)
     { x: 263.2, z: 117.2, yaw: 0, w: 11.0, d: 6.5, storeys: 2, roof: 'h', wallKey: 'Duvar_Visne', kind: 'shop', face: Math.PI, stairFix: null, balconyFix: false,
       note: 'the salmon-red old two-storey house joined to the north side of Güvendioğlu Market, a shop under a sheet canopy on its ground floor' },
-    { x: 275.6, z: 49.6, yaw: -1.85, w: 10.5, d: 7.0, storeys: 2, roof: 'f', plain: true, wallKey: 'Duvar_Krem', kind: 'dukkan', tall: true, face: Math.PI,
-      note: 'the taller flat-roofed block at the north end of the old row of shops: three bays with two rows of grilles' },
+    // v1.53 (owner, 13 Dec 2026: "bunları kaldır"): the flat-roofed block at the north end of the old row of shops is gone
     { x: 398.5, z: 338.3, yaw: -1.451, w: 9.0, d: 6.0, storeys: 1, roof: 'm', barn: true, plain: true, wallKey: 'rubble', note: 'rubble barn with a rusty sheet roof on the road, north of the grey block house' },
   ],
   gates: [{ a: [108.7, 280.9], b: [112.9, 280.3], h: 1.75 },                     // two-leaf wrought-iron gate, meter box on its west pillar
@@ -708,7 +746,7 @@ export const SV_SITES = {
     ['mulberry', 418.0, 478.0, 1.5], ['pine', 405.0, 497.0, 0.9], ['pine', 404.5, 506.0, 0.9], ['pine', 428.0, 512.0, 0.85],   // the big tree and the pines of the cemetery yard
     ['pine', 240.0, 65.0, 1.2], ['pine', 246.5, 71.5, 1.3], ['pine', 248.5, 63.5, 1.1], ['pine', 241.0, 73.5, 1.1],       // the pine park on the main road
   ],
-  grove: { x0: 484, x1: 522, z0: 582, z1: 624, step: 6.2, species: 'pine' },     // the pine wood between the junction and the school
+  grove: { x0: 486, x1: 522, z0: 586, z1: 622, step: 6.0, yaw: 0.34, species: 'pine' },   // v1.53: rows square to the school (its walls run at 0.34 rad off the grid)     // the pine wood between the junction and the school
 };
 // The field between the big cemetery and the main road is open grass (panorama at model 464.5, 574.6 looking west): no
 // graves or cemetery trees east of the whitewashed wall. The cemeteries' draws are still made, the results dropped.

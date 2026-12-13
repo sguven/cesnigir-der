@@ -10,7 +10,8 @@ import { buildProps } from './props.js';
 const WALLS = ['Duvar_Beyaz', 'Duvar_Beyaz', 'Duvar_Beyaz', 'Duvar_Krem', 'Duvar_Krem', 'Duvar_Okr', 'Duvar_Pembe', 'Duvar_Sari', 'Duvar_Gri'];
 const TILES = ['Cati_Kiremit', 'Cati_Kiremit', 'Cati_Kiremit_Koyu', 'Cati_Kiremit_Turuncu', 'Cati_Kiremit_Acik'];
 export const LIFT = { asphalt: 0.12, concrete: 0.1, dirt: 0.08, square: 0.06 };
-const FLOOR = 2.8, PLINTH = 0.45;   // village floor-to-floor ~2.8 m (Street View 03/57)
+const FLOOR = 2.8, PLINTH = 0.45;
+export const FRESH_ID = 100000;   // v1.53: building ids at or above this are drawn as new (see buildings.js)   // village floor-to-floor ~2.8 m (Street View 03/57)
 
 // ---------------------------------------------------------------------------------------------------
 /** Remove the old draft inside the rebuilt region: houses, village roads, the mosque, and the trees. */
@@ -316,7 +317,8 @@ export function buildVillage(ctx, layout, M) {
       const [a, b] = row.pts, L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
       for (let s = 3; s < L; s += row.step) for (const side of [-1, 1]) treeSpots.push({ x: a[0] + tx * s - tz * row.offset * side, z: a[1] + tz * s + tx * row.offset * side, species: row.species, size: 1.1 + rnd() * 0.4, force: true });
     }
-    if (S.pitch) { bat.add('lawn', clipPatch(patch(S.pitch.x, S.pitch.z, S.pitch.w, S.pitch.d, 0, yAt, 0.07, 1.0))); for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) props.push({ kind: 'pole', x: S.pitch.x + sx * S.pitch.w / 2, z: S.pitch.z + sz * S.pitch.d / 2, prev: null }); }
+    if (S.pitch) bat.add('lawn', clipPatch(patch(S.pitch.x, S.pitch.z, S.pitch.w + 4, S.pitch.d + 4, 0, yAt, 0.07, 1.0)));   // v1.53: poles → floodlights (buildV152)
+    buildV152(S);
   }
   /** Children's playground (Street View 77, S park): orange/yellow slide with ladder, a two-seat swing frame, a sandpit kerb. */
   function buildPlayground(x, z, yaw = 0) {
@@ -698,6 +700,140 @@ export function buildVillage(ctx, layout, M) {
     op.trees.forEach(([x, z], i) => treeSpots.push({ x, z, species: i % 3 === 1 ? 'fruit' : 'mulberry', size: 0.85 + ((i * 7) % 5) * 0.07, force: true }));
     buildKamelya(op.kamelya);
   }
+  // ---------------------------------------------------------------- v1.53 (owner's 12 screenshots, 13 Dec 2026) ----
+  // School yard wall, the garden plot of the white house (beds, hens, cats, a dog, a fence lined with trees), the
+  // luxury house's garden, trees on the canyon slope where a house stood, the football pitch. No random draws.
+  function buildV152(S) {
+    const mk = (x, z, yaw = 0, hh = 4) => { const y = yAt(x, z), id = bid++; return { fr: { x, y, z, yaw }, bld: { id, base: y - hh, top: y + hh, yaw, cx: x, cz: z } }; };
+    const loop = (poly) => [...poly, poly[0]];
+    // school: a low rubble-stone wall round the yard, open at the gates
+    if (S.schoolYard) buildStoneWall({ pts: loop(S.schoolYard.poly), h: S.schoolYard.h, t: 0.42, gaps: S.schoolYard.gaps }, 'schoolYard');
+    // garden plot: a wooden post-and-rail fence along the open edges, trees all along it on the inside
+    const G = S.gardenPlot;
+    if (G) {
+      const cx = G.poly.reduce((a, p) => a + p[0], 0) / G.poly.length, cz = G.poly.reduce((a, p) => a + p[1], 0) / G.poly.length;
+      const { fr, bld } = mk(G.poly[0][0], G.poly[0][1]), y0 = fr.y, x0 = fr.x, z0 = fr.z;
+      const P = loop(G.poly);
+      for (let i = 0; i + 1 < P.length; i++) {
+        const [ax, az] = P[i], [bx, bz] = P[i + 1], L = Math.hypot(bx - ax, bz - az), k = Math.max(1, Math.round(L / 2.2));
+        const ux = (bx - ax) / L, uz = (bz - az) / L; let nx = -uz, nz = ux; if ((cx - ax) * nx + (cz - az) * nz < 0) { nx = -nx; nz = -nz; }
+        for (let j = 0; j < k; j++) {
+          const px = ax + (bx - ax) * j / k, pz = az + (bz - az) * j / k, qx = ax + (bx - ax) * (j + 1) / k, qz = az + (bz - az) * (j + 1) / k;
+          if (!wallOK(px, pz, qx, qz, 'gardenPlot', false)) continue;
+          const gp = yAt(px, pz) - y0, gq = yAt(qx, qz) - y0, l = Math.hypot(qx - px, qz - pz), yaw = Math.atan2(-(qz - pz), qx - px);
+          bat.add('woodRaw', boxY(0.1, 0.1, gp - 0.3, gp + 1.15).translate(px - x0, 0, pz - z0), fr, bld);
+          for (const h of [0.45, 1.0]) { const r = box(l, 0.06, 0.035, 0, 0, 0); r.rotateZ(Math.atan2(gq - gp, l)); r.rotateY(yaw); r.translate((px + qx) / 2 - x0, (gp + gq) / 2 + h, (pz + qz) / 2 - z0); bat.add('woodRaw', r, fr, bld); }
+        }
+        // the side facing the lane (south) gets small fruit trees so the house still shows
+        const front = nz < -0.7, nT = Math.max(1, Math.floor(L / (front ? 8 : 6.5)));
+        for (let t = 0; t < nT; t++) { const s = (t + 0.5) / nT; treeSpots.push({ x: ax + (bx - ax) * s + nx * 1.6, z: az + (bz - az) * s + nz * 1.6, species: front || (i + t) % 2 ? 'fruit' : 'mulberry', size: front ? 0.65 : 0.8 + ((i * 3 + t) % 3) * 0.08 }); }
+      }
+      // vegetable beds: tilled soil strips with rows of green plants
+      { const B = G.beds, rows = 5;
+        for (let r = 0; r < rows; r++) {
+          const lz = -B.d / 2 + B.d * (r + 0.5) / rows;
+          bat.add('leather', clipPatch(patch(B.x, B.z + lz, B.w, 0.75, 0, yAt, 0.1, 2)), null, bld);   // dark tilled soil
+          for (let s = 0.6; s < B.w - 0.4; s += 0.9) {
+            const x = B.x - B.w / 2 + s, z = B.z + lz, g = new THREE.IcosahedronGeometry(0.24 + 0.06 * Math.sin(s * 3 + r), 0);
+            g.scale(1, 0.75, 1); g.translate(x, yAt(x, z) + 0.24, z); bat.add('vine', g, null, bld);
+          }
+        }
+      }
+      // no tree in the beds (the house's own garden trees stood here)
+      { const B = G.beds; for (let i = treeSpots.length - 1; i >= 0; i--) { const t = treeSpots[i]; if (Math.abs(t.x - B.x) < B.w / 2 + 1.5 && Math.abs(t.z - B.z) < B.d / 2 + 1.5) treeSpots.splice(i, 1); } }
+      // animals: small low-poly figures, local +x = head
+      const ell = (add, rx, ry, rz, x, y, z, key) => { const g = new THREE.SphereGeometry(1, 8, 6); g.scale(rx, ry, rz); g.translate(x, y, z); add(key, g); };
+      G.hens.forEach(([x, z], i) => {
+        const yaw = i * 2.1, f = { x, y: yAt(x, z), z, yaw }, add = (k, g) => bat.add(k, g, f, bld), body = i % 3 === 2 ? 'woodRaw' : 'whitePlastic';
+        ell(add, 0.17, 0.13, 0.12, 0, 0.24, 0, body); ell(add, 0.08, 0.08, 0.07, 0.15, 0.38, 0, body);
+        add('redPaint', box(0.07, 0.05, 0.02, 0.15, 0.47, 0)); add('orange', new THREE.ConeGeometry(0.025, 0.07, 4).rotateZ(-Math.PI / 2).translate(0.25, 0.37, 0));
+        const tail = box(0.1, 0.12, 0.08, 0, 0, 0); tail.rotateZ(0.6); tail.translate(-0.17, 0.33, 0); add(body, tail);
+        for (const lz of [-0.04, 0.04]) add('orange', cyl(0.012, 0.012, 0.13, 0.0, 0.07, lz, 4));
+      });
+      G.cats.forEach(([x, z, yaw], i) => {
+        const f = { x, y: yAt(x, z), z, yaw }, add = (k, g) => bat.add(k, g, f, bld), fur = i ? 'donkeyGrey' : 'orange';
+        ell(add, 0.2, 0.09, 0.085, 0, 0.18, 0, fur); ell(add, 0.08, 0.075, 0.075, 0.22, 0.27, 0, fur);
+        for (const sz of [-1, 1]) add(fur, new THREE.ConeGeometry(0.028, 0.06, 4).translate(0.22, 0.35, sz * 0.04));
+        for (const [lx, lz] of [[0.12, 0.05], [0.12, -0.05], [-0.12, 0.05], [-0.12, -0.05]]) add(fur, cyl(0.018, 0.018, 0.14, lx, 0.07, lz, 5));
+        const tl = cyl(0.015, 0.012, 0.26, 0, 0, 0, 5); tl.rotateZ(0.7); tl.translate(-0.27, 0.27, 0); add(fur, tl);
+      });
+      { const [x, z, yaw] = G.dog, f = { x, y: yAt(x, z), z, yaw }, add = (k, g) => bat.add(k, g, f, bld);
+        ell(add, 0.36, 0.17, 0.15, 0, 0.5, 0, 'donkeyPale'); ell(add, 0.13, 0.12, 0.11, 0.42, 0.68, 0, 'donkeyPale');
+        ell(add, 0.08, 0.06, 0.06, 0.55, 0.64, 0, 'donkeyPale'); add('donkeyDark', new THREE.SphereGeometry(0.025, 5, 4).translate(0.63, 0.66, 0));
+        for (const sz of [-1, 1]) { const e = box(0.05, 0.12, 0.04, 0, 0, 0); e.rotateX(sz * 0.3); e.translate(0.38, 0.76, sz * 0.08); add('donkeyDark', e); }
+        for (const [lx, lz] of [[0.24, 0.08], [0.24, -0.08], [-0.24, 0.08], [-0.24, -0.08]]) add('donkeyPale', cyl(0.035, 0.03, 0.42, lx, 0.2, lz, 6));
+        const tl = cyl(0.025, 0.015, 0.3, 0, 0, 0, 5); tl.rotateZ(-0.9); tl.translate(-0.45, 0.62, 0); add('donkeyPale', tl);
+        add('redPaint', cyl(0.07, 0.07, 0.03, 0.34, 0.62, 0, 8).rotateZ(0));
+      }
+    }
+    // luxury house's garden: a lawn with a clipped hedge round three sides, flower beds and three small trees
+    const LX = S.luxGarden;
+    if (LX) {
+      const { fr, bld } = mk(LX.x, LX.z, LX.yaw), w = LX.w, d = LX.d;
+      bat.add('lawn', clipPatch(patch(LX.x, LX.z, w, d, LX.yaw, yAt, 0.06, 1.5)), null, bld);
+      const wp = (lx, lz) => [LX.x + lx * Math.cos(LX.yaw) + lz * Math.sin(LX.yaw), LX.z - lx * Math.sin(LX.yaw) + lz * Math.cos(LX.yaw)];
+      const hedge = (lx0, lz0, lx1, lz1) => { const L = Math.hypot(lx1 - lx0, lz1 - lz0), n = Math.max(1, Math.round(L / 1.2));
+        for (let i = 0; i < n; i++) { const lx = lx0 + (lx1 - lx0) * (i + 0.5) / n, lz = lz0 + (lz1 - lz0) * (i + 0.5) / n, [x, z] = wp(lx, lz); if (roadHit(x, z, 0.3)) continue;
+          const g = new THREE.IcosahedronGeometry(1, 1); g.scale(0.75, 0.5, 0.45); g.rotateY(LX.yaw + Math.atan2(-(lz1 - lz0), lx1 - lx0)); g.translate(x, yAt(x, z) + 0.5, z); bat.add('vine', g, null, bld); } };
+      hedge(-w / 2, d / 2, -w / 2, -d / 2); hedge(-w / 2, d / 2, w / 2, d / 2); hedge(w / 2, d / 2, w / 2, -d / 2);
+      for (const [lx, lz, key] of [[-w / 4, d / 2 - 1.2, 'redPaint'], [w / 4, d / 2 - 1.2, 'orange'], [0, d / 2 - 1.2, 'whitePlastic']])
+        for (let k = 0; k < 7; k++) { const [x, z] = wp(lx + (k - 3) * 0.5, lz + (k % 2) * 0.35), g = new THREE.IcosahedronGeometry(0.16, 0); g.translate(x, yAt(x, z) + 0.2, z); bat.add(key, g, null, bld); }
+      for (const [lx, lz, sp] of [[-w / 2 + 1.6, -d / 2 + 1.6, 'juniper'], [w / 2 - 1.6, -d / 2 + 1.6, 'juniper'], [w / 2 - 2.0, d / 2 - 2.2, 'fruit']]) { const [x, z] = wp(lx, lz); treeSpots.push({ x, z, species: sp, size: 0.8, force: true }); }
+    }
+    // canyon slope: trees where the house stood (non-forced: none on a road, a building or the water)
+    const C = S.canyonGrove;
+    if (C) for (let i = 0; i < C.n; i++) {
+      const a = i * 2.39996, r = C.r * Math.sqrt((i + 0.5) / C.n);
+      treeSpots.push({ x: C.x + Math.cos(a) * r, z: C.z + Math.sin(a) * r, species: i % 4 === 0 ? 'poplar' : i % 4 === 1 ? 'mulberry' : 'pine', size: 0.9 + (i % 5) * 0.1 });
+    }
+    // football pitch: white lines, two goals with nets, a ball-stop fence round it, floodlights at the corners
+    const PT = S.pitch;
+    if (PT) {
+      const { fr, bld } = mk(PT.x, PT.z, 0), W = PT.w, D2 = PT.d, y0 = fr.y;
+      const line = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 3));
+        for (let i = 0; i < n; i++) { const ax = x0 + (x1 - x0) * i / n, az = z0 + (z1 - z0) * i / n, bx = x0 + (x1 - x0) * (i + 1) / n, bz = z0 + (z1 - z0) * (i + 1) / n, l = Math.hypot(bx - ax, bz - az);
+          const ga = yAt(PT.x + ax, PT.z + az) - y0, gb = yAt(PT.x + bx, PT.z + bz) - y0, g = box(l + 0.02, 0.02, 0.1, 0, 0, 0); g.rotateZ(Math.atan2(gb - ga, l)); g.rotateY(Math.atan2(-(bz - az), bx - ax)); g.translate((ax + bx) / 2, (ga + gb) / 2 + 0.09, (az + bz) / 2); bat.add('kerbWhite', g, fr, bld); } };
+      const hw = W / 2 - 0.5, hd = D2 / 2 - 0.5;
+      line(-hw, -hd, hw, -hd); line(hw, -hd, hw, hd); line(hw, hd, -hw, hd); line(-hw, hd, -hw, -hd); line(-hw, 0, hw, 0);
+      for (let i = 0; i < 16; i++) { const a0 = i / 16 * Math.PI * 2, a1 = (i + 1) / 16 * Math.PI * 2, R = 4.5; line(Math.cos(a0) * R, Math.sin(a0) * R, Math.cos(a1) * R, Math.sin(a1) * R); }
+      for (const sz of [-1, 1]) {
+        const zb = sz * hd, zi = sz * (hd - 5);
+        line(-6, zb, -6, zi); line(-6, zi, 6, zi); line(6, zi, 6, zb); line(-3, zb, -3, sz * (hd - 2)); line(-3, sz * (hd - 2), 3, sz * (hd - 2)); line(3, sz * (hd - 2), 3, zb);
+        // goal: white posts and crossbar, a net slanting back
+        const gy = yAt(PT.x, PT.z + zb) - y0, gw = 2.5, gh = 2.0;
+        for (const sx of [-gw, gw]) bat.add('whitePlastic', cyl(0.05, 0.05, gh, sx, gy + gh / 2, zb, 6), fr, bld);
+        const bar = cyl(0.05, 0.05, 2 * gw, 0, 0, 0, 6); bar.rotateZ(Math.PI / 2); bar.translate(0, gy + gh, zb); bat.add('whitePlastic', bar, fr, bld);
+        const net = new THREE.BufferGeometry(), b = zb + sz * 1.2, T = 0.12;
+        const q = [[-gw, gh, zb, gw, gh, zb, gw, 0, b, -gw, 0, b], [-gw, gh, zb, -gw, 0, zb, -gw, 0, b, -gw, 0, b], [gw, gh, zb, gw, 0, zb, gw, 0, b, gw, 0, b]];
+        const pos = [], uv = [];
+        for (const v of q) { const p = (k) => [v[k * 3], v[k * 3 + 1] + gy, v[k * 3 + 2]]; for (const k of [0, 1, 2, 0, 2, 3]) { pos.push(...p(k)); uv.push(v[k * 3] / T, (v[k * 3 + 1] + v[k * 3 + 2] * 0.5) / T); } }
+        net.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); net.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); net.computeVertexNormals();
+        bat.add('chainLink', net, fr, bld);
+      }
+      // ball-stop fence: posts every 3 m, 3 m high chain-link, 2 m outside the pitch
+      const fw = W / 2 + 1.5, fd = D2 / 2 + 1.5, H = 3.0, corners = [[-fw, -fd], [fw, -fd], [fw, fd], [-fw, fd], [-fw, -fd]];
+      for (let i = 0; i + 1 < corners.length; i++) {
+        const [ax, az] = corners[i], [bx, bz] = corners[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 3);
+        for (let j = 0; j < n; j++) {
+          const px = ax + (bx - ax) * j / n, pz = az + (bz - az) * j / n, qx = ax + (bx - ax) * (j + 1) / n, qz = az + (bz - az) * (j + 1) / n;
+          if (roadHit(PT.x + (px + qx) / 2, PT.z + (pz + qz) / 2, 0.3)) continue;
+          const gp = yAt(PT.x + px, PT.z + pz) - y0, gq = yAt(PT.x + qx, PT.z + qz) - y0;
+          bat.add('metal', cyl(0.04, 0.04, H + 0.5, px, gp + H / 2 - 0.25, pz, 6), fr, bld);
+          const l = Math.hypot(qx - px, qz - pz), m = new THREE.BufferGeometry();
+          m.setAttribute('position', new THREE.Float32BufferAttribute([px, gp + 0.05, pz, qx, gq + 0.05, qz, qx, gq + H, qz, px, gp + 0.05, pz, qx, gq + H, qz, px, gp + H, pz], 3));
+          m.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, l / 0.21, 0, l / 0.21, H / 0.21, 0, 0, l / 0.21, H / 0.21, 0, H / 0.21], 2)); m.computeVertexNormals();
+          bat.add('chainLink', m, fr, bld);
+        }
+      }
+      // floodlights at the four corners
+      for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const px = sx * (fw + 0.6), pz = sz * (fd + 0.6), g = yAt(PT.x + px, PT.z + pz) - y0;
+        if (roadHit(PT.x + px, PT.z + pz, 0.5)) continue;
+        bat.add('metal', cyl(0.09, 0.14, 10, px, g + 4.8, pz, 8), fr, bld);
+        const head = box(1.4, 0.5, 0.15, 0, 0, 0); head.rotateX(sz * 0.5); head.rotateY(Math.atan2(sx, sz)); head.translate(px - sx * 0.25, g + 10, pz - sz * 0.25); bat.add('metalDark', head, fr, bld);
+      }
+    }
+  }
   /** Kamelya: a square wooden garden gazebo on a plank deck — six posts, a waist-high rail on three sides (open
    *  towards the house), a fixed picnic table with two benches, a tile hip roof on wooden eaves. */
   function buildKamelya(k) {
@@ -848,13 +984,14 @@ export function buildVillage(ctx, layout, M) {
       }
     }
     for (const [species, x, z, size] of V.trees || []) treeSpots.push({ x, z, species, size, force: true });
-    if (V.grove) { // a planted wood: a loose grid, skipping roads and houses
-      const G = V.grove, hsh = (u, v) => { const t = Math.sin(u * 12.9898 + v * 78.233) * 43758.5453; return t - Math.floor(t); };
+    if (V.grove) { // a planted wood, skipping roads and houses
+      // v1.53 (owner: "okul ağaçlarını daha organize yap"): straight rows square to the school, one size, no jitter
+      const G = V.grove, cx = (G.x0 + G.x1) / 2, cz = (G.z0 + G.z1) / 2, hx = (G.x1 - G.x0) / 2, hz = (G.z1 - G.z0) / 2, c = Math.cos(G.yaw || 0), sn = Math.sin(G.yaw || 0);
       const nearB = (x, z) => layout.buildings.some(b => !b.gone && Math.hypot(b.x - x, b.z - z) < Math.max(b.w, b.d) / 2 + 5);
-      for (let x = G.x0; x <= G.x1; x += G.step) for (let z = G.z0; z <= G.z1; z += G.step) {
-        const px = x + (hsh(x, z) - 0.5) * 3.2, pz = z + (hsh(z, x) - 0.5) * 3.2;
+      for (let u = -hx; u <= hx + 0.01; u += G.step) for (let v = -hz; v <= hz + 0.01; v += G.step) {
+        const px = cx + u * c + v * sn, pz = cz - u * sn + v * c;
         if (onRoad(px, pz, 5) || nearB(px, pz)) continue;
-        treeSpots.push({ x: px, z: pz, species: G.species, size: 1.0 + 0.5 * hsh(x + 7, z + 3), force: true });
+        treeSpots.push({ x: px, z: pz, species: G.species, size: 1.15, force: true });
       }
     }
   }
@@ -883,10 +1020,13 @@ export function buildVillage(ctx, layout, M) {
     const frame = { x: b.x, y: b.yTop, z: b.z, yaw: b.yaw };
     const n = b.storeys || 1, w = b.w, d = b.d;
     const y0 = PLINTH, y1 = PLINTH + (b.barn ? 2.6 : n * FLOOR + 0.2);   // barns / annexes are lower than a house
-    const bld = { id, base: b.yTop, top: b.yTop + y1, yaw: b.yaw, cx: b.x, cz: b.z };
+    // v1.53: a house the owner wants new (`fresh`) carries its id + FRESH_ID: the façade and roof shaders
+    // (buildings.js) give it fresh render and tiles, no damp, cracks or fallen plaster
+    const bld = { id: b.fresh ? id + FRESH_ID : id, base: b.yTop, top: b.yTop + y1, yaw: b.yaw, cx: b.x, cz: b.z };
     const wallKey0 = b.wallKey || (b.kind === 'school' ? 'redWall' : b.kind === 'market' || b.kind === 'kahve' ? 'Duvar_Beyaz' : WALLS[Math.floor(rnd() * WALLS.length)]);
     const wallKey = b.ownWall || wallKey0;   // v0.9.7: an owner's colour replaces the draw but the draw is still made
-    const roofKey = b.roof === 'm' ? (rnd() < 0.7 ? 'Cati_Sac_Gri' : 'Cati_Sac_Mavi') : TILES[Math.floor(rnd() * TILES.length)];
+    const roofKey0 = b.roof === 'm' ? (rnd() < 0.7 ? 'Cati_Sac_Gri' : 'Cati_Sac_Mavi') : TILES[Math.floor(rnd() * TILES.length)];
+    const roofKey = b.roofTile || roofKey0;   // v1.53: the owner's tile (the two wings of the L-shaped house match)
     const add = (key, geo, m) => { if (m) geo.applyMatrix4(m); bat.add(key, geo, frame, bld); }, add0 = add;
     const front = frontSide(b), isBarn = !!b.barn;
     // plinth
@@ -947,10 +1087,27 @@ export function buildVillage(ctx, layout, M) {
       const bandHere = !!b.band && porchSide(b, b.band.dir) === side;   // v1.5: the façade with the white band
       const doorIdx = isFront && nw > 0 ? Math.floor(nw / 2) : -1;
       const balIdx = balcony && isFront && nw > 0 ? (nw > 1 ? (doorIdx + 1) % nw : 0) : -1;
+      // v1.53 (owner): the smart house has a recessed balcony (gömme balkon) in the middle of its upper front: an opening
+      // through the façade, a room-deep loggia behind it with a glazed door, a slim railing on the façade line
+      const LW = b.lux && isFront && n === 2 ? Math.min(5.2, L * 0.42) : 0;
       for (let k = 0; k < n; k++) {
         const fy = y0 + k * FLOOR;
+        if (LW && k === 1) {
+          const lh = 2.5, ly = fy + 0.02 + lh / 2, dep = 1.5;
+          holes.push({ x: 0, y: ly, w: LW, h: lh });
+          add('beton', box(LW + 0.02, 0.14, dep + 0.25, 0, fy - 0.05, -dep / 2 + 0.12), fm);          // floor slab, a lip out over the façade
+          add(wallKey, box(LW, lh, 0.14, 0, ly, -dep), fm);                                          // back wall
+          for (const sx of [-1, 1]) add(wallKey, box(0.14, lh, dep, sx * LW / 2, ly, -dep / 2), fm);   // side walls
+          add('trim', box(LW, 0.12, dep, 0, fy + lh + 0.02, -dep / 2), fm);                            // white soffit
+          const gd = new THREE.PlaneGeometry(LW * 0.62, 2.15); gd.translate(0, fy + 1.12, -dep + 0.08); gd.applyMatrix4(fm); bat.add('glass', gd, frame, bld, [LW * 0.62, 2.15]);
+          add('trim', box(LW * 0.62 + 0.16, 0.08, 0.1, 0, fy + 2.24, -dep + 0.1), fm);
+          add('railing', box(LW - 0.1, 0.05, 0.06, 0, fy + 1.02, 0.02), fm); add('railing', box(LW - 0.1, 0.04, 0.04, 0, fy + 0.12, 0.02), fm);
+          for (let u = -LW / 2 + 0.3; u < LW / 2 - 0.2; u += 0.32) add('railing', box(0.025, 0.9, 0.025, u, fy + 0.57, 0.02), fm);
+          for (const sx of [-1, 1]) add('trim', box(0.22, lh + 0.2, 0.08, sx * (LW / 2 + 0.11), ly, 0.04), fm);   // white reveals round the opening
+        }
         for (let i = 0; i < nw; i++) {
           const x = -L / 2 + L * (i + 0.5) / nw;
+          if (LW && k === 1 && Math.abs(x) < LW / 2 + 0.9) continue;
           if (k === 0 && i === doorIdx) {
             const dw = b.kind === 'market' ? 1.6 : 1.0; holes.push({ x, y: fy + 1.05, w: dw, h: 2.1 }); panes.push({ x, y: fy + 1.05, w: dw, h: 2.1, door: true });
             // two concrete steps and a small threshold slab
@@ -1204,6 +1361,7 @@ export function buildVillage(ctx, layout, M) {
     }
     function addTank(x, y, z) { add('metal', cyl(0.55, 0.55, 1.15, x, y + 0.9, z, 16)); add('metalDark', box(1.3, 0.3, 1.3, x, y + 0.2, z)); }
 
+    function noWall() {}   // v1.53: see below
     // garden: wall or wire fence on the street side with a gate, and the plot trees
     if (!isBarn && b.wall && b.wall !== 'none' && b.front) {
       const add = b.wallGone ? () => {} : add0;   // v1.2: a wall the owner removed still takes its random draws
@@ -1230,7 +1388,7 @@ export function buildVillage(ctx, layout, M) {
             for (let k = 0; k < n; k++) {
               const u0 = a0 + (a1 - a0) * k / n, u1 = a0 + (a1 - a0) * (k + 1) / n;
               if (!can[k] || !(alongX ? ok(u0, fixed, u1, fixed) : ok(fixed, u0, fixed, u1))) continue; built++;
-              if (solid) add(wk, alongX ? box(u1 - u0 + 0.02, wallH - wb, wt, (u0 + u1) / 2, (wallH + wb) / 2, fixed) : box(wt, wallH - wb, u1 - u0 + 0.02, fixed, (wallH + wb) / 2, (u0 + u1) / 2), fm);
+              if (solid) noWall(wk, alongX ? box(u1 - u0 + 0.02, wallH - wb, wt, (u0 + u1) / 2, (wallH + wb) / 2, fixed) : box(wt, wallH - wb, u1 - u0 + 0.02, fixed, (wallH + wb) / 2, (u0 + u1) / 2), fm);
               else { add('beton', alongX ? box(0.1, 1.45 - wb, 0.1, u0, (1.45 + wb) / 2, fixed) : box(0.1, 1.45 - wb, 0.1, fixed, (1.45 + wb) / 2, u0), fm); if (alongX) fenceWires(u0, u1, fixed, fm); else fenceWiresZ(fixed, u0, u1, fm); }
             }
             return built;
@@ -1238,10 +1396,11 @@ export function buildVillage(ctx, layout, M) {
           const nFront = run(-len / 2, gate - gw / 2, true, zf) + run(gate + gw / 2, len / 2, true, zf);
           for (const sx of [-len / 2, len / 2]) run(0, zf, false, sx);
           const gp = W(gate, zf);
-          if (nFront && !roadHit(gp[0], gp[1], 0.6)) {
-            for (const gx of [gate - gw / 2 - 0.2, gate + gw / 2 + 0.2]) add(stone ? 'rubble' : 'garden', box(0.45, (stone ? wallH + 0.3 : 1.9) - wb, 0.45, gx, ((stone ? wallH + 0.3 : 1.9) + wb) / 2, zf), fm);
-            if (gateDoor) add('greenPaint', box(gw, 1.6, 0.04, gate, 0.85, zf), fm);
-          }
+          // v1.53 (owner, 13 Dec 2026: "bu tarz duvarları kaldır komple", "duvar yok bir şey yok, kapıya ne gerek var"):
+          // the generated garden walls (render and dry stone) and the gate pillars and gates are no longer built. The
+          // pieces are still measured and booked as before, so every other wall, tree and house stays where it was;
+          // the wire fences stay, without a gate.
+          if (nFront && !roadHit(gp[0], gp[1], 0.6) && gateDoor) { /* gate pillars and leaves: gone */ }
         }
       }
     }

@@ -460,7 +460,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.52</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.53</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -890,6 +890,19 @@ loadAll().then(gltf => {
   pruneOldVillage(m, FULL_VILLAGE);
   pruneCesnigir(m);   // v1.10: the old rock deck and the misplaced pier, rebuilt in src/cesnigir.js
   if (FULL_VILLAGE) pruneRocks(m, VILLAGE);   // v0.9.5: boulders off the streets and plots
+  // v1.53 (owner: "the walls along the road go, it is a motorway"): the D.260's concrete side walls are dropped where
+  // they stand on the ground; the parapets of the viaduct (more than 3 m above the terrain) stay
+  m.traverse(o => {
+    if (!o.isMesh || !o.material || o.material.name !== 'Bariyer') return;
+    o.updateWorldMatrix(true, false);
+    const g = o.geometry, pos = g.attributes.position, idx = g.index ? g.index.array : null, n = idx ? idx.length / 3 : pos.count / 3, keep = [], v = new THREE.Vector3();
+    for (let t = 0; t < n; t++) {
+      let cx = 0, cy = 0, cz = 0;
+      for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx ? idx[t * 3 + k] : t * 3 + k).applyMatrix4(o.matrixWorld); cx += v.x / 3; cy += v.y / 3; cz += v.z / 3; }
+      if (cy - terrH(cx, cz) > 3) for (let k = 0; k < 3; k++) keep.push(idx ? idx[t * 3 + k] : t * 3 + k);
+    }
+    g.setIndex(keep); g.computeBoundingSphere(); g.computeBoundingBox();
+  });
   // tag every building with an id / ground line / roof line / orientation before merging (used by the façade shaders)
   let bid = 1; for (const n of ['Konutlar', 'Kiyi_ve_Kamu', 'Cesnigir_Koprusu', 'Yollar']) { const g = m.getObjectByName(n); if (g) bid = tagBuildings(g, bid); }
   const merged = {};
