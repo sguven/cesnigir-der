@@ -1314,8 +1314,8 @@ html.yazi-c .leaflet-container{zoom:.7692}
 .gh-harita.leaflet-container .leaflet-bar a{width:44px;height:44px;line-height:42px;font-size:24px}
 /* tablet ve yatay telefonda takvim günleri dev kareler olmasın */
 @media (min-width:601px) and (max-width:900px){ .cal-day{aspect-ratio:auto;height:52px} }
-/* altın rengi küçük yazı krem zeminde soluk kalıyordu (3:1); koyusu rahat okunur (5:1) */
-.t-kicker{color:#8A6320}
+/* altın rengi küçük yazı krem zeminde soluk kalıyordu; koyusu krem bantta da 4.5:1 üstü */
+.t-kicker{color:#74521A}
 /* küçük bağlantı ve düğmeler en az 44 piksel */
 .grid-main aside>p>a{display:inline-flex;align-items:center;min-height:44px}
 .dil-sec button{min-height:44px}
