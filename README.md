@@ -231,9 +231,11 @@ Günde en çok **1** paylaşım yapılır (Serhat, 10 Aralık 2026; önce 3); pa
 proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
 
 1. **Sert kurallar** (puan bunları delmez): paylaşılmış kayıt bir daha paylaşılmaz; araba ilanı, onaysız fotoğraf, kapaksız video paylaşılmaz;
-   **bölge haberi yalnız köyle ilgiliyse**: başlığında Köprüköy/Çeşnigir, "köyümüz/derneğimiz" ya da Keskin geçmeli (Keskin'in başka bir köyünü
-   konu alan başlık, ör. "Keskin Cabatobası'nda…", geçmez; metindeki bağlantı cümlesi sayılmaz). Kırıkkale geneli, Ankara, ulusal haberler sitede
-   kalır, Instagram'a seçilmez (`koyHaberiMi`; Serhat, 13 Aralık 2026). Panel duyurusu, etkinlik, vefat, özel gün, Tarih notu bu kurala girmez;
+   **akışa yalnız köyle ilgili bölge haberi gider**: başlığında Köprüköy/Çeşnigir, "köyümüz/derneğimiz" ya da Keskin geçmeli (Keskin'in başka bir köyünü
+   konu alan başlık, ör. "Keskin Cabatobası'nda…", geçmez; metindeki bağlantı cümlesi sayılmaz; `koyHaberiMi`). Kırıkkale geneli, Ankara, ulusal
+   haberler **yalnız hikâye** olur: o slotta akışa gidecek kayıt (köy haberi, panel duyurusu, aralığı dolmuş ekstra) yoksa en iyisi hikâyeye atılır
+   (sabah slotunda da; `hazirla` çıktısında `yalniz_hikaye: true`, akış görseli yok; `isaretle` bunları `yalniz_hikaye`'ye de yazar).
+   Serhat, 13 Aralık 2026. Panel duyurusu, etkinlik, vefat, özel gün, Tarih notu bu kurala girmez;
    bölge haberi en çok **48 saat**, panel duyurusu 72 saat; **başlığındaki tarih geçmiş** haber paylaşılmaz ("son gün 4 Aralık");
    öğleden sonra tek slot (19.40) olduğu için günde en çok **1** paylaşım (araçtaki `HABER_GUNLUK = 2` sınırı bu yüzden devreye girmez); sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu/vefat ve
    **Keskin/Köprüköy acil haberi** (kar tatili, kapanan yol, kesinti; Serhat, 5 Aralık 2026) içindir ve kotaya sayılmaz.

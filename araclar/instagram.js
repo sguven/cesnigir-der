@@ -812,6 +812,7 @@ function kisaltTam(t, n) {
 async function hazirla(kimlik) {
   var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} }, true)).filter(function (k) { return k.kimlik === kimlik; }) : sec();
   if (!list.length) { console.log(JSON.stringify({ kayitlar: [] })); return; }
+  list.forEach(function (k) { if (k.key === 'd' && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) k.yalnizHikaye = true; });   // elle seçilende de
   fs.mkdirSync(OUT, { recursive: true });
   var { chromium } = require('playwright'), br = await chromium.launch();
   for (var k of list) {
