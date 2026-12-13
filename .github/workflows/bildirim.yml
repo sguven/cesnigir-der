@@ -11,6 +11,8 @@ on:
     - cron: '5 4-19 * * *'   # Türkiye saatiyle 07.05-22.05 arası saat başı (gece girilip sabahı bekleyenler için)
   workflow_dispatch:
 
+permissions: {}   # GitHub anahtarına hiçbir yetki gerekmez (yalnız curl)
+
 concurrency:
   group: bildirim
   cancel-in-progress: false
