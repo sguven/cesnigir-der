@@ -100,10 +100,11 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         float hAbove = vWPos.y - base;              // metres above the building's ground line
         float fromTop = top - vWPos.y;              // metres below the roof line
         vec3 tint = uTint;
+        float fresh = step(99999.5, bid);           // v1.53: ids from 100000 up = a house the owner wants new
         // per-building tint jitter: faded paint, different batches of lime wash
-        tint *= 0.86 + 0.28 * h2;
-        tint = mix(tint, vec3(dot(tint, vec3(0.33))), 0.25 * h3);
-        float wallKind = h1;                        // < 0.14 rubble stone, > 0.90 bare concrete/brick (unfinished), else render
+        tint *= mix(0.86 + 0.28 * h2, 1.08, fresh);
+        tint = mix(tint, vec3(dot(tint, vec3(0.33))), 0.25 * h3 * (1.0 - fresh));
+        float wallKind = mix(h1, 0.5, fresh);       // < 0.14 rubble stone, > 0.90 bare concrete/brick (unfinished), else render
         if (wallKind < 0.14) {
           vec3 pr = vWPos * (1.0 / 2.0) + h2 * 3.0;
           albedo = kk_tri2(tRubC, pr, kkW, kkK).rgb * (0.9 + 0.2 * h3);
@@ -122,7 +123,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         // ones lose plaster in patches down to the hollow brick or the rubble behind it, carry a rising-damp tide
         // mark with a pale salt line at its top, hairline cracks, sun-bleached south and west fronts, green-grey
         // algae on the north side and a blotchy, many-times-patched lime wash
-        float age = sqrt(kk_hash(bid * 5.17 + 1.3));
+        float age = sqrt(kk_hash(bid * 5.17 + 1.3)) * (1.0 - fresh);
         vec2 wp = kk_wall(vWPos, kkN) + vec2(mod(bid, 97.0) * 3.7, 0.0);
         float vert = 1.0 - smoothstep(0.35, 0.6, abs(kkN.y));      // 1 on walls, 0 on the parapet tops
         if (wallKind >= 0.14) {
@@ -171,12 +172,12 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           albedo *= 1.0 - 0.35 * rim;                 // the broken edge of the coat throws a thin shadow
         }
         // rain-splash and dust band at the base (0 .. 1.4 m), stronger on older houses
-        float splash = (1.0 - smoothstep(0.0, 1.0 + 0.8 * h4, hAbove)) * (0.25 + 0.4 * h4);
+        float splash = (1.0 - smoothstep(0.0, 1.0 + 0.8 * h4, hAbove)) * (0.25 + 0.4 * h4) * (1.0 - 0.8 * fresh);
         albedo = mix(albedo, albedo * vec3(0.62, 0.56, 0.48), splash);
         // streaks running down from the eaves / window sills
         float streakN = texture2D(tAlb, vec2(kk_local(vWPos).x * 0.9 + bid, vWPos.y * 0.015)).g;
         float streak = smoothstep(0.55, 0.9, streakN) * (1.0 - smoothstep(0.0, 1.2 + 3.0 * age, fromTop)) * (0.25 + 0.5 * h3);
-        albedo *= 1.0 - (0.22 + 0.2 * age) * streak;
+        albedo *= 1.0 - (0.22 + 0.2 * age) * streak * (1.0 - fresh);
         // general grime / discolouration patches
         float grime = kk_tri(tRgh, vWPos * 0.11 + h1 * 7.0, kkW).r;
         albedo *= 0.9 + 0.2 * grime;
@@ -212,14 +213,15 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         wN = normalize(kkN + (tangent * tn.x + bitan * tn.y) * uNormalScale);
         rough = texture2D(tRgh, uvr * uScale).r;
         // moss / dust on the shaded side, lichen on old roofs
-        float age = smoothstep(0.55, 1.0, h1);
+        float fresh = step(99999.5, bid);           // v1.53: a new roof (see the façade)
+        float age = smoothstep(0.55, 1.0, h1) * (1.0 - fresh);
         albedo = mix(albedo, albedo * vec3(0.75, 0.8, 0.65), age * 0.5 * smoothstep(0.4, 0.8, kk_tri(tRgh, vWPos * 0.2, kkW).r));
         albedo *= 0.88 + 0.24 * kk_tri(tRgh, vWPos * 0.07 + bid, kkW).r;
         // v1.17: years on the roof. Each tile its own firing (a shade lighter or darker), tiles replaced over the
         // years in a fresher orange or an odd grey-brown, a few cracked or slipped ones showing a dark gap, orange and
         // grey-green lichen rosettes, moss and dirt gathering towards the eaves, most of all on the north slopes,
         // and the colour of old roofs burnt out by the sun
-        float rAge = sqrt(kk_hash(bid * 5.17 + 1.3));
+        float rAge = sqrt(kk_hash(bid * 5.17 + 1.3)) * (1.0 - fresh);
         vec2 tcell = floor(vec2(uvr.x * uScale * 7.0, uvr.y * uScale * 4.0));
         float th = kk_hash2(tcell + mod(bid, 61.0) * 1.7);
         albedo *= 0.9 + 0.2 * th;
