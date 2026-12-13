@@ -1373,13 +1373,13 @@
       '<section class="section"><div class="container grid-main"><div>' +
       '<div class="box box-pad"' + ed('dernek:hakkimizda') + ' style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><img src="' + B + 'images/logo.png" alt="Çeşnigir-Der logosu" width="120" height="120" style="flex:none">' +
       '<div style="flex:1 1 260px">' + paras.map(function (s) { return '<p style="margin:0 0 12px">' + esc(s) + '</p>'; }).join('') + '</div></div>' +
-      '<div class="sec-head" id="neler-yapiyoruz" style="margin-top:30px"><h2>Neler yapıyoruz?</h2></div>' +
+      '<div class="sec-head" id="neler-yapiyoruz" style="margin-top:30px"><h2>Faaliyetlerimiz</h2></div>' +
       '<ul class="check-list">' +
-      '<li>Köyden haberleri ve duyuruları herkese ulaştırıyoruz.</li>' +
-      '<li>Düğün, nişan, mevlit ve cenaze gibi özel günleri takvimde duyuruyoruz.</li>' +
-      '<li>Köylülerin alım satım ve yardımlaşma ilanlarına aracılık ediyoruz.</li>' +
-      '<li>Çeşnigir Köprüsü\'nü ve <a href="#/tarihimiz">Köprüköy\'ün tarihini</a> tanıtıyoruz.</li>' +
-      '<li>Köyde yaşayanla gurbetteki hemşehrilerimiz arasındaki bağı canlı tutuyoruz.</li></ul>' +
+      '<li>Köyümüze ve bölgemize ilişkin haber ve duyuruları hemşehrilerimize ulaştırmak</li>' +
+      '<li>Düğün, nişan, mevlit ve cenaze gibi özel günleri etkinlik takviminde duyurmak</li>' +
+      '<li>Hemşehrilerimiz arasında sosyal yardımlaşmaya ve dayanışmaya vesile olmak</li>' +
+      '<li>Çeşnigir Köprüsü\'nü ve <a href="#/tarihimiz">Köprüköy\'ün tarihini</a> tanıtmak, kültürel mirasımızı gelecek kuşaklara aktarmak</li>' +
+      '<li>Köyümüzde yaşayan ve gurbette bulunan hemşehrilerimiz arasındaki bağı güçlendirmek</li></ul>' +
       '</div><aside><div class="box box-pad"' + ed('dernek:kisiler') + '><h3>Dernek Bilgileri</h3><ul class="facts">' +
       (E ? peopleRows(d, true) : '') +   // ziyaretçide başkan adları burada tekrar etmesin (Derneğimiz ve Kurullar'da zaten var)
 
@@ -2357,7 +2357,7 @@
     });
     kisiler.forEach(function (k) { out.push({ g: 'dernek', t: k.ad, b: k.u.join(', '), h: '#/hakkimizda', hedef: 'kurullar' }); });
     if (d.hakkimizda) out.push({ g: 'dernek', t: 'Derneğimiz hakkında', b: metin(d.hakkimizda) + ' Kuruluş: Aralık 2025. Açılış töreni: 6 Eylül 2026.', h: '#/hakkimizda', k: 'Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği kuruluş açılış' });
-    out.push({ g: 'dernek', t: 'Neler yapıyoruz?', b: 'Köyden haberleri ve duyuruları herkese ulaştırıyoruz. Düğün, nişan, mevlit ve cenaze gibi özel günleri takvimde duyuruyoruz. Köylülerin alım satım ve yardımlaşma ilanlarına aracılık ediyoruz. Çeşnigir Köprüsü\'nü ve Köprüköy\'ün tarihini tanıtıyoruz. Köyde yaşayanla gurbetteki hemşehrilerimiz arasındaki bağı canlı tutuyoruz.', h: '#/hakkimizda', hedef: 'neler-yapiyoruz' });
+    out.push({ g: 'dernek', t: 'Faaliyetlerimiz', b: 'Köyümüze ve bölgemize ilişkin haber ve duyuruları hemşehrilerimize ulaştırmak. Düğün, nişan, mevlit ve cenaze gibi özel günleri etkinlik takviminde duyurmak. Hemşehrilerimiz arasında sosyal yardımlaşmaya ve dayanışmaya vesile olmak. Çeşnigir Köprüsü\'nü ve Köprüköy\'ün tarihini tanıtmak, kültürel mirasımızı gelecek kuşaklara aktarmak. Köyümüzde yaşayan ve gurbette bulunan hemşehrilerimiz arasındaki bağı güçlendirmek.', k: 'neler yapıyoruz faaliyet amaç', h: '#/hakkimizda', hedef: 'neler-yapiyoruz' });
     out.push({ g: 'dernek', t: 'Dernek binası ve adresi', b: metin(d.adres || 'Köprüköy, Keskin / Kırıkkale'), h: '#/hakkimizda', k: 'adres konum harita dernek merkezi bina' });
     return out;
   }
