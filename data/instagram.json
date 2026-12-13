@@ -815,6 +815,41 @@
       "ilk3": [],
       "secilen": null,
       "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-13T16:41:01.670Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 62,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 1
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 8
+        },
+        "foto": {
+          "stok": 25,
+          "aralik": 15,
+          "gecen": 0.4
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 3
+        },
+        "sizden": {
+          "stok": 5,
+          "aralik": 73,
+          "gecen": 4.3
+        }
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "uygun kayıt yok"
     }
   ],
   "yalniz_hikaye": {
