@@ -2635,6 +2635,7 @@
     window.scrollTo(0, y);
     if (back) requestAnimationFrame(function () { window.scrollTo(0, y); });
     if (araHedef) { var ah = back ? null : $(araHedef); araHedef = ''; if (ah) ah.scrollIntoView(); }   // aramadan gelindi: Tarihimiz'in ya da Gezilecek Yerler'in ilgili bölümü
+    anaSayfa = page === ''; document.documentElement.classList.toggle('ana-sayfa', anaSayfa); sineOlc();
     headerPhoto();
     var t = main.querySelector('h1'), ing = !!main.querySelector('.dil-sec [data-dil="en"][aria-pressed="true"]');
     document.documentElement.lang = ing ? 'en' : 'tr';
@@ -2649,11 +2650,14 @@
 
   // Başlığın arkasındaki köprü fotoğrafı: ana sayfada büyük fotoğraf başlığın altına girdikçe, kaydırmayla aynı hızda belirir
   // (site.css, --hf). Ani bir geçiş yok: fotoğrafın ne kadarı başlığın altına girdiyse o kadar görünür.
-  var hfTick = false, hfLast = -1;
+  var hfTick = false, hfLast = -1, anaSayfa = false, sineSon = null;
   function headerPhoto() {
     if (hfTick) return; hfTick = true;
     requestAnimationFrame(function () {
       hfTick = false;
+      // Sinematik açılış (site.css): sayfa en üstteyken menü fotoğrafın altında; biraz kaydırınca başlık yumuşakça eski hâline döner
+      var su = anaSayfa && window.pageYOffset < 30;
+      if (su !== sineSon) { sineSon = su; document.documentElement.classList.toggle('sine-ust', su); if (!su) document.documentElement.classList.remove('sine-ilk'); }
       var hero = document.querySelector('.hero'), k = 1;
       if (hero) {
         var r = hero.getBoundingClientRect(), b = document.querySelector('.header').getBoundingClientRect().bottom;
@@ -2663,6 +2667,14 @@
       k = Math.round(k * 100) / 100;
       if (k !== hfLast) { hfLast = k; document.querySelector('.header').style.setProperty('--hf', k); }   // yalnız başlıkta: kaydırırken bütün sayfa yeniden hesaplanmaz (zayıf telefonlarda akıcı)
     });
+  }
+
+  // Sinematik açılışta menünün ineceği yer: kapak fotoğrafının alt kenarı (yalnız bilgisayarda; telefonda bu değerler kullanılmaz)
+  function sineOlc() {
+    var hd = document.querySelector('.header'), nv = $('nav'), hero = document.querySelector('.hero');
+    if (!hd || !nv || window.innerWidth < 1181) return;
+    document.documentElement.style.setProperty('--bh', hd.offsetHeight + 'px');
+    if (hero) hd.style.setProperty('--sine-y', Math.max(0, Math.round(hero.offsetHeight - nv.offsetTop - nv.offsetHeight - 22)) + 'px');
   }
 
   /* Telefonda ekranın altında sabit beş sekme (Serhat, 11 Aralık 2026): Ana Sayfa, Duyurular, Oyun, Galeri, Hakkımızda.
@@ -3229,7 +3241,8 @@
     C.bindShare();
     araBagla();
     document.addEventListener('fullscreenchange', liveFsChange); document.addEventListener('webkitfullscreenchange', liveFsChange);
-    window.addEventListener('scroll', headerPhoto, { passive: true }); window.addEventListener('resize', headerPhoto);
+    window.addEventListener('scroll', headerPhoto, { passive: true }); window.addEventListener('resize', function () { sineOlc(); headerPhoto(); });
+    setTimeout(function () { document.documentElement.classList.remove('sine-ilk'); }, 1700);   // açılış süzülmesi bir kez
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.addEventListener('scroll', function () { pos[curHash] = window.pageYOffset; }, { passive: true });
     if (!E) {

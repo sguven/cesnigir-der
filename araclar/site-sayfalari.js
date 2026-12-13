@@ -72,7 +72,7 @@ function build(dom, o) {
   var h = deepen(dom);
   // ana sayfaya özel kapak fotoğrafı ön yüklemesi ve haritanın (Leaflet) sonradan eklenen dosyaları bölüm sayfalarının başına girmez
   // ?d=… yönlendirmesi yalnızca ana sayfanındır (bölüm ve kayıt sayfalarının kendi adresi var)
-  h = h.replace(/<script id="paylasimYonlendir">[\s\S]*?<\/script>\n?/, '');
+  h = h.replace(/<script id="paylasimYonlendir">[\s\S]*?<\/script>\n?/, '').replace(/<script id="anaSine">[\s\S]*?<\/script>\n?/, '');
   h = h.replace(/<link[^>]*id="kapakOnYukle2?"[^>]*>\n?/g, '')
     .replace(/<link[^>]*unpkg\.com\/leaflet[^>]*>\n?/g, '').replace(/<script[^>]*unpkg\.com\/leaflet[^>]*><\/script>\n?/g, '');
   h = setMeta(h, 'name', 'description', o.desc);
