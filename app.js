@@ -1687,8 +1687,19 @@
       ].map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></div>';
   }
   // "Sonraki bölüm" ile gidilen başlık yapışkan üst menünün altında kalmasın diye başlık yüksekliği CSS'e verilir (--hdr)
-  function hdrH() { var h = document.querySelector('.header'); if (h) document.documentElement.style.setProperty('--hdr', h.offsetHeight + 'px'); }
+  // Bilgisayarda (1181 px ve üstü) başlık yapışkanken yalnız menü şeridi kalır (Serhat, 13 Aralık 2026): başlık "top" değeri kadar
+  // yukarı kayar, amblem + derneğin adı + Ara satırı ekrandan çıkar; sayfanın en üstüne dönünce kendiliğinden yine görünür.
+  // Kaydırma dinlenmez, yalnız CSS position:sticky çalışır; burada sadece kaç piksel gizleneceği ölçülür (açılışta ve pencere boyu değişince).
+  function hdrH() {
+    var h = document.querySelector('.header'); if (!h) return;
+    var n = $('nav'), gz = 0;
+    if (n && window.matchMedia('(min-width:1181px)').matches) gz = Math.max(0, Math.round(n.getBoundingClientRect().top - h.getBoundingClientRect().top));
+    h.style.setProperty('--ust-gizle', -gz + 'px');
+    document.documentElement.style.setProperty('--hdr', (h.offsetHeight - gz) + 'px');
+  }
+  function hdrGor() { var h = document.querySelector('.header'); return h ? h.offsetHeight + Math.min(0, parseFloat(h.style.getPropertyValue('--ust-gizle')) || 0) : 0; }
   hdrH(); window.addEventListener('resize', hdrH);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hdrH);
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-git]'); if (!a) return;
     var h = document.getElementById(a.getAttribute('data-git')); if (!h) return;
@@ -1750,7 +1761,7 @@
   function geziDetay(i) {
     var el = $('yer-' + (i + 1));
     if (!el) { location.hash = KOPRU_YER.link; return; }
-    var hb = document.querySelector('.header'), y = el.getBoundingClientRect().top + window.pageYOffset - (hb ? hb.offsetHeight : 0) - 12;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - hdrGor() - 12;
     window.scrollTo({ top: y, behavior: 'smooth' });
     el.classList.remove('vurgu'); void el.offsetWidth; el.classList.add('vurgu');
   }
@@ -1792,7 +1803,7 @@
           var i = +b.getAttribute('data-gh'), mk = isaret[i];
           m.flyTo(mk.getLatLng(), i === 6 ? 14 : 16, { duration: 0.8 });
           m.once('moveend', function () { if (hover) mk.openTooltip(); else mk.openPopup(); });
-          var hb = document.querySelector('.header'), y = kutu.getBoundingClientRect().top + window.pageYOffset - (hb ? hb.offsetHeight : 0) - 12;
+          var y = kutu.getBoundingClientRect().top + window.pageYOffset - hdrGor() - 12;
           if (kutu.getBoundingClientRect().top < 0) window.scrollTo({ top: y, behavior: 'smooth' });
         });
       });
@@ -3340,6 +3351,7 @@
     var h = document.documentElement;
     h.classList.remove('yazi-b', 'yazi-c');
     if (v) h.classList.add('yazi-' + v);
+    if (typeof hdrH === 'function') hdrH();   // yazı büyüyünce başlığın gizlenecek kısmı yeniden ölçülür
     Array.prototype.forEach.call(document.querySelectorAll('[data-yazi]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-yazi') === v ? 'true' : 'false'); });
   }
   function ybSatir(cls) {

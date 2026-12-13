@@ -721,6 +721,9 @@ button.cal-day:hover{filter:brightness(.93)}
 @media (min-width:1181px) and (max-width:1380px){
   .nav a{font-size:16px;padding:0 5px}
 }
+/* Bilgisayarda aşağı kaydırınca yalnız menü şeridi yapışık kalır; amblem ve ad satırı yukarı kayıp çıkar, en üste dönünce geri gelir.
+   Gizlenecek yükseklik app.js (hdrH) ölçüp --ust-gizle'ye yazar; JS yoksa 0 kalır ve başlık eskisi gibi tamamen durur. */
+@media (min-width:1181px){ .header{top:var(--ust-gizle,0px)} .nav{padding-top:4px} }   /* şeritte menü üst kenara yapışmasın */
 
 /* gezilecek yerler haritası (Leaflet + OpenStreetMap) */
 .gh-ipucu{margin:0 0 14px;color:var(--ink2);font-size:18px}
