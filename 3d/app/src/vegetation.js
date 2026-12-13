@@ -12,15 +12,15 @@ export function canopyMaterials(lib, { quality = 2 } = {}) {
   const SAMPLE = /* glsl */`
     vec3 fN = normalize(vWNormal);
     vec3 fW = kk_triW(fN, 3.0);
-    vec4 leaf = kk_tri(tFol, vWPos * 0.85, fW);`;
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, vertexColors: true, alphaTest: 0.59, side: THREE.DoubleSide, envMapIntensity: 0.6 });
+    vec4 leaf = kk_tri(tFol, vWPos * 0.62, fW);`;
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0, vertexColors: true, alphaTest: 0.535, side: THREE.DoubleSide, envMapIntensity: 0.6 });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.tFol = { value: fol };
     addWorldVaryings(shader, '', '', 'uniform sampler2D tFol;');
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <map_fragment>', SAMPLE + /* glsl */`
         // leaf texture modulates the per-tree vertex colour; darker, bluer in the canopy's lower/inner parts
-        diffuseColor.rgb *= leaf.rgb / 0.36;
+        diffuseColor.rgb *= leaf.rgb / 0.30;
         diffuseColor.rgb *= 0.64 + 0.36 * smoothstep(-0.6, 0.8, fN.y);
         diffuseColor.a = leaf.a;
         // v1.21: real leaves are greyer olive than paint green
@@ -43,7 +43,7 @@ export function canopyMaterials(lib, { quality = 2 } = {}) {
   };
   mat.customProgramCacheKey = () => 'kk_canopy2';
 
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.59, side: THREE.DoubleSide });
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.535, side: THREE.DoubleSide });
   const patchDepth = (m) => {
     m.onBeforeCompile = (shader) => {
       shader.uniforms.tFol = { value: fol };
@@ -60,7 +60,7 @@ export function canopyMaterials(lib, { quality = 2 } = {}) {
     return m;
   };
   patchDepth(depth);
-  const distance = patchDepth(new THREE.MeshDistanceMaterial({ alphaTest: 0.59, side: THREE.DoubleSide }));
+  const distance = patchDepth(new THREE.MeshDistanceMaterial({ alphaTest: 0.535, side: THREE.DoubleSide }));
   return { material: mat, depth, distance };
 }
 

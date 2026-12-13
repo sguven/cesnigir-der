@@ -460,7 +460,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.54</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.55</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -667,7 +667,7 @@ const stdFov = () => { const a = VP.w / VP.h; return a >= 1 ? 55 : Math.min(74, 
 renderer.setPixelRatio(basePixelRatio());
 renderer.setSize(VP.w, VP.h);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 0.85;
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.08;
 host.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.environmentIntensity = 0.1;
 const camera = new THREE.PerspectiveCamera(stdFov(), VP.w / VP.h, 0.15, 9000);
@@ -707,7 +707,7 @@ function applyGameView() {
   culler.scale = g ? g.cull : 1; culler.update(camera.position, true);
   setShadowMapSize(g ? g.shadow : SHADOW_SIZE); sun.shadow.needsUpdate = true;
 }
-sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.5;
+sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE); sun.shadow.bias = -0.000045; sun.shadow.normalBias = 0.16;
 // v1.0: the shadow map is redrawn only when something that casts a shadow or the shadow camera moved (see the loop),
 // not every frame: it was a second full render of ~1.1 M triangles at 4096² each frame.
 sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
@@ -731,7 +731,7 @@ function setSun(h) {
   const warm = 1 - Math.sin(Math.max(0.02, el));
   sun.color.setHSL(0.08, 0.55 * warm + 0.15, 0.93 - 0.18 * warm);
   sun.intensity = 0.25 + 4.6 * Math.max(0, Math.sin(el + 0.05));
-  hemi.intensity = 0.04 + 0.38 * Math.max(0, Math.sin(el + 0.15));
+  hemi.intensity = 0.04 + 0.54 * Math.max(0, Math.sin(el + 0.15));
   scene.fog.color.setHSL(0.08 + 0.48 * (1 - warm), 0.22 + 0.25 * warm, 0.5 + 0.22 * Math.max(0, Math.sin(el + 0.1)));
   if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture;
   atmo.setSun(sunDir, sun.color, scene.fog.color);

@@ -22,7 +22,7 @@ export const NOISE = /* glsl */`
     return kkVN(q) * 0.55 + kkVN(q * 2.03 + vec2(1.7, 9.2)) * 0.28 + kkVN(q * 4.07 + vec2(8.3, 2.8)) * 0.17;
   }
 `;
-export const CLOUD = { height: 1900, cover: 0.5, soft: 0.19 };
+export const CLOUD = { height: 1900, cover: 0.56, soft: 0.20 };
 
 // the visible sky: blue gradient, sun glow and disc, and the cloud layer, all in one shader on a dome that is drawn after
 // the opaque scene (so only the pixels where the sky actually shows are shaded). three's Sky stays for the lighting
@@ -30,7 +30,7 @@ export const CLOUD = { height: 1900, cover: 0.5, soft: 0.19 };
 function cloudDome(lite) {
   const uniforms = {
     uT: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 0.95, 0.88) },
-    uZenith: { value: new THREE.Color(0.105, 0.245, 0.52) }, uHorizon: { value: new THREE.Color(0.58, 0.68, 0.82) },
+    uZenith: { value: new THREE.Color(0.065, 0.23, 0.54) }, uHorizon: { value: new THREE.Color(0.64, 0.77, 0.94) },
     uLit: { value: new THREE.Color(1.9, 1.86, 1.8) }, uShade: { value: new THREE.Color(0.62, 0.68, 0.8) },
     uAway: { value: new THREE.Color(0.86, 0.95, 1.08) }, uToSun: { value: new THREE.Color(1.18, 1.04, 0.86) },
     uCover: { value: CLOUD.cover }, uSoft: { value: CLOUD.soft }, uH: { value: CLOUD.height },
@@ -51,7 +51,7 @@ function cloudDome(lite) {
         float y = max(d.y, 0.0);
         // sky: deep blue overhead, pale and hazy at the horizon, brighter all round the sun
         vec3 hz = uHorizon * mix(uAway, uToSun, pow(max(mu * 0.5 + 0.5, 0.0), 3.0));   // = the fog colour (see fog_fragment)
-        vec3 sky = mix(hz, uZenith, pow(y, 0.5));
+        vec3 sky = mix(hz, uZenith, pow(y, 0.37));
         sky += uSunCol * (pow(max(mu, 0.0), 5.0) * 0.32 + pow(max(mu, 0.0), 48.0) * 0.6);
         sky += uSunCol * smoothstep(0.99985, 0.99993, mu) * 30.0;
         vec3 col = sky;
@@ -79,7 +79,7 @@ function cloudDome(lite) {
             c += uSunCol * (pow(max(mu, 0.0), 8.0) * 0.8 + pow(max(mu, 0.0), 40.0) * 1.5) * (1.0 - a * 0.6);
             float far = 1.0 - smoothstep(0.015, 0.3, d.y);           // far clouds sink into the haze and get thin
             c = mix(c, hz * 1.1, far * 0.7);
-            a *= smoothstep(0.012, 0.08, d.y) * 0.97;
+            a *= smoothstep(0.045, 0.29, d.y) * 0.88;
             col = mix(sky, c, a);
           }
         }
@@ -130,7 +130,7 @@ float kkCloudShadow( vec3 w ) {
   vec3 sd = ${v3(sunDir)};
   vec2 p = w.xz + sd.xz * ( ( ${CLOUD.height.toFixed(1)} - w.y ) / max( sd.y, 0.15 ) );
   float a = smoothstep( ${CLOUD.cover.toFixed(3)} - 0.03, ${(CLOUD.cover + CLOUD.soft).toFixed(3)} + 0.02, kkCloudBase( p, kkCloudT ) );
-  return 1.0 - 0.62 * a;
+  return 1.0 - 0.32 * a;
 }
 `;
   if (perVertex) {
@@ -158,8 +158,8 @@ vec3 CustomToneMapping( vec3 color ) {
   vec3 c = AgXToneMapping( color );
   c = max( c, 0.0 );
   float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-  c = mix( vec3( l ), c, 1.16 );                                   // saturation
-  c = pow( max( c, 0.0 ), vec3( 1.06 ) ) * 1.03;                   // contrast, mid-tones kept
+  c = mix( vec3( l ), c, 1.055 );                                   // saturation
+  c = pow( max( c, 0.0 ), vec3( 0.99 ) ) * 1.03;                   // contrast, mid-tones kept
   c *= vec3( 1.012, 1.0, 0.985 );                                  // a little warmth
   return clamp( c, 0.0, 1.0 );
 }`);

@@ -171,6 +171,8 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           }
           albedo *= 1.0 - 0.35 * rim;                 // the broken edge of the coat throws a thin shadow
         }
+        // Less skylight immediately below overhanging tiles.
+        albedo *= 1.0 - vert * 0.32 * (1.0 - smoothstep(0.0, 0.58, abs(fromTop)));
         // rain-splash and dust band at the base (0 .. 1.4 m), stronger on older houses
         float splash = (1.0 - smoothstep(0.0, 1.0 + 0.8 * h4, hAbove)) * (0.25 + 0.4 * h4) * (1.0 - 0.8 * fresh);
         albedo = mix(albedo, albedo * vec3(0.62, 0.56, 0.48), splash);
@@ -316,8 +318,8 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           float frame = 1.0 - smoothstep(0.055, 0.075, edge);
           float mullion = (vWsz.x > 0.9) ? (1.0 - smoothstep(0.02, 0.035, abs(vWuv.x - 0.5) * vWsz.x)) : 0.0;
           float transom = (vWsz.y > 1.35) ? (1.0 - smoothstep(0.02, 0.035, abs(vWuv.y - 0.62) * vWsz.y)) : 0.0;
-          float fr = max(frame, max(mullion, transom));
-          float wid = floor(vWPos.x * 1.7 + vWPos.z * 2.3 + vWPos.y * 0.7) + kkBid * 13.0;
+          float fr = vWsz.x > 0.0 ? max(frame, max(mullion, transom)) : 0.0;
+          float wid = floor(vBld.y + 0.5) + kkBid * 13.0;
           float hw = kk_hash(wid);
           // behind the glass: dark interior, drawn curtain, or lit room — varies per window
           vec3 interior = hw < 0.45 ? vec3(0.015, 0.02, 0.022) : hw < 0.8 ? vec3(0.42, 0.38, 0.3) * (0.7 + 0.5 * kk_hash(wid + 2.0)) : vec3(0.03, 0.035, 0.03);
@@ -330,6 +332,8 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           // v1.17: frames yellow with the years; dust and dried rain spots gather on the lower half of the pane
           float gAge = sqrt(kk_hash(kkBid * 5.17 + 1.3));
           frameCol *= mix(vec3(1.0), vec3(0.97, 0.93, 0.82), gAge);
+          // A cool skylight gradient behind the reveal, without a reflection pass.
+          interior += vec3(0.035, 0.062, 0.085) * smoothstep(0.18, 0.94, vWuv.y);
           diffuseColor.rgb = mix(interior, frameCol, fr);
           float kkDust = (1.0 - smoothstep(0.0, 0.7, vWuv.y)) * (0.12 + 0.3 * gAge) * (0.6 + 0.4 * texture2D(tNoise, vWuv * vWsz * 0.7 + kkBid * 0.37).r) * (1.0 - fr);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.39, 0.34), kkDust);
@@ -391,7 +395,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         float blockVar = kk_tri(tRgh, vWPos * 0.21 + 2.0, kkW).r;
         albedo *= 0.82 + 0.36 * blockVar;
         float damp = 1.0 - smoothstep(0.2, 2.4, vWPos.y);
-        albedo = mix(albedo, albedo * vec3(0.38, 0.42, 0.36), damp);
+        albedo = mix(albedo, albedo * vec3(0.49, 0.48, 0.43), damp);
         float algae = (1.0 - smoothstep(0.6, 1.8, vWPos.y)) * smoothstep(0.3, 0.7, kk_tri(tRgh, vWPos * 0.9, kkW).r);
         albedo = mix(albedo, vec3(0.2, 0.27, 0.15), algae * 0.6);
         float streak = smoothstep(0.6, 0.9, texture2D(tRgh, vec2(vWPos.x * 0.35 + vWPos.z * 0.35, vWPos.y * 0.02)).r) * (1.0 - abs(kkN.y));

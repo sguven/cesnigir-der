@@ -224,14 +224,14 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       // old village asphalt: dust creeping in from the edges, tyre-polished tracks, faded patches
       // v1.41: much paler. The owner's 24 drone photos (Dec 2026) show the village's asphalt faded to a light dusty grey,
       // hardly darker than the concrete lanes; here it was a near-black charcoal (the texture averages ~25 % grey)
-      albedo = mix(albedo * 7.0, vec3(0.69, 0.65, 0.58) * (0.85 + 0.3 * kk_tri(tSoilR, vWPos * 0.031, kkW).r), 0.5);
+      albedo = mix(albedo * 7.0, vec3(0.76, 0.70, 0.60) * (0.85 + 0.3 * kk_tri(tSoilR, vWPos * 0.031, kkW).r), 0.5);
       float edgeDust = smoothstep(0.55, 0.98, au) * (0.5 + 0.5 * wear);
-      albedo = mix(albedo, dustC * 1.05, edgeDust * 0.52 + wear * 0.18);
+      albedo = mix(albedo, dustC * 1.05, edgeDust * 0.43 + wear * 0.12);
       albedo *= 1.0 - 0.14 * track;
       albedo *= 0.86 + 0.28 * kk_tri(tSoilR, vWPos * 0.02 + 3.0, kkW).r;
       // repair patches
       float patchN = kk_tri(tSoilR, vWPos * 0.05 + 7.0, kkW).r;
-      albedo *= 1.0 - 0.18 * smoothstep(0.7, 0.75, patchN);
+      albedo *= 1.0 - 0.24 * smoothstep(0.55, 0.73, patchN);
       rough = mix(rough, 0.6, track * 0.5);`);
   M.road_concrete = roadMat('rd_conc', { set: concrete, ns: 0.6, tint: 0xddd8cc, rough: 0.95 }, /* glsl */`
       // concrete slabs with 4 m joints, dust at the edges and in the tracks (v1.41: paler tint, as in the drone photos)
