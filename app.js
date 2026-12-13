@@ -2656,7 +2656,7 @@
     requestAnimationFrame(function () {
       hfTick = false;
       // Sinematik açılış (site.css): sayfa en üstteyken menü fotoğrafın altında; biraz kaydırınca başlık yumuşakça eski hâline döner
-      var su = anaSayfa && window.pageYOffset < 30;
+      var su = anaSayfa && window.pageYOffset < 30 && !$('nav').classList.contains('open');   // telefonda Menü açılınca başlık normal yerine döner
       if (su !== sineSon) { sineSon = su; document.documentElement.classList.toggle('sine-ust', su); if (!su) document.documentElement.classList.remove('sine-ilk'); }
       var hero = document.querySelector('.hero'), k = 1;
       if (hero) {
@@ -2669,12 +2669,15 @@
     });
   }
 
-  // Sinematik açılışta menünün ineceği yer: kapak fotoğrafının alt kenarı (yalnız bilgisayarda; telefonda bu değerler kullanılmaz)
+  // Sinematik açılışta menünün ineceği yer: kapak fotoğrafının alt kenarı. Bilgisayarda menü şeridi, telefon ve tablette
+  // Ara/Menü düğmelerinin satırı iner (site.css). Değerler CSS'te yaklaşık olarak da var; burada tam ölçülür.
   function sineOlc() {
-    var hd = document.querySelector('.header'), nv = $('nav'), hero = document.querySelector('.hero');
-    if (!hd || !nv || window.innerWidth < 1181) return;
+    var hd = document.querySelector('.header'), nv = $('nav'), hero = document.querySelector('.hero'), hin = hd && hd.querySelector('.header-in');
+    if (!hd || !nv || !hin) return;
     document.documentElement.style.setProperty('--bh', hd.offsetHeight + 'px');
-    if (hero) hd.style.setProperty('--sine-y', Math.max(0, Math.round(hero.offsetHeight - nv.offsetTop - nv.offsetHeight - 22)) + 'px');
+    if (!hero) return;
+    var y = window.innerWidth < 1181 ? hero.offsetHeight - hin.offsetTop - hin.offsetHeight + 8 : hero.offsetHeight - nv.offsetTop - nv.offsetHeight - 22;
+    hd.style.setProperty('--sine-y', Math.max(0, Math.round(y)) + 'px');
   }
 
   /* Telefonda ekranın altında sabit beş sekme (Serhat, 11 Aralık 2026): Ana Sayfa, Duyurular, Oyun, Galeri, Hakkımızda.
@@ -2702,7 +2705,7 @@
 
   function setMenu(open) {
     var b = $('menuBtn');
-    $('nav').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+    $('nav').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); headerPhoto();
     b.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu'); b.querySelector('span').textContent = open ? 'Kapat' : 'Menü';
   }
   function closeMenu() { if ($('nav').classList.contains('open')) setMenu(false); }
