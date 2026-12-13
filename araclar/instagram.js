@@ -356,13 +356,18 @@ function bekleyen(nowArg, slotArg) {
   adaylar = adaylar.concat(yedekler(s).map(function (k) { k.yas = 0; return k; }));
   adaylar.forEach(function (k) { k.sinif = sinifi(k); k.yerel = k.key === 'd' ? yerellik(k.x) : { puan: 0, yer: '' }; });
   // 2) sert filtreler
-  var haberBugun = bugunHaberSayisi(s, now), elenen = [], sinirdaKalan = [];
+  var haberBugun = bugunHaberSayisi(s, now), elenen = [], sinirdaKalan = [], genelHaber = [];
   var kalan = adaylar.filter(function (k) {
     var c = k.sinif, n = '';
-    if ((c === 'haber' || c === 'acil') && k.yas >= HABER_MAX_SAAT) n = 'haber 48 saatten eski';
+    var koyDisi = (c === 'haber' || c === 'acil') && !koyHaberiMi(k.x);
+    if (koyDisi) {
+      n = 'köyle ilgili değil (bölge haberinin başlığında Köprüköy/Keskin yok)';
+      var bt0 = baslikTarihi(k.x, yil);   // son çare adayı: 72 saat, başlık tarihi geçmemiş, öğleden sonra, günlük sınır dolmamış
+      if (k.yas < PANEL_MAX_SAAT && !(bt0 && bt0 < gun) && sl.durum !== 'sabah' && haberBugun < HABER_GUNLUK) genelHaber.push(k);
+    }
+    else if ((c === 'haber' || c === 'acil') && k.yas >= HABER_MAX_SAAT) n = 'haber 48 saatten eski';
     else if ((c === 'panel' || c === 'vefat' || c === 'tarihnotu') && k.key === 'd' && k.yas >= PANEL_MAX_SAAT) n = 'duyuru 72 saatten eski';
     else if (c === 'ozel' && C.normIso(k.x.tarih) !== gun && k.yas >= YENI_SAAT) n = 'özel gün geçti';
-    else if ((c === 'haber' || c === 'acil') && !koyHaberiMi(k.x)) n = 'köyle ilgili değil (bölge haberinin başlığında Köprüköy/Keskin yok)';
     else if ((c === 'haber' || c === 'acil' || c === 'panel') && k.key === 'd') { var bt = baslikTarihi(k.x, yil); if (bt && bt < gun) n = 'başlıktaki tarih geçti (' + bt + ')'; }
     if (!n && c === 'tarihnotu' && C.normIso(k.x.tarih) !== gun) k.sinif = c = 'panel';   // gününde paylaşılamayan not sıradan duyuru gibi
     if (!n && sl.durum === 'sabah') {
@@ -444,7 +449,21 @@ function bekleyen(nowArg, slotArg) {
     sirali = sirali.filter(function (k) { return !SINIF_ONEK[k.key]; });
     if (!sirali.length) { gunluk.secilen = null; gunluk.neden = 'bugün ' + yedekBugun + ' yedek paylaşıldı (sınır ' + YEDEK_GUNLUK + '), haber yok: slot boş geçti'; return []; }
   }
+  // SON ÇARE (Serhat, 13 Aralık 2026: "köyle alakalı haber de yoksa gene mecbur eldeki haberi paylaş, boş geçme"): bugün hiç paylaşım
+  // yoksa ve köy haberi de eşiği geçen ekstra da yoksa, köy kuralına takılan son 72 saatlik genel bölge haberinin en iyisi paylaşılır;
+  // o da yoksa eşiğin altındaki en iyi ekstra. Diğer sert kurallar (vefat, araba, haric, başlık tarihi, sabah slotu) aynen geçerli.
+  function sonCare(neden) {
+    if (sl.durum === 'sabah' || bugunPaylasimlar(s, now).length) return null;
+    var l = genelHaber.map(function (k) { return puanla(k); }).sort(function (a, b) { return b.puan - a.puan; });
+    var not = 'son çare: bugün paylaşım yok, köy haberi ve eşiği geçen ekstra yok (' + neden + ')';
+    if (!l.length) { l = sirali.filter(function (k) { return SINIF_ONEK[k.key]; }); not += ', genel haber de yok: eşiğin altındaki ekstra'; }
+    if (!l.length) return null;
+    l[0].neden = not + '; ' + l[0].neden;
+    gunluk.secilen = l[0].kimlik; gunluk.puan = l[0].puan; gunluk.neden = l[0].neden; gunluk.son_care = true;
+    return l;
+  }
   if (sirali.length && SINIF_ONEK[sirali[0].key] && sirali[0].puan < ESIK && !tabanGerek) {   // eşik yalnız yedeklere: haber her zaman paylaşılır
+    var sc = sonCare('en iyi ekstra ' + sirali[0].puan + ' < ' + ESIK); if (sc) return sc;
     gunluk.secilen = null; gunluk.neden = 'en iyi aday eşiğin altında (' + sirali[0].puan + ' < ' + ESIK + '): zayıf içerik paylaşılmadı, slot boş geçti';
     return [];
   }
@@ -452,6 +471,7 @@ function bekleyen(nowArg, slotArg) {
     sirali = sinirdaKalan.map(function (k) { k.sinif = k.sinif || 'haber'; return puanla(k); }).sort(function (a, b) { return b.puan - a.puan; });
     sirali.forEach(function (k) { k.neden = 'başka tür yok, günlük sınıra rağmen; ' + k.neden; });
   }
+  if (!sirali.length) { var sc2 = sonCare('uygun kayıt yok'); if (sc2) return sc2; }
   if (!sirali.length) { gunluk.secilen = null; gunluk.neden = sl.durum === 'sabah' ? 'sabah slotuna uygun kayıt yok' : 'uygun kayıt yok'; return []; }
   if (tabanGerek && sirali[0].puan < ESIK) sirali[0].neden = 'günde en az ' + GUNLUK_EN_AZ + ' paylaşım için eşik uygulanmadı; ' + sirali[0].neden;
   gunluk.secilen = sirali[0].kimlik; gunluk.puan = sirali[0].puan; gunluk.neden = sirali[0].neden;
