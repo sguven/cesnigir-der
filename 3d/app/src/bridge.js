@@ -18,8 +18,25 @@ const R3 = [[-1.2, 12.0], [0, 13.5]];
 const R4 = [[-1.2, 10.6], [0, 12.1]];
 const R5 = [[-2.5, 9.0], [-1.5, 10.0], [0, 10.6]];
 const mirror = (half) => { const out = half.slice(); for (let i = half.length - 2; i >= 0; i--) out.push([-half[i][0], half[i][1]]); return out; };
-const ARCHES = [[0, MAIN], [17, A2], [-17, A2], [27.5, A3], [-27.5, A3], [37, A4], [-37, A4], [46, A5], [-46, A5], [11.5, R1], [-11.5, R1], [22.5, R2], [-22.5, R2], [33, R3], [-33, R3], [42, R4], [-42, R4], [53, R5], [-53, R5]];
-const CUTWATERS = [[-32.4, 6.6], [-22.4, 5.6], [-11.4, 4.6], [11.4, 4.0], [22.4, 4.6], [32.4, 5.6]];
+// v1.53 (owner's old postcard of the bridge, before the dam): the openings where the photograph shows them, west
+// (Ankara side, -x) to east. [centre x, span, springing y, apex y, sill y]; pointed (two-centred) arches. West of the
+// big pointed arch: two river arches and three small openings near the bank; east of it: two relief openings high in
+// the spandrel, a low arch under them and the arch by the east bank. Since the Kapulukaya dam the water stands at
+// y = 9.3 here, so the low arch and the feet of the others are under water.
+export const OPENINGS = [
+  [-37.0, 1.6, 11.0, 12.1, 10.0], [-34.5, 1.6, 10.9, 12.2, 9.5], [-32.0, 1.8, 10.6, 12.0, 9.0],
+  [-27.0, 4.13, 9.4, 12.0, -1.5], [-17.5, 6.28, 9.4, 12.8, -1.5],
+  [0, 18.6, 3.0, 15.6, -1.5],
+  [12.8, 4.0, 12.6, 14.0, 11.2], [16.0, 5.0, 5.0, 7.0, -1.5], [19.2, 4.4, 12.0, 13.6, 9.6], [27.0, 5.9, 9.8, 12.4, -1.5],
+];
+/** Half outline (x from the centre, y) of a pointed arch from the springing to the apex. */
+function archHalf(span, ys, ya, n = 8) {
+  const h = span / 2, r = Math.max(0.01, ya - ys), c = Math.max(0, (r * r - h * h) / span), R = h + c, out = [];
+  for (let i = 0; i <= n; i++) { const a = Math.acos(c / R) * i / n; out.push([-(R * Math.cos(a) - c), ys + R * Math.sin(a)]); }
+  out[n] = [0, ya]; return out;
+}
+const ARCHES = OPENINGS.map(([x, w, ys, ya]) => [x, archHalf(w, ys, ya, 6)]);
+const CUTWATERS = [[-22.4, 5.6], [-11.9, 4.6], [11.4, 4.0], [21.6, 4.6]];
 
 function resample(pts, step) {
   const out = [pts[0]];
@@ -110,4 +127,38 @@ export function bridgeParapetBoxes() {
   const out = [];
   for (const lz of [-(DECK_HALF + 0.25), DECK_HALF + 0.25]) { const [x, z] = toWorld(0, lz); out.push(x, z, YAW, 51, 0.25); }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// v1.53 The bridge body, rebuilt from the postcard: the side outline (deck profile on top, 2 m under the river bed
+// below) with the openings cut through it, extruded across the 6 m width. The glb's own body had the arches of a
+// symmetric guess; its parapets stay, its cutwaters move to the new piers.
+export function bridgeBodyGeometry() {
+  const shape = new THREE.Shape();
+  shape.moveTo(-DECK_END, -2); shape.lineTo(DECK_END, -2);
+  for (let x = DECK_END; x >= -DECK_END - 1e-6; x -= 1.5) shape.lineTo(x, deckAt(x) - POS[1]);
+  shape.closePath();
+  for (const [cx, w, ys, ya, yb] of OPENINGS) {
+    const half = archHalf(w, ys, ya, w > 10 ? 14 : 8), hole = new THREE.Path();
+    hole.moveTo(cx - w / 2, yb);
+    for (const [hx, hy] of half) hole.lineTo(cx + hx, hy);
+    for (let i = half.length - 2; i >= 0; i--) hole.lineTo(cx - half[i][0], half[i][1]);
+    hole.lineTo(cx + w / 2, yb); hole.closePath();
+    shape.holes.push(hole);
+  }
+  const g = new THREE.ExtrudeGeometry(shape, { depth: 6, bevelEnabled: false, curveSegments: 4 });
+  g.translate(0, 0, -3); g.deleteAttribute('uv');
+  return g;
+}
+/** Swaps the glb's bridge body for the one above and moves the cutwaters onto the new piers (before the merge). */
+export function rebuildBridgeBody(model) {
+  const grp = model.getObjectByName('Cesnigir_Koprusu'), body = grp && grp.getObjectByName('Kopru_Govde');
+  if (!body) return false;
+  body.geometry.dispose(); body.geometry = bridgeBodyGeometry();
+  body.position.set(0, 0, 0); body.quaternion.identity(); body.scale.set(1, 1, 1);
+  const cw = []; grp.traverse(o => { if (o.isMesh && /^Selyaran/.test(o.name)) cw.push(o); });
+  cw.sort((a, b) => a.position.x - b.position.x);
+  cw.forEach((o, i) => { if (i < CUTWATERS.length) o.position.x = CUTWATERS[i][0]; else o.removeFromParent(); });
+  grp.updateMatrixWorld(true);
+  return true;
 }

@@ -597,7 +597,7 @@ import { createAtmosphere, buildOuterLand } from './src/atmosphere.js';
 import { tagBuildings } from './src/buildings.js';
 import { buildVillageLayout, buildCentreLayout, roadSamples, squareSamples, carsiBoxes, buildingBoxes, inRegion, inCentreZone } from './src/village_layout.js';
 import { pruneOldVillage, pruneRocks, LIFT } from './src/village.js';
-import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples } from './src/bridge.js';
+import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples, rebuildBridgeBody } from './src/bridge.js';
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
 import { createGame } from './src/game.js?v=148';
@@ -889,6 +889,7 @@ loadAll().then(gltf => {
   // v0.8: drop the old draft of the village centre (houses, streets, mosque, trees) before merging; it is rebuilt in setupRealism
   pruneOldVillage(m, FULL_VILLAGE);
   pruneCesnigir(m);   // v1.10: the old rock deck and the misplaced pier, rebuilt in src/cesnigir.js
+  rebuildBridgeBody(m);   // v1.53: the bridge's openings as the owner's old postcard shows them
   if (FULL_VILLAGE) pruneRocks(m, VILLAGE);   // v0.9.5: boulders off the streets and plots
   // v1.53 (owner: "the walls along the road go, it is a motorway"): the D.260's concrete side walls are dropped where
   // they stand on the ground; the parapets of the viaduct (more than 3 m above the terrain) stay
