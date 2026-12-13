@@ -1786,7 +1786,13 @@ export function buildVillage(ctx, layout, M) {
     // courtyard: red plastered wall with a concrete coping, gates on the north and east sides
     const cw = 50, cd = 56, cz0 = hz - 4.0, cx0 = -6.0, wallH = 1.75;
     const wb = b.yLow - yG - 1.0;
-    const wallSeg = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(-(z1 - z0), x1 - x0); const g = box(L, wallH - wb, 0.35, 0, (wallH + wb) / 2, 0); g.rotateY(ang); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2); add('redWall', g); const c = box(L + 0.05, 0.08, 0.5, 0, wallH + 0.04, 0); c.rotateY(ang); c.translate((x0 + x1) / 2, 0, (z0 + z1) / 2); add('coping', c); };
+    // v1.53 (owner: the courtyard wall's corner stood on the road): the wall is laid in ~2 m pieces and a piece that
+    // would stand on a road or its pavement, or inside a neighbouring house, is left out
+    const inOther = (x, z) => [...layout.buildings, ...(layout.extra || [])].some(o => { if (o === b || o.gone) return false; const c = Math.cos(o.yaw || 0), s = Math.sin(o.yaw || 0), dx = x - o.x, dz = z - o.z; return Math.abs(dx * c - dz * s) < o.w / 2 + 0.3 && Math.abs(dx * s + dz * c) < o.d / 2 + 0.3; });
+    const wallSeg = (x0, z0, x1, z1) => { const L0 = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(-(z1 - z0), x1 - x0), n = Math.max(1, Math.round(L0 / 2)), L = L0 / n;
+      for (let i = 0; i < n; i++) { const mx = x0 + (x1 - x0) * (i + 0.5) / n, mz = z0 + (z1 - z0) * (i + 0.5) / n, wx = b.x + mx, wz = b.z + mz;
+        if (roadHit(wx, wz, 1.8) || inOther(wx, wz)) continue;
+        const g = box(L + 0.01, wallH - wb, 0.35, 0, (wallH + wb) / 2, 0); g.rotateY(ang); g.translate(mx, 0, mz); add('redWall', g); const c = box(L + 0.05, 0.08, 0.5, 0, wallH + 0.04, 0); c.rotateY(ang); c.translate(mx, 0, mz); add('coping', c); } };
     const W2 = cw / 2, D2 = cd / 2;
     const xL = cx0 - W2, xR = cx0 + W2;
     wallSeg(xL, cz0 - D2, -1.6, cz0 - D2); wallSeg(1.6, cz0 - D2, xR, cz0 - D2);                 // north with a gate in front of the porch
