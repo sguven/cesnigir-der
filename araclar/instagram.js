@@ -360,10 +360,10 @@ function bekleyen(nowArg, slotArg) {
   var kalan = adaylar.filter(function (k) {
     var c = k.sinif, n = '';
     var koyDisi = (c === 'haber' || c === 'acil') && !koyHaberiMi(k.x);
-    if (koyDisi) {
-      n = 'köyle ilgili değil (bölge haberinin başlığında Köprüköy/Keskin yok)';
-      var bt0 = baslikTarihi(k.x, yil);   // son çare adayı: 72 saat, başlık tarihi geçmemiş, öğleden sonra, günlük sınır dolmamış
-      if (k.yas < PANEL_MAX_SAAT && !(bt0 && bt0 < gun) && sl.durum !== 'sabah' && haberBugun < HABER_GUNLUK) genelHaber.push(k);
+    if (koyDisi) {   // YALNIZ HİKÂYE adayı: 48 saat, başlık tarihi geçmemiş, günlük haber sınırı dolmamış (sabah da olur)
+      n = 'köyle ilgili değil: akışa girmez, yalnız hikâye adayı';
+      var bt0 = baslikTarihi(k.x, yil);
+      if (k.yas < HABER_MAX_SAAT && !(bt0 && bt0 < gun) && haberBugun < HABER_GUNLUK) { k.yalnizHikaye = true; genelHaber.push(k); }
     }
     else if ((c === 'haber' || c === 'acil') && k.yas >= HABER_MAX_SAAT) n = 'haber 48 saatten eski';
     else if ((c === 'panel' || c === 'vefat' || c === 'tarihnotu') && k.key === 'd' && k.yas >= PANEL_MAX_SAAT) n = 'duyuru 72 saatten eski';
@@ -447,19 +447,18 @@ function bekleyen(nowArg, slotArg) {
   var yedekBugun = Object.keys(s.paylasilan).filter(function (id) { return SINIF_ONEK[id.split('-')[0]] && istGun(Date.parse(s.paylasilan[id]) || 0) === gun; }).length;
   if (yedekBugun >= YEDEK_GUNLUK && sirali.some(function (k) { return SINIF_ONEK[k.key]; })) {
     sirali = sirali.filter(function (k) { return !SINIF_ONEK[k.key]; });
+    if (!sirali.length) { var sc0 = sonCare('bugün ekstra paylaşıldı'); if (sc0) return sc0; }
     if (!sirali.length) { gunluk.secilen = null; gunluk.neden = 'bugün ' + yedekBugun + ' yedek paylaşıldı (sınır ' + YEDEK_GUNLUK + '), haber yok: slot boş geçti'; return []; }
   }
-  // SON ÇARE (Serhat, 13 Aralık 2026: "köyle alakalı haber de yoksa gene mecbur eldeki haberi paylaş, boş geçme"): bugün hiç paylaşım
-  // yoksa ve köy haberi de eşiği geçen ekstra da yoksa, köy kuralına takılan son 72 saatlik genel bölge haberinin en iyisi paylaşılır;
-  // o da yoksa eşiğin altındaki en iyi ekstra. Diğer sert kurallar (vefat, araba, haric, başlık tarihi, sabah slotu) aynen geçerli.
+  // YALNIZ HİKÂYE (Serhat, 13 Aralık 2026: "köyle ilgili değilse direkt sadece story olarak at, post olarak atma"; ve "boş geçme"):
+  // akışa gidecek kayıt (köy haberi, panel duyurusu, aralığı dolmuş ekstra) yoksa, köy kuralına takılan son 48 saatlik genel bölge
+  // haberinin en iyisi YALNIZ HİKÂYE olarak paylaşılır (hazirla akış görseli üretmez, yalniz_hikaye: true). Sabah slotunda da olur.
+  // Diğer sert kurallar (vefat, haric, başlık tarihi, günlük 2 haber sınırı, bir daha paylaşılmaz) aynen geçerli.
   function sonCare(neden) {
-    if (sl.durum === 'sabah' || bugunPaylasimlar(s, now).length) return null;
     var l = genelHaber.map(function (k) { return puanla(k); }).sort(function (a, b) { return b.puan - a.puan; });
-    var not = 'son çare: bugün paylaşım yok, köy haberi ve eşiği geçen ekstra yok (' + neden + ')';
-    if (!l.length) { l = sirali.filter(function (k) { return SINIF_ONEK[k.key]; }); not += ', genel haber de yok: eşiğin altındaki ekstra'; }
     if (!l.length) return null;
-    l[0].neden = not + '; ' + l[0].neden;
-    gunluk.secilen = l[0].kimlik; gunluk.puan = l[0].puan; gunluk.neden = l[0].neden; gunluk.son_care = true;
+    l[0].neden = 'yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (' + neden + '); ' + l[0].neden;
+    gunluk.secilen = l[0].kimlik; gunluk.puan = l[0].puan; gunluk.neden = l[0].neden; gunluk.yalniz_hikaye = true;
     return l;
   }
   if (sirali.length && SINIF_ONEK[sirali[0].key] && sirali[0].puan < ESIK && !tabanGerek) {   // eşik yalnız yedeklere: haber her zaman paylaşılır
@@ -817,6 +816,7 @@ async function hazirla(kimlik) {
   var { chromium } = require('playwright'), br = await chromium.launch();
   for (var k of list) {
     for (var hik of [false, true]) {
+      if (!hik && k.yalnizHikaye) { k.gonderi = null; continue; }   // yalnız hikâye: akış görseli yok
       var dosya = k.kimlik + (hik ? '-hikaye' : '-gonderi') + '.jpg';
       if (k.key === 'd' && C.ilanVar(k.x.tur) && k.x.ilan) {
         // hazır ilan (Serhat, 2 Aralık 2026): sitedeki ilanın aynısı. GitHub'ın çizdiği görsel varsa o, yoksa burada çizilir.
@@ -840,7 +840,8 @@ async function hazirla(kimlik) {
     uyari: kimlik ? [] : gununUyarilari(),                  // stok uyarıları: günün ilk öğleden sonra paylaşımında, yoksa boş
     kayitlar: list.map(function (k) {
       return { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', sira: k.sira || 0, neden: k.neden || '', baslik: ad(k), gonderi: k.gonderi, hikaye: k.hikaye,
-        dosyalar: ['images/instagram/' + k.kimlik + '-gonderi.jpg', 'images/instagram/' + k.kimlik + '-hikaye.jpg'] };
+        yalniz_hikaye: !!k.yalnizHikaye,   // true: akış gönderisi YOK, yalnız create_story
+        dosyalar: (k.yalnizHikaye ? [] : ['images/instagram/' + k.kimlik + '-gonderi.jpg']).concat(['images/instagram/' + k.kimlik + '-hikaye.jpg']) };
     })
   }, null, 2));
 }
@@ -870,6 +871,9 @@ if (cmd === 'saat') {
 } else if (cmd === 'isaretle') {
   var s = state(), now = new Date().toISOString();
   process.argv.slice(3).forEach(function (id) { s.paylasilan[id] = s.paylasilan[id] || now; });
+  // köyle ilgili olmayan bölge haberi yalnız hikâye olarak paylaşılır: ayrıca yalniz_hikaye'ye yazılır
+  var dk = {}; kayitlar(true).forEach(function (k) { dk[k.kimlik] = k; });
+  process.argv.slice(3).forEach(function (id) { var k = dk[id]; if (k && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) { s.yalniz_hikaye = s.yalniz_hikaye || {}; s.yalniz_hikaye[id] = s.paylasilan[id]; } });
   if (s.gorulen) process.argv.slice(3).forEach(function (id) { delete s.gorulen[id]; });
   kaydet(s);
   console.log(Object.keys(s.paylasilan).length + ' kayıt işaretli');
