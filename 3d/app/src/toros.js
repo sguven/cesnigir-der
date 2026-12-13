@@ -22,21 +22,32 @@ function canvasTex(w, h, draw) {
 }
 
 export function buildToros() {
-  const car = new THREE.Group(); car.name = 'Toros';
-  const paint = new THREE.MeshStandardMaterial({ color: COLORS[0][1], roughness: 0.34, metalness: 0.1, envMapIntensity: 0.9, side: THREE.DoubleSide });
+  const car = new THREE.Group(); car.name = 'Toros gövde';
+  const paint = new THREE.MeshStandardMaterial({ color: COLORS[0][1], roughness: 0.26, metalness: 0.16, envMapIntensity: 0.9, side: THREE.DoubleSide });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xd8dadc, roughness: 0.2, metalness: 0.95, envMapIntensity: 1.2, side: THREE.DoubleSide });
   const blackM = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.62 });            // bumpers, strips, handles (plastic)
   const rubberM = new THREE.MeshStandardMaterial({ color: 0x0e0e0f, roughness: 0.8 });            // window rubbers, wipers
   const darkM = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, roughness: 0.55 });             // grille slats, lamp housings
-  const glassM = new THREE.MeshStandardMaterial({ color: 0x9db3aa, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.36, envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false });
+  const glassM = new THREE.MeshStandardMaterial({ color: 0x799697, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.43, envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false });
   const tyreM = new THREE.MeshStandardMaterial({ color: 0x1a1a1b, roughness: 0.92 });
-  const headM = new THREE.MeshStandardMaterial({ color: 0xe9ecee, emissive: 0x000000, roughness: 0.15, metalness: 0.3 });
+  const prism = canvasTex(128, 128, x => {
+    const glow = x.createRadialGradient(62, 63, 2, 64, 64, 64);
+    glow.addColorStop(0, '#929799'); glow.addColorStop(0.3, '#f5f4e8');
+    glow.addColorStop(0.83, '#d3dadc'); glow.addColorStop(1, '#737a80');
+    x.fillStyle = glow; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 128; i += 8) {
+      x.fillStyle = '#22334a55'; x.fillRect(i, 0, 2, 128);
+      x.fillStyle = '#ffffffaa'; x.fillRect(i + 2, 0, 2, 128);
+    }
+  });
+  const headM = new THREE.MeshStandardMaterial({ map: prism, color: 0xe9ecee, emissive: 0x000000, roughness: 0.15, metalness: 0.3 });
   const tailM = new THREE.MeshStandardMaterial({ color: 0x8e1010, emissive: 0x200000, roughness: 0.3 });
   const amberM = new THREE.MeshStandardMaterial({ color: 0xe8851c, roughness: 0.3 });
+  const reverseM = new THREE.MeshStandardMaterial({ color: 0xd1d6d5, roughness: 0.22 });
   const clearM = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.25 });
   const seatM = new THREE.MeshStandardMaterial({ color: 0x2c2d30, roughness: 0.92 });
   const dashM = new THREE.MeshStandardMaterial({ color: 0x1d1d1f, roughness: 0.85 });
-  const seamM = new THREE.MeshStandardMaterial({ color: 0x6f6f6c, roughness: 0.8 });
+  const seamM = new THREE.MeshStandardMaterial({ color: 0x424447, roughness: 0.8 });
 
   const add = (m, parent = car) => { parent.add(m); return m; };
   const box = (sx, sy, sz, mat, x, y, z, parent = car) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat); m.position.set(x, y, z); return add(m, parent); };
@@ -79,6 +90,14 @@ export function buildToros() {
   // underbody, so the wheel arches are not see-through: tall under the engine bay and the rear seat, a flat pan under the cabin floor
   box(0.81, 0.36, 1.12, rubberM, 1.245, 0.46, 0); box(0.87, 0.28, 1.12, rubberM, -1.215, 0.42, 0); box(1.56, 0.08, 1.12, rubberM, 0.06, 0.26, 0);
 
+  // Recessed wheel wells, behind the rotating tyres and clear of the seat trim.
+  for (const x of [-ax, ax]) for (const side of [-1, 1]) {
+    const liner = new THREE.Mesh(new THREE.CircleGeometry(ar, 12, 0, Math.PI), rubberM);
+    if (side < 0) liner.rotation.y = Math.PI;
+    liner.position.set(x, ay, side * 0.552); add(liner);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(ar + 0.018, 0.012, 4, 14, Math.PI), paint);
+    lip.position.set(x, ay, side * 0.796); add(lip);
+  }
   // ---- cabin: roof, pillars, glass (narrower at the roof than at the waist) ----
   const zB = 0.775, zR = 0.625;
   extrudeSide([[0.44, 1.355], [0.38, 1.4], [-0.98, 1.39], [-1.04, 1.345]], 1.27, paint, 0.03);
@@ -101,10 +120,24 @@ export function buildToros() {
     beam([0.98, 0.938, s * 0.78], [-1.0, 0.938, s * 0.78], 0.028, 0.025, rubberM);                               // waist rubber
     beam([0.42, 1.376, s * 0.628], [-0.84, 1.378, s * 0.628], 0.028, 0.025, rubberM);                            // gutter
     // door shut lines, black handles, mirror, rubbing strip, sill shadow
-    for (const x of [0.96, -0.03]) box(0.008, 0.62, 0.006, seamM, x, 0.61, s * 0.809);
-    box(0.008, 0.3, 0.006, seamM, -0.97, 0.775, s * 0.809);
-    for (const x of [-0.19, -0.86]) { box(0.15, 0.032, 0.03, blackM, x, 0.835, s * 0.818); box(0.05, 0.036, 0.034, darkM, x + 0.05, 0.835, s * 0.82); }
-    box(0.05, 0.09, 0.13, blackM, 0.86, 1.0, s * 0.86); box(0.04, 0.03, 0.06, blackM, 0.86, 0.97, s * 0.79);
+    const sideZ = s * 0.811;
+    box(0.008, 0.61, 0.006, seamM, -0.03, 0.604, sideZ);
+    for (const end of [-1, 1]) {
+      const x = end > 0 ? 0.955 : -0.98;
+      beam([x, 0.915, sideZ], [x, 0.625, sideZ], 0.008, 0.005, seamM);
+      beam([x, 0.625, sideZ], [end * 0.81, 0.48, sideZ], 0.008, 0.005, seamM);
+      beam([end * 0.81, 0.48, sideZ], [end * 0.79, 0.3, sideZ], 0.008, 0.005, seamM);
+    }
+    box(1.59, 0.008, 0.005, seamM, 0, 0.3, sideZ);
+    box(3.91, 0.012, 0.009, paint, -0.08, 0.762, sideZ);
+    // Bonnet and boot shut lines.
+    beam([1.005, 0.93, s * 0.68], [2.02, 0.818, s * 0.68], 0.006, 0.008, seamM);
+    beam([-1.59, 0.952, s * 0.66], [-2.157, 0.863, s * 0.66], 0.006, 0.008, seamM);
+    for (const x of [0.11, -0.86]) { box(0.15, 0.032, 0.03, blackM, x, 0.835, s * 0.818); box(0.05, 0.036, 0.034, darkM, x + 0.05, 0.835, s * 0.82); }
+    const housing = add(new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.098, 0.143, 1, 0.018), blackM));
+    housing.position.set(0.86, 1.0, s * 0.86);
+    box(0.04, 0.03, 0.06, blackM, 0.86, 0.97, s * 0.79);
+    box(1.69, 0.007, 0.032, darkM, 0, 0.578, s * 0.818);
     box(1.69, 0.05, 0.03, blackM, 0, 0.56, s * 0.817); box(0.56, 0.05, 0.03, blackM, -1.875, 0.56, s * 0.817);
     box(1.66, 0.035, 0.02, rubberM, 0, 0.262, s * 0.8);
     // tail lamp wrapping round the corner
@@ -129,9 +162,11 @@ export function buildToros() {
     frame(s * 0.53, 0.42, 0.21);
     box(0.03, 0.2, 0.41, darkM, 0.012, 0, s * 0.53, nose);
     for (const z of [0.44, 0.62]) {
-      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 20), headM); lens.rotation.z = Math.PI / 2; lens.position.set(0.03, 0, s * z); nose.add(lens);
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), headM); dome.rotation.z = -Math.PI / 2; dome.scale.set(1, 0.22, 1); dome.position.set(0.044, 0, s * z); nose.add(dome);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.007, 6, 22), darkM); ring.rotation.y = Math.PI / 2; ring.position.set(0.04, 0, s * z); nose.add(ring);
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 20, 1, true), headM); lens.rotation.z = Math.PI / 2; lens.position.set(0.03, 0, s * z); nose.add(lens);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.07, 20, 3, 0, Math.PI * 2, 0, Math.PI / 2), headM); const dp = dome.geometry.attributes.position;
+      for (let i = 0; i < dp.count; i++) dome.geometry.attributes.uv.setXY(i, 0.5 + dp.getZ(i) / 0.14, 0.5 - dp.getX(i) / 0.14);
+      dome.rotation.z = -Math.PI / 2; dome.scale.set(1, 0.22, 1); dome.position.set(0.044, 0, s * z); nose.add(dome);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.073, 0.006, 5, 22), chrome); ring.rotation.y = Math.PI / 2; ring.position.set(0.04, 0, s * z); nose.add(ring);
     }
   }
   // ---- wrap-around black bumpers (plan-view U extruded upwards), valance, lamps, plates ----
@@ -150,9 +185,13 @@ export function buildToros() {
   // dark recess with the round filler cap beside it, badges on the boot lid, the exhaust under the left corner
   for (const s of [-1, 1]) {
     box(0.03, 0.08, 0.42, tailM, -2.228, 0.59, s * 0.58);
-    box(0.03, 0.07, 0.2, amberM, -2.226, 0.67, s * 0.69); box(0.03, 0.07, 0.21, clearM, -2.228, 0.67, s * 0.48);
-    box(0.012, 0.16, 0.42, seamM, -2.222, 0.63, s * 0.58);
-    box(0.02, 0.022, 0.11, darkM, -2.222, 0.755, s * 0.52);   // "TS" / "RENAULT" badges
+    box(0.03, 0.07, 0.2, amberM, -2.226, 0.67, s * 0.69); box(0.03, 0.07, 0.21, reverseM, -2.228, 0.67, s * 0.48);
+    box(0.016, 0.178, 0.438, blackM, -2.226, 0.627, s * 0.58);
+    box(0.008, 0.009, 0.428, rubberM, -2.244, 0.633, s * 0.58);
+    box(0.008, 0.154, 0.009, rubberM, -2.244, 0.627, s * 0.586);
+    for (const y of [0.566, 0.586, 0.606, 0.657, 0.68])
+      box(0.005, 0.003, 0.41, seamM, -2.244, y, s * 0.58);
+    box(0.018, 0.043, 0.235, blackM, -2.225, 0.756, s * 0.52);
   }
   box(0.012, 0.15, 0.5, darkM, -2.232, 0.625, 0);
   { const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.02, 16), darkM); cap.rotation.z = Math.PI / 2; cap.position.set(-2.24, 0.62, 0.3); add(cap); }
@@ -165,10 +204,22 @@ export function buildToros() {
   const plateM = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.5 });
   for (const [x, y, ry] of [[2.158, 0.36, Math.PI / 2], [-2.246, 0.625, -Math.PI / 2]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.115), plateM); p.position.set(x, y, 0); p.rotation.y = ry; add(p); }
   // "5 Vites" badge on the front wings
-  const badgeTex = canvasTex(160, 64, (x, w, h) => { x.fillStyle = '#e6e4e0'; x.fillRect(0, 0, w, h); x.fillStyle = '#1b1b1b'; x.fillRect(6, 10, 34, 44); x.fillStyle = '#e6e4e0'; x.font = 'italic 700 38px Georgia, serif'; x.textBaseline = 'middle'; x.fillText('5', 13, 34);
-    x.fillStyle = '#1b1b1b'; x.font = 'italic 700 34px Georgia, serif'; x.fillText('Vites', 48, 34); });
+  // One atlas for the original side emblems and both boot scripts.
+  const badgeTex = canvasTex(256, 160, x => {
+    const w = 160, h = 64; x.fillStyle = '#e6e4e0'; x.fillRect(0, 0, w, h); x.fillStyle = '#1b1b1b'; x.fillRect(6, 10, 34, 44); x.fillStyle = '#e6e4e0'; x.font = 'italic 700 38px Georgia, serif'; x.textBaseline = 'middle'; x.fillText('5', 13, 34);
+    x.fillStyle = '#1b1b1b'; x.font = 'italic 700 34px Georgia, serif'; x.fillText('Vites', 48, 34);
+    x.fillStyle = '#141619'; x.fillRect(0, 64, 256, 96);
+    x.fillStyle = '#e6e7df'; x.textAlign = 'center'; x.font = 'bold 37px Arial';
+    x.fillText('RENAULT', 128, 89); x.fillText('12  TOROS', 128, 137);
+  });
   const badgeM = new THREE.MeshStandardMaterial({ map: badgeTex, roughness: 0.5 });
-  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.052), badgeM); b.position.set(0.72, 0.68, s * 0.812); if (s < 0) b.rotation.y = Math.PI; add(b); }
+  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.052), badgeM); const uv = b.geometry.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.625, 0.6 + 0.4 * uv.getY(i));
+    const script = add(new THREE.Mesh(new THREE.PlaneGeometry(0.23, 0.041), badgeM));
+    script.rotation.y = -Math.PI / 2; script.position.set(-2.236, 0.756, s * 0.52);
+    const map = script.geometry.attributes.uv;
+    for (let i = 0; i < map.count; i++) map.setY(i, (s < 0 ? 0.3 : 0) + 0.3 * map.getY(i));
+    b.position.set(0.72, 0.68, s * 0.812); if (s < 0) b.rotation.y = Math.PI; add(b); }
 
   // ---- interior (v1.9: a real cabin, built for the driver's-seat camera; see buildCabin below) ----
   const cabin = buildCabin(car, { chrome, rubberM, darkM });
@@ -185,19 +236,25 @@ export function buildToros() {
   const capTex = canvasTex(256, 256, (x, w) => { const c = w / 2, R = c - 2; x.clearRect(0, 0, w, w);
     const g = x.createRadialGradient(c - 18, c - 22, 8, c, c, R); g.addColorStop(0, '#e2e4e6'); g.addColorStop(0.6, '#bfc3c7'); g.addColorStop(1, '#8f9398'); x.fillStyle = g; x.beginPath(); x.arc(c, c, R, 0, 6.2832); x.fill();
     x.strokeStyle = '#6f7378'; x.lineWidth = 5; x.beginPath(); x.arc(c, c, R - 4, 0, 6.2832); x.stroke(); x.lineWidth = 3; x.beginPath(); x.arc(c, c, R * 0.74, 0, 6.2832); x.stroke();
-    x.fillStyle = '#26282b'; for (let i = 0; i < 8; i++) { const a = i * 6.2832 / 8 + 0.39; x.beginPath(); x.arc(c + Math.cos(a) * R * 0.56, c + Math.sin(a) * R * 0.56, R * 0.085, 0, 6.2832); x.fill(); }
+    x.fillStyle = '#26282b'; for (let i = 0; i < 8; i++) { const a = i * 6.2832 / 8 + 0.39; x.beginPath(); x.arc(c + Math.cos(a) * R * 0.61, c + Math.sin(a) * R * 0.61, R * 0.113, 0, 6.2832); x.fill(); }
     x.fillStyle = '#d9dcdf'; x.beginPath(); x.arc(c, c, R * 0.3, 0, 6.2832); x.fill(); x.strokeStyle = '#7b7f84'; x.lineWidth = 3; x.stroke();
     x.fillStyle = '#5b5f64'; for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; x.beginPath(); x.arc(c + Math.cos(a) * R * 0.19, c + Math.sin(a) * R * 0.19, 6, 0, 6.2832); x.fill(); } });
-  const capM = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.32, metalness: 0.55, transparent: true, alphaTest: 0.5 });
-  const tyreG = new THREE.CylinderGeometry(WR, WR, 0.16, 28), shoulderG = new THREE.TorusGeometry(WR - 0.03, 0.03, 8, 28), capG = new THREE.CircleGeometry(0.2, 32), wellG = new THREE.CylinderGeometry(0.2, 0.2, 0.165, 20);
+  const capM = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.32, metalness: 0.55, alphaTest: 0.5 });
+  // Revolve the tyre cross-section once. Use a dished steel face with planar UVs.
+  const turn = profile => new THREE.LatheGeometry(profile.map(([r, z]) => new THREE.Vector2(r, z)), 32).rotateX(Math.PI / 2);
+  const tyreG = turn([[0,-0.07],[0.23,-0.074],[0.275,-0.066],[WR,-0.048],[WR,0.048],[0.279,0.066],
+    [0.246,0.081],[0.2,0.078],[0.183,0.069],[0,0.069]]);
+  const capG = turn([[0.185,0.07],[0.183,0.085],[0.17,0.086],[0.138,0.074],[0.085,0.083],[0.054,0.092],[0,0.092]]);
+  const cp = capG.attributes.position;
+  for (let i = 0; i < cp.count; i++) capG.attributes.uv.setXY(i, 0.5 + cp.getX(i) / 0.37, 0.5 + cp.getY(i) / 0.37);
   const wheels = [];
   for (const [x, z] of [[WB / 2, -TRACK / 2], [WB / 2, TRACK / 2], [-WB / 2, -TRACK / 2], [-WB / 2, TRACK / 2]]) {
     const pivot = new THREE.Group(); pivot.position.set(x, WR, z); car.add(pivot);
     const spin = new THREE.Group(); pivot.add(spin); const s = Math.sign(z);
-    const tyre = new THREE.Mesh(tyreG, tyreM); tyre.rotation.x = Math.PI / 2; spin.add(tyre);
-    for (const o of [-0.05, 0.05]) { const sh = new THREE.Mesh(shoulderG, tyreM); sh.position.z = o; spin.add(sh); }
-    const well = new THREE.Mesh(wellG, darkM); well.rotation.x = Math.PI / 2; spin.add(well);
-    const cap = new THREE.Mesh(capG, capM); cap.position.z = s * 0.086; if (s < 0) cap.rotation.y = Math.PI; spin.add(cap);
+    for (const mesh of [new THREE.Mesh(tyreG, tyreM), new THREE.Mesh(capG, capM)]) {
+      if (s < 0) mesh.rotation.y = Math.PI;
+      spin.add(mesh);
+    }
     wheels.push({ pivot, spin, front: x > 0 });
   }
   // v1.12: the body's rigid exterior pieces (panels, bumpers, lamps, badges, trim …) were ~150 separate meshes, one draw
@@ -212,9 +269,45 @@ export function buildToros() {
   // ---- headlights (off until switched on: a hidden spot light costs nothing) ----
   const lights = [];
   for (const z of [-0.53, 0.53]) { const sl = new THREE.SpotLight(0xfff0d0, 0, 90, 0.45, 0.6, 1.4); sl.visible = false; sl.position.set(2.12, 0.64, z); sl.target.position.set(12, -0.6, z * 2); car.add(sl, sl.target); lights.push(sl); }
-  function setLights(on) { lights.forEach(l => { l.intensity = on ? 60 : 0; l.visible = on; }); headM.emissive.setHex(on ? 0xfff0c0 : 0x000000); tailM.emissive.setHex(on ? 0x600000 : 0x200000); cabin.setPanelLights(on); }
+  // Keep the wheels on the road. The roof rack has its own shadow toggle, so
+  // it remains a direct child of the chassis and follows the body separately.
+  const chassis = new THREE.Group(); chassis.name = 'Toros';
+  chassis.add(car, rack, ...wheels.map(w => w.pivot));
+  let lit = false, braking = false, reversing = false;
+  function rearLights() {
+    tailM.emissive.setHex(braking ? 0xff0601 : lit ? 0x820000 : 0x200000);
+    tailM.emissiveIntensity = braking ? 1.55 : 1;
+    reverseM.emissive.setHex(reversing ? 0xfff4da : 0);
+    reverseM.emissiveIntensity = reversing ? 2 : 0;
+  }
+  function setLights(on) {
+    lit = on;
+    lights.forEach(l => { l.intensity = on ? 60 : 0; l.visible = on; });
+    headM.emissive.setHex(on ? 0xfff0c0 : 0); rearLights(); cabin.setPanelLights(on);
+  }
 
-  return { car, paint, rack, wheels, setLights, cabin };
+  // Visual suspension only. The two damped springs run at the driving substep
+  // (<= 8 ms). Limit combined travel at the outer wheel to the arch clearance.
+  let pitch = 0, roll = 0, dp = 0, dr = 0;
+  function updateRide(dt, ax = 0, lateral = 0, brake = false, reverse = false) {
+    if (braking !== brake || reversing !== reverse) {
+      braking = brake; reversing = reverse; rearLights();
+    }
+    if (!dt) pitch = roll = dp = dr = 0;
+    else {
+      const nose = THREE.MathUtils.clamp(ax * 0.003, -0.021, 0.015);
+      const lean = THREE.MathUtils.clamp(lateral * 0.005, -0.035, 0.035);
+      dp += ((nose - pitch) * 144 - dp * 18) * dt;
+      dr += ((lean - roll) * 100 - dr * 15) * dt;
+      pitch += dp * dt; roll += dr * dt;
+    }
+    car.rotation.set(roll, 0, pitch);
+    // Rotate about the sill instead of sliding the body over the tyres.
+    car.position.set(0, -0.36, 0).applyQuaternion(car.quaternion); car.position.y += 0.36;
+    rack.quaternion.copy(car.quaternion);
+    rack.position.set(0, ROOF_LIFT, 0).applyQuaternion(car.quaternion).add(car.position);
+  }
+  return { car: chassis, body: car, paint, rack, wheels, setLights, cabin, updateRide };
 }
 
 /**
@@ -334,17 +427,18 @@ function buildCabin(car, { chrome, rubberM, darkM }) {
     g.translate(0, 0, z0 + bevel); return put(g, mat, 0, 0, 0); }
 
   // ---- floor, footwell, tunnel ----
-  bx(2.52, 0.02, 1.49, carpetM, -0.31, 0.30, 0);                          // carpet, firewall to rear seat
+  bx(2.52, 0.02, 1.09, carpetM, -0.31, 0.30, 0);
+  bx(1.62, 0.02, 1.49, carpetM, 0, 0.3, 0);                          // carpet, firewall to rear seat
   prof([[0.84, 0.30], [0.95, 0.30], [0.95, 0.66], [0.84, 0.64]], -0.745, 0.745, carpetM);   // toe board / firewall
   rbox(1.0, 0.14, 0.24, 0.04, carpetM, 0.34, 0.36, 0);                    // transmission tunnel
   rbox(0.62, 0.16, 0.2, 0.025, plasticM, 0.32, 0.44, 0);                  // console on the tunnel
   // ---- door cards, window rails, rear quarters (both sides) ----
   for (const s of [-1, 1]) {
-    bx(0.96, 0.64, 0.03, vinylM, 0.45, 0.61, s * 0.76);                   // front door card
-    bx(0.97, 0.64, 0.03, vinylM, -0.515, 0.61, s * 0.76);                 // rear door card
-    bx(0.6, 0.66, 0.03, vinylM, -1.29, 0.62, s * 0.76);                   // rear quarter trim
+    // Keep the door cards above the wheel cutouts, including in exterior views.
+    bx(2.52, 0.25, 0.03, vinylM, -0.32, 0.805, s * 0.76);
+    bx(1.62, 0.39, 0.03, vinylM, 0, 0.485, s * 0.76);
     rbox(2.56, 0.045, 0.1, 0.012, plasticM, -0.30, 0.935, s * 0.745);     // window rail (covers the cut body edge)
-    bx(0.006, 0.6, 0.012, rubberM, -0.03, 0.62, s * 0.744); bx(0.006, 0.6, 0.012, rubberM, 0.935, 0.62, s * 0.744);   // door gaps
+    bx(0.006, 0.6, 0.012, rubberM, -0.03, 0.62, s * 0.744); bx(0.006, 0.23, 0.012, rubberM, 0.935, 0.805, s * 0.744);   // door gaps
     // front door: armrest with pull cup, chrome inner handle, window crank, map pocket, lock knob
     rbox(0.34, 0.055, 0.075, 0.02, plasticM, 0.24, 0.70, s * 0.71);
     rbox(0.09, 0.035, 0.04, 0.012, darkM, 0.32, 0.735, s * 0.69);
@@ -389,9 +483,9 @@ function buildCabin(car, { chrome, rubberM, darkM }) {
     for (const o of [-0.08, 0.08]) cyl([-0.505, 1.08, z + o], [-0.49, 1.13, z + o], 0.006, 0.006, chrome, 6);
     rbox(0.08, 0.06, 0.04, 0.015, darkM, -0.22, 0.41, s * 0.61);                    // recline lever
   }
-  rbox(0.52, 0.18, 1.4, 0.05, fabricM, -1.03, 0.47, 0, 0, 0, 0.05);                 // rear bench cushion
-  rbox(0.13, 0.46, 1.4, 0.05, fabricM, -1.34, 0.76, 0, 0, 0, 0.32);                 // rear backrest
-  bx(0.2, 0.62, 1.42, darkM, -1.48, 0.62, 0);                                        // fill behind it
+  rbox(0.52, 0.18, 1.09, 0.05, fabricM, -1.03, 0.47, 0, 0, 0, 0.05);                 // rear bench cushion
+  rbox(0.13, 0.46, 1.09, 0.05, fabricM, -1.34, 0.76, 0, 0, 0, 0.32);                 // rear backrest
+  bx(0.2, 0.62, 1.09, darkM, -1.48, 0.62, 0);                                        // fill behind it
   bx(0.26, 0.018, 1.42, plasticM, -1.46, 0.945, 0);                                  // parcel shelf
   for (const o of [-0.4, 0.4]) rbox(0.16, 0.05, 0.22, 0.02, darkM, -1.45, 0.96, o);  // rear speakers
   // ---- pedals ----

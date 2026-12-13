@@ -460,7 +460,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.55</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.56</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -993,7 +993,7 @@ function placeLabels() {
 }
 
 // ---------- Toros (Renault 12 Toros saloon, modelled on the owner's reference picture: src/toros.js) ----------
-const { car, paint, rack, wheels, setLights: torosLights, cabin } = buildToros();
+const { car, body: carBody, updateRide, paint, rack, wheels, setLights: torosLights, cabin } = buildToros();
 function setLights(on) { document.getElementById('optLights').checked = on; torosLights(on); }
 document.getElementById('optLights').addEventListener('change', e => setLights(e.target.checked));
 document.getElementById('optRack').addEventListener('change', e => { rack.visible = e.target.checked; sun.shadow.needsUpdate = true; });
@@ -1101,7 +1101,8 @@ function carStep(dt) {
   const vOld = CS.v; CS.v += a * dt; if (!thr && !brk && Math.sign(CS.v) !== Math.sign(vOld) && Math.abs(vOld) < 1) CS.v = 0;
   const maxSt = 0.6 / (1 + Math.abs(CS.v) / 11);
   CS.steer += (st * maxSt - CS.steer) * Math.min(1, dt * 5);
-  CS.h += CS.v * Math.tan(CS.steer) / WB * dt * (hb ? 1.5 : 1);
+  const yawRate = CS.v * Math.tan(CS.steer) / WB;
+  CS.h += yawRate * dt * (hb ? 1.5 : 1);
   const nx = CS.x + Math.cos(CS.h) * CS.v * dt, nz = CS.z - Math.sin(CS.h) * CS.v * dt;
   // collision: three circles (front, middle, rear)
   const p = { x: nx, z: nz }; let hit = false;
@@ -1123,11 +1124,14 @@ function carStep(dt) {
   let rpm = wheelRpm * GEARS[CS.gear - 1] * FINAL;
   if (rpm > 5200 && CS.gear < 4) CS.gear++; if (rpm < 2000 && CS.gear > 1) CS.gear--;
   rpm = Math.max(850 + thr * 600, wheelRpm * GEARS[CS.gear - 1] * FINAL); CS.rpm += (rpm - CS.rpm) * Math.min(1, dt * 6);
+  const braking = (brk && CS.v >= 0) || (thr && CS.v < -0.2);
+  updateRide(CS.dead > 0 ? 0 : dt, a, CS.v * yawRate, !!braking && CS.dead <= 0, CS.v < -0.2);
   updateCarTransform(dt);
   updateEngine(thr);
 }
 const carEuler = new THREE.Euler(0, 0, 0, 'YZX');
-function updateCarTransform() {
+function updateCarTransform(dt) {
+  if (!dt) updateRide(0);
   car.position.set(CS.x, CS.y, CS.z);
   carEuler.set(CS.roll, CS.h, CS.pitch, 'YZX'); car.rotation.copy(carEuler);
   for (const w of wheels) { w.spin.rotation.z = -CS.spin; w.pivot.rotation.y = w.front ? CS.steer : 0; }
@@ -1395,6 +1399,7 @@ function setMode(m) {
   if (!D) return;
   if (!sceneReady) { wantGame = m === 'game'; if (m !== 'car') wantCar = false; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
   const prev = mode, basePRwas = basePixelRatio(); mode = m;
+  if (prev === 'car' && m !== 'car') updateRide(0);
   if (m !== prev && (m === 'game' || m === 'car')) setTimeout(() => oyunSay(m === 'game' ? 'strike' : 'toros'), 1500);
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
@@ -1677,11 +1682,11 @@ function driverCam(dt) {
   const sp = Math.min(1, Math.abs(CS.v) / 14), rough = surfaceAt(CS.x, CS.z, CS.y).road ? 0.25 : 1;
   const shake = (Math.sin(HEAD.t * 23.1) * 0.6 + Math.sin(HEAD.t * 37.7 + 1.3) * 0.4) * 0.006 * sp * rough + Math.sin(HEAD.t * CS.rpm / 60 * 2 * Math.PI * 0.5) * 0.0004;
   _hp.set(DRIVER_EYE.x - HEAD.ax * 0.004, DRIVER_EYE.y + shake - Math.abs(HEAD.ax) * 0.0015, DRIVER_EYE.z + HEAD.lat * 0.005);
-  car.updateMatrixWorld(); camera.position.copy(_hp.applyMatrix4(car.matrixWorld));
+  car.updateMatrixWorld(); camera.position.copy(_hp.applyMatrix4(carBody.matrixWorld));
   HEAD.look += (CS.steer * 0.55 * Math.min(1, Math.abs(CS.v) / 4) - HEAD.look) * (1 - Math.exp(-dt * 3));
   // camera looks down -Z; turning it -90° about Y points it along the car's +X (forward)
   _he.set(-0.07 - carPitchOff * 0.9 + HEAD.ax * 0.0035 + shake * 0.6, -Math.PI / 2 + carYawOff + HEAD.look, HEAD.lat * 0.006);
-  camera.quaternion.copy(car.quaternion).multiply(_hq.setFromEuler(_he));
+  camera.quaternion.copy(car.quaternion).multiply(carBody.quaternion).multiply(_hq.setFromEuler(_he));
 }
 // live mirrors: each one is drawn from the driver's eye reflected in its glass, small and only every few frames
 const mirrorViews = cabin.mirrors.map((m, i) => {
@@ -1732,11 +1737,11 @@ function renderMirrors() {
   const every = isTouch ? 4 : 2; mirrorTick = (mirrorTick + 1) % (every * mirrorViews.length);
   if (mirrorTick % every) return;
   const v = mirrorViews[mirrorTick / every | 0], { m, cam } = v;
-  _me.copy(camera.position); _mc.copy(m.centre).applyMatrix4(car.matrixWorld); _mn.copy(m.n).transformDirection(car.matrixWorld);
+  _me.copy(camera.position); _mc.copy(m.centre).applyMatrix4(carBody.matrixWorld); _mn.copy(m.n).transformDirection(carBody.matrixWorld);
   const dist = _me.clone().sub(_mc).dot(_mn);
   cam.position.copy(_me).addScaledVector(_mn, -2 * dist);                 // the eye seen in the glass
   const d = cam.position.distanceTo(_mc); cam.near = d + 0.01; cam.fov = 2 * Math.atan(m.h / 2 / d) * 180 / Math.PI * 1.05;
-  cam.up.set(0, 1, 0).transformDirection(car.matrixWorld); cam.lookAt(_mt.copy(_mc).multiplyScalar(2).sub(cam.position)); cam.updateProjectionMatrix();
+  cam.up.set(0, 1, 0).transformDirection(carBody.matrixWorld); cam.lookAt(_mt.copy(_mc).multiplyScalar(2).sub(cam.position)); cam.updateProjectionMatrix();
   for (const o of mirrorViews) o.m.glass.visible = false;
   const shadowWas = sun.shadow.needsUpdate, au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; sun.shadow.needsUpdate = false;
   renderer.setRenderTarget(v.rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
@@ -1793,7 +1798,7 @@ renderer.setAnimationLoop(now => {
     const c = Math.cos(CS.h + carYawOff), s = Math.sin(CS.h + carYawOff);
     if (CS.cam === 0) { camPos.set(CS.x - c * 7.2, CS.y + 2.6 + carPitchOff * 6, CS.z + s * 7.2); const minY = terrH(camPos.x, camPos.z) + 1; camPos.y = Math.max(camPos.y, minY); if (camera.position.distanceTo(camPos) > 40) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-dt * 6)); camTarget.set(CS.x + Math.cos(CS.h) * 3, CS.y + 1.1, CS.z - Math.sin(CS.h) * 3); camera.lookAt(camTarget); }
     else if (CS.cam === 1) driverCam(dt);
-    else { const local = new THREE.Vector3(0.75, 1.5, 0); car.updateMatrixWorld(); camera.position.copy(local.applyMatrix4(car.matrixWorld)); const fwd = new THREE.Vector3(Math.cos(carYawOff) * 10, -0.6 - carPitchOff * 6, -Math.sin(carYawOff) * 10).applyMatrix4(car.matrixWorld); camera.lookAt(fwd); }
+    else { const local = new THREE.Vector3(0.75, 1.5, 0); car.updateMatrixWorld(); camera.position.copy(local.applyMatrix4(carBody.matrixWorld)); const fwd = new THREE.Vector3(Math.cos(carYawOff) * 10, -0.6 - carPitchOff * 6, -Math.sin(carYawOff) * 10).applyMatrix4(carBody.matrixWorld); camera.lookAt(fwd); }
     cabin.update(Math.abs(CS.v) * 3.6, CS.rpm, CS.steer, !radio.paused || fmSt === 'play');
     { const cockpit = CS.cam === 1; if (hudEl.classList.contains('cockpit') !== cockpit) hudEl.classList.toggle('cockpit', cockpit); }
     focus = car.position; drawMinimap(CS.x, CS.z, Math.PI / 2 - CS.h); updateHud();
