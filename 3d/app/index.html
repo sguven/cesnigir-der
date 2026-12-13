@@ -339,6 +339,14 @@ body:not(.is-touch)[data-mode="game"] .hint { right: auto; left: 50%; transform:
   body.is-touch[data-mode="game"] .modes { flex: 1 1 auto; min-width: 0; }
   body.is-touch[data-mode="game"] .modes button { flex: 1 1 auto; padding: 9px 6px; }
 }
+/* v1.52 (check-up): on a phone held upright (≤ 420 px: most Android phones, iPhone 12-16) the five mode names plus
+   ⛶ and "📍 Yerler" were wider than the screen and "Yerler" was cut off at the right edge. The row may now shrink. */
+@media (max-width: 420px) {
+  .modes { min-width: 0; padding: 3px; gap: 2px; }
+  .modes button { flex: 1 1 auto; min-width: 0; padding: 9px 3px; font-size: 13px; letter-spacing: 0; }
+  .gear { padding: 8px 8px; }
+}
+@media (max-width: 380px) { #gearBtn .gtx { display: none; } }   /* small phones: only the 📍 pin, the room goes to the mode names */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 /* v1.27: phones held sideways with the browser's bars showing (iPhone Safari has no full screen): only ~230-400 px of
    height. Everything gets smaller and is packed so that nothing overlaps: top row, then health / score, the thumb
@@ -452,7 +460,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.51</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.52</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -464,7 +472,7 @@ if (window.parent !== window) {
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="gear" id="musicBtn" hidden aria-pressed="false" title="CD: köyümüzün türküsü, kendi kaydımız">💿 CD tak</button>
   <button type="button" id="fmBtn" aria-pressed="false" data-st="idle" title="Keskin FM 102.1 canlı yayın">📻 Radyo aç</button>
-  <button class="gear" id="gearBtn" aria-expanded="false">📍 Yerler</button>
+  <button class="gear" id="gearBtn" aria-expanded="false" aria-label="Yerler">📍<span class="gtx"> Yerler</span></button>
   <span class="tacBtns"><button type="button" class="kbtn kb-silah" id="wpnBtn" hidden aria-expanded="false"><img src="tex/ui/ic-silah.webp" alt="" width="54" height="18">SİLAH</button><button type="button" class="kbtn kb-bot" id="botBtn" hidden aria-expanded="false"><img src="tex/ui/ic-bot.webp" alt="" width="26" height="24">BOT</button></span>
 </div>
 
