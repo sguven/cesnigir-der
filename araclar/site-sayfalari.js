@@ -197,6 +197,12 @@ function build(dom, o) {
   [['d', duyurular], ['e', etkinlikler], ['i', C.MARKET_GOSTER ? pazar : []], ['r', rehber]].forEach(function (g) {
     g[1].forEach(function (x) { var pg = C.shortPage(g[0], x, SITE, dims(x.foto || 'images/kapak-paylasim.jpg')); write(pg.path, pg.html); kisa++; });
   });
+  // zamanlı (ileri tarihli) duyurular: kayıt sayfası yayın gününden sonraki ilk çalıştırmada yazılır; kısa bağlantı şimdiden hazır olur
+  // ve o güne kadar sitenin kendi sayfasına (#/duyuru/…) gider, yayın sabahı WhatsApp paylaşımı boş sayfaya düşmesin
+  read('duyurular').filter(C.ileriTarihli).forEach(function (x) {
+    var pg = C.shortPage('d', x, SITE, dims(x.foto || 'images/kapak-paylasim.jpg')), id = C.shareId('d', x);
+    write(pg.path, pg.html.split('../p/d-' + id + '.html').join('../#/duyuru/' + encodeURIComponent(id))); kisa++;
+  });
   console.log(kisa + ' kısa bağlantı yazıldı');
 
   await browser.close();
