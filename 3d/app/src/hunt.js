@@ -9,8 +9,7 @@ export const GROUNDS = [
   {id:'kopru', name:'Çeşnigir Köprüsü', x:-382, z:-276},
   {id:'lokanta', name:'Aşağı lokanta', x:-13, z:308},
   {id:'kuzey', name:'Kuzey sırtları', x:602, z:-272},
-  {id:'guney', name:'Güney çayırı', x:477, z:559},
-  {id:'kanyon', name:'Kanyon üstü', x:-277, z:-602}
+  {id:'guney', name:'Güney çayırı', x:477, z:559}
 ];
 const ZONE_R = 110;
 // the herd of every ground: deer, boar, hare, birds, ducks, geese
@@ -175,7 +174,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
     const n=/^(Digit|Numpad)([1-5])$/.exec(e.code);
     if(n) {
       const g=GUNS[+n[2]-1];
-      if(menu.open) { menu.close(); go(GROUNDS[+n[2]-1]); return; }   // in the map: 1–5 pick a ground
+      if(menu.open) { const gr=GROUNDS[+n[2]-1]; if(gr) { menu.close(); go(gr); } return; }   // in the map: 1–4 pick a ground
       if(!owned.includes(g.id)) { toast(g.name+': '+g.price+' ₺ ile alınır (G)'); return; }
       if(g!==gun) { equip(g); toast(g.name); if(shop.open) openShop(); }
       return;
