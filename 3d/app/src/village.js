@@ -1199,9 +1199,24 @@ export function buildVillage(ctx, layout, M) {
       const fm = faceMatrix(front, w, d), L = front === '+z' || front === '-z' ? w : d, cy = y0 + FLOOR - 0.25;
       add('beton', box(L + 0.4, 0.14, 2.0, 0, cy, 1.0), fm); add('trim', box(L + 0.4, 0.16, 0.05, 0, cy, 2.02), fm);
       for (const sx of [-L / 2 + 0.2, L / 2 - 0.2]) add('metalDark', boxY(0.08, 0.08, y0 - 0.3, cy, sx, 1.9), fm);
-      add('yellowSign', box(L * 0.62, 0.55, 0.06, -L * 0.1, cy + 0.42, 2.0), fm);
-      add('bluePaint', box(2.2, 0.9, 1.0, -L / 2 + 1.5, y0 + 0.45, 1.3), fm);     // the ice-cream freezer by the door
-      add('redPaint', box(0.8, 1.7, 0.7, L / 2 - 1.2, y0 + 0.85, 0.6), fm);       // the red drinks fridge
+      if (b.huntingShop) {
+        add('signHunt', box(5.9, 0.85, 0.08, 0, cy + 0.52, 2.04), fm);
+        add('wood', box(1.25, 2.28, 0.18, 0, y0 + 1.14, 0.14), fm);
+        add('glass', box(0.96, 1.32, 0.04, 0, y0 + 1.44, 0.25), fm);
+        add('metal', box(0.05, 0.32, 0.08, 0.42, y0 + 1.03, 0.32), fm);
+        for (const x of [-1.86, 1.86]) {
+          add('wood', box(2.16, 1.84, 0.2, x, y0 + 1.31, 0.14), fm);
+          add('glass', box(1.94, 1.61, 0.04, x, y0 + 1.31, 0.26), fm);
+          add('metalDark', box(0.06, 1.65, 0.06, x, y0 + 1.31, 0.3), fm);
+          add('metalDark', box(2, 0.06, 0.06, x, y0 + 1.76, 0.3), fm);
+          add('wood', box(2.24, 0.1, 0.4, x, y0 + 0.4, 0.24), fm);
+        }
+        for (let k = 1; k <= 4; k++) add('step', boxY(2.2, 0.36, b.yLow - b.yTop - 0.4, y0 - k * 0.19, 0, 2.22 + k * 0.34), fm);
+      } else {
+        add('yellowSign', box(L * 0.62, 0.55, 0.06, -L * 0.1, cy + 0.42, 2.0), fm);
+        add('bluePaint', box(2.2, 0.9, 1.0, -L / 2 + 1.5, y0 + 0.45, 1.3), fm);     // the ice-cream freezer by the door
+        add('redPaint', box(0.8, 1.7, 0.7, L / 2 - 1.2, y0 + 0.85, 0.6), fm);       // the red drinks fridge
+      }
       add('beton', boxY(L + 0.6, 2.4, b.yLow - b.yTop - 0.3, y0 + 0.02, 0, 1.2), fm);   // the shop's own step of pavement
     }
     // v1.13: Köprü Et Balık — a glazed gallery on the upper floor behind a timber balcony over the road side, a

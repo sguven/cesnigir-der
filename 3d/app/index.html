@@ -416,6 +416,41 @@ body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* 
   body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(96px + var(--sl)); right: auto; top: calc(40px + var(--st)); margin-right: 0; }
   body.is-touch[data-mode="car"] #minimap { width: 132px; height: 132px; top: calc(8px + var(--st)); right: calc(10px + var(--sr)); }
 }
+#hunt:not([hidden]) { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(74px + var(--sb)); z-index:32; display:flex; align-items:center; gap:6px; background:#17382ef0; color:#fff2d0; border:1px solid #cfab6b; padding:5px 5px 5px 12px; border-radius:12px; font:600 14px/1.2 var(--body,sans-serif); white-space:nowrap }
+#hunt span { padding-right:6px }
+#hunt button, #huntMenu button { background:#efc273; color:#242015; border:0; border-radius:8px; padding:11px; font:bold 14px sans-serif; cursor:pointer }
+#huntMenu { width:min(340px,86vw); border:1px solid #d5b17c; border-radius:16px; background:#14332c; color:#fff4d8; padding:22px; line-height:1.5 }
+#huntMenu::backdrop { background:#0b161a80 }
+#huntMenu h2 { margin:0 }
+#huntMenu form { float:right }
+#huntMenu form button { padding:5px 10px }
+#huntMenu>button { display:block; margin-top:7px; width:100% }
+#huntMenu button:hover, #hunt button:hover { background:#ffda91 }
+body.hunting[data-mode="walk"] #cross { display:block!important }
+body.is-touch #hunt { bottom:calc(12px + var(--sb)); font-size:12px; flex-wrap:wrap; justify-content:center; max-width:54vw; width:max-content; padding:6px }
+body.is-touch #hunt button { padding:10px 9px }
+body.is-touch #hunt #huntFire { padding:13px 21px; font-size:16px }
+@media(max-width:600px) {
+  body.is-touch #hunt { bottom:auto; top:calc(68px + var(--st)); left:calc(10px + var(--sl)); transform:none; max-width:50vw }
+  body.is-touch[data-mode="car"] #hunt { top:calc(144px + var(--st)); }
+  body.is-touch #hunt #huntFire { position:fixed; bottom:calc(135px + var(--sb)); right:calc(25px + var(--sr)); }
+}
+@media(max-width:700px) { #hunt { font-size:12px } body.is-touch #hunt span { width:100%; text-align:center } }
+#huntGlass[hidden] { display:none }
+#huntGlass { position:fixed; inset:0; width:100%; height:100%; z-index:21; pointer-events:none }
+body.huntZoom #cross, body.huntZoom #minimap, body.huntZoom .lbl, body.huntZoom .hint { visibility:hidden!important }
+#huntLenses:not([hidden]) { position:fixed; z-index:33; left:calc(15px + var(--sl)); bottom:calc(16px + var(--sb)); display:flex; gap:5px }
+#huntLenses button { background:#122921e6; color:#fff1cd; border:1px solid #b9a170; border-radius:9px; font:600 14px var(--body); padding:10px 13px; min-width:42px; cursor:pointer }
+#huntLenses button:disabled { opacity:.45 }
+body.huntZoom #hunt { top:auto; bottom:calc(12px + var(--sb)); }
+body.huntZoom #hunt span { display:none }
+body.huntZoom #interact { display:none }
+body.huntZoom #hunt:not(:has(button:not([hidden]):not(#interact))) { visibility:hidden }
+body.is-touch #huntLenses:not([hidden]) { top:calc(74px + var(--st)); bottom:auto }
+@media(max-width:600px) {
+  body.is-touch #huntLenses:not([hidden]) { top:calc(161px + var(--st)); left:calc(9px + var(--sl)); max-width:196px; flex-wrap:wrap }
+  #huntLenses button { padding:9px 7px; font-size:13px }
+}
 </style>
 <script>
 // v1.40: inside the site's iframe env(safe-area-inset-*) is always 0, so on a notched phone in full screen (or opened
@@ -586,6 +621,7 @@ if (window.parent !== window) {
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
 
 <script type="module">
+import { createHunt } from './src/hunt.js';
 import * as THREE from 'three';
 import { MapNav } from './src/mapnav.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1005,10 +1041,10 @@ const carShadow = createCarShadow({ renderer, scene, light: sun, car });
 // The character (3.6 MB) is fetched once the village is up, or at once when Walk is opened before that. Until he is
 // in, Walk is the first-person view. V (or the button on a phone, or Settings › Controls) switches between the two.
 let thirdPerson = true; try { thirdPerson = localStorage.getItem('kk_tp') !== '0'; } catch (_) {}
-let avatar = null, avatarAdded = false, solids = null;
+let avatar = null, avatarAdded = false, avatarPrepared = false, solids = null;
 // v1.18: walls, kerbs, fences, steps, posts … as a collision grid read from the finished scene (src/solids.js)
 function buildSolids() {
-  if (solids) return; solids = createSolids({ scene, terrH, baseH: (x, z) => Math.max(terrH(x, z), bridgeDeckY(x, z, 0.9)), deckH: (x, z) => bridgeDeckY(x, z, 0.9), exclude: [car, ...(avatar ? [avatar.root] : [])] });
+  if (solids) return; solids = createSolids({ scene, terrH, baseH: (x, z) => Math.max(terrH(x, z), bridgeDeckY(x, z, 0.9)), deckH: (x, z) => bridgeDeckY(x, z, 0.9), exclude: [car, hunt.group, ...(avatar ? [avatar.root] : [])] });
   // v1.28: on a phone, 4 ms a frame instead of 8 while the view moves (Walk, Game, Toros…): lighter frames for a little longer
   solids.build(window.__solidsSlice || (() => isTouch && mode !== 'orbit' ? 4 : 8)).then(s => console.log('[solids]', s.chunks, 'chunks in', Math.round(s.ms), 'ms'));
 }
@@ -1029,13 +1065,13 @@ function getAvatar() {
     avatar.load().then(root => {
       if (!avatarAdded) { avatarAdded = true; carShadow.addActor(root, new THREE.Vector3(0, 0.9, 0), 1.2); sun.shadow.needsUpdate = true; }
       // compile his shaders off the main thread before he first appears (v1.36: his textures too, one a frame)
-      const v = root.visible; root.visible = true; prepareGpu(root).finally(() => { root.visible = v; syncAvatar(true); });
+      const v = root.visible; root.visible = true; prepareGpu(root).finally(() => { root.visible = v; avatarPrepared = true; syncAvatar(true); });
     }).catch(e => console.error('character failed to load', e));
   }
   return avatar;
 }
 /** Third person is on and the character is in: show him (and spawn him at P when `spawn`). */
-const tpActive = () => mode === 'walk' && thirdPerson && avatar && avatar.ready;
+const tpActive = () => mode === 'walk' && thirdPerson && avatarPrepared && avatar.ready;
 function syncAvatar(spawn) {
   const on = tpActive();
   if (avatar) { if (on && spawn) avatar.spawn(); avatar.visible = on; }
@@ -1045,8 +1081,9 @@ function syncAvatar(spawn) {
   document.getElementById('tWalkJump').classList.toggle('show', isTouch && mode === 'walk');
   sun.shadow.needsUpdate = true;
 }
-function setThirdPerson(on) {
-  thirdPerson = on; try { localStorage.setItem('kk_tp', on ? '1' : '0'); } catch (_) {}
+function setThirdPerson(on, persist = true) {
+  if(on && mode === "walk") hunt.resetView();
+  thirdPerson = on; if(persist) try { localStorage.setItem('kk_tp', on ? '1' : '0'); } catch (_) {}
   document.getElementById('optTP').checked = on;
   if (on) getAvatar();
   if (mode === 'walk') {
@@ -1398,6 +1435,11 @@ function oyunSay(tur) {
 function setMode(m) {
   if (!D) return;
   if (!sceneReady) { wantGame = m === 'game'; if (m !== 'car') wantCar = false; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
+  if (mode === 'walk' && m !== 'walk') {
+    hunt.resetView();
+    try { thirdPerson = localStorage.getItem('kk_tp') !== '0'; } catch {}
+    document.getElementById('optTP').checked = thirdPerson;
+  }
   const prev = mode, basePRwas = basePixelRatio(); mode = m;
   if (prev === 'car' && m !== 'car') updateRide(0);
   if (m !== prev && (m === 'game' || m === 'car')) setTimeout(() => oyunSay(m === 'game' ? 'strike' : 'toros'), 1500);
@@ -1427,9 +1469,13 @@ function setMode(m) {
     P.pitch = m === 'fly' ? -0.25 : 0; P.y = m === 'fly' ? Math.max(camera.position.y, terrH(P.x, P.z) + 60) : surfaceAt(P.x, P.z).y; P.vy = 0;
     if (surfaceAt(P.x, P.z).water && (m === 'walk' || m === 'game')) { const [wx, wz] = D.spawn.walk; P.x = wx; P.z = wz; P.y = surfaceAt(wx, wz).y; }
   }
+  if (m === 'walk' && prev === 'orbit' && FULL_VILLAGE && Math.hypot(controls.target.x - V.detay.t[0], controls.target.z - V.detay.t[2]) < 1) {
+    P.x = 251; P.z = 119; P.y = surfaceAt(P.x,P.z).y; P.yaw = -1.17;
+  }
   // the Game renders at its preset's resolution (phones: lower, so it stays smooth with many bots), view distance and shadows
   if (basePixelRatio() !== basePRwas) perf.reset();
   applyGameView();
+  if (m === 'walk' && hunt.owned && prev !== 'walk') setThirdPerson(false, false);
   if (m === 'walk' && thirdPerson) getAvatar();
   syncAvatar(m === 'walk');
   if (m === 'game') { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); game.start();
@@ -1749,6 +1795,17 @@ function renderMirrors() {
   for (const o of mirrorViews) o.m.glass.visible = true;
 }
 let last = performance.now(), last0 = last;
+function park(s) {
+  Object.assign(CS,{v:0,vy:0,steer:0,pitch:0,roll:0,safeT:0,dead:0});
+  carYawOff = carPitchOff = 0;
+  if (s.x === undefined) return placeCarAtSpawn();
+  const {x,z}=s, h=Math.PI/2;
+  Object.assign(CS,{x,z,h,y:surfaceAt(x,z).y,safe:{x,z,h}});
+  updateCarTransform(0);
+}
+const hunt = createHunt({scene,camera,car,CS,P,mode:()=>mode,setMode,surfaceAt,pushOut,solids:()=>solids,park,toast,dom,isTouch,
+  baseFov:()=>LOOK.fov, third:()=>thirdPerson, firstPerson:()=>{if(thirdPerson) setThirdPerson(false,false);}
+});
 if (LITE) window.__dbg = { CS, carStep, keys, touchIn, P, walkStep, surfaceAt, get mode() { return mode; } };
 // bots on the minimap, in the frame drawMinimap uses (heading up, player in the middle); returns a shared [x, y]
 const mmPt = [0, 0];
@@ -1804,6 +1861,8 @@ renderer.setAnimationLoop(now => {
     focus = car.position; drawMinimap(CS.x, CS.z, Math.PI / 2 - CS.h); updateHud();
     carYawOff *= Math.exp(-dt * (lookId === null ? 2 : 0)); carPitchOff *= Math.exp(-dt * (lookId === null ? 2 : 0));
   }
+  hunt.update(dt);
+  if (mode === 'walk' && mmDue) { drawMinimapTop(); hunt.draw(mctx,botToMinimap); }
   if (big.open && mmDue && (big.t ^= 1)) drawBigMap();   // v1.43: the big map, ~15 times a second while open
   // small village details and far grass patches: shown / hidden by distance (re-checked every 4 m of camera movement)
   // shadow camera follows the focus. v1.0: the shadow map is static and redrawn only when the focus has moved a few
@@ -1852,7 +1911,7 @@ renderer.setAnimationLoop(now => {
   { const cd2 = driving ? 0 : camera.position.distanceToSquared(car.position); car.visible = cd2 < 150 * 150; cabin.group.visible = cd2 < 25 * 25; }
   const shadowRedrawn = carShadow.plan(driving, walkingTP); if (shadowRedrawn) perf.shadowRedrawn();
   const tRender = performance.now();
-  renderer.info.reset(); renderer.render(scene, camera); if (inGame && game) game.renderOverlay(renderer); renderMirrors(); placeLabels();
+  renderer.info.reset(); renderer.render(scene, camera); if (inGame && game) game.renderOverlay(renderer); if(mode === "walk") hunt.render(renderer); renderMirrors(); placeLabels();
   if (bench && bench.active) bench.post(frameMs, tFrame, tRender, shadowRedrawn, cullChanged);
 });
 </script>
