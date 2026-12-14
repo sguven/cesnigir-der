@@ -11,6 +11,14 @@
      node araclar/instagram.js foto-aday [sayı]    onay bekleyen fotoğraf adaylarını linkleri ve çözünürlükleriyle listeler (JSON)
      node araclar/instagram.js foto-onayla <kimlik>…   fotoğrafları onaylı kuyruğa ekler
      node araclar/instagram.js foto-reddet <kimlik>…   fotoğrafları bir daha sorulmayacak şekilde reddeder
+     node araclar/instagram.js elle-gun [YYYY-AA-GG] [açıklama…]   o güne elle hazırlanmış Reels/gönderi var: ekstralar ertesi güne kalır
+     node araclar/instagram.js elle-gun-sil <YYYY-AA-GG>          kaydı kaldırır (komutsuz "elle-gun" kayıtları listeler)
+
+   ELLE PAYLAŞIM GÜNÜ (Serhat, 14 Aralık 2026): "Ben sana Reels ya da post hazırlayıp verdiğimde o gün kendi algoritmandan foto, video,
+   Sizden Gelenler veya esnaf paylaşma; o gün sırası geldiyse bir sonraki güne bırak." data/instagram.json "elle_gun" (tarih → açıklama)
+   listesindeki günlerde ekstralar (video, fotoğraf, market, esnaf, Sizden Gelenler) aday olmaz; sırası gelen ekstra paylaşılmadığı için
+   stok aralığı dolmuş kalır ve ertesi gün (haber yoksa) öne geçer. Haber/duyuru, özel gün ve Tarih notu o gün de aynen paylaşılır.
+   Ekstra ertelendiği için slot boş kalırsa yerine yalnız hikâye bölge haberi de konmaz. Elle paylaşımlar "paylasilan"a yazılmaz.
 
    Fotoğraf onayı (Serhat, 30 Kasım 2026): fotoğraflar yalnızca Serhat'ın önceden onayladıkları arasından paylaşılır
    (data/instagram.json "foto_onay"). Onaylı fotoğraf yoksa fotoğraf basamağı atlanır, sıradaki yedeğe geçilir;
@@ -50,7 +58,7 @@ var STATE = path.join(root, 'data', 'instagram.json'), OUT = path.join(root, 'im
 var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 function read(f, d) { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')); } catch (e) { return d; } }
-function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; s.foto_onay = s.foto_onay || {}; s.foto_red = s.foto_red || {}; s.haric = s.haric || {}; return s; }
+function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; s.elle_gun = s.elle_gun || {}; s.foto_onay = s.foto_onay || {}; s.foto_red = s.foto_red || {}; s.haric = s.haric || {}; return s; }
 function bugun() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); }
 function tarihYazi(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + AYLAR[+m[2] - 1] + ' ' + m[1] : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -456,7 +464,18 @@ function bekleyen(nowArg, slotArg) {
   vadesi.sort(function (x, y) { return y.oran - x.oran; });
   var oneGecen = vadesi.map(function (v) { return v.k; });
   sirali = oneGecen.concat(sirali.filter(function (k) { return oneGecen.indexOf(k) < 0; }));
+  // ELLE PAYLAŞIM GÜNÜ (Serhat, 14 Aralık 2026): o gün ekstra yok; paylaşılmayan ekstra ertesi güne kalır (aralığı dolmuş olarak öne geçer)
+  var elleGun = s.elle_gun[gun], elleErteledi = null;
+  if (elleGun && sirali.length) {
+    elleErteledi = sirali[0].sinif;
+    gunluk.elle_gun = elleGun; gunluk.ertelenen = elleErteledi;
+    sirali = [];
+  }
   sirali = haberler.concat(sirali);
+  if (elleErteledi && !sirali.length) {
+    gunluk.secilen = null; gunluk.neden = 'bugün elle paylaşım günü (' + elleGun + '): ekstra paylaşılmadı, sırası gelen ' + elleErteledi + ' ertesi güne kaldı';
+    return [];
+  }
   gunluk.ilk3 = sirali.slice(0, 3).map(function (k) { return { kimlik: k.kimlik, sinif: k.sinif, puan: k.puan, neden: k.neden }; });
   // eşik ve günde en az GUNLUK_EN_AZ (1): bu slot dahil kalan öğleden sonra slotları ancak yetiyorsa eşik uygulanmaz
   var t = istanbul(now), ogledenSonra = bugunPaylasimlar(s, now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
@@ -897,6 +916,19 @@ if (cmd === 'saat') {
   if (s.gorulen) process.argv.slice(3).forEach(function (id) { delete s.gorulen[id]; });
   kaydet(s);
   console.log(Object.keys(s.paylasilan).length + ' kayıt işaretli');
+} else if (cmd === 'elle-gun' || cmd === 'elle-gun-sil') {
+  var s = state(), tg = process.argv[3], aciklama = process.argv.slice(4).join(' ').trim();
+  if (tg && !/^\d{4}-\d{2}-\d{2}$/.test(tg)) { aciklama = process.argv.slice(3).join(' ').trim(); tg = ''; }
+  if (cmd === 'elle-gun-sil') {
+    if (!tg) { console.error('Tarih gerekli: elle-gun-sil YYYY-AA-GG'); process.exit(1); }
+    delete s.elle_gun[tg]; kaydet(s);
+  } else if (tg || aciklama) {
+    s.elle_gun[tg || bugun()] = aciklama || 'elle hazırlanmış paylaşım';
+    // 60 günden eski kayıtları at (dosya büyümesin)
+    Object.keys(s.elle_gun).forEach(function (d) { if (Date.parse(d) < Date.now() - 60 * 864e5) delete s.elle_gun[d]; });
+    kaydet(s);
+  }
+  console.log(JSON.stringify(s.elle_gun, null, 2));
 } else if (cmd === 'foto-aday') {
   // Onaya sunulacak fotoğraflar: kaliteli, paylaşılmamış, onaylanmamış ve reddedilmemiş olanlar, en kalitelisi önce
   var s = state(), n = +process.argv[3] || 5;
@@ -918,5 +950,5 @@ if (cmd === 'saat') {
   kaydet(s);
   console.log(Object.keys(s.foto_onay).length + ' onaylı, ' + Object.keys(s.foto_red).length + ' reddedilmiş fotoğraf');
 } else if (cmd !== null) {
-  console.log('Kullanım: node araclar/instagram.js saat | bekleyen | hazirla [kimlik] | neden | stok | performans <windsor.json> | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>…');
+  console.log('Kullanım: node araclar/instagram.js saat | bekleyen | hazirla [kimlik] | neden | stok | performans <windsor.json> | isaretle <kimlik>… | foto-aday [sayı] | foto-onayla <kimlik>… | foto-reddet <kimlik>… | elle-gun [YYYY-AA-GG] [açıklama] | elle-gun-sil <YYYY-AA-GG>');
 }
