@@ -89,6 +89,8 @@
         { name: 'kisi', label: 'Yetkili', type: 'text', placeholder: 'Örnek: Ahmet Yılmaz' },
         { name: 'telefon', label: 'Telefon', type: 'tel', placeholder: '0555 123 45 67', help: 'Sitede "Ara" ve "WhatsApp" düğmesi olarak görünür.' },
         { name: 'link', label: 'Web sitesi ya da Instagram', type: 'text', placeholder: 'https://instagram.com/…', help: 'Yoksa boş bırakın. Adresin başında https:// olmalı.' },
+        { name: 'anahtar', label: 'Arama kelimeleri (sitede görünmez)', type: 'textarea', placeholder: 'Örnek: tesisat, priz, avize, kablo',
+          help: 'Müşterinin aramada yazabileceği kelimeler, virgülle. Boş bırakabilirsiniz: site, işin türüne göre kelimeleri kendisi ekler (aşağıda görünür).' },
         { name: 'foto', label: 'Kartvizit ya da dükkân fotoğrafı', type: 'photo' }
       ]
     },
@@ -885,6 +887,12 @@
     if (v.adres && tekDuze(v.adres)) v.adres = baslikYap(v.adres);
     if (v.aciklama && tekDuze(v.aciklama)) v.aciklama = cumleYap(v.aciklama);
     if (v.kisi) v.kisi = baslikYap(v.kisi);
+    // arama kelimeleri: küçük harf, virgülle, tekrarsız (sitede görünmez)
+    if (v.anahtar != null) {
+      var ak = [];
+      String(v.anahtar).split(/[,;\n]+/).forEach(function (w) { w = w.replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr'); if (w && ak.indexOf(w) < 0) ak.push(w); });
+      v.anahtar = ak.join(', ');
+    }
     if (v.telefon) {
       var t = String(v.telefon).replace(/\D/g, '');
       if (t.length === 12 && t.indexOf('90') === 0) t = '0' + t.slice(2);
@@ -1189,11 +1197,13 @@
       box.classList.remove('bad');
       var er = box.querySelector('.ed-err'); if (er) er.hidden = true;
     }
-    root.addEventListener('input', function (e) { clearErr(e.target); if (form.ilan && /^i_/.test(e.target.name || '')) ilanOnizle(root); });
+    root.addEventListener('input', function (e) { clearErr(e.target); if (form.ilan && /^i_/.test(e.target.name || '')) ilanOnizle(root); if (col === 'rehber') esnafOner(root); });
+    if (col === 'rehber') esnafOner(root);
     root.addEventListener('change', function (e) {
       var t = e.target;
       clearErr(t);
       if (t.name === 'tur' && col === 'duyurular') applyExamples(root, t.value);
+      if (col === 'rehber') esnafOner(root);
       if (form.ilan && /^i_/.test(t.name || '')) ilanOnizle(root);
       if (t.matches('[data-photo-input]') && t.files && t.files[0]) {
         busy('Fotoğraf hazırlanıyor…');
@@ -1206,6 +1216,16 @@
     root.addEventListener('click', function (e) {
       if (e.target.closest('[data-photo-clear]')) { form.photo = { path: '', b64: '', preview: '' }; sheetDirty = true; redrawPhoto(root); }
     });
+  }
+  // Esnaf formunda, arama kelimeleri kutusunun altında: sitenin bu işletmeye kendiliğinden eklediği kelimeler (ortak.js ESNAF_SOZLUK)
+  function esnafOner(root) {
+    var kutu = root.querySelector('[data-field="anahtar"]'); if (!kutu) return;
+    var p = kutu.querySelector('.ed-oner');
+    if (!p) { p = document.createElement('span'); p.className = 'ed-help ed-oner'; kutu.insertBefore(p, kutu.querySelector('.ed-err')); }
+    function deger(n) { var x = root.querySelector('[name="' + n + '"]' + (n === 'tur' ? ':checked' : '')); return x ? x.value : ''; }
+    var oto = C.esnafKelimeler({ tur: deger('tur'), baslik: deger('baslik'), aciklama: deger('aciklama'), anahtar: deger('anahtar') }, true);
+    p.textContent = oto.length ? 'Site kendiliğinden şunları da ekliyor: ' + oto.slice(0, 25).join(', ') + (oto.length > 25 ? ' …' : '') + '.' :
+      'İşin ne olduğunu yazınca (örnek: elektrik tesisatı, oto tamiri) site ilgili kelimeleri kendisi ekler.';
   }
   function readForm(root, fields) {
     var out = {}, bad = null;

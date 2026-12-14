@@ -139,6 +139,7 @@ kartvizit ya da dükkân fotoğrafıyla, adresi, telefonu (Ara / WhatsApp) ve va
 - Yönetici panelden de doğrudan ekleyebilir (**Yeni işletme ekle**), yayındaki kaydı **Düzenle** / **Sil** ile değiştirir.
 - Paylaşım bağlantısı `https://cesnigirder.org/r/…` (WhatsApp ve Facebook önizlemesinde kartvizit çıkar).
 - Türler `ortak.js` içinde `REHBER_TURLERI`; değişirse `araclar/supabase-meydan.sql`'deki liste de değişmeli.
+- **Esnaf araması** (14 Ara 2026): her işletmeye görünmeyen arama kelimeleri eklenir. Kaynak 1: `ortak.js` içindeki `ESNAF_SOZLUK` (iş alanı sözlüğü; işletmenin adında/açıklamasında "elektrik" geçerse priz, kablo, avize… eklenir). Kaynak 2: panelde "Arama kelimeleri (sitede görünmez)" kutusu (`anahtar` alanı). Arama Türkçe ekleri (elektrikçi, tamirciler) ve bir harflik yazım yanlışını tolere eder, en uygun sonucu üste koyar; site genel aramasında da aynı kelimeler kullanılır. Yeni iş alanı için sözlüğe bir satır eklemek yeterli.
   Kasım 2026'da türler işe göre yenilendi (Otomotiv, Sanayi & İnşaat, Tarım & Hayvancılık, Gıda & Yeme-İçme, Hizmetler, Diğer); eski türler `C.rehberTur` ile yenisine çevrilir.
   Var olan veritabanında bir kez `araclar/supabase-rehber-turleri.sql` çalıştırılmalı.
 
