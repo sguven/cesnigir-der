@@ -382,11 +382,11 @@
           return '<button type="button" class="oo2-oyun' + (KART_TUR[x[0]] ? ' kart' : '') + (bu ? ' aciliyor' : '') + '" data-yeni="' + x[0] + '"' + (aciliyor ? ' disabled' : '') + '>' + ikon(x[0]) +
             '<b>' + x[1] + '</b><small>' + (bu ? 'Masa açılıyor…' : x[2]) + '</small></button>';
         }).join('') +
-        // Çeşnigir Strike: masa değil, köyün 3D modelinde Oyun kısmına götüren bağlantı (3d/?mod=oyun)
-        '<a class="oo2-oyun strike" href="3d/?mod=oyun" aria-label="Çeşnigir Strike: 3D köyde, botlara karşı"><img class="oo2-strike-logo" src="images/cesnigir-strike-360.webp" width="180" height="180" alt="" loading="lazy" decoding="async"></a>' +
-        // Çeşnigir Toros Sürüşü: köyün 3D modelinde Toros'la sürüş (3d/?mod=toros: önce nasıl oynanır, kamera ve müzik seçimi)
-        '<a class="oo2-oyun strike toros" href="3d/?mod=toros" aria-label="Çeşnigir Toros Sürüşü: 3D köyde Toros\'la gezin"><img class="oo2-strike-logo" src="images/toros-surusu-360.webp" width="180" height="180" alt="" loading="lazy" decoding="async"></a>' +
-        '<a class="oo2-oyun strike" href="3d/?mod=av" aria-label="Köprüköy Av Partisi"><img class="oo2-strike-logo" src="images/koprukoy-av-partisi-360.webp" width="180" height="180" alt="Köprüköy Av Partisi" loading="lazy" decoding="async"></a></div></section>';
+        // Çeşnigir Strike: masa değil, köyün 3D modelinde Oyun kısmına götüren bağlantı (strike/: 3d/index.html'in Strike kopyası)
+        '<a class="oo2-oyun strike" href="strike/" aria-label="Çeşnigir Strike: 3D köyde, botlara karşı"><img class="oo2-strike-logo" src="images/cesnigir-strike-360.webp" width="180" height="180" alt="" loading="lazy" decoding="async"></a>' +
+        // Çeşnigir Toros Sürüşü: köyün 3D modelinde Toros'la sürüş (toros/: önce nasıl oynanır, kamera ve müzik seçimi)
+        '<a class="oo2-oyun strike toros" href="toros/" aria-label="Çeşnigir Toros Sürüşü: 3D köyde Toros\'la gezin"><img class="oo2-strike-logo" src="images/toros-surusu-360.webp" width="180" height="180" alt="" loading="lazy" decoding="async"></a>' +
+        '<a class="oo2-oyun strike" href="av/" aria-label="Köprüköy Av Partisi"><img class="oo2-strike-logo" src="images/koprukoy-av-partisi-360.webp" width="180" height="180" alt="Köprüköy Av Partisi" loading="lazy" decoding="async"></a></div></section>';
     }
     h += radyoSerit();
     h += '<section class="oo2-bolum"><h2 class="oo2-h">Açık masalar' + (masalar.length ? ' <small>' + masalar.length + '</small>' : '') + '</h2>';
@@ -467,7 +467,8 @@
     }
     return h + '</div>';
   }
-  function davetLink() { return location.href.split('#')[0] + '#/oyun/' + masaNo; }
+  // Sade davet adresi: cesnigirder.org/oyun/?masa=57 (oyun/ sayfası Oyun Odası önizlemesini gösterir, açılınca masaya götürür)
+  function davetLink() { return new URL('oyun/?masa=' + masaNo, location.href.split('#')[0]).href; }
   function davetMetni() { return 'Çeşnigir-Der Oyun Odası\'nda ' + turAdi(v && v.tur) + ' oynuyorum (Masa ' + masaNo + '). Gel birlikte oynayalım: ' + davetLink(); }
   function davetDugmeleri(kucuk) {
     return '<div class="oo-davet-btn oo2-davet' + (kucuk ? ' kucuk' : '') + '"><a class="btn oo-wa" href="https://wa.me/?text=' + encodeURIComponent(davetMetni()) + '" target="_blank" rel="noopener">WhatsApp ile çağır</a>' +

@@ -18,6 +18,8 @@ on:
       - 'site.css'
       - 'ortak.js'
       - 'araclar/site-sayfalari.js'
+      - 'araclar/oyun-sayfalari.js'
+      - '3d/index.html'
       - '.github/workflows/site-sayfalari.yml'
   schedule:
     - cron: '30 11 * * *'   # 14.30 İstanbul
@@ -51,7 +53,7 @@ jobs:
         run: |
           git config user.name "Site sayfaları (otomatik)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for p in p d e i r hakkimizda duyurular etkinlikler fotograflar iletisim gezilecek-yerler tarihimiz sitemap.xml robots.txt; do
+          for p in p d e i r hakkimizda duyurular etkinlikler fotograflar iletisim gezilecek-yerler tarihimiz oyun strike toros av sitemap.xml robots.txt; do
             [ -e "$p" ] && git add -A -- "$p"
           done
           if git diff --cached --quiet; then echo "Değişiklik yok"; echo "degisti=0" >> "$GITHUB_OUTPUT"; exit 0; fi
