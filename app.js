@@ -2800,7 +2800,7 @@
     window.scrollTo(0, y);
     if (back) requestAnimationFrame(function () { window.scrollTo(0, y); });
     if (araHedef) { var ah = back ? null : $(araHedef); araHedef = ''; if (ah) ah.scrollIntoView(); }   // aramadan gelindi: Tarihimiz'in ya da Gezilecek Yerler'in ilgili bölümü
-    anaSayfa = page === ''; document.documentElement.classList.toggle('ana-sayfa', anaSayfa); sineOlc();
+    anaSayfa = page === '' && !E; /* yönetim panelinde sinematik açılış yok: menü yerinde durur */ document.documentElement.classList.toggle('ana-sayfa', anaSayfa); sineOlc();
     headerPhoto();
     var t = main.querySelector('h1'), ing = !!main.querySelector('.dil-sec [data-dil="en"][aria-pressed="true"]');
     document.documentElement.lang = ing ? 'en' : 'tr';

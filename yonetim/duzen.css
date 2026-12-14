@@ -479,3 +479,11 @@ html.ed-arsiv .ed-dock{display:none}
 .ed-ho-foto{display:block;width:100%;max-width:420px;border-radius:8px;margin:4px 0 8px}
 .ed-ho-not{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#FFF4E5;border:1px solid #E9B872;color:#6B4210;font-size:16px}
 .ed-ho-not .ed-i{flex:none;margin-top:2px}
+
+/* ---------------- Panelde hareket yok (14 Ara 2026) ----------------
+   Yönetim panelinde menü ve düğmeler yerinde sabit durur: kayma, süzülme, geçiş ve canlandırma kapalı. Başlığın köprü fotoğrafı
+   kaydırmayla belirmez, hep görünür. Yalnız "Bekleyin" dönen halkası çalışır (işlemin sürdüğü belli olsun). Ziyaretçi sitesine dokunmaz. */
+*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+.ed-spin{animation:edSpin 1s linear infinite!important}
+.btn:active,.menu-btn:active,.filters button:active,.news:active,.gal button:active img{transform:none!important}
+.header::before,.header::after{opacity:1!important}
