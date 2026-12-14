@@ -1417,11 +1417,10 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .r-yayin{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:5px;padding:2px 9px;border-radius:6px;background:#EBCFC5;color:var(--bordo-dark);font-size:14px;font-weight:600}
   .r-yayin svg{width:15px;height:15px}
   .r-sag{display:flex;align-items:center;gap:6px;flex:none;color:var(--bordo-dark)}
-  .r-sag>svg{width:24px;height:24px}
+  .r-sag>svg{display:none}
   .r-sinyal{display:flex;align-items:flex-end;gap:2px;height:16px}
   .r-sinyal i{display:block;width:3px;border-radius:1px;background:#C08A7A}
   .r-sinyal i:nth-child(1){height:35%}.r-sinyal i:nth-child(2){height:55%}.r-sinyal i:nth-child(3){height:78%}.r-sinyal i:nth-child(4){height:100%;opacity:.45}
-  .radyo-btn[data-st="play"] .r-sag>svg,.radyo-btn[data-st="load"] .r-sag>svg{display:none}
   @media (max-width:430px){ .r-sinyal{display:none} }
   @media (max-width:375px){ .r-dalga{display:none} }
   @media (max-width:330px){ .r-sag{display:none} }
