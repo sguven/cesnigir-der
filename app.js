@@ -951,19 +951,85 @@
     return '<a class="btn btn-light' + (big ? '' : ' rh-link') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + icon('link') + (insta ? 'Instagram' : fb ? 'Facebook sayfası' : 'Web sitesi') + '</a>';
   }
   function rAdres(x) { return x.adres ? '<p class="rh-adres">' + icon('pin') + '<span>' + esc(x.adres) + '</span></p>' : ''; }
+  /* Esnaf araması (14 Ara 2026): işletmenin adı, işi, adresi, yetkilisi ve görünmeyen arama kelimeleri (C.esnafKelimeler: ortak.js'teki
+     iş alanı sözlüğü + panelde yazılan "anahtar") aranır. "Araba" yazan oto tamircisini, "priz" yazan elektrikçiyi bulur.
+     Türkçe ekler ("elektrikçi", "tamirciler") ve bir harflik yazım yanlışı ("lastk", "elektirik") tolere edilir. Her şey telefonda, sunucusuz. */
+  var esnafK = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function esnafAlan(x) {
+    var o = esnafK && esnafK.get(x);
+    if (o) return o;
+    o = { t: araSade(x.baslik), a: araSade([C.rehberTur(x.tur), x.aciklama].join(' ')), d: araSade([x.adres, x.kisi].join(' ')), k: ' ' + C.esnafKelimeler(x).join(' , ') + ' ' };
+    o.s = (o.t + ' ' + o.a + ' ' + o.k).split(/[^a-z0-9]+/).filter(function (w, i, all) { return w.length > 3 && all.indexOf(w) === i; });
+    if (esnafK) esnafK.set(x, o);
+    return o;
+  }
+  var ESNAF_MESLEK = ['cilerin', 'cularin', 'ciler', 'cular', 'cilik', 'culuk', 'ciye', 'cuya', 'ci', 'cu', 'lik', 'luk', 'leri', 'lari', 'ler', 'lar'];
+  // Kelime başında aranır ("inek" yazınca "binek" çıkmasın); ortada geçmeye yalnız işletmenin adında, 5+ harfte izin var ("bayram" → Hacıbayramoğulları)
+  function esnafBul(n, w, ortaOlur) {
+    if ((' ' + n).indexOf(' ' + w) >= 0) return { bas: true };
+    if (w.length < 4) return null;   // "oto", "kot" gibi kısa kelimeler yalnız kelime başında
+    var a = araBul(n, w); if (a && (a.bas || ortaOlur && w.length >= 5)) return a;
+    for (var i = 0; i < ESNAF_MESLEK.length; i++) {   // "tesisatçı" → tesisat, "kaportacılar" → kaporta
+      var e = ESNAF_MESLEK[i], kok = w.slice(0, w.length - e.length);
+      if (kok.length >= 4 && w.slice(-e.length) === e && (a = araBul(n, kok))) return a;
+    }
+    return null;
+  }
+  // Yazım yanlışı: kelime işletmenin kelimelerinden birine (ya da başına) bir harf farkla (8+ harfte iki) uyuyor mu?
+  function esnafYakin(s, w) {
+    if (w.length < 5) return false;
+    var izin = w.length >= 8 ? 2 : 1;
+    return s.some(function (k) { return Math.abs(k.length - w.length) <= izin && fark(k, w, izin) <= izin || k.length > w.length && fark(k.slice(0, w.length), w, izin) <= izin; });
+  }
+  function fark(a, b, ust) {
+    var on = [], i, j;
+    for (j = 0; j <= b.length; j++) on[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var su = [i], en = i;
+      for (j = 1; j <= b.length; j++) { su[j] = Math.min(on[j] + 1, su[j - 1] + 1, on[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); if (su[j] < en) en = su[j]; }
+      if (en > ust) return ust + 1;
+      on = su;
+    }
+    return on[b.length];
+  }
+  // hepsi: bütün kelimeler geçmeli (yoksa 0); değilse geçenlerin puanı toplanır
+  // Kelimenin tamamı (ekiyle) geçiyorsa tam puan; yalnız başı tutuyorsa az ("mantı" → "Mantar" en alta, yazarken "elekt" yine bulur)
+  function tam(n, w) { return C.esnafGecer(' ' + n.replace(/[^a-z0-9]+/g, ' ') + ' ', w) ? 1 : 0.4; }
+  function esnafPuan(x, words, hepsi) {
+    var o = esnafAlan(x), p = 0;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i], b, q = 0;
+      if ((b = esnafBul(o.t, w, true))) q = b.bas ? 10 * tam(o.t, w) : 6;
+      else if ((b = esnafBul(o.a, w))) q = 5 * tam(o.a, w);
+      else if ((b = esnafBul(o.d, w))) q = 4 * tam(o.d, w);
+      else if (esnafBul(o.k, w)) q = 2 * tam(o.k, w);
+      else if (esnafYakin(o.s, w)) q = 1;
+      if (!q && hepsi) return 0;
+      p += q;
+    }
+    return p;
+  }
   function rListHtml() {
     var all = data.rehber.slice();   // sıra: data/rehber.json'daki sıra (yönetici panelde ▲ ▼ ile değiştirilir)
     all = all.filter(function (x) { return img(x.foto); }).concat(all.filter(function (x) { return !img(x.foto); }));   // fotoğrafsız kayıtlar sona (her grup kendi sırasını korur)
     var list = rKat === 'Tümü' ? all : all.filter(function (x) { return C.rehberTur(x.tur) === rKat; });
+    var not = '';
     if (esnafArama.trim()) {
-      var words = araSade(esnafArama.trim()).split(/\s+/);
-      list = list.filter(function (x) {
-        var text = araSade([x.baslik, x.adres, x.kisi, x.tur, x.aciklama].join(' '));
-        return words.every(function (word) { return text.indexOf(word) !== -1; });
-      });
-      if (!list.length) return '<p class="box box-pad">İşletme bulunamadı. Aramayı veya kategoriyi değiştirin.</p>';
+      var words = araKelimeler(esnafArama);
+      if (!words.length) words = [araSade(esnafArama.trim())];
+      var puan = list.map(function (x) { return esnafPuan(x, words, true); });
+      var bulunan = list.filter(function (x, i) { return puan[i] > 0; });
+      if (!bulunan.length && words.length > 1) {   // bütün kelimeler birden geçmiyorsa en az biri geçenler, "ilgili olabilir" diye
+        puan = list.map(function (x) { return esnafPuan(x, words, false); });
+        bulunan = list.filter(function (x, i) { return puan[i] > 0; });
+        if (bulunan.length) not = '<p class="rh-not">Aradığınızın tamamı geçen işletme yok. İlgili olabilecekler:</p>';
+      }
+      if (!bulunan.length) return '<p class="box box-pad">İşletme bulunamadı. Aramayı veya kategoriyi değiştirin.</p>';
+      var sira = list.map(function (x, i) { return [x, puan[i], i]; }).filter(function (r) { return r[1] > 0; });
+      sira.sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; });   // en uygun üstte; eşitse rehberdeki sıra
+      list = sira.map(function (r) { return r[0]; });
     }
-    return list.map(function (x) {
+    return not + list.map(function (x) {
       var src = img(x.foto), id = esc(rid(x));
       return '<article class="box mk rh"' + ek('rehber', data.rehber.indexOf(x)) + '>' +
         (src ? '<a class="rh-img" href="#/isletme/' + id + '" tabindex="-1" aria-hidden="true"><img ' + kMini(src, KART) + ' alt="" loading="lazy"></a>' : '') +
@@ -2411,7 +2477,7 @@
       ekle('sizden', x.baslik, x.metin, '#/konu/' + encodeURIComponent(x.id), { k: [x.ad, x.kategori, cev].join(' '), d: [x.ad, C.longDate(String(x.created_at || '').slice(0, 10))].filter(Boolean).join(' · '), iso: String(x.created_at || '').slice(0, 10), tur: x.kategori });
     });
     data.rehber.forEach(function (x) {
-      ekle('rehber', x.baslik, x.aciklama, '#/isletme/' + encodeURIComponent(rid(x)), { k: [x.tur, x.adres, x.kisi].join(' '), d: x.adres, tur: x.tur, foto: x.foto });
+      ekle('rehber', x.baslik, x.aciklama, '#/isletme/' + encodeURIComponent(rid(x)), { k: [x.tur, x.adres, x.kisi, C.esnafKelimeler(x).join(' , ')].join(' '), d: x.adres, tur: x.tur, foto: x.foto });
     });
     if (MARKET) data.pazar.forEach(function (x) {
       ekle('pazar', x.baslik, x.aciklama, '#/ilan/' + encodeURIComponent(iid(x)), { k: [x.tur, x.kisi].join(' '), d: C.longDate(x.tarih), iso: C.normIso(x.tarih), tur: x.tur, foto: x.foto });

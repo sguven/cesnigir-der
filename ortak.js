@@ -24,6 +24,77 @@
   var REHBER_ESKI = { 'Dükkân': 'Diğer', 'Restoran': 'Gıda & Yeme-İçme', 'Sanayi': 'Sanayi & İnşaat', 'Okul': 'Hizmetler', 'Hizmet': 'Hizmetler' };
   function rehberTur(t) { return REHBER_TURLERI.indexOf(t) >= 0 ? t : REHBER_ESKI[t] || 'Diğer'; }
 
+  /* Esnaf Rehberi gizli arama kelimeleri (14 Ara 2026). Sitede hiçbir yerde görünmez; yalnız aramada kullanılır.
+     Her satır bir iş alanı: [tetik, kelimeler, seçenekler]. İşletmenin adında, açıklamasında, türünde ya da elle yazılmış
+     arama kelimelerinde (kayıttaki "anahtar" alanı) bir tetik kelime başında geçerse o satırın bütün kelimeleri kayda eklenir.
+     Böylece "araba" yazan oto tamircisini, "priz" yazan elektrikçiyi, "kurbanlık" yazan besi çiftliğini bulur.
+     seçenekler: tur = satır yalnız bu türdeki kayıtlara uygulanır (tür adı da tetik sayılır: "Otomotiv" türündeki her kayıt "oto" satırını alır), yok = bu kelimeler geçiyorsa satır uygulanmaz.
+     Yeni bir iş alanı gelince bir satır eklemek yeterli; panelde yeni eklenen işletmeye de kendiliğinden uygulanır. */
+  var ESNAF_SOZLUK = [
+    ['otomotiv, oto, araç, araba, ford, binek, kamyonet', 'araba, araç, otomobil, oto, taşıt, vasıta, binek, ticari araç', {}],
+    ['tamir, bakım, servis, mekanik, motor, onarım', 'oto tamir, tamirci, tamirhane, oto sanayi, sanayi, usta, bakım, servis, periyodik bakım, motor, mekanik, arıza, kaporta, boya, yedek parça, fren, balata, debriyaj, yağ değişimi, triger, egzoz, şanzıman, vites, rot', { tur: ['Otomotiv'] }],
+    ['lastik', 'lastik, lastikçi, oto lastik, lastik tamiri, jant, balans, rot balans, kış lastiği, yaz lastiği, patlak', {}],
+    ['oto elektrik, oto elektronik, akü, marş, dinamo', 'oto elektrikçi, oto elektrik, akü, marş, marş motoru, dinamo, şarj dinamosu, alternatör, far, elektronik, beyin, arıza tespit', {}],
+    ['filtre, yedek parça', 'yedek parça, oto parça, parça, filtre, yağ filtresi, hava filtresi, mazot filtresi, polen filtresi, toptan', {}],
+    ['direksiyon, torna', 'direksiyon, direksiyon kutusu, hidrolik direksiyon, torna, tornacı, talaşlı imalat, rot, ön düzen', {}],
+    ['kurtarma, çekici, yol yardım', 'çekici, oto kurtarma, kurtarıcı, yol yardım, kaza, arıza, yolda kaldım, araç taşıma, acil', {}],
+    ['damper, dorse, şase, körük, süspansiyon', 'damper, dorse, kamyon, tır, römork, treyler, ağır vasıta, şase, hidrolik, kaynak, imalat, süspansiyon, körük, iş makinesi, vinç', {}],
+    ['konveyör, bant', 'konveyör, bant, konveyör bant, taşıma bandı, bant ekleme, vulkanize, maden, taş ocağı, kum ocağı, kırma eleme, fabrika, sanayi', {}],
+    ['elektrik, elektrikçi, tesisat, aydınlatma, pano', 'elektrikçi, elektrik, elektrik tesisatı, tesisat, kablo, priz, avize, aydınlatma, lamba, led, pano, kamera, güvenlik kamerası, arıza, kaçak akım, topraklama, elektrik malzemesi, taahhüt, proje', { yok: ['oto elektrik', 'oto elektronik'] }],
+    ['hırdavat, yapı malzeme, çimento, kum, bims', 'hırdavat, nalbur, nalburiye, yapı market, yapı malzemesi, inşaat malzemesi, çimento, kum, çakıl, bims, tuğla, briket, kireç, alçı, vida, çivi, el aleti, boru, hortum', {}],
+    ['bungalov, prefabrik, konteyner', 'bungalov, prefabrik, konteyner, hazır ev, tiny house, hobi evi, bağ evi, yazlık, ahşap ev, kurulum', {}],
+    ['dekorasyon, taahhüt', 'dekorasyon, tadilat, taahhüt, müteahhit, proje', {}],
+    ['fırın, ekmek', 'fırın, ekmek, ekmekçi, fırıncı, unlu mamul, somun, francala, pide', {}],
+    ['market, bakkal, köylü pazar, köylü ürün', 'market, bakkal, bakkaliye, gıda, alışveriş, köy ürünleri, köylü ürünleri, doğal ürün, yöresel ürün', {}],
+    ['yufka, kadayıf, mantı, erişte, gözleme, börek, bazlama', 'yufka, kadayıf, mantı, erişte, bazlama, gözleme, börek, saç böreği, ev yapımı, el açması, hamur işi, sipariş', {}],
+    ['mantar', 'mantar, kültür mantarı, mantar üretimi, sebze', {}],
+    ['kurban, adak, akika, besi, tosun, düve, damızlık, küçükbaş, büyükbaş', 'kurban, kurbanlık, adak, akika, şükür kurbanı, hayvan, hayvancılık, canlı hayvan, çiftlik', {}],
+    ['besi, tosun, düve, büyükbaş', 'büyükbaş, besi, besicilik, besi çiftliği, dana, tosun, düve, inek, sığır, boğa, damızlık', {}],
+    ['küçükbaş, koyun, keçi, kuzu', 'küçükbaş, koyun, kuzu, keçi, koç, oğlak', {}],
+    ['müzik, düğün, orkestra, organizasyon', 'müzik, orkestra, müzisyen, ses sistemi, düğün, nişan, kına, sünnet, asker eğlencesi, eğlence, organizasyon, org, saz', {}],
+    ['kot, pantolon, giyim, tekstil, ihraç fazla', 'giyim, kıyafet, tekstil, kot, kot pantolon, jean, pantolon, ihraç fazlası, butik, mağaza, kadın giyim, erkek giyim', {}],
+    ['kuaför, berber, sakal, tıraş', 'kuaför, berber, erkek kuaförü, saç, saç kesimi, sakal, tıraş, traş', {}],
+    ['sigorta, poliçe', 'sigorta, sigortacı, sigorta acentesi, acente, poliçe, trafik sigortası, kasko, dask, konut sigortası, sağlık sigortası, hasar', {}]
+  ];
+  // Karşılaştırma için sade yazım: küçük harf, Türkçe harfler düz (ı→i, ş→s…), noktalama boşluk
+  function sadeYaz(s) { return ' ' + slug(s).replace(/-/g, ' ') + ' '; }
+  // w kelimesi metinde bir kelimenin başında, ardından yalnız Türkçe bir ek gelerek geçiyor mu?
+  // "elektrik" → "elektrikçi", "araç" → "araçlar" evet; "araç" → "aracılık", "kum" → "kumanda" hayır
+  var ESNAF_EK = /^(ci|cu|cilik|culuk|ciler|cular)?(ler|lar)?(i|u|a|e|in|un|si|su|ni|nu|nin|nun|sin|sun|de|da|te|ta|den|dan|ten|tan|nde|nda|nden|ndan|ye|ya|yi|yu|yla|yle|lik|luk|li|lu)?(n|nin|nun)?$/;
+  function esnafGecer(metin, w) {
+    var i = metin.indexOf(' ' + w);
+    while (i >= 0) {
+      var son = metin.indexOf(' ', i + 1 + w.length);
+      if (ESNAF_EK.test(metin.slice(i + 1 + w.length, son < 0 ? metin.length : son))) return true;
+      i = metin.indexOf(' ' + w, i + 1);
+    }
+    return false;
+  }
+  var sozlukHazir = null;
+  function sozluk() {
+    if (sozlukHazir) return sozlukHazir;
+    function bol(s) { return String(s || '').split(',').map(function (w) { return sadeYaz(w).trim(); }).filter(Boolean); }
+    function ham(s) { return String(s || '').split(',').map(function (w) { return w.trim(); }).filter(Boolean); }
+    return (sozlukHazir = ESNAF_SOZLUK.map(function (r) { return { t: bol(r[0]), k: bol(r[1]), h: ham(r[1]).concat(ham(r[0])), tur: r[2].tur || null, yok: (r[2].yok || []).map(function (w) { return sadeYaz(w).trim(); }) }; }));
+  }
+  // Bir işletmenin gizli arama kelimeleri: elle yazılmış olanlar (x.anahtar) + sözlükten kendiliğinden gelenler. Sade yazımla, tekrarsız.
+  // yalnizSozluk: panelde göstermek için yalnız sözlükten gelenler, asıl yazımlarıyla ("elektrikçi")
+  function esnafKelimeler(x, yalnizSozluk) {
+    x = x || {};
+    var el = String(x.anahtar || '').split(/[,;\n]+/).map(function (w) { return sadeYaz(w).trim(); }).filter(Boolean);
+    var tur = rehberTur(x.tur), metin = sadeYaz([tur, x.baslik, x.aciklama, el.join(' , ')].join(' , ')), out = el.slice(), gor = [];
+    function gecer(w) { return esnafGecer(metin, w); }
+    sozluk().forEach(function (g) {
+      if ((g.tur && g.tur.indexOf(tur) < 0) || g.yok.some(gecer) || !g.t.some(gecer)) return;
+      g.k.concat(g.t).forEach(function (w, i) {
+        if (out.indexOf(w) >= 0) return;
+        out.push(w);
+        if (yalnizSozluk && el.indexOf(w) < 0 && gor.indexOf(g.h[i]) < 0) gor.push(g.h[i]);
+      });
+    });
+    return yalnizSozluk ? gor : out;
+  }
+
   function slug(s) {
     return String(s || '').toLocaleLowerCase('tr')
       .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
@@ -632,7 +703,7 @@
 
   (typeof window !== 'undefined' ? window : globalThis).CD = {
     AY: AY, AY_KISA: AY_KISA, GUN: GUN,
-    DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, MARKET_GOSTER: MARKET_GOSTER, marketDuyurusu: marketDuyurusu, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur,
+    DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, MARKET_GOSTER: MARKET_GOSTER, marketDuyurusu: marketDuyurusu, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur, ESNAF_SOZLUK: ESNAF_SOZLUK, esnafKelimeler: esnafKelimeler, esnafGecer: esnafGecer, sadeYaz: sadeYaz,
     slug: slug, VEFAT_BASLIK: VEFAT_BASLIK, vefatAd: vefatAd, badgeClass: badgeClass, esc: esc, pad: pad, normIso: normIso, parts: parts,
     todayIso: todayIso, addDays: addDays, daysBetween: daysBetween, longDate: longDate, relDate: relDate,
     SHARE_COLS: SHARE_COLS, shareId: shareId, sharePath: sharePath, shareVer: shareVer, sharePage: sharePage,
