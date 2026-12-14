@@ -1,17 +1,5 @@
 [
   {
-    "id": "ho-20261214-kar-tahmini",
-    "onaya_sunuldu": "2026-12-14",
-    "tur": "Haber",
-    "tarih": "2026-12-13",
-    "baslik": "Kırıkkale'de kar uyarısı: 16 Aralık Çarşamba kar bekleniyor",
-    "metin": "Meteoroloji 9. Bölge Müdürlüğünün tahminine göre 16 Aralık Çarşamba günü Kırıkkale merkez ve sekiz ilçe merkezinde, Keskin dahil, kar bekleniyor.\n\nSalı günü merkez ve Karakeçili'de karla karışık yağmur, diğer ilçelerde kar tahmin ediliyor. 17 Aralık Perşembe en düşük sıcaklığın Keskin'de eksi 7, Balışeyh'te eksi 8 derece olması bekleniyor. Bunlar tahmindir; yol kapanması ya da okul tatili kararı değildir. Haber 71'in bildirdiğine göre.",
-    "foto": "images/gorsel-kar-tahmini-kirikkale-16-aralik.jpg",
-    "kaynak": "Haber 71",
-    "link": "https://www.haber71.net/kirikkale-14-18-aralik-2026-hava-tahmini-kar-baliseyh/",
-    "neden": "Yalnız Haber 71 yazdı, ikinci bir kaynakta bulunamadı; hava tahmini olduğu için de kesin değil."
-  },
-  {
     "id": "ho-20261214-dogalgaz-siniri",
     "onaya_sunuldu": "2026-12-14",
     "tur": "Haber",
