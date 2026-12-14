@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { viewGun } from './gunmodels.js';
+import { viewGun, GM } from './gunmodels.js';
 
 // Independent foreground pass keeps the hands visible against nearby scenery.
 export function createHuntView({camera,P,dom,isTouch,baseFov,available}) {
@@ -10,6 +10,7 @@ export function createHuntView({camera,P,dom,isTouch,baseFov,available}) {
   let model, phase=0, impulse=0, sway=0, previousYaw=P.yaw, px=P.x, pz=P.z;
   let lens='', step=0, restoring=false;
   const levels={scope:[2,4,8], binocular:[4,8,12]};
+  let gunKind='awp', gunTint=0, gunDirty=true;
   const mask=document.createElement('canvas');
   mask.id='huntGlass'; mask.hidden=true;
   const bar=document.createElement('div');
@@ -55,17 +56,17 @@ export function createHuntView({camera,P,dom,isTouch,baseFov,available}) {
     scope.textContent=(isTouch?'':'Sağ tık · ')+(lens==='scope'?'Kapat':'Yakınlaştır');
     binocular.textContent=(isTouch?'':'B · ')+(lens==='binocular'?'Kapat':'Dürbün');
     minus.hidden=plus.hidden=!lens;
-    minus.disabled=step===0; plus.disabled=step===2;
+    minus.disabled=step===0; plus.disabled=step===levels[lens||'scope'].length-1;
     paint();
   }
   function toggle(type) {
     if(!available()) return;
-    lens=lens===type?'':type;step=1;
+    lens=lens===type?'':type;step=Math.min(1,levels[type].length-1);
     restoring=true;refresh();
   }
   function adjust(dir) {
     if(!lens) return;
-    step=T.MathUtils.clamp(step+dir,0,2);refresh();
+    step=T.MathUtils.clamp(step+dir,0,levels[lens].length-1);refresh();
   }
   function reset() {
     if(lens||restoring) {
@@ -98,7 +99,12 @@ export function createHuntView({camera,P,dom,isTouch,baseFov,available}) {
   function update(dt,show) {
     if(!show) { if(!bar.hidden) reset(); return; }
     bar.hidden=false;
-    if(!model) {model=viewGun('awp');foreground.add(model);}
+    if(gunDirty) {
+      if(model) foreground.remove(model);
+      model=viewGun(gunKind); gunDirty=false;
+      if(gunTint) { const m=GM.olive.clone(); m.color.setHex(gunTint); model.traverse(o=>{ if(o.isMesh&&o.material===GM.olive) o.material=m; }); }
+      foreground.add(model);
+    }
     if(restoring) {
       const target=2*T.MathUtils.radToDeg(Math.atan(Math.tan(T.MathUtils.degToRad(baseFov()/2))/magnification()));
       camera.fov=T.MathUtils.damp(camera.fov,target,21,dt);
@@ -122,5 +128,10 @@ export function createHuntView({camera,P,dom,isTouch,baseFov,available}) {
     const clear=renderer.autoClear;
     renderer.autoClear=false;renderer.clearDepth();renderer.render(foreground,eye);renderer.autoClear=clear;
   }
-  return {update,render,reset,get observing(){return lens==='binocular';},kick(){impulse=1;}};
+  // v1.58: the gun in the hands and its scope's zoom steps follow the chosen gun
+  function setGun(kind,tint,zoom) {
+    if(kind!==gunKind||tint!==gunTint) { gunKind=kind; gunTint=tint; gunDirty=true; }
+    levels.scope=zoom; if(lens==='scope') { step=Math.min(step,zoom.length-1); restoring=true; } refresh();
+  }
+  return {update,render,reset,setGun,get observing(){return lens==='binocular';},get scoped(){return lens==='scope';},kick(){impulse=1;}};
 }
