@@ -446,6 +446,30 @@ body.avlan #cross { display:block!important }
   #huntMenu .hmMap { grid-column:1; grid-row:1 / span 2; width:min(calc(100vh - 60px - var(--st) - var(--sb)),320px) }
   #huntMenu .hmList { grid-column:2; grid-row:2; margin-top:0 }
 }
+/* v1.58: health while a boar is about, the red flash of a hit, the knock-down screen */
+#huntHp[hidden] { display:none }
+#huntHp { width:90px; height:8px; border-radius:4px; background:#0006; border:1px solid #cfab6b; overflow:hidden; align-self:center }
+#huntHp i { display:block; height:100%; width:100%; background:#7fc35b; transition:width .2s }
+#huntHp i.low { background:#e0533a }
+body.is-touch #huntHp { width:auto; align-self:stretch }
+#huntHurt { position:fixed; inset:0; z-index:22; pointer-events:none; opacity:0; background:radial-gradient(ellipse at center, transparent 45%, rgba(170,10,0,.85) 100%) }
+body:not(.avlan) #huntHurt { display:none }
+#huntDead[hidden] { display:none }
+#huntDead { position:fixed; inset:0; z-index:34; display:grid; place-content:center; gap:8px; text-align:center; background:rgba(60,8,4,.72); color:#fff2d0; font:600 15px var(--body); pointer-events:none }
+#huntDead b { font:700 22px var(--display) }
+/* v1.58: the gun shop */
+#huntShop { width:min(440px,92vw); max-height:calc(100vh - 24px - var(--st) - var(--sb)); overflow:auto; border:1px solid #d5b17c; border-radius:16px; background:#14332c; color:#fff4d8; padding:16px; box-sizing:border-box }
+#huntShop::backdrop { background:#0b161a99 }
+#huntShop h2 { margin:0 0 4px; font:700 19px var(--display) }
+#huntShop form { float:right }
+#huntShop button { background:#efc273; color:#242015; border:0; border-radius:8px; padding:9px 11px; font:bold 13px sans-serif; cursor:pointer; white-space:nowrap }
+#huntShop button:disabled { background:#3c5a50; color:#cfc3a3; cursor:default }
+#huntShop .hsMoney { margin:0 0 10px; font:700 16px var(--body) }
+#huntShop .hsList { display:grid; gap:6px }
+#huntShop .hsRow { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px; border:1px solid #2f5448; border-radius:10px; background:#0f2a23 }
+#huntShop .hsRow.on { border-color:#efc273 }
+#huntShop .hsRow b { display:block; font:700 15px var(--body) }
+#huntShop .hsRow small { opacity:.8 }
 #huntGlass[hidden] { display:none }
 #huntGlass { position:fixed; inset:0; width:100%; height:100%; z-index:21; pointer-events:none }
 body.huntZoom #cross, body.huntZoom #minimap, body.huntZoom .lbl, body.huntZoom .hint { visibility:hidden!important }
@@ -508,7 +532,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.57</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.58</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -635,7 +659,7 @@ if (window.parent !== window) {
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
 
 <script type="module">
-import { createHunt } from './src/hunt.js?v=157';
+import { createHunt } from './src/hunt.js?v=158';
 import * as THREE from 'three';
 import { MapNav } from './src/mapnav.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1820,6 +1844,7 @@ const hunt = createHunt({scene,camera,P,active:()=>avlan && mode === 'walk',surf
   baseFov:()=>LOOK.fov, mapImage:()=>mmReady ? { canvas: mmBase, x0: X0, z0: Z0, ppm: MMR } : null,
   teleport:(x, z, yaw) => { P.x = x; P.z = z; P.y = surfaceAt(x, z).y; P.vy = 0; P.yaw = yaw; P.pitch = 0; eyeY = null; }
 });
+if (/[?&]test=1\b/.test(location.search)) window.__av = { hunt, P, surfaceAt, pushOut };   // v1.58: test hook (tools/av_test)
 if (LITE) window.__dbg = { CS, carStep, keys, touchIn, P, walkStep, surfaceAt, get mode() { return mode; } };
 // bots on the minimap, in the frame drawMinimap uses (heading up, player in the middle); returns a shared [x, y]
 const mmPt = [0, 0];
