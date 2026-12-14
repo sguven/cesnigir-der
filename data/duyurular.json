@@ -7,7 +7,8 @@
     "foto": "images/haber/toros-surusu-duyuru.jpg",
     "dugme_link": "toros/",
     "dugme_yazi": "Toros'a binin",
-    "zamanli": true
+    "zamanli": true,
+    "yayin_saat": "14:00"
   },
   {
     "tur": "Duyuru",
@@ -17,7 +18,8 @@
     "metin": "Sitemize yeni bir oyun ekledik: Çeşnigir Strike. Köprüköy'ün 3 boyutlu modelinde, aynı sokaklarda, evlerin arasında ve Çeşnigir Köprüsü'nde nişan oyunu oynayabilirsiniz.\n\nOyunda neler var?\n• 🤖 Botlar: Köylü, dede ve gulyabani botlarını vurun.\n• 👥 Birlikte oyna: Arkadaşlarınızla aynı köyde oynayın. Takım'da hep birlikte botlara karşı, Kapışma'da birbirinize karşı.\n• 🛒 Silah marketi: Vurdukça para kazanın, marketten yeni silah alın.\n• ❤️ Can: Camide ve belediyede canınızı doldurun.\n\nNasıl oynanır? Soldaki daireyle yürüyün, ekranı kaydırıp nişan alın, dokununca ateş edin. Telefonu yan çevirirseniz daha rahat oynarsınız.\n\nAçmak için aşağıdaki \"Oyuna başla\" düğmesine dokunun ya da tarayıcıya cesnigirder.org/strike yazın.\n\nBol şans!",
     "foto": "images/haber/cesnigir-strike-duyuru.jpg",
     "dugme_link": "strike/",
-    "dugme_yazi": "Oyuna başla"
+    "dugme_yazi": "Oyuna başla",
+    "yayin_saat": "14:00"
   },
   {
     "tur": "Duyuru",
@@ -27,7 +29,8 @@
     "metin": "Sitemize yeni bir oyun ekledik: Köprüköy Av Partisi. Köyümüzün 3 boyutlu modelinde elinizde tüfekle ava çıkıyorsunuz.\n\nAv partisinde neler var?\n• 🗺️ Av yerleri: Haritadan seçin: Çeşnigir Köprüsü, Aşağı lokanta, Kuzey sırtları, Güney çayırı ya da Kanyon üstü.\n• 🦌 Hayvanlar: Geyik, tavşan, ördek, yaban kazı ve yaban domuzu. Dikkat, yaban domuzu üstünüze koşabilir!\n• 🎯 Tüfekler: Eski çifteyle başlarsınız. Avladıkça para kazanır, daha iyi tüfek alırsınız. En iyisiyle çok uzaktan vurabilirsiniz.\n• 🔊 Sesler: Her tüfeğin kendi sesi var, vadide yankılanır.\n\nNasıl oynanır? Dürbünle çevreyi inceleyin, nişan alıp ATEŞ'e basın. Başka yere geçmek için \"Av yeri\" düğmesine dokunun.\n\nAçmak için aşağıdaki \"Ava çık\" düğmesine dokunun ya da tarayıcıya cesnigirder.org/av yazın.\n\nRastgele!",
     "foto": "images/haber/koprukoy-av-partisi-duyuru.jpg",
     "dugme_link": "av/",
-    "dugme_yazi": "Ava çık"
+    "dugme_yazi": "Ava çık",
+    "yayin_saat": "14:00"
   },
   {
     "tur": "Haber",
