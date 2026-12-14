@@ -416,40 +416,53 @@ body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* 
   body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(96px + var(--sl)); right: auto; top: calc(40px + var(--st)); margin-right: 0; }
   body.is-touch[data-mode="car"] #minimap { width: 132px; height: 132px; top: calc(8px + var(--st)); right: calc(10px + var(--sr)); }
 }
-#hunt:not([hidden]) { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(74px + var(--sb)); z-index:32; display:flex; align-items:center; gap:6px; background:#17382ef0; color:#fff2d0; border:1px solid #cfab6b; padding:5px 5px 5px 12px; border-radius:12px; font:600 14px/1.2 var(--body,sans-serif); white-space:nowrap }
-#hunt span { padding-right:6px }
-#hunt button, #huntMenu button { background:#efc273; color:#242015; border:0; border-radius:8px; padding:11px; font:bold 14px sans-serif; cursor:pointer }
-#huntMenu { width:min(340px,86vw); border:1px solid #d5b17c; border-radius:16px; background:#14332c; color:#fff4d8; padding:22px; line-height:1.5 }
-#huntMenu::backdrop { background:#0b161a80 }
-#huntMenu h2 { margin:0 }
+/* v1.57 Avlan (owner, 14 Dec 2026): its own mode, rifle in hand, grounds picked on a map, one first-person view.
+   Phone: status + 🗺️ under the mode tabs on the left, ATEŞ where ZIPLA is, the lenses just above it; nothing on the
+   joystick, the tabs or the map. */
+body.avlan #cross { display:block!important }
+#hunt:not([hidden]) { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + var(--sb)); z-index:32; display:flex; align-items:center; gap:8px; background:#17382ee8; color:#fff2d0; border:1px solid #cfab6b; padding:5px 5px 5px 12px; border-radius:12px; font:600 14px/1.2 var(--body,sans-serif); white-space:nowrap; -webkit-user-select:none; user-select:none }
+#hunt button, #huntMenu button { background:#efc273; color:#242015; border:0; border-radius:8px; padding:10px 12px; font:bold 14px sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent }
+#hunt button:hover, #huntMenu button:hover { background:#ffda91 }
+#huntFire[hidden] { display:none }
+#huntFire { position:fixed; z-index:31; right:calc(22px + var(--sr)); bottom:calc(36px + var(--sb)); width:92px; height:92px; border-radius:50%; border:2px solid rgba(255,255,255,.65); background:rgba(162,72,47,.72); color:#fff; font:800 17px var(--display); letter-spacing:.05em; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent }
+#huntFire:active { background:rgba(200,60,35,.95) }
+#huntMenu { width:min(440px,92vw); max-height:calc(100vh - 24px - var(--st) - var(--sb)); overflow:auto; border:1px solid #d5b17c; border-radius:16px; background:#14332c; color:#fff4d8; padding:16px; line-height:1.4; box-sizing:border-box }
+#huntMenu::backdrop { background:#0b161a99 }
+#huntMenu h2 { margin:0 0 10px; font:700 19px var(--display) }
 #huntMenu form { float:right }
-#huntMenu form button { padding:5px 10px }
-#huntMenu>button { display:block; margin-top:7px; width:100% }
-#huntMenu button:hover, #hunt button:hover { background:#ffda91 }
-body.hunting[data-mode="walk"] #cross { display:block!important }
-body.is-touch #hunt { bottom:calc(12px + var(--sb)); font-size:12px; flex-wrap:wrap; justify-content:center; max-width:54vw; width:max-content; padding:6px }
-body.is-touch #hunt button { padding:10px 9px }
-body.is-touch #hunt #huntFire { padding:13px 21px; font-size:16px }
-@media(max-width:600px) {
-  body.is-touch #hunt { bottom:auto; top:calc(68px + var(--st)); left:calc(10px + var(--sl)); transform:none; max-width:50vw }
-  body.is-touch[data-mode="car"] #hunt { top:calc(144px + var(--st)); }
-  body.is-touch #hunt #huntFire { position:fixed; bottom:calc(135px + var(--sb)); right:calc(25px + var(--sr)); }
+#huntMenu form button { padding:4px 11px; font-size:18px }
+#huntMenu .hmMap { position:relative; width:100%; aspect-ratio:1; border-radius:12px; overflow:hidden; border:1px solid #d5b17c }
+#huntMenu .hmMap canvas { width:100%; height:100%; display:block }
+#huntMenu .hmPin { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; padding:0; border-radius:50%; border:2px solid #fff; background:#a2482f; color:#fff; font:800 15px sans-serif; box-shadow:0 2px 6px #0008 }
+#huntMenu .hmList { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px }
+#huntMenu .hmList button { text-align:left; padding:10px }
+#huntMenu .hmList button.on { outline:3px solid #fff2d0 }
+#huntMenu .hmList b { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#a2482f; color:#fff; font-size:12px; margin-right:4px }
+@media (orientation:landscape) and (max-height:500px) {
+  #huntMenu { width:min(720px,94vw); display:none }
+  #huntMenu[open] { display:grid; grid-template-columns:auto 1fr; gap:0 14px; align-items:start }
+  #huntMenu form, #huntMenu h2 { grid-column:2; grid-row:1 }
+  #huntMenu form { float:none; justify-self:end }
+  #huntMenu .hmMap { grid-column:1; grid-row:1 / span 2; width:min(calc(100vh - 60px - var(--st) - var(--sb)),320px) }
+  #huntMenu .hmList { grid-column:2; grid-row:2; margin-top:0 }
 }
-@media(max-width:700px) { #hunt { font-size:12px } body.is-touch #hunt span { width:100%; text-align:center } }
 #huntGlass[hidden] { display:none }
 #huntGlass { position:fixed; inset:0; width:100%; height:100%; z-index:21; pointer-events:none }
 body.huntZoom #cross, body.huntZoom #minimap, body.huntZoom .lbl, body.huntZoom .hint { visibility:hidden!important }
 #huntLenses:not([hidden]) { position:fixed; z-index:33; left:calc(15px + var(--sl)); bottom:calc(16px + var(--sb)); display:flex; gap:5px }
-#huntLenses button { background:#122921e6; color:#fff1cd; border:1px solid #b9a170; border-radius:9px; font:600 14px var(--body); padding:10px 13px; min-width:42px; cursor:pointer }
+#huntLenses button { background:#122921e6; color:#fff1cd; border:1px solid #b9a170; border-radius:9px; font:600 14px var(--body); padding:10px 13px; min-width:42px; cursor:pointer; -webkit-tap-highlight-color:transparent }
 #huntLenses button:disabled { opacity:.45 }
-body.huntZoom #hunt { top:auto; bottom:calc(12px + var(--sb)); }
-body.huntZoom #hunt span { display:none }
-body.huntZoom #interact { display:none }
-body.huntZoom #hunt:not(:has(button:not([hidden]):not(#interact))) { visibility:hidden }
-body.is-touch #huntLenses:not([hidden]) { top:calc(74px + var(--st)); bottom:auto }
-@media(max-width:600px) {
-  body.is-touch #huntLenses:not([hidden]) { top:calc(161px + var(--st)); left:calc(9px + var(--sl)); max-width:196px; flex-wrap:wrap }
-  #huntLenses button { padding:9px 7px; font-size:13px }
+#huntLenses button[hidden] { display:none }
+body.is-touch #hunt:not([hidden]) { left:calc(8px + var(--sl)); right:auto; transform:none; top:calc(60px + var(--st)); bottom:auto; flex-direction:column; align-items:stretch; gap:5px; padding:6px; max-width:calc(100vw - 176px - var(--sl) - var(--sr)); font-size:12px; white-space:normal; text-align:center }
+body.is-touch #hunt button { padding:9px 8px; font-size:13px }
+body.is-touch #huntLenses:not([hidden]) { left:auto; right:calc(10px + var(--sr)); bottom:calc(140px + var(--sb)); flex-wrap:wrap; justify-content:flex-end; max-width:170px }
+body.is-touch #huntLenses button { padding:9px 8px; font-size:13px }
+@media (min-width:701px) { body.is-touch #hunt:not([hidden]) { top:calc(84px + var(--st)); max-width:220px } }
+@media (orientation:landscape) and (max-height:500px) {
+  body.is-touch.avlan .brand { display:none }
+  body.is-touch.avlan #minimap { width:132px; height:132px; top:calc(62px + var(--st)); right:calc(10px + var(--sr)) }
+  body.is-touch #hunt:not([hidden]) { top:calc(62px + var(--st)); max-width:200px }
+  body.is-touch #huntLenses:not([hidden]) { right:calc(130px + var(--sr)); bottom:calc(36px + var(--sb)); max-width:none; flex-wrap:nowrap }
 }
 </style>
 <script>
@@ -495,13 +508,14 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.56</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.57</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
     <button data-mode="fly" title="Köyün üstünde uçun">Uç</button>
     <button data-mode="car" title="Renault 12 Toros'u sürün">Toros</button>
     <button data-mode="game" title="Çeşnigir Strike: köyde botlara karşı çatışma oyunu"><span class="csLong">Çeşnigir </span><span lang="en">Strike</span></button>
+    <button data-mode="hunt" title="Köprüköy Av Partisi: av yerini haritadan seçin, tüfek elinizde">Avlan</button>
   </div>
   <div class="spacer"></div>
   <button class="gear fsbtn" id="fsBtn" hidden aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -621,7 +635,7 @@ if (window.parent !== window) {
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
 
 <script type="module">
-import { createHunt } from './src/hunt.js';
+import { createHunt } from './src/hunt.js?v=157';
 import * as THREE from 'three';
 import { MapNav } from './src/mapnav.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -970,10 +984,10 @@ loadAll().then(gltf => {
   warming = false;
   try { warmScene(); } catch (e) { console.error(e); }
   document.getElementById('loading').remove(); sceneReady = true;
-  if (new URLSearchParams(location.search).get('mod') === 'av') setMode('walk');
+  if (wantHunt) { wantHunt = false; setMode('hunt'); }   // v1.57: Avlan (Oyun Odası'ndaki Av Partisi kartı)
   if (wantCar) { wantCar = false; setMode('car'); }   // v1.46: ?mod=toros (Oyun Odası'ndaki Toros Sürüşü kartı)
   if (wantGame) { wantGame = false; setMode('game'); }   // v1.37: Oyun was tapped while this was still loading
-  if (thirdPerson) setTimeout(getAvatar, 1500);   // v1.18: fetch the walking character in the background
+  if (thirdPerson && !avlan) setTimeout(getAvatar, 1500);   // v1.18: fetch the walking character in the background
   setTimeout(buildSolids, 800);
 }).catch(err => { document.getElementById('loading').textContent = 'Model yüklenemedi. Lütfen sayfayı yenileyin.'; console.error(err); });
 
@@ -1072,18 +1086,18 @@ function getAvatar() {
   return avatar;
 }
 /** Third person is on and the character is in: show him (and spawn him at P when `spawn`). */
-const tpActive = () => mode === 'walk' && thirdPerson && avatarPrepared && avatar.ready;
+const tpActive = () => mode === 'walk' && !avlan && thirdPerson && avatarPrepared && avatar.ready;
 function syncAvatar(spawn) {
   const on = tpActive();
   if (avatar) { if (on && spawn) avatar.spawn(); avatar.visible = on; }
   document.getElementById('cross').style.display = (mode === 'walk' && !on) || mode === 'fly' || mode === 'game' ? 'block' : 'none';
   if (mode === 'walk') document.getElementById('hint').textContent = on ? HINTS.walkTP : HINTS.walk;
-  document.getElementById('tView').classList.toggle('show', isTouch && mode === 'walk');
-  document.getElementById('tWalkJump').classList.toggle('show', isTouch && mode === 'walk');
+  document.getElementById('tView').classList.toggle('show', isTouch && mode === 'walk' && !avlan);   // v1.57: Avlan has one view only
+  document.getElementById('tWalkJump').classList.toggle('show', isTouch && mode === 'walk' && !avlan);
   sun.shadow.needsUpdate = true;
 }
 function setThirdPerson(on, persist = true) {
-  if(on && mode === "walk") hunt.resetView();
+  if (on && avlan) return;   // v1.57: in Avlan the view never leaves the eyes
   thirdPerson = on; if(persist) try { localStorage.setItem('kk_tp', on ? '1' : '0'); } catch (_) {}
   document.getElementById('optTP').checked = on;
   if (on) getAvatar();
@@ -1111,7 +1125,7 @@ function placeCarAtSpawn() {
   updateCarTransform(0);
 }
 const keys = new Set();
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && mode !== 'orbit') e.preventDefault(); if (e.code === 'KeyC' && mode === 'car') CS.cam = (CS.cam + 1) % 3; if (e.code === 'KeyL' && mode === 'car') setLights(!document.getElementById('optLights').checked); if (e.code === 'KeyV' && mode === 'walk') setThirdPerson(!thirdPerson); });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && mode !== 'orbit') e.preventDefault(); if (e.code === 'KeyC' && mode === 'car') CS.cam = (CS.cam + 1) % 3; if (e.code === 'KeyL' && mode === 'car') setLights(!document.getElementById('optLights').checked); if (e.code === 'KeyV' && mode === 'walk' && !avlan) setThirdPerson(!thirdPerson); });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
 const touchIn = { left: false, right: false, gas: false, brake: false, up: false, dn: false, jump: false, jx: 0, jy: 0, steer: 0 };
@@ -1406,6 +1420,7 @@ const HINTS = {
   orbit: isTouch ? 'Tek parmak: kaydır · İki parmak: açıp kapatarak yakınlaş, çevirerek döndür, yukarı/aşağı kaydırarak eğ · Çift dokun: yakınlaş' : 'Sürükle: kaydır · Tekerlek: yakınlaş · Sağ tuşla ya da Ctrl ile sürükle: döndür / eğ · Çift tıkla: yakınlaş',
   walk: 'Tıklayın, sonra fareyle bakın · WASD: yürü · Shift: koş · Boşluk: zıpla · V: kişiyi göster · Esc: fareyi bırak',
   walkTP: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Sağ tarafı sürükle: etrafa bak · ZIPLA: zıpla (duvarların üstünden de) · KAMERA: kendi gözünden bak' : 'Tıklayın, sonra fareyle etrafa bakın · WASD: yürü · Shift: koş · Ctrl+Shift: hızlı koş · Boşluk: zıpla · Tekerlek: yakınlaş · V: kendi gözünden bak · Esc: fareyi bırak',
+  hunt: isTouch ? 'Sol başparmak: yürü · Sağ tarafı sürükle: nişan al · ATEŞ: vur · Dürbün / Yakınlaştır: uzağı gör · 🗺️ Av yeri: başka yere git' : 'Tıklayın, sonra fareyle nişan alın · WASD: yürü · Shift: koş · Sol tık / F: ateş · Sağ tık / Z: yakınlaştır · B: dürbün · H: av yeri · Esc: fareyi bırak',
   fly: 'Tıklayın, sonra fareyle bakın · WASD: uç · E/Q: yukarı/aşağı · Shift: hızlı',
   car: isTouch ? 'Sol başparmak: direksiyon (hafif iterseniz az döner) · GAZ / FREN (geri gitmek için FREN\'e basılı tutun) · Sağ tarafı sürükle: etrafa bak · KAMERA: bakışı değiştir' : '↑/W gaz · ↓/S fren/geri · ←/→ direksiyon · Boşluk el freni · C kamera · L farlar',
   game: isTouch ? 'Çeşnigir Strike · Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Çeşnigir Strike · Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
@@ -1417,6 +1432,7 @@ document.getElementById('hint').textContent = HINTS.orbit;
 let wantGame = /[?&]mod=oyun\b/.test(location.search);   // v1.42: ?mod=oyun (Oyun Odası'ndaki Çeşnigir Strike kartı) model yüklenince Oyun'u açar
 // v1.46: ?mod=toros (Oyun Odası'ndaki Çeşnigir Toros Sürüşü kartı): model yüklenince Toros açılır; &kam=0|1|2 seçilen kamera
 let wantCar = /[?&]mod=toros\b/.test(location.search);
+let wantHunt = /[?&]mod=av\b/.test(location.search), avlan = false;   // v1.57: ?mod=av (Av Partisi kartı) model yüklenince Avlan'ı açar
 { const k = +new URLSearchParams(location.search).get('kam'); if (wantCar && (k === 1 || k === 2)) CS.cam = k; }
 // Panel "Oyun Odası: kaç kişi oynadı" sayacı (araclar/supabase-oyun-sayac.sql: oyun_say). Strike (Oyun) ve Toros'a girişte,
 // sayfa başına bir kez; isim/IP yok, yalnız bu cihazın rastgele kodu (sunucuda günlük md5'lenir). Hata olursa sessizce geçer.
@@ -1435,18 +1451,21 @@ function oyunSay(tur) {
 }
 function setMode(m) {
   if (!D) return;
-  if (!sceneReady) { wantGame = m === 'game'; if (m !== 'car') wantCar = false; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
-  if (mode === 'walk' && m !== 'walk') {
-    hunt.resetView();
+  if (!sceneReady) { wantGame = m === 'game'; wantHunt = m === 'hunt'; if (m !== 'car') wantCar = false; if (wantGame || wantHunt) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
+  // v1.57: Avlan is Walk with the rifle (one first-person view, hunting grounds picked on a map)
+  const av = m === 'hunt'; if (av) m = 'walk';
+  if (avlan && !av) {   // leaving Avlan: the walker's own view setting again
+    hunt.resetView(); avlan = false;
     try { thirdPerson = localStorage.getItem('kk_tp') !== '0'; } catch {}
     document.getElementById('optTP').checked = thirdPerson;
   }
+  if (av && !avlan) { avlan = true; if (thirdPerson) { thirdPerson = false; P.pitch = 0; eyeY = null; } }
   const prev = mode, basePRwas = basePixelRatio(); mode = m;
   if (prev === 'car' && m !== 'car') updateRide(0);
   if (m !== prev && (m === 'game' || m === 'car')) setTimeout(() => oyunSay(m === 'game' ? 'strike' : 'toros'), 1500);
-  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === (avlan ? 'hunt' : m)));
   controls.enabled = m === 'orbit';
-  document.getElementById('hint').textContent = HINTS[m];
+  document.getElementById('hint').textContent = avlan ? HINTS.hunt : HINTS[m];
   document.getElementById('hud').classList.toggle('show', m === 'car');
   document.getElementById('musicBtn').hidden = m !== 'car';   // v1.29: the Toros music button only in the Toros
   document.getElementById('gearBtn').hidden = m !== 'orbit';   // v1.43: in the Game the owner's SİLAH and BOT buttons instead
@@ -1476,9 +1495,9 @@ function setMode(m) {
   // the Game renders at its preset's resolution (phones: lower, so it stays smooth with many bots), view distance and shadows
   if (basePixelRatio() !== basePRwas) perf.reset();
   applyGameView();
-  if (m === 'walk' && hunt.owned && prev !== 'walk') setThirdPerson(false, false);
   if (m === 'walk' && thirdPerson) getAvatar();
   syncAvatar(m === 'walk');
+  if (avlan) document.getElementById('hint').textContent = HINTS.hunt;
   if (m === 'game') { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); game.start();
     /* v1.44 (owner): no "turn the phone" toast here any more (it sat on top of the title); the Strike start card says it */ }
   else if (prev === 'game' && game) game.stop();
@@ -1495,6 +1514,7 @@ function setMode(m) {
 document.querySelectorAll('#modes button').forEach(b => b.addEventListener('click', () => { if (!b.disabled) setMode(b.dataset.mode); }));
 if (wantGame) document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'game'));   // ?mod=oyun: Oyun seçili görünsün
 if (wantCar) document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'car'));   // ?mod=toros: Toros seçili görünsün
+if (wantHunt) document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'hunt'));
 let toastT = 0; function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.style.display = t ? 'block' : 'none'; toastT = t ? 2 : 0; }
 
 // ---------- viewpoints ----------
@@ -1796,16 +1816,9 @@ function renderMirrors() {
   for (const o of mirrorViews) o.m.glass.visible = true;
 }
 let last = performance.now(), last0 = last;
-function park(s) {
-  Object.assign(CS,{v:0,vy:0,steer:0,pitch:0,roll:0,safeT:0,dead:0});
-  carYawOff = carPitchOff = 0;
-  if (s.x === undefined) return placeCarAtSpawn();
-  const {x,z}=s, h=Math.PI/2;
-  Object.assign(CS,{x,z,h,y:surfaceAt(x,z).y,safe:{x,z,h}});
-  updateCarTransform(0);
-}
-const hunt = createHunt({scene,camera,car,CS,P,mode:()=>mode,setMode,surfaceAt,pushOut,solids:()=>solids,park,toast,dom,isTouch,
-  baseFov:()=>LOOK.fov, third:()=>thirdPerson, firstPerson:()=>{if(thirdPerson) setThirdPerson(false,false);}
+const hunt = createHunt({scene,camera,P,active:()=>avlan && mode === 'walk',surfaceAt,pushOut,solids:()=>solids,toast,dom,isTouch,
+  baseFov:()=>LOOK.fov, mapImage:()=>mmReady ? { canvas: mmBase, x0: X0, z0: Z0, ppm: MMR } : null,
+  teleport:(x, z, yaw) => { P.x = x; P.z = z; P.y = surfaceAt(x, z).y; P.vy = 0; P.yaw = yaw; P.pitch = 0; eyeY = null; }
 });
 if (LITE) window.__dbg = { CS, carStep, keys, touchIn, P, walkStep, surfaceAt, get mode() { return mode; } };
 // bots on the minimap, in the frame drawMinimap uses (heading up, player in the middle); returns a shared [x, y]
