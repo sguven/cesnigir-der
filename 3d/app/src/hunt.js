@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { createHuntView } from './huntView.js?v=157';
 import { animal, fall, isFowl } from './wildlife.js?v=158';
+import { SITES } from './village_data.js';
 
 // v1.57 (owner, 14 Dec 2026): hunting is its own "Avlan" mode. No gun shop, no driving to the grounds: the player
 // starts with the rifle in hand and picks a hunting ground on the map; the view stays first person the whole time.
@@ -25,6 +26,12 @@ export const GUNS = [
 const HERD = [0,0,0,1,1,1,2,2,2,3,3,4,4,4,4,5,5,5];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const random=(a,b)=>a+Math.random()*(b-a);
+// v1.60 (owner): the cemetery is out of bounds for the animals: none is born there, walks, runs or lands in it
+// (12 m clear of its outline too); at its edge they turn away like at a wall.
+const GRAVES=(SITES.cemeteries||[]).map(c=>c.poly).filter(Boolean), GRAVE_M=12;
+function inPoly(x,z,q) { let k=false; for(let i=0,j=q.length-1;i<q.length;j=i++) { const [xi,zi]=q[i],[xj,zj]=q[j]; if((zi>z)!==(zj>z) && x<(xj-xi)*(z-zi)/(zj-zi)+xi) k=!k; } return k; }
+function edgeDist(x,z,q) { let m=1e9; for(let i=0,j=q.length-1;i<q.length;j=i++) { const [ax,az]=q[j],[bx,bz]=q[i],dx=bx-ax,dz=bz-az,t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1))); m=Math.min(m,Math.hypot(x-ax-t*dx,z-az-t*dz)); } return m; }
+export const inCemetery=(x,z)=>GRAVES.some(q=>inPoly(x,z,q)||edgeDist(x,z,q)<GRAVE_M);
 
 export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast,dom,isTouch,baseFov,mapImage,teleport}) {
   const group=new T.Group(), herd=[], ray=new T.Raycaster(), center=new T.Vector2();
@@ -182,13 +189,13 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
   });
   function openGround(x,z) {
     const g=surfaceAt(x,z);
-    if(g.water || g.road || pushOut({x,z},.7) || solids()?.topIn(x,z,.24)>g.y+.3) return null;
+    if(g.water || g.road || inCemetery(x,z) || pushOut({x,z},.7) || solids()?.topIn(x,z,.24)>g.y+.3) return null;
     return g;
   }
   // waterfowl may also sit on the water (they swim)
   function fowlGround(x,z) {
     const g=surfaceAt(x,z);
-    if(g.road || pushOut({x,z},.5) || solids()?.topIn(x,z,.24)>g.y+.3) return null;
+    if(g.road || inCemetery(x,z) || pushOut({x,z},.5) || solids()?.topIn(x,z,.24)>g.y+.3) return null;
     return g;
   }
   const nearWater=(x,z)=>[[6,0],[-6,0],[0,6],[0,-6]].some(([dx,dz])=>surfaceAt(x+dx,z+dz).water);
