@@ -122,12 +122,6 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       albedo *= 0.82 + 0.3 * kkTone;
       albedo = mix(albedo, vec3(0.62, 0.59, 0.54), kkJoint * 0.85);`);
   M.signBlue = std({ color: 0x2a78c2, roughness: 0.45, metalness: 0.1 });
-  M.signHunt = std({ map: canvasTex(1024, 148, (c, w, h) => {
-    c.fillStyle = '#13372c'; c.fillRect(0,0,w,h);
-    c.strokeStyle = '#ebb755'; c.lineWidth = 6; c.strokeRect(9,9,w-18,h-18);
-    c.fillStyle = '#fff5cf'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = 'bold 80px sans-serif'; c.fillText('KÖPRÜKÖY  SİLAHÇI', w/2, h/2, w-60);
-  }), roughness: 0.65 });
   M.signOkul = std({ map: canvasTex(768, 436, (c, W, H) => {   // v1.5.1: the school's name board (name from the owner)
     c.fillStyle = '#1f6fb8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#ffffff'; c.lineWidth = 10; c.strokeRect(14, 14, W - 28, H - 28);
     c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';

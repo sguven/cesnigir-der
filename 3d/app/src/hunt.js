@@ -1,88 +1,124 @@
 import * as T from 'three';
-import { createHuntView } from './huntView.js';
+import { createHuntView } from './huntView.js?v=157';
 import { animal, fall } from './wildlife.js';
 
-const shop = {x:255.5,z:117.2};
-const stops = [
-  {name:'Kuzey sırtı',x:602,z:-272},
-  {name:'Güney çayırı',x:477,z:559},
-  {name:'Batı yamacı',x:-382,z:-276}
+// v1.57 (owner, 14 Dec 2026): hunting is its own "Avlan" mode. No gun shop, no driving to the grounds: the player
+// starts with the rifle in hand and picks a hunting ground on the map; the view stays first person the whole time.
+export const GROUNDS = [
+  {id:'kopru', name:'Çeşnigir Köprüsü', x:-382, z:-276},
+  {id:'lokanta', name:'Aşağı lokanta', x:-13, z:308},
+  {id:'kuzey', name:'Kuzey sırtları', x:602, z:-272},
+  {id:'guney', name:'Güney çayırı', x:477, z:559},
+  {id:'kanyon', name:'Kanyon üstü', x:-277, z:-602}
 ];
+const ZONE_R = 110;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const random=(a,b)=>a+Math.random()*(b-a);
 
-export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut,solids,park,toast,dom,isTouch,baseFov,third,firstPerson}) {
+export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast,dom,isTouch,baseFov,mapImage,teleport}) {
   const group=new T.Group(), herd=[], ray=new T.Raycaster(), center=new T.Vector2();
   scene.add(group);
-  let zone=null, nextShot=0, clock=0, lastMode='', lastUI='';
+  let zone=null, nextShot=0, clock=0, wasOn=false, lastUI='', chosen=null;
   const saveKey='koprukoy.av.1';
-  let owned=false, score=0;
+  let score=0;
   try {
     const data=JSON.parse(localStorage.getItem(saveKey));
-    owned=data?.owned===true;
     if(Number.isSafeInteger(data?.score)) score=data.score;
+    chosen=GROUNDS.find(g=>g.id===data?.yer)||null;
   } catch {}
   function save() {
-    try { localStorage.setItem(saveKey,JSON.stringify({owned,score})); } catch {}
+    try { localStorage.setItem(saveKey,JSON.stringify({score,yer:chosen?.id})); } catch {}
   }
+  const stop=e=>e.stopPropagation();
   const panel=document.createElement('div');
   panel.id='hunt';
   panel.hidden=true;
-  panel.innerHTML='<span></span><button id="interact"></button><button id="routes">Av rotaları</button><button id="huntFire">Atış</button>';
-  document.body.append(panel);
-  const [status,act,routes,fire]=panel.children;
+  panel.innerHTML='<span id="huntStatus"></span><button id="huntPlace" type="button">🗺️ Av yeri</button>';
+  const fire=document.createElement('button');
+  fire.id='huntFire'; fire.type='button'; fire.textContent='ATEŞ'; fire.hidden=true;
+  document.body.append(panel,fire);
+  const [status,place]=panel.children;
+  for(const el of [panel,fire]) for(const ev of ['pointerdown','mousedown','touchstart']) el.addEventListener(ev,stop);
+  // the place picker: the whole map, a pin for every ground (tap a pin or a name)
   const menu=document.createElement('dialog');
   menu.id='huntMenu';
+  menu.innerHTML='<form method="dialog"><button aria-label="Kapat">×</button></form><h2>Av yeri seç</h2>'+
+    '<div class="hmMap"><canvas width="400" height="400"></canvas></div><div class="hmList"></div>';
   document.body.append(menu);
-  const view=createHuntView({camera,P,dom,isTouch,baseFov,firstPerson,
-    available:()=>owned && mode()==='walk' && !menu.open});
-  const down=[];
-  const key=k=>isTouch?'':k+' · ';
-  routes.textContent=key('H')+'Av rotaları';
-  function show(title,description,options) {
+  for(const ev of ['pointerdown','mousedown','touchstart']) menu.addEventListener(ev,stop);
+  const mapBox=menu.querySelector('.hmMap'), mapCv=menu.querySelector('canvas'), list=menu.querySelector('.hmList');
+  // the frame of the picker's map: every ground in view, with a margin
+  const bx0=Math.min(...GROUNDS.map(g=>g.x))-140, bx1=Math.max(...GROUNDS.map(g=>g.x))+140;
+  const bz0=Math.min(...GROUNDS.map(g=>g.z))-140, bz1=Math.max(...GROUNDS.map(g=>g.z))+140;
+  const span=Math.max(bx1-bx0,bz1-bz0), cx=(bx0+bx1)/2, cz=(bz0+bz1)/2;
+  const toMap=(x,z)=>[(x-cx)/span+.5,(z-cz)/span+.5];
+  GROUNDS.forEach((g,i)=>{
+    const [u,v]=toMap(g.x,g.z);
+    const pin=document.createElement('button');
+    pin.type='button'; pin.className='hmPin'; pin.textContent=i+1; pin.title=g.name;
+    pin.style.left=(u*100).toFixed(2)+'%'; pin.style.top=(v*100).toFixed(2)+'%';
+    pin.onclick=()=>go(g);
+    mapBox.append(pin);
+    const b=document.createElement('button');
+    b.type='button'; b.innerHTML='<b>'+(i+1)+'</b> '+g.name;
+    b.onclick=()=>go(g);
+    list.append(b);
+  });
+  function paintMap() {
+    const c=mapCv.getContext('2d'), n=mapCv.width, img=mapImage();
+    c.fillStyle='#d6c8aa'; c.fillRect(0,0,n,n);
+    if(img) {
+      const s=img.ppm;   // image px per metre
+      c.drawImage(img.canvas,(cx-span/2-img.x0)*s,(cz-span/2-img.z0)*s,span*s,span*s,0,0,n,n);
+    }
+    const [u,v]=toMap(P.x,P.z);
+    if(wasOn && u>0 && u<1 && v>0 && v<1) {
+      c.fillStyle='#a2482f'; c.strokeStyle='#fff'; c.lineWidth=3;
+      c.beginPath(); c.arc(u*n,v*n,8,0,Math.PI*2); c.fill(); c.stroke();
+    }
+  }
+  function openMenu() {
     if(document.pointerLockElement) document.exitPointerLock();
-    menu.innerHTML='<form method="dialog"><button aria-label="Kapat">×</button></form><h2>'+title+'</h2><p>'+description+'</p>';
-    for(const [label,fn] of options) {
-      const b=document.createElement('button');
-      b.textContent=label;
-      b.onclick=()=>{ menu.close(); fn(); };
-      menu.append(b);
+    view.reset();
+    paintMap();
+    for(const [i,b] of [...list.children].entries()) b.classList.toggle('on',GROUNDS[i]===chosen);
+    if(!menu.open) menu.showModal();
+  }
+  // closing the picker without a choice on the first visit still puts the player on a ground
+  menu.addEventListener('close',()=>{ if(!chosen && active()) go(GROUNDS[0]); });
+  // a walkable, dry, open spot near the ground's centre (searched outwards)
+  function standAt(g) {
+    for(let r=0;r<90;r+=6) for(let k=0;k<(r?12:1);k++) {
+      const a=k/12*Math.PI*2, x=g.x+Math.cos(a)*r, z=g.z+Math.sin(a)*r;
+      if(openGround(x,z)) return {x,z};
     }
-    menu.showModal();
+    return {x:g.x,z:g.z};
   }
-  const stopped=()=>Math.abs(CS.v)<1 && CS.dead<=0;
-  const atShop=()=>dist(P,shop)<5.8;
-  function interact() {
-    if(mode()==='car') {
-      if(!stopped()) return toast('Önce Toros’u durdur.');
-      CS.v=0;
-      setMode('walk');
-    } else if(mode()==='walk') {
-      if(!owned && atShop()) {
-        show('Köprüköy Silahçı','Cüzdanın 150 altın. Av tüfeğiyle dört türü de avlayabilirsin. Her isabet puan kazandırır.',[
-          ['Av tüfeği al · 100 altın',()=>{
-            owned=true; save(); firstPerson();
-            toast('Av tüfeği ve gözlem dürbünü hazır · 50 altın kaldı');
-          }]
-        ]);
-      } else if(dist(P,CS)<5 && CS.dead<=0) setMode('car');
-      else if(!owned) toast('Pusuladaki sarı işaret silahçı.');
-      else toast('Pusuladaki mavi işaret Toros.');
+  // face the widest open ground (where the herd grazes), not a wall
+  function openView(s) {
+    let best=0, bestN=-1;
+    for(let k=0;k<16;k++) {
+      const a=k/16*Math.PI*2; let n=0;
+      for(let r=4;r<=56;r+=4) { if(!openGround(s.x+Math.cos(a)*r,s.z+Math.sin(a)*r)) break; n++; }
+      if(n>bestN) {bestN=n; best=a;}
     }
+    return Math.atan2(-Math.cos(best),-Math.sin(best));
   }
-  function travel() {
-    if(mode()!=='car') return;
-    if(!stopped()) return toast('Rota seçmek için dur.');
-    show('Toros ile yolculuk','Hızlı yolculuk için bir durak seç. İstersen menüyü kapatıp kendin de sürebilirsin.',
-      [...stops,{name:'Çarşı · Silahçı'}].map(s=>[s.name,()=>{park(s);toast(s.name);}]));
+  function go(g) {
+    chosen=g; save();
+    if(menu.open) menu.close();
+    const s=standAt(g);
+    teleport(s.x,s.z,openView(s));
+    zone=null;   // re-entered next frame: the herd is spread round the new ground
+    toast(g.name);
   }
-  act.onclick=interact;
-  routes.onclick=travel;
-  fire.onpointerdown=e=>{e.preventDefault();shoot();};
+  const view=createHuntView({camera,P,dom,isTouch,baseFov,available:()=>active() && !menu.open});
+  const down=[];
+  place.onclick=openMenu;
+  fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
   addEventListener('keydown',e=>{
-    if(e.repeat || menu.open || !['walk','car'].includes(mode()) || e.target.matches?.('input,textarea,select')) return;
-    if(e.code==='KeyE') interact();
-    if(e.code==='KeyH') travel();
+    if(e.repeat || menu.open || !active() || e.target.matches?.('input,textarea,select')) return;
+    if(e.code==='KeyH') openMenu();
     if(e.code==='KeyF') shoot();
   });
   dom.addEventListener('pointerdown',e=>{
@@ -106,18 +142,18 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
     }
     a.root.visible=false; a.wait=1;
   }
-  function move(a,dt,player) {
+  function move(a,dt) {
     if(!a.root.visible) { if((a.wait-=dt)<=0) spawn(a,false); return; }
     const p=a.root.position,bird=a.i===3;
     a.fear-=dt;
-    if(dist(p,player)<(player===CS?18:8)) a.fear=2.3;
+    if(dist(p,P)<8) a.fear=2.3;
     if((a.turn-=dt)<=0) {
       a.turn=random(1.2,4.6); a.dir+=random(-1.4,1.4);
       a.pace=Math.random()<.35?0:random(.45,1.15);
     }
     let speed=bird?3.8:a.pace;
     if(a.fear>0) {
-      a.dir=Math.atan2(p.z-player.z,p.x-player.x);
+      a.dir=Math.atan2(p.z-P.z,p.x-P.x);
       speed=a.speed;
     }
     if(dist(p,zone)>68) a.dir=Math.atan2(zone.z-p.z,zone.x-p.x);
@@ -148,9 +184,8 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
     } catch {}
   }
   function shoot() {
-    if(mode()!=='walk'||!owned||menu.open||view.observing||clock<nextShot) return;
-    if(third()) { firstPerson(); return; }
-    if(!zone) return toast('Av için Toros ile bir av bölgesine git.');
+    if(!active()||menu.open||view.observing||clock<nextShot) return;
+    if(!zone) return toast('Av yeri seçin: 🗺️ Av yeri');
     view.kick();
     nextShot=clock+.35; shotSound();
     camera.updateMatrixWorld();
@@ -167,7 +202,6 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
     if(!target) return;
     const from=camera.position,to=ray.ray.at(distance,new T.Vector3());
     if(solids()?.segmentHit(from.x,from.y,from.z,to.x,to.y,to.z)>=0) return;
-    if(car.visible && ray.intersectObject(car,true)[0]?.distance<distance) return;
     const q=new T.Vector3();
     for(let t=.4;t<distance-.15;t+=.4) {
       ray.ray.at(t,q);
@@ -184,24 +218,26 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
     toast(target.name+'  +'+target.points+' puan');
   }
   function draw(ctx,project) {
-    function dot(p,color,r) {
-      const [x,y]=project(p.x,p.z);
-      ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
-      ctx.lineWidth=3;ctx.strokeStyle='#241e16';ctx.stroke();ctx.fillStyle=color;ctx.fill();
+    if(!zone) return;
+    ctx.lineWidth=3; ctx.strokeStyle='#241e16'; ctx.fillStyle='#fff3cb';
+    for(const a of herd) if(a.root.visible) {
+      const [x,y]=project(a.root.position.x,a.root.position.z);
+      ctx.beginPath();ctx.arc(x,y,5,0,2*Math.PI);ctx.stroke();ctx.fill();
     }
-    if(!owned || dist(P,shop)<40) dot(shop,'#ffb733',9);
-    dot(CS,'#51ceff',9);
-    if(zone && owned) for(const a of herd) if(a.root.visible) dot(a.root.position,'#fff3cb',5);
   }
   function update(dt) {
-    const m=mode(), driving=m==='car', active=driving||m==='walk';
-    if(m!==lastMode) {menu.close();lastMode=m;panel.hidden=!active;lastUI='';}
-    view.update(dt,m==='walk' && owned && !third());
-    group.visible=active;
-    if(!active) {document.body.classList.remove('hunting');return;}
+    const on=active();
+    if(on!==wasOn) {
+      wasOn=on; panel.hidden=!on; lastUI=''; document.body.classList.toggle('avlan',on);
+      if(!on) { if(menu.open) menu.close(); view.reset(); fire.hidden=true; zone=null; }
+      else if(chosen) go(chosen);
+      else setTimeout(()=>{ if(active() && !chosen) openMenu(); },0);
+    }
+    view.update(dt,on);
+    group.visible=on && !!zone;
+    if(!on) return;
     clock+=dt;
-    const player=driving?CS:P;
-    const here=stops.find(s=>dist(s,player)<110);
+    const here=GROUNDS.find(s=>dist(s,P)<ZONE_R)||null;
     if(here!==zone) {
       zone=here;
       for(const d of down) d.root.visible=d.zone===zone;
@@ -209,22 +245,17 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
         const a=animal(i%4); herd.push(a); group.add(a.root);
       }
       if(zone) for(const a of herd) spawn(a,true);
+      group.visible=!!zone;
     }
-    group.visible=!!zone;
     for(const d of down) if(d.advance && d.advance(dt)) d.advance=null;
-    if(zone) for(const a of herd) move(a,dt,player);
-    const nearCar=dist(P,CS)<5;
-    const label=driving?'İn':!owned&&atShop()?'Silahçı':nearCar?'Toros’a bin':'';
-    const text=zone&&owned?zone.name+' · '+score+' puan'+(!driving&&!isTouch?' · F / tık': ''):
-      !owned?'Silahçı · '+Math.round(dist(player,shop))+' m':
-      driving?'Av · '+score+' puan':'Toros · '+Math.round(dist(P,CS))+' m · '+score+' puan';
-    const ui=text+label+String(!!zone)+view.observing;
+    if(zone) for(const a of herd) move(a,dt);
+    const text=zone?zone.name+' · '+score+' puan':'Av alanı dışı · '+score+' puan';
+    const ui=text+view.observing;
     if(ui!==lastUI) {
-      status.textContent=text; act.hidden=!label; act.textContent=key('E')+label;
-      routes.hidden=!driving; fire.hidden=view.observing||!isTouch||driving||!owned||!zone;
+      status.textContent=text;
+      fire.hidden=!isTouch||view.observing;
       lastUI=ui;
     }
-    document.body.classList.toggle('hunting',!!zone&&owned&&!driving);
   }
-  return {update,draw,group,render:view.render,resetView:view.reset,get owned(){return owned;}};
+  return {update,draw,group,render:view.render,resetView:view.reset,openMenu};
 }

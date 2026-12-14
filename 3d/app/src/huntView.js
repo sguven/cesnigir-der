@@ -2,7 +2,7 @@ import * as T from 'three';
 import { viewGun } from './gunmodels.js';
 
 // Independent foreground pass keeps the hands visible against nearby scenery.
-export function createHuntView({camera,P,dom,isTouch,baseFov,available,firstPerson}) {
+export function createHuntView({camera,P,dom,isTouch,baseFov,available}) {
   const foreground=new T.Scene(), eye=new T.PerspectiveCamera(56,1,.015,5);
   const light=new T.DirectionalLight(0xffebcf,3.1);
   light.position.set(-.5,1,.55);
@@ -60,7 +60,6 @@ export function createHuntView({camera,P,dom,isTouch,baseFov,available,firstPers
   }
   function toggle(type) {
     if(!available()) return;
-    firstPerson();
     lens=lens===type?'':type;step=1;
     restoring=true;refresh();
   }
