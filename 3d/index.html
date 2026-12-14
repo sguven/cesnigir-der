@@ -169,6 +169,11 @@
         <li id="tBak"><i>👆</i><span>Sağ tarafı kaydırıp etrafa bakın.</span></li>
         <li id="tKam"><i>🎥</i><span>Sürerken <b>KAMERA</b> düğmesiyle bakışı değiştirebilirsiniz.</span></li>
       </ul>
+      <h2>Araç</h2>
+      <div class="secim iki" id="aracSecim" role="group" aria-label="Araç">
+        <button type="button" data-arac="sedan" aria-pressed="true">Sedan</button>
+        <button type="button" data-arac="sw" aria-pressed="false">Station Wagon</button>
+      </div>
       <h2>Kamera</h2>
       <div class="secim" id="kamSecim" role="group" aria-label="Kamera">
         <button type="button" data-kam="0" aria-pressed="true"><i>🚗</i>Arkadan<small>takip</small></button>
@@ -208,12 +213,13 @@
       document.querySelector('#tKam span').innerHTML = 'Sürerken <b>C</b> tuşuyla kamerayı değiştirebilirsiniz.';
     }
     // seçimler bu telefonda hatırlanır
-    var sec = { kam: '0', muzik: 'koy' };
+    var sec = { kam: '0', muzik: 'koy', arac: 'sedan' };
+    try { if (localStorage.getItem('kk_toros_arac') === 'sw') sec.arac = 'sw'; } catch (e) {}
     try { var k0 = localStorage.getItem('kk_toros_kam'), m0 = localStorage.getItem('kk_toros_muzik'); if (/^[012]$/.test(k0)) sec.kam = k0; if (m0 === 'koy' || m0 === '0') sec.muzik = m0; } catch (e) {}
     var isaretle = function (kutu, ad) {
       [].forEach.call(document.querySelectorAll('#' + kutu + ' button'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-' + ad) === sec[ad])); });
     };
-    [['kamSecim', 'kam'], ['muzikSecim', 'muzik']].forEach(function (x) {
+    [['aracSecim', 'arac'], ['kamSecim', 'kam'], ['muzikSecim', 'muzik']].forEach(function (x) {
       isaretle(x[0], x[1]);
       document.getElementById(x[0]).addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
@@ -221,7 +227,7 @@
         try { localStorage.setItem('kk_toros_' + x[1], sec[x[1]]); } catch (er) {}
       });
     });
-    document.getElementById('tBasla').addEventListener('click', function (e) { torosEk = '&mod=toros&kam=' + sec.kam + '&muzik=' + sec.muzik; ac(e); });
+    document.getElementById('tBasla').addEventListener('click', function (e) { torosEk = '&mod=toros&arac=' + sec.arac + '&kam=' + sec.kam + '&muzik=' + sec.muzik; ac(e); });
   }
   if (oyunMu) {
     document.body.classList.add('strike');

@@ -637,7 +637,7 @@ import { bridgeDeckY, onBridge, bridgeParapetBoxes, bridgeRampSamples, rebuildBr
 import { editRoadbedTerrain, editRoadbedDetail } from './src/roadbed.js';
 import { editCesnigirTerrain, syncTerrainMesh, pruneCesnigir, cesnigirSamples, cesnigirBoxes, PHOTO_VIEW } from './src/cesnigir.js';
 import { createGame } from './src/game.js?v=148';
-import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js';
+import { buildToros, COLORS, WB, TRACK, WR, EYE as DRIVER_EYE } from './src/toros.js?sw=1';
 import { createEngine } from './src/engine.js';
 import { createAmbience } from './src/ambience.js';
 import { createKoyHavasi } from './src/koyhavasi.js';
@@ -1029,7 +1029,13 @@ function placeLabels() {
 }
 
 // ---------- Toros (Renault 12 Toros saloon, modelled on the owner's reference picture: src/toros.js) ----------
-const { car, body: carBody, updateRide, paint, rack, wheels, setLights: torosLights, cabin } = buildToros();
+const { car, body: carBody, updateRide, paint, rack, wheels, setLights: torosLights, cabin, installWagon } = buildToros();
+if (new URLSearchParams(location.search).get('arac') === 'sw') {
+  new GLTFLoader().load('./src/toros-sw.glb', model => {
+    installWagon(model.scene);
+    sun.shadow.needsUpdate = true;
+  }, undefined, () => toast('Station Wagon yüklenemedi. Sedan ile devam ediliyor.'));
+}
 function setLights(on) { document.getElementById('optLights').checked = on; torosLights(on); }
 document.getElementById('optLights').addEventListener('change', e => setLights(e.target.checked));
 document.getElementById('optRack').addEventListener('change', e => { rack.visible = e.target.checked; sun.shadow.needsUpdate = true; });
