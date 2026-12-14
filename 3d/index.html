@@ -105,7 +105,7 @@
     .strikeKart .not{margin-top:6px}body.strike .strikeKart{padding:12px 14px 10px}}
   @media (min-width:600px) and (min-height:760px){.strikeKart .logo{width:120px;height:120px}}
   /* Oyun Odası'ndaki Çeşnigir Toros Sürüşü kartından gelince (?mod=toros): aynı kart düzeni, sürüş anlatımı, kamera ve müzik seçimi */
-  body.toros #strikeKart, body:not(.toros) .torosKart{display:none}
+  body.av #strikeKart, body:not(.av) #avKart, body.toros #strikeKart, body:not(.toros) .torosKart{display:none}
   .torosKart .logo{background:#111417}
   .torosKart h2{margin:8px 0 6px;font-size:17px;color:var(--bordo)}
   .torosKart .secim{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}
@@ -157,6 +157,19 @@
       <p class="yanCevir">📱 Telefonu <b>yan çevirirseniz</b> daha rahat oynarsınız.</p>
       <p class="not">İlk açılış yaklaşık 8 MB indirir, Wi-Fi önerilir.</p>
     </div>
+    <div class="kart strikeKart" id="avKart">
+      <div class="bas">
+        <img class="logo" src="../images/koprukoy-av-partisi-360.webp" width="92" height="92" alt="" loading="lazy">
+        <div><h1>Köprüköy Av Partisi</h1>
+        <p class="ozet">Toros’a bin, üç av bölgesini keşfet ve puan topla.</p></div>
+      </div>
+      <ul>
+        <li><i>📍</i><span>Belediyenin karşısındaki <b>Silahçı</b> düğmesine basıp av tüfeğini al.</span></li>
+        <li><i>🚙</i><span>Pusuladaki mavi noktaya yürü. Toros’a bin ve <b>Av rotaları</b> menüsünden bir bölge seç.</span></li>
+        <li><i>🦌</i><span>Araçtan inip dürbünle çevreyi incele. Geyik, yaban domuzu, kuş ve tavşanları bul.</span></li>
+      </ul>
+      <button type="button" class="basla" id="avBasla">Başlat</button>
+    </div>
     <div class="kart strikeKart torosKart" id="torosKart">
       <div class="bas">
         <img class="logo" src="../images/toros-surusu-360.webp" width="92" height="92" alt="Çeşnigir Toros Sürüşü">
@@ -197,6 +210,17 @@
   var birlikteMi = false;
   // Oyun Odası'ndaki "Çeşnigir Toros Sürüşü" kartı ?mod=toros ile gelir: kamera ve müzik seçilir, model açılınca doğrudan Toros
   var torosMu = /[?&]mod=toros\b/.test(location.search), torosEk = '';
+  var avMu = new URLSearchParams(location.search).get('mod') === 'av';
+  if (avMu) {
+    document.body.classList.add('strike', 'av');
+    document.title = 'Köprüköy Av Partisi · Çeşnigir-Der';
+    document.querySelector('#bar b').textContent = 'Köprüköy Av Partisi';
+    document.querySelector('#bar a').href = '../#/oyun';
+    document.querySelector('#bar a').textContent = '‹ Oyun Odası';
+    document.querySelector('#bar a').setAttribute('aria-label', 'Oyun Odasına dön');
+    document.getElementById('tam').href = ADRES + '?mod=av';
+    document.getElementById('avBasla').addEventListener('click', ac);
+  }
   if (torosMu) {
     document.body.classList.add('strike', 'toros');
     document.querySelector('#bar b').textContent = 'Toros Sürüşü';
@@ -257,7 +281,7 @@
     return true;
   }
   // Oyun Odası kartından gelindiyse (Strike / Toros) çıkış Oyun Odası'na döner
-  function siteyeDon() { location.href = (oyunMu || torosMu) ? '../#/oyun' : '../'; }
+  function siteyeDon() { location.href = (oyunMu || torosMu || avMu) ? '../#/oyun' : '../'; }
   var cikiyor = false, geriTam = null;
   // Tam ekrandan çıkınca (ekranın kenarından kaydırma, geri tuşu) site açılmaz ve oyun durmaz: yalnız üstte küçük bir
   // "Tam ekran" düğmesi çıkar. Siteye dönmek için modeldeki "‹ Site" düğmesi ya da telefonun geri tuşu yeter.
@@ -293,7 +317,7 @@
     // tam ekran olamıyorsa (iPhone) ya da ana ekrandan açıldıysa: sitenin üst çubuğu gizlenir, model bütün alanı kaplar
     if (!tam && (uygulama || (dokunmatik && !tamVar))) { document.body.classList.add('tamekran'); tam = true; }
     var f = document.createElement('iframe');
-    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '') + torosEk + (birlikteMi ? '#birlikte' : '');
+    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '') + torosEk + (avMu ? '&mod=av' : '') + (birlikteMi ? '#birlikte' : '');
     f.title = 'Köprüköy 3D modeli';
     f.allow = 'fullscreen; autoplay; gyroscope; accelerometer; xr-spatial-tracking';
     f.setAttribute('allowfullscreen', '');

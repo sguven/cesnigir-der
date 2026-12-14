@@ -467,7 +467,7 @@ export function buildVillageLayout(terrH, existingRoads = []) {
     return { ...g, x: g.x + dx, z: g.z + dz, ...(g.playAt ? { playAt: [g.playAt[0] + dx, g.playAt[1] + dz, g.playAt[2]] } : {}), ...(g.cardak ? { cardak: { ...g.cardak, x: g.cardak.x + dx, z: g.cardak.z + dz } } : {}) }; });
   const g1 = offRoadRect({ x: SITES.green1.x, z: SITES.green1.z, w: 9, d: 8 }), green1 = { x: SITES.green1.x + g1[0], z: SITES.green1.z + g1[1] };
   // v1.53 (owner: "a halı saha, no road over it"): a 24 x 36 m five-a-side pitch between the lanes, 2 m of grass round it
-  const P0 = SITES.pitch ? { ...SITES.pitch, z: 703.5, w: 24, d: 36 } : null;
+  const P0 = SITES.pitch ? { ...SITES.pitch, z: 703.5, w: 24, d: 36, yaw: 0.48 } : null;
   const pt = P0 ? offRoadRect({ ...P0, w: P0.w + 4, d: P0.d + 4 }) : [0, 0], pitch = P0 ? { ...P0, x: P0.x + pt[0], z: P0.z + pt[1] } : SITES.pitch;
   // v1.13: the big cemetery's west side is the retaining wall in SV_SITES, not a low wall 15 m inside it
   const cemeteries = (SITES.cemeteries || []).map(c => ({ ...c, open: SV_OPEN, ...(c.label === 'grave strip' ? { wallEdges: [] } : c.label === 'big cemetery' ? { wallEdges: [0] } : {}) }));
@@ -681,7 +681,7 @@ export const SV_SITES = {
     { x: 261.95, z: 219.85, yaw: -0.308, w: 5.5, d: 6.0, storeys: 1, roof: 'h', wallKey: 'Duvar_Somon', face: 1.263, porch: { dir: [0.953, 0.303], span: [0.0, 1.0], depth: 2.2 },
       note: 'north wing of the salmon-pink L-shaped house: single storey, doors onto the yard in the corner of the L, a columned porch on its east end towards the mosque' },
     // v1.15 (owner's screenshots 0685–0687)
-    { x: 263.2, z: 117.2, yaw: 0, w: 11.0, d: 6.5, storeys: 2, roof: 'h', wallKey: 'Duvar_Visne', kind: 'shop', face: Math.PI, stairFix: null, balconyFix: false,
+    { x: 263.2, z: 117.2, huntingShop: true, yaw: 0, w: 11.0, d: 6.5, storeys: 2, roof: 'h', wallKey: 'Duvar_Visne', kind: 'shop', face: Math.PI, stairFix: null, balconyFix: false,
       note: 'the salmon-red old two-storey house joined to the north side of Güvendioğlu Market, a shop under a sheet canopy on its ground floor' },
     // v1.53 (owner, 13 Dec 2026: "bunları kaldır"): the flat-roofed block at the north end of the old row of shops is gone
     { x: 398.5, z: 338.3, yaw: -1.451, w: 9.0, d: 6.0, storeys: 1, roof: 'm', barn: true, plain: true, wallKey: 'rubble', note: 'rubble barn with a rusty sheet roof on the road, north of the grey block house' },

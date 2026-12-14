@@ -471,27 +471,41 @@ def tex_noise(N, out):
 
 
 def tex_foliage(N, out):
-    """Tileable RGBA leaf-cluster texture: triplanar alpha cut-out turns smooth canopy blobs into porous foliage."""
-    N2 = N // 2
-    r = np.random.default_rng(181)
-    img = np.zeros((N2, N2, 4))
-    ys, xs = np.mgrid[0:N2, 0:N2] / N2
-    for i in range(520):
-        cx, cy = r.random(), r.random(); ang = r.random() * np.pi; rad = 0.025 + 0.03 * r.random()
-        for ox in (-1, 0, 1):
-            for oy in (-1, 0, 1):
-                dx = xs - cx - ox; dy = ys - cy - oy
-                lx = dx * np.cos(ang) + dy * np.sin(ang); ly = -dx * np.sin(ang) + dy * np.cos(ang)
-                d = (lx / rad) ** 2 + (ly / (rad * 0.55)) ** 2
-                leaf = np.clip(1.2 - d, 0, 1) ** 0.5 * (d < 1.2)
-                shade = 0.6 + 0.6 * (0.5 - ly / rad * 0.5)  # lit top edge
-                c = lerp(col('4a6a2a'), col('93a24a'), r.random()) * shade[..., None] * (0.8 + 0.4 * r.random())
-                a = leaf[..., None]
-                img[..., :3] = img[..., :3] * (1 - a) + c * a
-                img[..., 3] = np.maximum(img[..., 3], leaf)
-    rgba = np.concatenate([srgb(img[..., :3]), img[..., 3:4]], -1)
-    Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').save(f'{out}/foliage.png', optimize=True)
-    print('  foliage (coverage %.2f)' % (img[..., 3] > 0.5).mean())
+    """A repeating 512 px spray of leaves shared by phone and desktop."""
+    from PIL import ImageDraw
+    rng = np.random.default_rng(71)
+    size = 512
+    img = Image.new('P', (size, size), 0)
+    palette = [134, 143, 107, 89, 75, 55]
+    for v in range(16):
+        palette.extend([91 + v * 9, 106 + v * 8, 67 + v * 6])
+    img.putpalette(palette)
+    draw = ImageDraw.Draw(img)
+    # Wrap whole twigs, not individual leaves. Darker half-leaves suggest a central vein.
+    for i in range(175):
+        x, y = rng.uniform(0, size, 2)
+        a = rng.uniform(0, np.pi * 2)
+        for j in range(7):
+            a += rng.uniform(-0.34, 0.34)
+            u, v = x + 10 * np.cos(a), y + 10 * np.sin(a)
+            for side in (-1, 1):
+                b = a + side * rng.uniform(0.5, 1.5)
+                length = rng.uniform(11, 23)
+                dx, dy = length * np.cos(b), length * np.sin(b)
+                color = int(rng.integers(3, 15))
+                for ox in (0, size if x < 32 else -size):
+                    for oy in (0, size if y < 32 else -size):
+                        X, Y = x + ox, y + oy
+                        if not (-25 < X < size + 25 and -25 < Y < size + 25):
+                            continue
+                        draw.line((X, Y, u + ox, v + oy), 1, width=2)
+                        for sign in (-1, 1):
+                            draw.polygon([(X, Y), (X + dx * .36 - sign * dy * .27, Y + dy * .36 + sign * dx * .27),
+                                          (X + dx * .68 - sign * dy * .22, Y + dy * .68 + sign * dx * .22),
+                                          (X + dx, Y + dy)], color + sign)
+            x, y = u, v
+    img.save(os.path.join(out, 'foliage.png'), transparency=0, optimize=True)
+
 
 
 def main():

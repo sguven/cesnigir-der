@@ -44,7 +44,7 @@ main:focus{outline:none}
 /* başlığın arkasında köprü fotoğrafı durur (telefonda da bilgisayarda da). Ana sayfada büyük fotoğraf başlığın altına girdikçe
    kaydırmayla birlikte yavaş yavaş belirir (app.js: --hf, 0 ile 1 arası), diğer sayfalarda hep oradadır. Üstündeki açık ton yazıyı okunur tutar. */
 .header::before,.header::after{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--hf,0);pointer-events:none}
-.header::before{background:url(images/kapak.jpg?v=3) 50% 66%/cover no-repeat #0D1B2E}
+.header::before{background:url(images/kapak.jpg?v=4) 50% 66%/cover no-repeat #0D1B2E;background-image:image-set(url(images/kapak.avif?v=4) type("image/avif"),url(images/kapak.jpg?v=4) type("image/jpeg"))}
 .header::after{background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.56))}
 .logo b{color:var(--bordo-dark);text-shadow:0 0 6px #fff,0 0 2px #fff}
 .logo small{color:var(--ink);text-shadow:0 0 5px #fff,0 0 2px #fff}
@@ -410,6 +410,7 @@ body.radyo-acik .to-top{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px
 .footer-in>div+div{border-left:1px solid #4A3A2C;padding-left:40px}
 .footer p{margin:8px 0 0;font-size:17px}
 .f-title{font-family:var(--serif);font-size:22px;color:#fff;letter-spacing:.03em}
+.footer .f-slogan{margin-top:12px;font-family:var(--serif);font-style:italic;color:#E9C987}
 .f-head{display:block;font-family:var(--serif);color:#E9C987;font-size:19px;margin-bottom:8px}
 .f-links{list-style:none;margin:0;padding:0}
 .f-links a,.footer a{color:#fff}
@@ -776,7 +777,7 @@ button.cal-day:hover{filter:brightness(.93)}
 
 /* ---- Telefon (Android) için hız ve dokunma ayarları ---- */
 /* başlığın arkasındaki köprü fotoğrafı açık bir tülün altında durur: telefonda küçük dosyası yeter, ana sayfanın büyük fotoğrafıyla aynı dosya (kırpma yok, aynı fotoğraf) */
-@media (max-width:1180px){ .header::before{background-image:url(images/kapak-1200.jpg)} }
+@media (max-width:1180px){ .header::before{background-image:url(images/kapak-1200.jpg?v=4);background-image:image-set(url(images/kapak-1200.avif?v=4) type("image/avif"),url(images/kapak-1200.jpg?v=4) type("image/jpeg"))} }
 /* içerik gelene kadar alt bilgi ekranın altında bekler: sayfa açılırken aşağı yukarı zıplamaz */
 #icerik .loading{min-height:100vh;min-height:100svh}
 /* küçük bağlantılar parmakla rahat dokunulacak kadar büyük (en az 44 piksel) */
@@ -1446,3 +1447,181 @@ html.yazi-c .leaflet-container{zoom:.7692}
 }
 @media (max-width:640px) and (prefers-reduced-motion:reduce){ .radyo-btn[data-st="play"] .r-dalga i{animation:none} }
 @media print{ .alt-cubuk{display:none!important} }
+
+/* ---------- Ana sayfa: sinematik açılış (bilgisayar ve geniş ekran, 13 Aralık 2026) ----------
+   Sayfa en üstteyken köprü fotoğrafı ekranın en üstünden başlar; başlığın zemini ve amblem satırı gizlenir (fotoğrafta zaten
+   amblem ve derneğin adı var), menü yarı saydam bir şerit olarak fotoğrafın alt kenarına iner. Biraz kaydırınca her şey yumuşakça
+   bilinen hâline döner: üstte amblem, ad ve köprülü zemin, altında menü. Yalnız transform/opacity/renk geçişi: sayfa düzeni hiç
+   değişmez (fotoğraf her iki hâlde de başlığın altından başlar), yeni görsel indirilmez. Telefon ve tablette (1180 px ve altı) değişiklik yok.
+   app.js: html.ana-sayfa (ana sayfa), html.sine-ust (en üstte), --bh (başlık yüksekliği), --sine-y (menünün ineceği mesafe). */
+@media (min-width:1181px){
+  .ana-sayfa #icerik{margin-top:calc(-1 * var(--bh,112px))}
+  .ana-sayfa .header{--sine-y:calc(min(42.4vw,100vh - 90px) - 124px)}
+  .ana-sayfa .hero{position:relative}
+  .ana-sayfa .hero::after{content:"";position:absolute;inset:auto 0 0;height:42%;pointer-events:none;
+    background:linear-gradient(to top,rgba(12,8,5,.62),rgba(12,8,5,.28) 45%,rgba(12,8,5,0));opacity:0;transition:opacity .6s ease}
+  .ana-sayfa .header{transition:background-color .55s ease,border-color .55s ease,box-shadow .55s ease,-webkit-backdrop-filter .55s ease,backdrop-filter .55s ease}
+  .ana-sayfa .header::before,.ana-sayfa .header::after{transition:opacity .55s ease}
+  .ana-sayfa .logo,.ana-sayfa .ara-btn,.ana-sayfa .yb-btn{transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1),visibility 0s,color .4s,background-color .4s,border-color .4s}
+  .ana-sayfa .nav{position:relative;isolation:isolate;transition:transform .75s cubic-bezier(.22,.61,.36,1)}
+  .ana-sayfa .nav::before{content:"";position:absolute;inset:-7px -14px;z-index:-1;border-radius:16px;pointer-events:none;opacity:0;
+    background:rgba(20,13,8,.38);border:1px solid rgba(255,255,255,.28);
+    -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transition:opacity .6s ease}
+  .ana-sayfa .nav a,.ana-sayfa .nav-diger-btn{transition:color .45s,text-shadow .45s,background-color .2s}
+
+  /* en üstte: sinematik hâl */
+  .sine-ust .hero::after{opacity:1}
+  .sine-ust .header{background-color:transparent;border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .sine-ust .header::before,.sine-ust .header::after{opacity:0}
+  .sine-ust .logo{opacity:0;transform:translateY(-14px);visibility:hidden;pointer-events:none;transition:opacity .45s ease,transform .5s ease,visibility 0s .5s}
+  .sine-ust .nav{transform:translateY(var(--sine-y))}
+  .sine-ust .nav::before{opacity:1}
+  .sine-ust .nav a:not([aria-current="page"]),.sine-ust .nav-diger-btn:not(.aktif){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+  .sine-ust .nav a:not([aria-current="page"]):hover,.sine-ust .nav-diger-btn:not(.aktif):hover,.sine-ust .nav-diger.acik .nav-diger-btn:not(.aktif){background:rgba(255,255,255,.18);color:#fff}
+  .sine-ust .nav .nav-diger-liste a{color:var(--ink);text-shadow:none}
+  .sine-ust .ara-btn,.sine-ust .yb-btn{color:#fff;border-color:rgba(255,255,255,.6);background:rgba(20,13,8,.28);text-shadow:0 1px 3px rgba(0,0,0,.5);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .sine-ust .ara-btn:hover,.sine-ust .yb-btn:hover{background:rgba(20,13,8,.45);color:#fff}
+  /* ilk açılışta menü şeridi fotoğrafın üstüne yavaşça gelir (yalnız bir kez; sayfa içi gezinmede tekrar etmez) */
+  .sine-ust.sine-ilk .nav{animation:sineGel 1.1s .25s cubic-bezier(.22,.61,.36,1) both}
+}
+@keyframes sineGel{from{opacity:0;transform:translateY(calc(var(--sine-y) + 26px))}to{opacity:1;transform:translateY(var(--sine-y))}}
+@media (min-width:1181px) and (prefers-reduced-motion:reduce){
+  .ana-sayfa .header,.ana-sayfa .header::before,.ana-sayfa .header::after,.ana-sayfa .hero::after,.ana-sayfa .logo,.ana-sayfa .ara-btn,.ana-sayfa .yb-btn,
+  .ana-sayfa .nav,.ana-sayfa .nav::before,.ana-sayfa .nav a,.ana-sayfa .nav-diger-btn{transition:none}
+  .sine-ust.sine-ilk .nav{animation:none}
+}
+
+/* ---------- Ana sayfa: telefon ve tablette sinematik açılış (13 Aralık 2026) ----------
+   Bilgisayardakinin telefon karşılığı: sayfa en üstteyken köprü fotoğrafı ekranın en üstünden başlar, başlığın zemini, amblem
+   ve ad gizlenir (fotoğrafta zaten var); Ara ve Menü düğmeleri buzlu cam gibi yarı saydam olarak fotoğrafın alt kenarına iner,
+   altta ince koyu bir şerit yazıyı okunur tutar. Biraz kaydırınca (ya da Menü açılınca) başlık yumuşakça bugünkü hâline döner.
+   Yalnız transform/opacity/renk geçişi; sayfa düzeni iki hâlde de aynı (kayma yok), yeni görsel yok. Alttaki menüye dokunulmaz.
+   app.js: --bh (başlık yüksekliği), --sine-y (düğme satırının ineceği mesafe); aşağıdaki değerler onların yaklaşığı. */
+@media (max-width:1180px){
+  .ana-sayfa #icerik{margin-top:calc(-1 * var(--bh,calc(82px + env(safe-area-inset-top,0px))))}
+  .ana-sayfa .header{--sine-y:calc(min(42.42vw,100vh - 90px) - 70px - env(safe-area-inset-top,0px))}
+  .ana-sayfa .hero{position:relative}
+  .ana-sayfa .hero::after{content:"";position:absolute;inset:auto 0 0;height:48%;pointer-events:none;
+    background:linear-gradient(to top,rgba(12,8,5,.6),rgba(12,8,5,.25) 55%,rgba(12,8,5,0));opacity:0;transition:opacity .5s ease}
+  .ana-sayfa .header{transition:background-color .45s ease,border-color .45s ease,box-shadow .45s ease,-webkit-backdrop-filter .45s ease,backdrop-filter .45s ease}
+  .ana-sayfa .header::before,.ana-sayfa .header::after{transition:opacity .45s ease}
+  .ana-sayfa .logo{transition:opacity .4s ease,transform .5s cubic-bezier(.22,.61,.36,1),visibility 0s}
+  .ana-sayfa .ara-btn,.ana-sayfa .menu-btn{transition:transform .6s cubic-bezier(.22,.61,.36,1),color .35s,background-color .35s,border-color .35s}
+
+  /* en üstte: sinematik hâl */
+  .sine-ust .hero::after{opacity:1}
+  .sine-ust .header{background-color:transparent;border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .sine-ust .header::before,.sine-ust .header::after{opacity:0}
+  .sine-ust .logo{opacity:0;transform:translateY(-12px);visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .45s ease,visibility 0s .45s}
+  .sine-ust .ara-btn,.sine-ust .menu-btn{transform:translateY(var(--sine-y)) scale(.85);transform-origin:100% 100%;color:#fff;border-color:rgba(255,255,255,.7);background:rgba(20,13,8,.36);
+    text-shadow:0 1px 3px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px) saturate(1.3);backdrop-filter:blur(8px) saturate(1.3)}
+  .sine-ust .ara-btn:active,.sine-ust .menu-btn:active{background:rgba(20,13,8,.55);color:#fff}
+  /* düğmeler fotoğrafta biraz küçülür (dokunma alanı yine 44 piksel üstü): köprünün gözleri açıkta kalır */
+  .ana-sayfa .ara-btn,.ana-sayfa .menu-btn{transform-origin:100% 100%}
+  /* ilk açılışta düğmeler fotoğrafın üstüne yavaşça gelir (yalnız bir kez) */
+  .sine-ust.sine-ilk .ara-btn,.sine-ust.sine-ilk .menu-btn{animation:sineGelT .9s .2s cubic-bezier(.22,.61,.36,1) both}
+}
+@keyframes sineGelT{from{opacity:0;transform:translateY(calc(var(--sine-y) + 18px)) scale(.85)}to{opacity:1;transform:translateY(var(--sine-y)) scale(.85)}}
+@media (max-width:1180px) and (prefers-reduced-motion:reduce){
+  .ana-sayfa .header,.ana-sayfa .header::before,.ana-sayfa .header::after,.ana-sayfa .hero::after,.ana-sayfa .logo,.ana-sayfa .ara-btn,.ana-sayfa .menu-btn{transition:none}
+  .sine-ust.sine-ilk .ara-btn,.sine-ust.sine-ilk .menu-btn{animation:none}
+}
+/* İç sayfalar. Ana sayfa ve düzenleme modu data-ic kullanmaz. */
+[data-ic]{
+  --manzara:url(images/kopru.jpg);
+  --gece:#112d3c;
+  --ince:#e6dccb;
+  background:#faf8f4;
+}
+[data-ic="etkinlikler"],[data-ic="etkinlik"]{--manzara:url(images/galeri-04.jpg)}
+[data-ic="hakkimizda"],[data-ic="bize-ulasin"]{--manzara:url(images/galeri-03.jpg)}
+[data-ic="fotograflar"]{--manzara:url(images/gezi-tekne-iskelesi.jpg)}
+[data-ic="gezilecek-yerler"]{--manzara:url(images/gezi-seyir-terasi.jpg)}
+[data-ic="rehber"],[data-ic="isletme"]{--manzara:url(images/kopru-gol.jpg)}
+[data-ic="meydan"],[data-ic="konu"],[data-ic="okey"]{--manzara:url(images/koprukoy-gol.jpg)}
+[data-ic] .page-band{
+  background:linear-gradient(90deg,#0e2838 33%,#102c3ded 39%,#102c3d98 61%,#13293615 92%),var(--manzara) right 52% / 67% auto no-repeat,var(--gece);
+  padding:clamp(24px,3vw,52px) 0;
+  border-bottom:3px solid #c49a52;
+}
+[data-ic] .page-band h1{font-size:clamp(30px,3.4vw,50px);letter-spacing:-.025em;line-height:1.23;max-width:23ch;text-wrap:balance}
+[data-ic] .page-band p{font-size:clamp(17px,1.4vw,20px);color:#f7f4ee;max-width:min(58%,56ch);margin-top:12px;line-height:1.52;text-wrap:pretty}
+[data-ic] .crumb,[data-ic] .crumb a{color:#f6d698;font-weight:600}
+[data-ic] .crumb{margin-bottom:14px}
+[data-ic] .crumb:before{display:inline-block;content:"";width:30px;height:2px;background:#e1b565;vertical-align:middle;margin-right:12px}
+[data-ic] :is(.box,.news,.m-art){border-color:var(--ince);box-shadow:0 4px 14px #35211607;border-radius:14px}
+[data-ic] .news-body{padding:22px 26px}
+[data-ic] .news-body h3{font-size:clamp(20px,1.7vw,25px);line-height:1.38}
+[data-ic] .news-body p{line-height:1.55;color:#524e49}
+[data-ic] .article-text{line-height:1.8;font-size:1.05em}
+[data-ic] .article-text p{margin-bottom:1.2em}
+[data-ic] .news-meta{gap:14px}
+[data-ic] .news .read{display:inline-block;margin-top:10px}
+[data-ic] :is(.filters button,.f-tab,#galeriBoy){border:1px solid #dcd2c4;min-height:44px;border-radius:24px;cursor:pointer}
+[data-ic] :is(.filters button[aria-pressed=true],.f-tab[aria-current],#galeriBoy[aria-pressed=true]){background:var(--bordo);color:white;border-color:var(--bordo)}
+[data-ic] .ic-arac,[data-ic] .ic-galeri{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:22px}
+[data-ic] .ic-arac:empty{display:none}
+[data-ic] .ic-arac .filters{margin:0}
+[data-ic] :is(.ic-ara,.ic-ay){display:flex;align-items:center;gap:14px;font-weight:700;color:var(--gece);font-size:17px}
+[data-ic] .ic-ara{margin:18px 0}
+[data-ic] :is(.ic-ay select,.ic-ara input,#galeriBoy){background:white;border:1px solid #d3c4ad;border-radius:10px;font:inherit;min-height:46px;color:var(--ink);padding:8px 16px;min-width:0}
+[data-ic] .ic-ara input{flex:1;font-weight:400}
+[data-ic] .month{display:flex;align-items:center;gap:20px;color:var(--gece);font-size:24px;margin:30px 0 16px}
+[data-ic] .month:after{content:"";height:1px;flex:1;background:linear-gradient(to right,#c19c59,transparent)}
+[data-ic] .ev{padding:20px}
+[data-ic] .ev-when{font-weight:600}
+[data-ic] .gal{gap:14px}
+[data-ic] .gal button{border-radius:12px}
+[data-ic] .gal.genis{grid-template-columns:repeat(2,minmax(0,1fr))}
+[data-ic] .gal.genis button{aspect-ratio:3/2}
+[data-ic] .gal.genis img{object-fit:contain;background:var(--gece)}
+[data-ic] .ic-galeri{color:#62533f;font-size:17px;font-weight:600;margin:18px 0 14px}
+[data-ic] .ic-bolum{display:flex;gap:8px 24px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--ince)}
+[data-ic] .ic-bolum a{display:flex;align-items:center;min-height:44px;font-size:17px;font-weight:700;text-decoration:none;gap:10px}
+[data-ic] .ic-bolum a:after{content:"↓";color:#916523}
+[data-ic] .ic-bolum a:hover{text-decoration:underline}
+[data-ic] :is(#dernek-konum,#geziHarita,#bize-ulasin){scroll-margin-top:calc(var(--hdr,110px) + 16px)}
+[data-ic] :is(.m-rules,#gz-yol,#kurullar .box,.grid-main aside>.box:first-child){border-top:3px solid #ba9355}
+[data-ic] .t-kapak{border-bottom:3px solid #c49a52}
+[data-ic] .t-okuma{line-height:1.78}
+[data-ic] .t-baslik{color:var(--gece)}
+[data-ic] .kurul li{padding-block:12px}
+[data-ic] .rh-img img{transition:transform .32s}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ [data-ic] :is(.news,.rh,.gezi-kart){transition:box-shadow .22s,border-color .22s}
+ [data-ic] :is(.news,.rh,.gezi-kart):hover{border-color:#c6a56e;box-shadow:0 7px 22px #45260612}
+ [data-ic] .rh-img:hover img{transform:scale(1.035)}
+ [data-ic] :is(.filters button,.f-tab,#galeriBoy):hover{border-color:var(--bordo)}
+}
+@media(max-width:900px){
+ [data-ic] .page-band{background:linear-gradient(90deg,#0d2535f5,#112d3cbd 62%,#0d273874),var(--manzara) center / cover,var(--gece)}
+ [data-ic] .page-band p{max-width:90%;text-shadow:0 1px 4px #0007}
+ [data-ic] .ic-arac{gap:12px}
+ [data-ic] .news-body{padding:16px}
+}
+@media(max-width:600px){
+ [data-ic] .page-band{padding:12px 0 22px}
+ [data-ic] .page-band p{max-width:100%;margin-top:8px}
+ [data-ic] .crumb{margin-bottom:6px}
+ [data-ic] .gal{gap:8px}
+ [data-ic] .gal.genis{grid-template-columns:1fr}
+ [data-ic] .ic-bolum{gap:0 16px;padding-block:10px}
+ [data-ic] .ic-bolum a{font-size:16px;gap:6px}
+ [data-ic] .ic-ay{width:100%;justify-content:space-between}
+ [data-ic] .ic-ara{align-items:stretch;flex-direction:column;gap:6px}
+ [data-ic] .ic-ay select{flex:1;max-width:70%}
+ [data-ic] .filters button{padding:0 12px;font-size:16px}
+ [data-ic] .ev{padding:14px 10px}
+ [data-ic] .ic-galeri{font-size:16px}
+}
+[data-ic] .ic-takvim{padding:0 14px;margin:0 0 14px}
+[data-ic] .ic-takvim summary{padding:12px 0;font-size:17px;font-weight:700;color:var(--bordo);cursor:pointer}
+[data-ic] .ic-takvim .cal-grid{max-width:540px;margin:auto}
+[data-ic] .ic-takvim .cal-day{aspect-ratio:auto;height:44px;min-width:0}
+[data-ic] .ic-takvim p{text-align:center;font-size:16px;color:var(--ink2)}
+[data-ic] .ev[id]{scroll-margin-top:calc(var(--hdr,110px) + 12px)}
+[data-ic] .ev:focus{outline:2px solid var(--gold);outline-offset:-2px;background:#fff9ea}
+
+/* Esnaf araması: tam eşleşme yoksa ilgili sonuçların üstündeki not (14 Ara 2026) */
+.rh-not{grid-column:1/-1;margin:0 0 4px;color:var(--ink2,#555);font-size:17px}

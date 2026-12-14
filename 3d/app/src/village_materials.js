@@ -29,6 +29,8 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
   // mown lawn in front of the mosque and on the small greens: fine dry-grass texture, greener and even
   M.lawn = triplanarMaterial({ set: grass, scale: 1.1, normalScale: 0.5, antiTile: 0.5, sharp: 8, tint: new THREE.Color(0x8aa050), roughBase: 1.0, cacheKey: 'lawn', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     extraFrag: 'albedo = mix(albedo, albedo * vec3(0.8, 1.05, 0.6), 0.5); albedo *= 0.9 + 0.2 * kk_tri(tRgh, vWPos * 0.25, kkW).r;' });
+  // Drone 24: dark green synthetic turf, independent of the village lawns.
+  M.lawnTurf = std({ color: 0x246652, roughness: 0.94 });
   // v0.9.7: grapevine (asma) leaves over a pergola: the dry-grass texture, deep green and coarse
   M.vine = triplanarMaterial({ set: grass, scale: 0.7, normalScale: 0.9, antiTile: 0.5, sharp: 4, tint: new THREE.Color(0x6a8f38), roughBase: 1.0, cacheKey: 'vine',
     extraFrag: 'albedo = mix(albedo, albedo * vec3(0.75, 1.1, 0.55), 0.6); albedo *= 0.8 + 0.35 * kk_tri(tRgh, vWPos * 0.9 + 3.0, kkW).r;' });
@@ -120,6 +122,12 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       albedo *= 0.82 + 0.3 * kkTone;
       albedo = mix(albedo, vec3(0.62, 0.59, 0.54), kkJoint * 0.85);`);
   M.signBlue = std({ color: 0x2a78c2, roughness: 0.45, metalness: 0.1 });
+  M.signHunt = std({ map: canvasTex(1024, 148, (c, w, h) => {
+    c.fillStyle = '#13372c'; c.fillRect(0,0,w,h);
+    c.strokeStyle = '#ebb755'; c.lineWidth = 6; c.strokeRect(9,9,w-18,h-18);
+    c.fillStyle = '#fff5cf'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = 'bold 80px sans-serif'; c.fillText('KÖPRÜKÖY  SİLAHÇI', w/2, h/2, w-60);
+  }), roughness: 0.65 });
   M.signOkul = std({ map: canvasTex(768, 436, (c, W, H) => {   // v1.5.1: the school's name board (name from the owner)
     c.fillStyle = '#1f6fb8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#ffffff'; c.lineWidth = 10; c.strokeRect(14, 14, W - 28, H - 28);
     c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -210,9 +218,10 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       vec3 dustC = kk_tri(tSoilC, vWPos * 0.4, kkW).rgb;
       // wheel tracks: two bands at |u| ~ 0.5 (1.5 m from the centre on a 6 m road), slightly wavy along the road
       float trackPos = 0.5 + 0.08 * sin(vRuv.y * 0.11) + 0.05 * sin(vRuv.y * 0.037 + 2.0);
-      float track = exp(-pow((au - trackPos) / 0.11, 2.0));
+      float rut = (au - trackPos) / 0.11;
+      float track = exp(-rut * rut);
       // soft shoulder: the surface fades into soil beyond the edge (|u| > 1)
-      float shoulder = smoothstep(0.92, 1.25, au);
+      float shoulder = smoothstep(0.84 + 0.10 * wear, 1.12, au);
       ${frag}
       albedo = mix(albedo, dustC * 1.3, shoulder);
       rough = mix(rough, 0.95, shoulder);` });
@@ -221,19 +230,18 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       // old village asphalt: dust creeping in from the edges, tyre-polished tracks, faded patches
       // v1.41: much paler. The owner's 24 drone photos (Dec 2026) show the village's asphalt faded to a light dusty grey,
       // hardly darker than the concrete lanes; here it was a near-black charcoal (the texture averages ~25 % grey)
-      albedo = mix(albedo * 7.0, vec3(0.70, 0.68, 0.64) * (0.85 + 0.3 * kk_tri(tSoilR, vWPos * 0.031, kkW).r), 0.5);
+      albedo = mix(albedo * 7.0, vec3(0.76, 0.70, 0.60) * (0.85 + 0.3 * kk_tri(tSoilR, vWPos * 0.031, kkW).r), 0.5);
       float edgeDust = smoothstep(0.55, 0.98, au) * (0.5 + 0.5 * wear);
-      albedo = mix(albedo, dustC * 1.05, edgeDust * 0.6 + wear * 0.25);
+      albedo = mix(albedo, dustC * 1.05, edgeDust * 0.43 + wear * 0.12);
       albedo *= 1.0 - 0.14 * track;
       albedo *= 0.86 + 0.28 * kk_tri(tSoilR, vWPos * 0.02 + 3.0, kkW).r;
       // repair patches
       float patchN = kk_tri(tSoilR, vWPos * 0.05 + 7.0, kkW).r;
-      albedo *= 1.0 - 0.18 * smoothstep(0.7, 0.75, patchN);
+      albedo *= 1.0 - 0.24 * smoothstep(0.55, 0.73, patchN);
       rough = mix(rough, 0.6, track * 0.5);`);
   M.road_concrete = roadMat('rd_conc', { set: concrete, ns: 0.6, tint: 0xddd8cc, rough: 0.95 }, /* glsl */`
       // concrete slabs with 4 m joints, dust at the edges and in the tracks (v1.41: paler tint, as in the drone photos)
       float joint = 1.0 - smoothstep(0.004, 0.012, abs(fract(vRuv.y / 4.0) - 0.5) * 4.0 * 0.5);
-      joint = max(joint, 1.0 - smoothstep(0.02, 0.05, abs(au - 0.0)) * 0.0);
       albedo *= 1.0 - 0.4 * joint;
       albedo = mix(albedo, dustC, smoothstep(0.6, 1.0, au) * 0.4 + track * 0.25);`);
   // v0.9.5: pale compacted earth / gravel lanes, almost white in the sun (Street View 62/70)

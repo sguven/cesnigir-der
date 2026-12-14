@@ -47,14 +47,14 @@ export function terrainMaterial(lib, macroMap, { quality = 2, waterLevel = 0, vi
         float hAbove = vWPos.y - uWater;
         float wRock = smoothstep(0.22, 0.45, slope + (nz2.r - 0.5) * 0.18);
         wRock = max(wRock, smoothstep(0.62, 0.78, nz.b) * smoothstep(0.1, 0.25, slope) * 0.6); // rocky patches on moderate slopes
-        float wShore = (1.0 - smoothstep(0.6, 2.6, hAbove)) * (1.0 - wRock * 0.7);
+        float wShore = (1.0 - smoothstep(0.6, 2.6 + (nz2.r - 0.5) * 1.2, hAbove)) * (1.0 - wRock * 0.7);
         float wGrass = smoothstep(0.02, 0.14, greenness + (nz2.b - 0.5) * 0.08) * (1.0 - smoothstep(0.25, 0.45, slope));
         wGrass = max(wGrass, smoothstep(0.55, 0.75, nz.g) * 0.35 * (1.0 - smoothstep(0.2, 0.4, slope))); // thin steppe grass tufts
         // v0.9.5: inside the village the plots, verges and yards are green in spring (Street View, Apr 2026) while
         // the baked macro texture is a dry late-summer image: weedy grass between the houses, soft 80 m edge
         float inV = smoothstep(uVillage.x - 80.0, uVillage.x, vWPos.x) * (1.0 - smoothstep(uVillage.z, uVillage.z + 80.0, vWPos.x))
                   * smoothstep(uVillage.y - 80.0, uVillage.y, vWPos.z) * (1.0 - smoothstep(uVillage.w, uVillage.w + 80.0, vWPos.z));
-        wGrass = max(wGrass, inV * (0.3 + 0.45 * smoothstep(0.3, 0.7, nz2.g)) * (1.0 - smoothstep(0.2, 0.4, slope)));
+        wGrass = max(wGrass, inV * (0.14 + 0.67 * smoothstep(0.32, 0.67, nz2.g)) * (1.0 - smoothstep(0.2, 0.4, slope)));
         float wGravel = smoothstep(0.52, 0.66, lum + (nz2.r - 0.5) * 0.1) * (1.0 - wGrass);
         wGravel = max(wGravel, smoothstep(0.1, 0.22, slope) * 0.35);
         // normalise: rock on top, then shore, then grass/gravel over soil
@@ -67,7 +67,7 @@ export function terrainMaterial(lib, macroMap, { quality = 2, waterLevel = 0, vi
         vec3 albedo = vec3(0.0); vec3 tn = vec3(0.0); float rough = 0.0;
         vec3 wTri = kk_triW(gN, 4.0);
         if (wSoil > 0.004) {
-          vec4 c = kk_planar2(tSoilC, pxz * uSoilS, k); albedo += c.rgb * wSoil;
+          vec4 c = kk_planar2(tSoilC, pxz * uSoilS, k); albedo += c.rgb * vec3(0.98, 0.98, 1.05) * wSoil;
           tn += (texture2D(tSoilN, pxz * uSoilS).xyz * 2.0 - 1.0) * wSoil;
           rough += kk_planar2(tSoilR, pxz * uSoilS, k).r * wSoil;
         }
@@ -105,7 +105,7 @@ export function terrainMaterial(lib, macroMap, { quality = 2, waterLevel = 0, vi
         macroN = mix(vec3(1.0), macroN, 0.75);
         vec3 col = albedo * macroN;
         // elevation / exposure variation: higher, exposed ground is paler and drier
-        col *= 0.92 + 0.16 * smoothstep(20.0, 110.0, vWPos.y) + (nz.r - 0.5) * 0.18;
+        col *= 0.91 + 0.18 * smoothstep(20.0, 110.0, vWPos.y) + (nz.r - 0.5) * 0.34;
         // damp darkening right at the waterline, light wetness below water
         col *= 1.0 - 0.35 * (1.0 - smoothstep(-0.5, 1.0, hAbove));
         // fade detail to the macro map in the distance

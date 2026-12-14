@@ -238,9 +238,9 @@
 
   // sade: ana sayfadaki kısa listede fotoğraf ve paylaş düğmeleri çıkmaz (etkinliğin sayfasında ve takvimde günü seçince görünür)
   function evRowSade(e) { return evRow(e, 0, true); }
-  function evRow(e, _i, sade) {
+  function evRow(e, _i, sade, anchor) {
     var p = C.parts(e.iso), until = C.untilText(e.iso), det = [e.saat, e.yer].filter(Boolean).join(' · ');
-    return '<div class="ev' + (e.koy ? ' koy' : ' official') + '"' + (e.duyuru ? ek('duyurular', e.dx) : e.koy ? ek('etkinlikler', e.ix) + ' data-yc="etkinlik:' + esc(e.id) + '"' : '') + '><div class="ev-date" aria-hidden="true"><span>' + C.AY_KISA[p.m] + '</span><b>' + p.d +
+    return '<div' + (anchor ? ' id="gun-' + esc(e.iso) + '"' : '') + ' class="ev' + (e.koy ? ' koy' : ' official') + '"' + (e.duyuru ? ek('duyurular', e.dx) : e.koy ? ek('etkinlikler', e.ix) + ' data-yc="etkinlik:' + esc(e.id) + '"' : '') + '><div class="ev-date" aria-hidden="true"><span>' + C.AY_KISA[p.m] + '</span><b>' + p.d +
       '</b><small>' + C.GUN[p.wd] + '</small></div><div class="ev-info">' + (until ? '<div class="ev-when">' + esc(until) + '</div>' : '') +
       (e.tur ? '<span class="' + C.badgeClass(e.tur) + '">' + esc(e.tur) + '</span> ' : '') +
       (e.koy ? '<a class="ev-link" href="#/' + (e.duyuru ? 'duyuru' : 'etkinlik') + '/' + esc(e.id) + '"><b>' + esc(e.ad) + '</b></a>' : '<b>' + esc(e.ad) + '</b>') +
@@ -588,7 +588,7 @@
       '<button type="button" class="live-open" id="liveOpen" aria-label="Görüntüyü büyüt">' + (d.canli_not ? '' : '<span class="live-tag">CANLI</span>') + '<span class="live-zoom">⤢ Büyüt</span></button>' +
       '<button type="button" class="live-close" id="liveClose" hidden>✕ Kapat</button></div></div>' :
       (d.canli_yayin || d.canli_not) ? '<div class="live-mini"' + ed('dernek:canli') + '>' + liveLabel + '</div>' : '';
-    var h = '<section class="hero"><picture><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=3" srcset="' + B + 'images/kapak-800.jpg 800w, ' + B + 'images/kapak-1200.jpg 1200w, ' + B + 'images/kapak.jpg?v=3 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
+    var h = '<section class="hero"><picture><source type="image/avif" srcset="' + B + 'images/kapak-800.avif?v=4 800w, ' + B + 'images/kapak-1200.avif?v=4 1200w, ' + B + 'images/kapak.avif?v=4 1926w" sizes="100vw"><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg?v=4 800w, ' + B + 'images/kapak-1200.jpg?v=4 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=4" srcset="' + B + 'images/kapak-800.jpg?v=4 800w, ' + B + 'images/kapak-1200.jpg?v=4 1200w, ' + B + 'images/kapak.jpg?v=4 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
       '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + '</div>';
@@ -621,20 +621,56 @@
   }
 
   var filter = 'Tümü', NEWS_STEP = 8, newsShown = NEWS_STEP;
+  // İç sayfa seçimleri ana sayfadaki kısa listeleri etkilemez.
+  var haberAyi = '', etkinlikAyi = '', esnafArama = '', genisGaleri = false;
+  function aySecimi(id, dates, current) {
+    var months = [];
+    dates.forEach(function (date) {
+      var key = (date || '').slice(0, 7);
+      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(key) && months.indexOf(key) < 0) months.push(key);
+    });
+    if (E || !months.length) return '';
+    return '<label class="ic-ay">Ay seçin<select id="' + id + '"><option value="">Tüm aylar</option>' +
+      months.map(function (key) {
+        return '<option value="' + key + '"' + (current === key ? ' selected' : '') + '>' +
+          C.AY[Number(key.slice(5)) - 1] + ' ' + key.slice(0, 4) + '</option>';
+      }).join('') + '</select></label>';
+  }
+  main.addEventListener('change', function (e) {
+    var id = e.target.id;
+    if (id !== 'haberAyi' && id !== 'etkinlikAyi') return;
+    if (id === 'haberAyi') {
+      haberAyi = e.target.value; newsShown = NEWS_STEP; main.innerHTML = pageNews();
+    } else {
+      etkinlikAyi = e.target.value; main.innerHTML = pageEvents();
+    }
+    realLinks(main); yBadges();
+    $(id).focus({ preventScroll: true });
+  });
+  function bolumler(items) {
+    if (E) return '';
+    return '<nav class="ic-bolum container" aria-label="Sayfa bölümleri">' + items.map(function (item) {
+      return '<a href="#' + item[0] + '" data-git="' + item[0] + '">' + esc(item[1]) + '</a>';
+    }).join('') + '</nav>';
+  }
   function pageNews() {
     var all = duyuruSirali();
     var types = ['Tümü'].concat(C.DUYURU_TURLERI.filter(function (t) { return all.some(function (p) { return p.tur === t; }); }));
     if (types.indexOf(filter) < 0) filter = 'Tümü';
     var list = filter === 'Tümü' ? all : all.filter(function (p) { return p.tur === filter; });
+    var aylar = aySecimi('haberAyi', all.map(function (p) { return C.normIso(p.tarih); }), haberAyi);
+    if (haberAyi) list = list.filter(function (p) { return (C.normIso(p.tarih) || '').slice(0, 7) === haberAyi; });
     // uzun liste telefonda bitmeyen bir sayfa olmasın: önce son 8 kayıt, gerisi düğmeyle açılır (düzenleme modunda hepsi görünür)
     var total = list.length, rest = (E || navigator.webdriver) ? 0 : Math.max(0, total - newsShown);   // navigator.webdriver: arama motoru sayfalarını üreten araç (site-sayfalari.js) bütün listeyi yazar
     if (rest) list = list.slice(0, newsShown);
     return band('Duyurular', 'Vefat, düğün ve toplantı ilanları, köyümüzden haberler ve köyümüzün tarihinden yazılar.') +
       '<section class="section"><div class="container"' + ed('ekle:duyurular') + '>' +
-      (types.length > 2 ? '<div class="filters" role="group" aria-label="Duyuru türü">' + types.map(function (t) {
+      '<div class="ic-arac">' + (types.length > 2 ? '<div class="filters" role="group" aria-label="Duyuru türü">' + types.map(function (t) {
         return '<button type="button" data-filter="' + esc(t) + '" aria-pressed="' + (t === filter) + '">' + esc(t) + '</button>';
       }).join('') + '</div>' : '') +
-      (list.length ? '<div class="news-list">' + list.map(newsCard).join('') + '</div>' : '<div class="box empty"><b>Henüz duyuru yok</b>Yeni duyurular burada görünecek.</div>') +
+      aylar + '</div>' +
+      (list.length ? '<div class="news-list">' + list.map(function (p) { return newsCard(p, false); }).join('') + '</div>' :
+        (haberAyi ? '<div class="box empty">Bu ay ve kategoride duyuru bulunamadı. Başka bir ay veya kategori seçin.</div>' : '<div class="box empty"><b>Henüz duyuru yok</b>Yeni duyurular burada görünecek.</div>')) +
       (rest ? '<p class="more"><button type="button" class="btn btn-light" data-more>Daha fazla göster (' + rest + ' duyuru daha)</button></p>' : '') +
       '</div></section>';
   }
@@ -688,27 +724,57 @@
 
   var evFilter = 'Tümü';
   var evHepsi = false;
+  // Her ayın takvimi, ekrandaki filtrelenmiş etkinlik listesinden oluşur.
+  function etkinlikTakvimi(items, p) {
+    var n = new Date(p.y, p.m + 1, 0).getDate();
+    var offset = (new Date(p.y, p.m, 1).getDay() + 6) % 7;
+    var cells = ['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(function (w) {
+      return '<span class="cal-wd">' + w + '</span>';
+    });
+    while (offset--) cells.push('<span></span>');
+    for (var d = 1; d <= n; d++) {
+      var iso = items[0].iso.slice(0, 8) + C.pad(d);
+      var day = items.filter(function (e) { return e.iso === iso; });
+      if (!day.length) { cells.push('<span class="cal-day">' + d + '</span>'); continue; }
+      var label = C.longDate(iso, true) + ' · ' + day.map(function (e) { return e.ad; }).join(', ');
+      var kind = day.some(function (e) { return e.koy; }) ? 'koy' : 'resmi';
+      cells.push('<button type="button" class="cal-day ' + kind + '" data-git="gun-' + iso +
+        '" aria-label="' + esc(label) + '" title="' + esc(label) + '">' + d + '</button>');
+    }
+    return '<details class="ic-takvim box"><summary>Takvim görünümü</summary>' +
+      '<div class="cal-grid">' + cells.join('') + '</div><p>Etkinliğe gitmek için işaretli bir gün seçin.</p></details>';
+  }
   function pageEvents() {
-    var all = upcoming(365), h = '', cur = '';
+    var all = upcoming(365), h = '';
     var koyVar = all.some(function (e) { return e.koy; }), resmiVar = all.some(function (e) { return !e.koy; });
     if (!(koyVar && resmiVar)) evFilter = 'Tümü';
     var list = evFilter === 'Tümü' ? all : all.filter(function (e) { return (evFilter === 'Köy etkinlikleri') === !!e.koy; });
     // bütün yılın resmî/dinî günleri telefonda bitmeyen bir liste olmasın: önce yaklaşık 2 ay, gerisi düğmeyle (köy etkinlikleri hep görünür)
     var sinir = new Date(Date.now() + 61 * 864e5).toISOString().slice(0, 10), kalan = 0;
-    if (!evHepsi && !E && !navigator.webdriver) list = list.filter(function (e) { if (e.koy || e.iso <= sinir) return true; kalan++; return false; });
+    var aylar = aySecimi('etkinlikAyi', all.map(function (e) { return e.iso; }), etkinlikAyi);
+    if (etkinlikAyi) list = list.filter(function (e) { return e.iso.slice(0, 7) === etkinlikAyi; });
+    if (!etkinlikAyi && !evHepsi && !E && !navigator.webdriver) list = list.filter(function (e) { if (e.koy || e.iso <= sinir) return true; kalan++; return false; });
     var chips = koyVar && resmiVar ? '<div class="filters" role="group" aria-label="Gün türü">' + ['Tümü', 'Köy etkinlikleri', 'Resmî ve dinî günler'].map(function (t) {
       return '<button type="button" data-evf="' + t + '" aria-pressed="' + (t === evFilter) + '">' + t + '</button>';
     }).join('') + '</div>' : '';
+    var months = {};
     list.forEach(function (e) {
-      var p = C.parts(e.iso), key = C.AY[p.m] + ' ' + p.y;
-      if (key !== cur) { if (cur) h += '</div>'; h += '<h2 class="month">' + esc(key) + '</h2><div class="box">'; cur = key; }
-      h += evRow(e);
+      var key = e.iso.slice(0, 7);
+      (months[key] || (months[key] = [])).push(e);
     });
-    if (cur) h += '</div>';
+    Object.keys(months).forEach(function (key) {
+      var items = months[key], p = C.parts(items[0].iso);
+      h += '<h2 class="month">' + C.AY[p.m] + ' ' + p.y + '</h2>';
+      if (!E) h += etkinlikTakvimi(items, p);
+      h += '<div class="box">' + items.map(function (e, i) {
+        var first = !i || items[i - 1].iso !== e.iso;
+        return evRow(e, i, false, !E && first);
+      }).join('') + '</div>';
+    });
     if (!E) setTimeout(function () { iHazirla('etkinlik'); }, 0);
     return band('Etkinlikler', 'Düğün, nişan, mevlit, toplantılar; resmî, dinî ve özel günler.') +
-      '<section class="section"><div class="container" style="max-width:860px"' + ed('ekle:etkinlikler') + '>' + (E ? '' : '<div id="eYeni" class="yer-ayir"' + (iVar.etkinlik === false ? ' hidden' : '') + '></div>') + chips +
-      (h || '<div class="box empty"><b>Yaklaşan bir gün yok</b><span id="eBos"></span></div>') +
+      '<section class="section"><div class="container" style="max-width:860px"' + ed('ekle:etkinlikler') + '>' + (E ? '' : '<div id="eYeni" class="yer-ayir"' + (iVar.etkinlik === false ? ' hidden' : '') + '></div>') + '<div class="ic-arac">' + chips + aylar + '</div>' +
+      (h || '<div class="box empty"><b>' + (etkinlikAyi ? 'Bu seçimle eşleşen etkinlik yok' : 'Yaklaşan bir gün yok') + '</b><span id="eBos"></span></div>') +
       (kalan ? '<p class="more"><button type="button" class="btn btn-light" data-evmore>Sonraki aylar (' + kalan + ' gün daha)</button></p>' : '') + '</div></section>';
   }
 
@@ -732,6 +798,12 @@
   }
 
   var fotoSekme = '';   // son açılan bölüm: fotoğraftan "Tüm fotoğraflar"a dönünce aynı bölüm açılır
+  main.addEventListener('click', function (e) {
+    if (e.target.id !== 'galeriBoy') return;
+    genisGaleri = !genisGaleri;
+    main.querySelector('.gal').classList.toggle('genis', genisGaleri);
+    e.target.setAttribute('aria-pressed', String(genisGaleri));
+  });
   function pagePhotos(kat) {
     var say = { koy: 0, dernek: 0, video: data.videolar.length };
     data.galeri.forEach(function (x) { say[fKat(x)]++; });
@@ -752,7 +824,8 @@
     return band('Galeri', 'Köyümüzden ve derneğimizden kareler. Büyütmek için fotoğrafa dokunun; altındaki "Yorumlar" düğmesiyle yorum yazabilirsiniz.') +
       '<section class="section"><div class="container"' + ed('ekle:galeri') + '>' + sekme +
       (E ? '' : '<div id="fYeni" class="yer-ayir"' + (fVar === false ? ' hidden' : '') + '></div>') +
-      (list.length ? galleryGrid(list, '', kat) : '<div class="box empty"><b>Bu bölümde henüz fotoğraf yok</b>Yeni fotoğraflar burada görünecek.</div>') + '</div></section>';
+      (!E && list.length ? '<div class="ic-galeri"><span>' + list.length + ' fotoğraf</span><button type="button" id="galeriBoy" aria-pressed="' + genisGaleri + '">Büyük kareler</button></div>' : '') +
+      (list.length ? galleryGrid(list, genisGaleri ? 'genis' : '', kat) : '<div class="box empty"><b>Bu bölümde henüz fotoğraf yok</b>Yeni fotoğraflar burada görünecek.</div>') + '</div></section>';
   }
 
   /* ---------- Ziyaretçinin fotoğraf göndermesi ----------
@@ -878,11 +951,85 @@
     return '<a class="btn btn-light' + (big ? '' : ' rh-link') + '" href="' + esc(u) + '" target="_blank" rel="noopener">' + icon('link') + (insta ? 'Instagram' : fb ? 'Facebook sayfası' : 'Web sitesi') + '</a>';
   }
   function rAdres(x) { return x.adres ? '<p class="rh-adres">' + icon('pin') + '<span>' + esc(x.adres) + '</span></p>' : ''; }
+  /* Esnaf araması (14 Ara 2026): işletmenin adı, işi, adresi, yetkilisi ve görünmeyen arama kelimeleri (C.esnafKelimeler: ortak.js'teki
+     iş alanı sözlüğü + panelde yazılan "anahtar") aranır. "Araba" yazan oto tamircisini, "priz" yazan elektrikçiyi bulur.
+     Türkçe ekler ("elektrikçi", "tamirciler") ve bir harflik yazım yanlışı ("lastk", "elektirik") tolere edilir. Her şey telefonda, sunucusuz. */
+  var esnafK = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function esnafAlan(x) {
+    var o = esnafK && esnafK.get(x);
+    if (o) return o;
+    o = { t: araSade(x.baslik), a: araSade([C.rehberTur(x.tur), x.aciklama].join(' ')), d: araSade([x.adres, x.kisi].join(' ')), k: ' ' + C.esnafKelimeler(x).join(' , ') + ' ' };
+    o.s = (o.t + ' ' + o.a + ' ' + o.k).split(/[^a-z0-9]+/).filter(function (w, i, all) { return w.length > 3 && all.indexOf(w) === i; });
+    if (esnafK) esnafK.set(x, o);
+    return o;
+  }
+  var ESNAF_MESLEK = ['cilerin', 'cularin', 'ciler', 'cular', 'cilik', 'culuk', 'ciye', 'cuya', 'ci', 'cu', 'lik', 'luk', 'leri', 'lari', 'ler', 'lar'];
+  // Kelime başında aranır ("inek" yazınca "binek" çıkmasın); ortada geçmeye yalnız işletmenin adında, 5+ harfte izin var ("bayram" → Hacıbayramoğulları)
+  function esnafBul(n, w, ortaOlur) {
+    if ((' ' + n).indexOf(' ' + w) >= 0) return { bas: true };
+    if (w.length < 4) return null;   // "oto", "kot" gibi kısa kelimeler yalnız kelime başında
+    var a = araBul(n, w); if (a && (a.bas || ortaOlur && w.length >= 5)) return a;
+    for (var i = 0; i < ESNAF_MESLEK.length; i++) {   // "tesisatçı" → tesisat, "kaportacılar" → kaporta
+      var e = ESNAF_MESLEK[i], kok = w.slice(0, w.length - e.length);
+      if (kok.length >= 4 && w.slice(-e.length) === e && (a = araBul(n, kok))) return a;
+    }
+    return null;
+  }
+  // Yazım yanlışı: kelime işletmenin kelimelerinden birine (ya da başına) bir harf farkla (8+ harfte iki) uyuyor mu?
+  function esnafYakin(s, w) {
+    if (w.length < 5) return false;
+    var izin = w.length >= 8 ? 2 : 1;
+    return s.some(function (k) { return Math.abs(k.length - w.length) <= izin && fark(k, w, izin) <= izin || k.length > w.length && fark(k.slice(0, w.length), w, izin) <= izin; });
+  }
+  function fark(a, b, ust) {
+    var on = [], i, j;
+    for (j = 0; j <= b.length; j++) on[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var su = [i], en = i;
+      for (j = 1; j <= b.length; j++) { su[j] = Math.min(on[j] + 1, su[j - 1] + 1, on[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1)); if (su[j] < en) en = su[j]; }
+      if (en > ust) return ust + 1;
+      on = su;
+    }
+    return on[b.length];
+  }
+  // hepsi: bütün kelimeler geçmeli (yoksa 0); değilse geçenlerin puanı toplanır
+  // Kelimenin tamamı (ekiyle) geçiyorsa tam puan; yalnız başı tutuyorsa az ("mantı" → "Mantar" en alta, yazarken "elekt" yine bulur)
+  function tam(n, w) { return C.esnafGecer(' ' + n.replace(/[^a-z0-9]+/g, ' ') + ' ', w) ? 1 : 0.4; }
+  function esnafPuan(x, words, hepsi) {
+    var o = esnafAlan(x), p = 0;
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i], b, q = 0;
+      if ((b = esnafBul(o.t, w, true))) q = b.bas ? 10 * tam(o.t, w) : 6;
+      else if ((b = esnafBul(o.a, w))) q = 5 * tam(o.a, w);
+      else if ((b = esnafBul(o.d, w))) q = 4 * tam(o.d, w);
+      else if (esnafBul(o.k, w)) q = 2 * tam(o.k, w);
+      else if (esnafYakin(o.s, w)) q = 1;
+      if (!q && hepsi) return 0;
+      p += q;
+    }
+    return p;
+  }
   function rListHtml() {
     var all = data.rehber.slice();   // sıra: data/rehber.json'daki sıra (yönetici panelde ▲ ▼ ile değiştirilir)
     all = all.filter(function (x) { return img(x.foto); }).concat(all.filter(function (x) { return !img(x.foto); }));   // fotoğrafsız kayıtlar sona (her grup kendi sırasını korur)
     var list = rKat === 'Tümü' ? all : all.filter(function (x) { return C.rehberTur(x.tur) === rKat; });
-    return list.map(function (x) {
+    var not = '';
+    if (esnafArama.trim()) {
+      var words = araKelimeler(esnafArama);
+      if (!words.length) words = [araSade(esnafArama.trim())];
+      var puan = list.map(function (x) { return esnafPuan(x, words, true); });
+      var bulunan = list.filter(function (x, i) { return puan[i] > 0; });
+      if (!bulunan.length && words.length > 1) {   // bütün kelimeler birden geçmiyorsa en az biri geçenler, "ilgili olabilir" diye
+        puan = list.map(function (x) { return esnafPuan(x, words, false); });
+        bulunan = list.filter(function (x, i) { return puan[i] > 0; });
+        if (bulunan.length) not = '<p class="rh-not">Aradığınızın tamamı geçen işletme yok. İlgili olabilecekler:</p>';
+      }
+      if (!bulunan.length) return '<p class="box box-pad">İşletme bulunamadı. Aramayı veya kategoriyi değiştirin.</p>';
+      var sira = list.map(function (x, i) { return [x, puan[i], i]; }).filter(function (r) { return r[1] > 0; });
+      sira.sort(function (a, b) { return b[1] - a[1] || a[2] - b[2]; });   // en uygun üstte; eşitse rehberdeki sıra
+      list = sira.map(function (r) { return r[0]; });
+    }
+    return not + list.map(function (x) {
       var src = img(x.foto), id = esc(rid(x));
       return '<article class="box mk rh"' + ek('rehber', data.rehber.indexOf(x)) + '>' +
         (src ? '<a class="rh-img" href="#/isletme/' + id + '" tabindex="-1" aria-hidden="true"><img ' + kMini(src, KART) + ' alt="" loading="lazy"></a>' : '') +
@@ -892,6 +1039,12 @@
         '<div class="rh-alt">' + mkContact(x, rMesaj(x)) + shareButtons(rShare(x)) + '</div></div></article>';
     }).join('');
   }
+  main.addEventListener('input', function (e) {
+    if (e.target.id !== 'esnafArama') return;
+    esnafArama = e.target.value;
+    var list = $('rList');
+    list.innerHTML = rListHtml(); realLinks(list);
+  });
   function pageRehber() {
     var say = {}; data.rehber.forEach(function (x) { var t = C.rehberTur(x.tur); say[t] = (say[t] || 0) + 1; });
     var kats = C.REHBER_TURLERI.filter(function (t) { return say[t]; });
@@ -903,7 +1056,8 @@
       '<div class="box empty"><b>Henüz kayıtlı işletme yok</b><span id="rBos">Yakında burada köylülerimizin işletmeleri yer alacak.</span></div>';
     if (!E) setTimeout(function () { iHazirla('rehber'); }, 0);
     return band('Esnaf Rehberi', 'Köylülerimizin dükkânları, lokantaları, sanayi ve hizmet işletmeleri. Alışverişte önce kendi esnafımız. Rehbere kayıt ücretsizdir; derneğimiz reklam ücreti almaz.') +
-      '<section class="section"><div class="container"' + ed('ekle:rehber') + '>' + sorumluluk('rehber') + body + (E ? '' : '<div id="rYeni" class="yeni-alt" hidden></div>') + '</div></section>';
+      '<section class="section"><div class="container"' + ed('ekle:rehber') + '>' + sorumluluk('rehber') +
+      (!E && data.rehber.length ? '<label class="ic-ara">Esnaf ara<input type="search" id="esnafArama" value="' + esc(esnafArama) + '" placeholder="İşletme, kişi, meslek veya şehir"></label>' : '') + body + (E ? '' : '<div id="rYeni" class="yeni-alt" hidden></div>') + '</div></section>';
   }
   function pageIsletme(id) {
     var x = data.rehber.filter(function (v) { return rid(v) === id; })[0];
@@ -1181,7 +1335,7 @@
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
      Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261211t1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261214av1', okeyIndi = null;
   function pageOkey() {
     return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';
@@ -1369,17 +1523,21 @@
       (d.gelir ? '<div><span>Gelir</span><b>' + esc(d.gelir) + ' ₺</b></div>' : '') +
       (d.gider ? '<div><span>Gider</span><b>' + esc(d.gider) + ' ₺</b></div>' : '') +
       (d.kasa ? '<div class="total"><span>Kasadaki para</span><b>' + esc(d.kasa) + ' ₺</b></div>' : '') + '</div></div>' : '';
-    return band('Hakkımızda', 'Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği') +
+    var kurul = boardsSection(d);
+    var links = [['neler-yapiyoruz', 'Faaliyetlerimiz']];
+    if (kurul) links.push(['kurullar', 'Kurullar']);
+    links.push(['bize-ulasin', 'İletişim'], ['dernek-konum', 'Konum']);
+    return band('Hakkımızda', 'Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği') + bolumler(links) +
       '<section class="section"><div class="container grid-main"><div>' +
       '<div class="box box-pad"' + ed('dernek:hakkimizda') + ' style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap"><img src="' + B + 'images/logo.png" alt="Çeşnigir-Der logosu" width="120" height="120" style="flex:none">' +
       '<div style="flex:1 1 260px">' + paras.map(function (s) { return '<p style="margin:0 0 12px">' + esc(s) + '</p>'; }).join('') + '</div></div>' +
-      '<div class="sec-head" id="neler-yapiyoruz" style="margin-top:30px"><h2>Neler yapıyoruz?</h2></div>' +
+      '<div class="sec-head" id="neler-yapiyoruz" style="margin-top:30px"><h2>Faaliyetlerimiz</h2></div>' +
       '<ul class="check-list">' +
-      '<li>Köyden haberleri ve duyuruları herkese ulaştırıyoruz.</li>' +
-      '<li>Düğün, nişan, mevlit ve cenaze gibi özel günleri takvimde duyuruyoruz.</li>' +
-      '<li>Köylülerin alım satım ve yardımlaşma ilanlarına aracılık ediyoruz.</li>' +
-      '<li>Çeşnigir Köprüsü\'nü ve <a href="#/tarihimiz">Köprüköy\'ün tarihini</a> tanıtıyoruz.</li>' +
-      '<li>Köyde yaşayanla gurbetteki hemşehrilerimiz arasındaki bağı canlı tutuyoruz.</li></ul>' +
+      '<li>Köyümüze ve bölgemize ilişkin haber ve duyuruları hemşehrilerimize ulaştırmak</li>' +
+      '<li>Düğün, nişan, mevlit ve cenaze gibi özel günleri etkinlik takviminde duyurmak</li>' +
+      '<li>Hemşehrilerimiz arasında sosyal yardımlaşmaya ve dayanışmaya vesile olmak</li>' +
+      '<li>Çeşnigir Köprüsü\'nü ve <a href="#/tarihimiz">Köprüköy\'ün tarihini</a> tanıtmak, kültürel mirasımızı gelecek kuşaklara aktarmak</li>' +
+      '<li>Köyümüzde yaşayan ve gurbette bulunan hemşehrilerimiz arasındaki bağı güçlendirmek</li></ul>' +
       '</div><aside><div class="box box-pad"' + ed('dernek:kisiler') + '><h3>Dernek Bilgileri</h3><ul class="facts">' +
       (E ? peopleRows(d, true) : '') +   // ziyaretçide başkan adları burada tekrar etmesin (Derneğimiz ve Kurullar'da zaten var)
 
@@ -1391,8 +1549,8 @@
       '<li><span>Adres</span>' + esc(d.adres || 'Köprüköy, Keskin / Kırıkkale') + '</li>' +
       '<li><span>Konum</span><a href="' + MAP + '" target="_blank" rel="noopener">Haritada aç</a></li>' +
       '</ul></div>' + (kasa || (E ? '<div' + ed('dernek:kasa') + ' style="margin-top:20px"></div>' : '')) + '</aside></div></section>' +
-      dernekFotoSection(d) + boardsSection(d) + buSection() +
-      '<section class="section alt"><div class="container"><div class="sec-head"><h2>Dernek Binası ve Konum</h2></div>' +
+      dernekFotoSection(d) + kurul + buSection() +
+      '<section class="section alt"><div class="container"><div class="sec-head"><h2 id="dernek-konum">Dernek Binası ve Konum</h2></div>' +
       '<p style="margin:0 0 14px">' + esc(d.adres || 'Köprüköy, Keskin / Kırıkkale') + ' · <a href="' + MAP + '" target="_blank" rel="noopener">Haritada aç</a></p>' +
       '<div class="box"><iframe class="map" title="Çeşnigir-Der haritası" loading="lazy" ' +
       'src="https://www.google.com/maps?q=39.5765122,33.4357454&z=17&output=embed"></iframe></div></div></section>' +
@@ -1572,6 +1730,7 @@
       '<span class="t-kapak-kredi">' + credit(EG, 'Cesnigir_paradise3.jpg') + '</span></div>' +
       '<div class="container"><div class="stats t-stats">' + stats.map(function (s) { return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></div>' +
 
+      bolumler(TB) +
       /* 1. Köprü */
       tBolum(0, 'Kızılırmak\'ın en dar yerinde bir köprü',
         '<p class="t-giris">Ankara ile Kırşehir arasındaki eski yol, Kızılırmak\'ı kayaların ırmağı daralttığı noktada geçerdi. Yüzyıllardır orada duran taş köprü, köyümüze de adını verdi: Çeşnigir Köprüsü.</p>' +
@@ -1692,7 +1851,10 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-git]'); if (!a) return;
     var h = document.getElementById(a.getAttribute('data-git')); if (!h) return;
-    e.preventDefault(); h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    e.preventDefault();
+    h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
+    h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
 
   var GEZI = [
@@ -1822,6 +1984,7 @@
     return '<div class="page-band"><div class="container"><div class="crumb-satir"><div class="crumb"><a href="#/">Ana Sayfa</a> › Gezilecek Yerler</div>' + dilDugme('tr') + '</div>' +
       '<h1>Köprüköy ve Çeşnigir Kanyonu\'nda Gezilecek Yerler</h1>' +
       '<p>Kırıkkale\'nin Keskin ilçesinde, Ankara\'dan günübirlik gidilebilen tarihi köprü, kanyon ve göl kıyısı.</p></div></div>' +
+      bolumler([['gz-neler', 'Aktiviteler'], ['gz-yol', 'Ulaşım'], ['geziHarita', 'Harita'], ['gz-sss', 'Sık sorulan sorular']]) +
       '<section class="section"><div class="container grid-main"><div>' +
       para('Köprüköy, Kızılırmak üzerindeki Kapulukaya Baraj Gölü\'nün doğu kıyısında bir köydür. 13. yüzyılda yapıldığı tahmin edilen <b>Çeşnigir Köprüsü</b>, onu çevreleyen <b>Çeşnigir Kanyonu mesire alanı</b>, cam zeminli seyir terası ve tekne turlarıyla Kırıkkale\'de ve Ankara çevresinde bir günde gezilebilecek yerlerden biridir.') +
       '<div class="sec-head" id="gz-neler" style="margin-top:26px"><h2>Burada Neler Yapılır?</h2></div>' +
@@ -2314,7 +2477,7 @@
       ekle('sizden', x.baslik, x.metin, '#/konu/' + encodeURIComponent(x.id), { k: [x.ad, x.kategori, cev].join(' '), d: [x.ad, C.longDate(String(x.created_at || '').slice(0, 10))].filter(Boolean).join(' · '), iso: String(x.created_at || '').slice(0, 10), tur: x.kategori });
     });
     data.rehber.forEach(function (x) {
-      ekle('rehber', x.baslik, x.aciklama, '#/isletme/' + encodeURIComponent(rid(x)), { k: [x.tur, x.adres, x.kisi].join(' '), d: x.adres, tur: x.tur, foto: x.foto });
+      ekle('rehber', x.baslik, x.aciklama, '#/isletme/' + encodeURIComponent(rid(x)), { k: [x.tur, x.adres, x.kisi, C.esnafKelimeler(x).join(' , ')].join(' '), d: x.adres, tur: x.tur, foto: x.foto });
     });
     if (MARKET) data.pazar.forEach(function (x) {
       ekle('pazar', x.baslik, x.aciklama, '#/ilan/' + encodeURIComponent(iid(x)), { k: [x.tur, x.kisi].join(' '), d: C.longDate(x.tarih), iso: C.normIso(x.tarih), tur: x.tur, foto: x.foto });
@@ -2357,7 +2520,7 @@
     });
     kisiler.forEach(function (k) { out.push({ g: 'dernek', t: k.ad, b: k.u.join(', '), h: '#/hakkimizda', hedef: 'kurullar' }); });
     if (d.hakkimizda) out.push({ g: 'dernek', t: 'Derneğimiz hakkında', b: metin(d.hakkimizda) + ' Kuruluş: Aralık 2025. Açılış töreni: 6 Eylül 2026.', h: '#/hakkimizda', k: 'Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği kuruluş açılış' });
-    out.push({ g: 'dernek', t: 'Neler yapıyoruz?', b: 'Köyden haberleri ve duyuruları herkese ulaştırıyoruz. Düğün, nişan, mevlit ve cenaze gibi özel günleri takvimde duyuruyoruz. Köylülerin alım satım ve yardımlaşma ilanlarına aracılık ediyoruz. Çeşnigir Köprüsü\'nü ve Köprüköy\'ün tarihini tanıtıyoruz. Köyde yaşayanla gurbetteki hemşehrilerimiz arasındaki bağı canlı tutuyoruz.', h: '#/hakkimizda', hedef: 'neler-yapiyoruz' });
+    out.push({ g: 'dernek', t: 'Faaliyetlerimiz', b: 'Köyümüze ve bölgemize ilişkin haber ve duyuruları hemşehrilerimize ulaştırmak. Düğün, nişan, mevlit ve cenaze gibi özel günleri etkinlik takviminde duyurmak. Hemşehrilerimiz arasında sosyal yardımlaşmaya ve dayanışmaya vesile olmak. Çeşnigir Köprüsü\'nü ve Köprüköy\'ün tarihini tanıtmak, kültürel mirasımızı gelecek kuşaklara aktarmak. Köyümüzde yaşayan ve gurbette bulunan hemşehrilerimiz arasındaki bağı güçlendirmek.', k: 'neler yapıyoruz faaliyet amaç', h: '#/hakkimizda', hedef: 'neler-yapiyoruz' });
     out.push({ g: 'dernek', t: 'Dernek binası ve adresi', b: metin(d.adres || 'Köprüköy, Keskin / Kırıkkale'), h: '#/hakkimizda', k: 'adres konum harita dernek merkezi bina' });
     return out;
   }
@@ -2612,6 +2775,8 @@
     tapped = false; curHash = hash;
     if (window.CD_KAHVE) window.CD_KAHVE.kapat();   // sohbetten çıkınca canlı bağlantı kapanır
     if (window.CD_OKEY) window.CD_OKEY.kapat();
+    if (page && !E) main.setAttribute('data-ic', page);
+    else main.removeAttribute('data-ic');
     main.innerHTML = html;
     if (page === 'kahve') kahveAc();
     if (page === 'okey') okeyAc(+p[1] || 0);
@@ -2635,6 +2800,7 @@
     window.scrollTo(0, y);
     if (back) requestAnimationFrame(function () { window.scrollTo(0, y); });
     if (araHedef) { var ah = back ? null : $(araHedef); araHedef = ''; if (ah) ah.scrollIntoView(); }   // aramadan gelindi: Tarihimiz'in ya da Gezilecek Yerler'in ilgili bölümü
+    anaSayfa = page === '' && !E; /* yönetim panelinde sinematik açılış yok: menü yerinde durur */ document.documentElement.classList.toggle('ana-sayfa', anaSayfa); sineOlc();
     headerPhoto();
     var t = main.querySelector('h1'), ing = !!main.querySelector('.dil-sec [data-dil="en"][aria-pressed="true"]');
     document.documentElement.lang = ing ? 'en' : 'tr';
@@ -2649,11 +2815,14 @@
 
   // Başlığın arkasındaki köprü fotoğrafı: ana sayfada büyük fotoğraf başlığın altına girdikçe, kaydırmayla aynı hızda belirir
   // (site.css, --hf). Ani bir geçiş yok: fotoğrafın ne kadarı başlığın altına girdiyse o kadar görünür.
-  var hfTick = false, hfLast = -1;
+  var hfTick = false, hfLast = -1, anaSayfa = false, sineSon = null;
   function headerPhoto() {
     if (hfTick) return; hfTick = true;
     requestAnimationFrame(function () {
       hfTick = false;
+      // Sinematik açılış (site.css): sayfa en üstteyken menü fotoğrafın altında; biraz kaydırınca başlık yumuşakça eski hâline döner
+      var su = anaSayfa && window.pageYOffset < 30 && !$('nav').classList.contains('open');   // telefonda Menü açılınca başlık normal yerine döner
+      if (su !== sineSon) { sineSon = su; document.documentElement.classList.toggle('sine-ust', su); if (!su) document.documentElement.classList.remove('sine-ilk'); }
       var hero = document.querySelector('.hero'), k = 1;
       if (hero) {
         var r = hero.getBoundingClientRect(), b = document.querySelector('.header').getBoundingClientRect().bottom;
@@ -2663,6 +2832,17 @@
       k = Math.round(k * 100) / 100;
       if (k !== hfLast) { hfLast = k; document.querySelector('.header').style.setProperty('--hf', k); }   // yalnız başlıkta: kaydırırken bütün sayfa yeniden hesaplanmaz (zayıf telefonlarda akıcı)
     });
+  }
+
+  // Sinematik açılışta menünün ineceği yer: kapak fotoğrafının alt kenarı. Bilgisayarda menü şeridi, telefon ve tablette
+  // Ara/Menü düğmelerinin satırı iner (site.css). Değerler CSS'te yaklaşık olarak da var; burada tam ölçülür.
+  function sineOlc() {
+    var hd = document.querySelector('.header'), nv = $('nav'), hero = document.querySelector('.hero'), hin = hd && hd.querySelector('.header-in');
+    if (!hd || !nv || !hin) return;
+    document.documentElement.style.setProperty('--bh', hd.offsetHeight + 'px');
+    if (!hero) return;
+    var y = window.innerWidth < 1181 ? hero.offsetHeight - hin.offsetTop - hin.offsetHeight + 8 : hero.offsetHeight - nv.offsetTop - nv.offsetHeight - 22;
+    hd.style.setProperty('--sine-y', Math.max(0, Math.round(y)) + 'px');
   }
 
   /* Telefonda ekranın altında sabit beş sekme (Serhat, 11 Aralık 2026): Ana Sayfa, Duyurular, Oyun, Galeri, Hakkımızda.
@@ -2690,7 +2870,7 @@
 
   function setMenu(open) {
     var b = $('menuBtn');
-    $('nav').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+    $('nav').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); headerPhoto();
     b.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu'); b.querySelector('span').textContent = open ? 'Kapat' : 'Menü';
   }
   function closeMenu() { if ($('nav').classList.contains('open')) setMenu(false); }
@@ -3229,7 +3409,8 @@
     C.bindShare();
     araBagla();
     document.addEventListener('fullscreenchange', liveFsChange); document.addEventListener('webkitfullscreenchange', liveFsChange);
-    window.addEventListener('scroll', headerPhoto, { passive: true }); window.addEventListener('resize', headerPhoto);
+    window.addEventListener('scroll', headerPhoto, { passive: true }); window.addEventListener('resize', function () { sineOlc(); headerPhoto(); });
+    setTimeout(function () { document.documentElement.classList.remove('sine-ilk'); }, 1700);   // açılış süzülmesi bir kez
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     window.addEventListener('scroll', function () { pos[curHash] = window.pageYOffset; }, { passive: true });
     if (!E) {

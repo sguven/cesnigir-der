@@ -88,7 +88,10 @@
     "d-2026-12-10-keskin-cabatobasi-nda-meraya-hayvan-sulugu-kuruldu": "2026-12-10T14:42:12.900Z",
     "v-zRRUPIYF5q4": "2026-12-10T16:42:07.464Z",
     "d-2026-12-11-kirikkale-de-kar-yagisi-suruyor-gece-eksi-5-derece": "2026-12-11T16:41:49.614Z",
-    "d-2026-12-11-keskin-ve-cevresinde-ipard-iii-hibe-egitimi-verild": "2026-12-12T16:41:50.345Z"
+    "d-2026-12-11-keskin-ve-cevresinde-ipard-iii-hibe-egitimi-verild": "2026-12-12T16:41:50.345Z",
+    "f-2026-11-25-204022-2k8yn": "2026-12-13T07:02:29.212Z",
+    "d-2026-12-12-yariyil-tatili-25-ocak-ta-basliyor-okullar-8-subat": "2026-12-13T13:32:09.775Z",
+    "d-2026-12-14-dunya-genelinde-whatsapp-instagram-ve-facebook-ta-": "2026-12-14T06:42:00.448Z"
   },
   "haric": {
     "s-16": "KÖPRÜKÖYÜN GELECEĞİ HAKKINDA (Sizden Gelenler) — Serhat 10 Aralık 2026: Instagram’da paylaşılmasın"
@@ -798,6 +801,77 @@
       "secilen": "d-2026-12-11-keskin-ve-cevresinde-ipard-iii-hibe-egitimi-verild",
       "puan": 0.4,
       "neden": "taban +20, tazelik +8, yerellik +15, denge -10, ust_uste -20, saat -8, performans -4.6 (Keskin)"
+    },
+    {
+      "zaman": "2026-12-13T06:41:02.686Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 64,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "başlıktaki tarih geçti": 1,
+        "haber 48 saatten eski": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 62
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-13T16:41:01.670Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 62,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 1
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 8
+        },
+        "foto": {
+          "stok": 25,
+          "aralik": 15,
+          "gecen": 0.4
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 3
+        },
+        "sizden": {
+          "stok": 5,
+          "aralik": 73,
+          "gecen": 4.3
+        }
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-14T06:41:32.151Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 63,
+      "elenen": 63,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": "d-2026-12-14-dunya-genelinde-whatsapp-instagram-ve-facebook-ta-",
+      "puan": -0.6,
+      "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +15, denge -11, ust_uste -20, performans -4.6",
+      "yalniz_hikaye": true
     }
-  ]
+  ],
+  "yalniz_hikaye": {
+    "d-2026-12-12-yariyil-tatili-25-ocak-ta-basliyor-okullar-8-subat": "2026-12-13T13:32:09.775Z",
+    "d-2026-12-14-dunya-genelinde-whatsapp-instagram-ve-facebook-ta-": "2026-12-14T06:42:00.448Z"
+  }
 }

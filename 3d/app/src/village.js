@@ -317,7 +317,7 @@ export function buildVillage(ctx, layout, M) {
       const [a, b] = row.pts, L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
       for (let s = 3; s < L; s += row.step) for (const side of [-1, 1]) treeSpots.push({ x: a[0] + tx * s - tz * row.offset * side, z: a[1] + tz * s + tx * row.offset * side, species: row.species, size: 1.1 + rnd() * 0.4, force: true });
     }
-    if (S.pitch) bat.add('lawn', clipPatch(patch(S.pitch.x, S.pitch.z, S.pitch.w + 4, S.pitch.d + 4, 0, yAt, 0.07, 1.0)));   // v1.53: poles → floodlights (buildV152)
+    if (S.pitch) bat.add('lawnTurf', clipPatch(patch(S.pitch.x, S.pitch.z, S.pitch.w + 4, S.pitch.d + 4, S.pitch.yaw, yAt, 0.07, 1.0)));   // v1.53: poles → floodlights (buildV152)
     buildV152(S);
   }
   /** Children's playground (Street View 77, S park): orange/yellow slide with ladder, a two-seat swing frame, a sandpit kerb. */
@@ -708,6 +708,14 @@ export function buildVillage(ctx, layout, M) {
     const loop = (poly) => [...poly, poly[0]];
     // school: a low rubble-stone wall round the yard, open at the gates
     if (S.schoolYard) buildStoneWall({ pts: loop(S.schoolYard.poly), h: S.schoolYard.h, t: 0.42, gaps: S.schoolYard.gaps }, 'schoolYard');
+    // Rows south of the school yard (Earth 2023, drone 24). Keep the central clearing.
+    if (S.schoolYard) {
+      for (const x of [523, 530, 537, 566, 573]) {
+        for (let z = 641; z <= 665; z += 8) {
+          treeSpots.push({ x, z: z - (x - 523) * 0.09, species: 'pine', size: 0.8 });
+        }
+      }
+    }
     // garden plot: a wooden post-and-rail fence along the open edges, trees all along it on the inside
     const G = S.gardenPlot;
     if (G) {
@@ -789,10 +797,16 @@ export function buildVillage(ctx, layout, M) {
     // football pitch: white lines, two goals with nets, a ball-stop fence round it, floodlights at the corners
     const PT = S.pitch;
     if (PT) {
-      const { fr, bld } = mk(PT.x, PT.z, 0), W = PT.w, D2 = PT.d, y0 = fr.y;
+      const { fr, bld } = mk(PT.x, PT.z, PT.yaw), W = PT.w, D2 = PT.d, y0 = fr.y;
+      // Earth 16.09.2023 + north-up mosaic: pitch runs ~27° east of south.
+      // Match geo.patch and the batch frame for all terrain and road samples.
+      const c = Math.cos(PT.yaw), s = Math.sin(PT.yaw);
+      const X = (x,z) => PT.x + c*x + s*z, Z = (x,z) => PT.z - s*x + c*z;
+      const ground = (x,z) => yAt(X(x,z), Z(x,z)) - y0;
+      const onLane = (x,z,m) => roadHit(X(x,z), Z(x,z), m);
       const line = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.ceil(L / 3));
         for (let i = 0; i < n; i++) { const ax = x0 + (x1 - x0) * i / n, az = z0 + (z1 - z0) * i / n, bx = x0 + (x1 - x0) * (i + 1) / n, bz = z0 + (z1 - z0) * (i + 1) / n, l = Math.hypot(bx - ax, bz - az);
-          const ga = yAt(PT.x + ax, PT.z + az) - y0, gb = yAt(PT.x + bx, PT.z + bz) - y0, g = box(l + 0.02, 0.02, 0.1, 0, 0, 0); g.rotateZ(Math.atan2(gb - ga, l)); g.rotateY(Math.atan2(-(bz - az), bx - ax)); g.translate((ax + bx) / 2, (ga + gb) / 2 + 0.09, (az + bz) / 2); bat.add('kerbWhite', g, fr, bld); } };
+          const ga = ground(ax, az), gb = ground(bx, bz), g = box(l + 0.02, 0.02, 0.1, 0, 0, 0); g.rotateZ(Math.atan2(gb - ga, l)); g.rotateY(Math.atan2(-(bz - az), bx - ax)); g.translate((ax + bx) / 2, (ga + gb) / 2 + 0.09, (az + bz) / 2); bat.add('kerbWhite', g, fr, bld); } };
       const hw = W / 2 - 0.5, hd = D2 / 2 - 0.5;
       line(-hw, -hd, hw, -hd); line(hw, -hd, hw, hd); line(hw, hd, -hw, hd); line(-hw, hd, -hw, -hd); line(-hw, 0, hw, 0);
       for (let i = 0; i < 16; i++) { const a0 = i / 16 * Math.PI * 2, a1 = (i + 1) / 16 * Math.PI * 2, R = 4.5; line(Math.cos(a0) * R, Math.sin(a0) * R, Math.cos(a1) * R, Math.sin(a1) * R); }
@@ -800,7 +814,7 @@ export function buildVillage(ctx, layout, M) {
         const zb = sz * hd, zi = sz * (hd - 5);
         line(-6, zb, -6, zi); line(-6, zi, 6, zi); line(6, zi, 6, zb); line(-3, zb, -3, sz * (hd - 2)); line(-3, sz * (hd - 2), 3, sz * (hd - 2)); line(3, sz * (hd - 2), 3, zb);
         // goal: white posts and crossbar, a net slanting back
-        const gy = yAt(PT.x, PT.z + zb) - y0, gw = 2.5, gh = 2.0;
+        const gy = ground(0, zb), gw = 2.5, gh = 2.0;
         for (const sx of [-gw, gw]) bat.add('whitePlastic', cyl(0.05, 0.05, gh, sx, gy + gh / 2, zb, 6), fr, bld);
         const bar = cyl(0.05, 0.05, 2 * gw, 0, 0, 0, 6); bar.rotateZ(Math.PI / 2); bar.translate(0, gy + gh, zb); bat.add('whitePlastic', bar, fr, bld);
         const net = new THREE.BufferGeometry(), b = zb + sz * 1.2, T = 0.12;
@@ -816,8 +830,8 @@ export function buildVillage(ctx, layout, M) {
         const [ax, az] = corners[i], [bx, bz] = corners[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 3);
         for (let j = 0; j < n; j++) {
           const px = ax + (bx - ax) * j / n, pz = az + (bz - az) * j / n, qx = ax + (bx - ax) * (j + 1) / n, qz = az + (bz - az) * (j + 1) / n;
-          if (roadHit(PT.x + (px + qx) / 2, PT.z + (pz + qz) / 2, 0.3)) continue;
-          const gp = yAt(PT.x + px, PT.z + pz) - y0, gq = yAt(PT.x + qx, PT.z + qz) - y0;
+          if (onLane((px + qx) / 2, (pz + qz) / 2, 0.3)) continue;
+          const gp = ground(px, pz), gq = ground(qx, qz);
           bat.add('metal', cyl(0.04, 0.04, H + 0.5, px, gp + H / 2 - 0.25, pz, 6), fr, bld);
           const l = Math.hypot(qx - px, qz - pz), m = new THREE.BufferGeometry();
           m.setAttribute('position', new THREE.Float32BufferAttribute([px, gp + 0.05, pz, qx, gq + 0.05, qz, qx, gq + H, qz, px, gp + 0.05, pz, qx, gq + H, qz, px, gp + H, pz], 3));
@@ -827,8 +841,8 @@ export function buildVillage(ctx, layout, M) {
       }
       // floodlights at the four corners
       for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        const px = sx * (fw + 0.6), pz = sz * (fd + 0.6), g = yAt(PT.x + px, PT.z + pz) - y0;
-        if (roadHit(PT.x + px, PT.z + pz, 0.5)) continue;
+        const px = sx * (fw + 0.6), pz = sz * (fd + 0.6), g = ground(px, pz);
+        if (onLane(px, pz, 0.5)) continue;
         bat.add('metal', cyl(0.09, 0.14, 10, px, g + 4.8, pz, 8), fr, bld);
         const head = box(1.4, 0.5, 0.15, 0, 0, 0); head.rotateX(sz * 0.5); head.rotateY(Math.atan2(sx, sz)); head.translate(px - sx * 0.25, g + 10, pz - sz * 0.25); bat.add('metalDark', head, fr, bld);
       }
@@ -1185,9 +1199,24 @@ export function buildVillage(ctx, layout, M) {
       const fm = faceMatrix(front, w, d), L = front === '+z' || front === '-z' ? w : d, cy = y0 + FLOOR - 0.25;
       add('beton', box(L + 0.4, 0.14, 2.0, 0, cy, 1.0), fm); add('trim', box(L + 0.4, 0.16, 0.05, 0, cy, 2.02), fm);
       for (const sx of [-L / 2 + 0.2, L / 2 - 0.2]) add('metalDark', boxY(0.08, 0.08, y0 - 0.3, cy, sx, 1.9), fm);
-      add('yellowSign', box(L * 0.62, 0.55, 0.06, -L * 0.1, cy + 0.42, 2.0), fm);
-      add('bluePaint', box(2.2, 0.9, 1.0, -L / 2 + 1.5, y0 + 0.45, 1.3), fm);     // the ice-cream freezer by the door
-      add('redPaint', box(0.8, 1.7, 0.7, L / 2 - 1.2, y0 + 0.85, 0.6), fm);       // the red drinks fridge
+      if (b.huntingShop) {
+        add('signHunt', box(5.9, 0.85, 0.08, 0, cy + 0.52, 2.04), fm);
+        add('wood', box(1.25, 2.28, 0.18, 0, y0 + 1.14, 0.14), fm);
+        add('glass', box(0.96, 1.32, 0.04, 0, y0 + 1.44, 0.25), fm);
+        add('metal', box(0.05, 0.32, 0.08, 0.42, y0 + 1.03, 0.32), fm);
+        for (const x of [-1.86, 1.86]) {
+          add('wood', box(2.16, 1.84, 0.2, x, y0 + 1.31, 0.14), fm);
+          add('glass', box(1.94, 1.61, 0.04, x, y0 + 1.31, 0.26), fm);
+          add('metalDark', box(0.06, 1.65, 0.06, x, y0 + 1.31, 0.3), fm);
+          add('metalDark', box(2, 0.06, 0.06, x, y0 + 1.76, 0.3), fm);
+          add('wood', box(2.24, 0.1, 0.4, x, y0 + 0.4, 0.24), fm);
+        }
+        for (let k = 1; k <= 4; k++) add('step', boxY(2.2, 0.36, b.yLow - b.yTop - 0.4, y0 - k * 0.19, 0, 2.22 + k * 0.34), fm);
+      } else {
+        add('yellowSign', box(L * 0.62, 0.55, 0.06, -L * 0.1, cy + 0.42, 2.0), fm);
+        add('bluePaint', box(2.2, 0.9, 1.0, -L / 2 + 1.5, y0 + 0.45, 1.3), fm);     // the ice-cream freezer by the door
+        add('redPaint', box(0.8, 1.7, 0.7, L / 2 - 1.2, y0 + 0.85, 0.6), fm);       // the red drinks fridge
+      }
       add('beton', boxY(L + 0.6, 2.4, b.yLow - b.yTop - 0.3, y0 + 0.02, 0, 1.2), fm);   // the shop's own step of pavement
     }
     // v1.13: Köprü Et Balık — a glazed gallery on the upper floor behind a timber balcony over the road side, a
@@ -1569,11 +1598,11 @@ export function buildVillage(ctx, layout, M) {
       }
     };
     seg(P.x1, P.z0, P.x1, P.z1); seg(P.x0, P.z0, P.x1, P.z0); seg(P.x0, P.z1, P.x1, P.z1); if (P.open !== 'w') seg(P.x0, P.z0, P.x0, P.z1);
-    // the big wooden çardak: square, eight posts, railing with benches, two-tier green roof with a lantern
+    // the big wooden çardak: square, paired entry posts, railing with benches, two-tier green roof with a lantern
     const C = S.cardak, s = C.size, yC = yTopAt(C.x, C.z), id = bid++, frame = { x: C.x, y: yC, z: C.z, yaw: 0 }, bld = { id, base: yC, top: yC + 5, yaw: 0, cx: C.x, cz: C.z };
     const add = (key, geo) => bat.add(key, geo, frame, bld), h = s / 2;
     add('woodRaw', boxY(s + 0.3, s + 0.3, -0.9, 0.2));
-    for (const [px, pz] of [[-h, -h], [0, -h], [h, -h], [-h, 0], [h, 0], [-h, h], [0, h], [h, h]]) add('woodRaw', box(0.18, 2.6, 0.18, px, 0.2 + 1.3, pz));
+    for (const [px, pz] of [[-h, -h], [0, -h], [h, -h], [-h, 0], [h, -0.7], [h, 0.7], [-h, h], [0, h], [h, h]]) add('woodRaw', box(0.18, 2.6, 0.18, px, 0.2 + 1.3, pz));
     for (const [x0, z0, x1, z1] of [[-h, -h, h, -h], [-h, h, h, h], [-h, -h, -h, h], [h, -h, h, -0.7], [h, 0.7, h, h]]) {   // opening on the east side
       const L = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(-(z1 - z0), x1 - x0), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
       for (const [yy, hh] of [[0.95, 0.08], [0.45, 0.06]]) { const g = box(L, hh, 0.07, 0, 0, 0); g.rotateY(ang); g.translate(mx, 0.2 + yy, mz); add('woodRaw', g); }

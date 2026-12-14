@@ -21,6 +21,12 @@ export class GeoBatch {
     const a = new Float32Array(n * 4), c = new Float32Array(n * 2);
     // v1.36: written straight into the arrays (a small array per vertex was made and thrown away here, ~1 M times a load)
     for (let i = 0, j = 0, k = 0; i < n; i++) { a[j++] = b.id; a[j++] = b.base; a[j++] = b.top; a[j++] = b.yaw; c[k++] = b.cx; c[k++] = b.cz; }
+    // Glass needs one identity per pane. Use its unused base-height slot.
+    if (key === 'glass') {
+      const p = geo.attributes.position;
+      const pane = Math.round(p.getX(0) * 17 + p.getZ(0) * 23 + p.getY(0) * 7);
+      for (let j = 1; j < a.length; j += 4) a[j] = pane;
+    }
     geo.setAttribute('aBld', new THREE.BufferAttribute(a, 4)); geo.setAttribute('aCtr', new THREE.BufferAttribute(c, 2));
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
     if (!geo.attributes.normal) geo.computeVertexNormals();

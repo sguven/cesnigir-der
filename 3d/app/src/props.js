@@ -9,27 +9,57 @@ import { mergeByCell } from './perf.js';
 function hash(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
 
 const TREE_LOD = 60, TREE_CELL = 250;   // v1.41: near / far trees (see buildProps)
-/** Canopy volume: a sphere scaled to (rx, ry, rz) with noisy vertices and a per-vertex tint. */
-function canopy(rx, ry, rz, cx, cy, cz, color, seed, ws = 12, hs = 9) {
-  const g = new THREE.SphereGeometry(1, ws, hs), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), c = new THREE.Color(color);
-  for (let i = 0; i < n; i++) {
+// A shared, three-lobed crown. Clone the template, not three separate meshes per tree.
+// 144 triangles close up and 48 at distance, in the existing canopy batches.
+const crowns = new Map();
+function crownTemplate(far) {
+  if (!crowns.has(far)) {
+    const parts = [];
+    for (let j = 0; j < 3; j++) {
+      const g = new THREE.SphereGeometry(1, far ? 4 : 8, far ? 3 : 4);
+      const a = j * Math.PI * 2 / 3;
+      g.scale(0.66, 0.76, 0.64);
+      g.rotateY(a);
+      g.translate(0.43 * Math.cos(a), j === 0 ? 0.27 : -0.10, 0.43 * Math.sin(a));
+      parts.push(g);
+    }
+    crowns.set(far, mergeGeometries(parts));
+  }
+  return crowns.get(far).clone();
+}
+function canopy(rx, ry, rz, cx, cy, cz, color, seed, far = false) {
+  const broad = rx > 1.8 && ry < rx * 1.25;
+  const g = broad ? crownTemplate(far) : new THREE.SphereGeometry(1, far ? 6 : 10, far ? 5 : 8);
+  const p = g.attributes.position, col = new Float32Array(p.count * 3);
+  const c = new THREE.Color(color).offsetHSL((hash(seed, 3) - 0.5) * 0.045, -0.055, 0.04);
+  g.rotateY(seed * 2.4);
+  for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const k = 0.82 + 0.36 * hash(x * 3.1 + seed, y * 2.7 + z * 1.9 + seed);
-    p.setXYZ(i, cx + x * rx * k, cy + y * ry * (0.9 + 0.2 * k), cz + z * rz * k);
-    const t = 0.8 + 0.4 * hash(i + seed, seed), shade = 0.75 + 0.35 * (y + 1) / 2;   // lighter on top
-    col[i * 3] = c.r * t * shade; col[i * 3 + 1] = c.g * t * shade; col[i * 3 + 2] = c.b * t * shade;
+    // Coincident vertices at UV seams must move together.
+    const k = 0.82 + 0.36 * hash(Math.round(x * 93) + seed, Math.round(y * 73 + z * 59) + seed);
+    p.setXYZ(i, cx + rx * (x * k + y * 0.09), cy + ry * (y + (k - 1) * 0.65), cz + rz * z * k);
+    const t = (0.88 + 0.32 * y) * k;
+    col.set([c.r * t, c.g * t, c.b * t], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
-  if (ws === 12) g.userData.far = canopy(rx, ry, rz, cx, cy, cz, color, seed, 7, 5);   // v1.41: the far copy (56 triangles, not 192)
+  if (!far) g.userData.far = canopy(rx, ry, rz, cx, cy, cz, color, seed, true);
   return g;
 }
 function cone(r, h, cx, cy, cz, color, seed) {
-  const g = new THREE.ConeGeometry(r, h, 10, 2); g.translate(cx, cy, cz);
-  const p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), c = new THREE.Color(color);
-  for (let i = 0; i < n; i++) { const t = 0.8 + 0.4 * hash(i + seed, seed * 2); col[i * 3] = c.r * t; col[i * 3 + 1] = c.g * t; col[i * 3 + 2] = c.b * t; }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g;
+  const g = new THREE.ConeGeometry(r, h, 9, 2), p = g.attributes.position;
+  const col = new Float32Array(p.count * 3), c = new THREE.Color(color);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const f = hash(Math.round(x * 20) + seed, Math.round(z * 20) - seed);
+    const scale = (y === 0 ? 1.55 : 1) * (0.72 + 0.48 * f);
+    p.setXYZ(i, x * scale, y + h * (f - 0.5) * 0.22, z * scale);
+    const t = 0.98 + 0.42 * y / h + 0.32 * f;
+    col.set([c.r * t, c.g * t, c.b * t], i * 3);
+  }
+  g.rotateY(seed).translate(cx, cy, cz);
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  return g;
 }
-
 /**
  * props: [{kind, x, z, yaw, prev, species, size, ...}], trees: [{x, z, species, size}], wires: flat xyz pairs.
  * Street furniture is added to the shared GeoBatch `bat`; trees and wires become their own meshes.
@@ -55,6 +85,14 @@ export function buildProps(ctx, M, { props, trees, wires }, bat) {
       }
       case 'mulberry': {
         trunks.push(cyl(0.22 * s, 0.34 * s, 2.6 * s, t.x, y + 1.3 * s, t.z, 7));
+        // Fork the trunk below the leaves, keeping the roots and collision footprint.
+        for (let j = 0; j < 3; j++) {
+          const a = j * Math.PI * 2 / 3 - seed * 2.4;
+          const limb = new THREE.CylinderGeometry(0.055 * s, 0.17 * s, 2.15 * s, 4, 1, true);
+          limb.rotateZ(-0.72).rotateY(-a);
+          limb.translate(t.x + 0.71 * s * Math.cos(a), y + 2.86 * s, t.z + 0.71 * s * Math.sin(a));
+          trunks.push(limb);
+        }
         canopies.push(canopy(3.6 * s, 2.5 * s, 3.4 * s, t.x, y + 2.4 * s + 2.2 * s, t.z, 0x4e7a2b, seed));
         break;
       }

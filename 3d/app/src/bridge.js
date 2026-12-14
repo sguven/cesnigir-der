@@ -31,8 +31,9 @@ export const OPENINGS = [
 ];
 /** Half outline (x from the centre, y) of a pointed arch from the springing to the apex. */
 function archHalf(span, ys, ya, n = 8) {
+  // A rise smaller than half the span needs a flattened arc, not a semicircle with its last point forced down.
   const h = span / 2, r = Math.max(0.01, ya - ys), c = Math.max(0, (r * r - h * h) / span), R = h + c, out = [];
-  for (let i = 0; i <= n; i++) { const a = Math.acos(c / R) * i / n; out.push([-(R * Math.cos(a) - c), ys + R * Math.sin(a)]); }
+  for (let i = 0; i <= n; i++) { const a = Math.acos(c / R) * i / n; out.push([-(R * Math.cos(a) - c), ys + (r < h ? r : R) * Math.sin(a)]); }
   out[n] = [0, ya]; return out;
 }
 const ARCHES = OPENINGS.map(([x, w, ys, ya]) => [x, archHalf(w, ys, ya, 6)]);
@@ -133,13 +134,50 @@ export function bridgeParapetBoxes() {
 // v1.53 The bridge body, rebuilt from the postcard: the side outline (deck profile on top, 2 m under the river bed
 // below) with the openings cut through it, extruded across the 6 m width. The glb's own body had the arches of a
 // symmetric guess; its parapets stay, its cutwaters move to the new piers.
+// Narrow bevelled voussoirs follow the actual cutout on both faces. Keep them
+// in the existing stone batch, below the sloping deck and clear of the arch.
+function ringStones(vertices, path, cx, span) {
+  const width = Math.min(0.48, span * 0.11);
+  const offsets = path.map(([x, y], i) => {
+    const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)];
+    const k = width / Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [(a[1] - b[1]) * k, (b[0] - a[0]) * k];
+  });
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], b = path[i];
+    if (Math.max(a[1], b[1]) < -POS[1] - width) continue;
+    const count = Math.ceil(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.6);
+    for (const side of [-1, 1]) {
+      const point = (t, r, depth) => {
+        const u = 1 - t;
+        const x = cx + a[0] * u + b[0] * t + r * (offsets[i - 1][0] * u + offsets[i][0] * t);
+        const y = a[1] * u + b[1] * t + r * (offsets[i - 1][1] * u + offsets[i][1] * t);
+        return [x, Math.min(y, deckAt(x) - POS[1] - 0.12), side * (3 + depth)];
+      };
+      for (let j = 0; j < count; j++) {
+        const l = (j + 0.025) / count, h = (j + 0.975) / count;
+        const front = 0.075 + 0.015 * ((j + i) % 3);
+        let p = point(l, 0, 0), q = point(h, 0, 0);
+        for (const [r, d] of [[0.12, front], [0.88, front], [1, 0]]) {
+          const u = point(l, r, d), v = point(h, r, d);
+          if (side > 0) vertices.push(...p, ...q, ...v, ...p, ...v, ...u);
+          else vertices.push(...p, ...v, ...q, ...p, ...u, ...v);
+          p = u; q = v;
+        }
+      }
+    }
+  }
+}
+
 export function bridgeBodyGeometry() {
+  const stones = [];
   const shape = new THREE.Shape();
   shape.moveTo(-DECK_END, -2); shape.lineTo(DECK_END, -2);
   for (let x = DECK_END; x >= -DECK_END - 1e-6; x -= 1.5) shape.lineTo(x, deckAt(x) - POS[1]);
   shape.closePath();
   for (const [cx, w, ys, ya, yb] of OPENINGS) {
     const half = archHalf(w, ys, ya, w > 10 ? 14 : 8), hole = new THREE.Path();
+    ringStones(stones, mirror(half), cx, w);
     hole.moveTo(cx - w / 2, yb);
     for (const [hx, hy] of half) hole.lineTo(cx + hx, hy);
     for (let i = half.length - 2; i >= 0; i--) hole.lineTo(cx - half[i][0], half[i][1]);
@@ -148,7 +186,10 @@ export function bridgeBodyGeometry() {
   }
   const g = new THREE.ExtrudeGeometry(shape, { depth: 6, bevelEnabled: false, curveSegments: 4 });
   g.translate(0, 0, -3); g.deleteAttribute('uv');
-  return g;
+  const trim = new THREE.BufferGeometry();
+  trim.setAttribute('position', new THREE.Float32BufferAttribute(stones, 3));
+  trim.computeVertexNormals();
+  return mergeGeometries([g, trim]);
 }
 /** Swaps the glb's bridge body for the one above and moves the cutwaters onto the new piers (before the merge). */
 export function rebuildBridgeBody(model) {

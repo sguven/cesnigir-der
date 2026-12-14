@@ -416,6 +416,41 @@ body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* 
   body.is-touch[data-mode="game"] .tacBtns { position: fixed; left: calc(96px + var(--sl)); right: auto; top: calc(40px + var(--st)); margin-right: 0; }
   body.is-touch[data-mode="car"] #minimap { width: 132px; height: 132px; top: calc(8px + var(--st)); right: calc(10px + var(--sr)); }
 }
+#hunt:not([hidden]) { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(74px + var(--sb)); z-index:32; display:flex; align-items:center; gap:6px; background:#17382ef0; color:#fff2d0; border:1px solid #cfab6b; padding:5px 5px 5px 12px; border-radius:12px; font:600 14px/1.2 var(--body,sans-serif); white-space:nowrap }
+#hunt span { padding-right:6px }
+#hunt button, #huntMenu button { background:#efc273; color:#242015; border:0; border-radius:8px; padding:11px; font:bold 14px sans-serif; cursor:pointer }
+#huntMenu { width:min(340px,86vw); border:1px solid #d5b17c; border-radius:16px; background:#14332c; color:#fff4d8; padding:22px; line-height:1.5 }
+#huntMenu::backdrop { background:#0b161a80 }
+#huntMenu h2 { margin:0 }
+#huntMenu form { float:right }
+#huntMenu form button { padding:5px 10px }
+#huntMenu>button { display:block; margin-top:7px; width:100% }
+#huntMenu button:hover, #hunt button:hover { background:#ffda91 }
+body.hunting[data-mode="walk"] #cross { display:block!important }
+body.is-touch #hunt { bottom:calc(12px + var(--sb)); font-size:12px; flex-wrap:wrap; justify-content:center; max-width:54vw; width:max-content; padding:6px }
+body.is-touch #hunt button { padding:10px 9px }
+body.is-touch #hunt #huntFire { padding:13px 21px; font-size:16px }
+@media(max-width:600px) {
+  body.is-touch #hunt { bottom:auto; top:calc(68px + var(--st)); left:calc(10px + var(--sl)); transform:none; max-width:50vw }
+  body.is-touch[data-mode="car"] #hunt { top:calc(144px + var(--st)); }
+  body.is-touch #hunt #huntFire { position:fixed; bottom:calc(135px + var(--sb)); right:calc(25px + var(--sr)); }
+}
+@media(max-width:700px) { #hunt { font-size:12px } body.is-touch #hunt span { width:100%; text-align:center } }
+#huntGlass[hidden] { display:none }
+#huntGlass { position:fixed; inset:0; width:100%; height:100%; z-index:21; pointer-events:none }
+body.huntZoom #cross, body.huntZoom #minimap, body.huntZoom .lbl, body.huntZoom .hint { visibility:hidden!important }
+#huntLenses:not([hidden]) { position:fixed; z-index:33; left:calc(15px + var(--sl)); bottom:calc(16px + var(--sb)); display:flex; gap:5px }
+#huntLenses button { background:#122921e6; color:#fff1cd; border:1px solid #b9a170; border-radius:9px; font:600 14px var(--body); padding:10px 13px; min-width:42px; cursor:pointer }
+#huntLenses button:disabled { opacity:.45 }
+body.huntZoom #hunt { top:auto; bottom:calc(12px + var(--sb)); }
+body.huntZoom #hunt span { display:none }
+body.huntZoom #interact { display:none }
+body.huntZoom #hunt:not(:has(button:not([hidden]):not(#interact))) { visibility:hidden }
+body.is-touch #huntLenses:not([hidden]) { top:calc(74px + var(--st)); bottom:auto }
+@media(max-width:600px) {
+  body.is-touch #huntLenses:not([hidden]) { top:calc(161px + var(--st)); left:calc(9px + var(--sl)); max-width:196px; flex-wrap:wrap }
+  #huntLenses button { padding:9px 7px; font-size:13px }
+}
 </style>
 <script>
 // v1.40: inside the site's iframe env(safe-area-inset-*) is always 0, so on a notched phone in full screen (or opened
@@ -460,7 +495,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.53</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.56</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -586,6 +621,7 @@ if (window.parent !== window) {
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
 
 <script type="module">
+import { createHunt } from './src/hunt.js';
 import * as THREE from 'three';
 import { MapNav } from './src/mapnav.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -667,7 +703,7 @@ const stdFov = () => { const a = VP.w / VP.h; return a >= 1 ? 55 : Math.min(74, 
 renderer.setPixelRatio(basePixelRatio());
 renderer.setSize(VP.w, VP.h);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 0.85;
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.08;
 host.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.environmentIntensity = 0.1;
 const camera = new THREE.PerspectiveCamera(stdFov(), VP.w / VP.h, 0.15, 9000);
@@ -678,7 +714,7 @@ controls.addEventListener('start', () => { anim = null; });
 const sky = new Sky(); sky.scale.setScalar(20000); scene.add(sky);
 const su = sky.material.uniforms; su.turbidity.value = 3.2; su.rayleigh.value = 1.9; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.82;
 const sunDir = new THREE.Vector3(), lightRight = new THREE.Vector3(), lightUp = new THREE.Vector3();   // sun direction and the shadow camera's axes
-const hemi = new THREE.HemisphereLight(0xe6e2d6, 0x7a6248, 0.9); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xd8e6f5, 0x887360, 0.9); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1dc, 3.0); sun.castShadow = true;
 // v1.1: the Game mode uses a smaller map (2048², phones 1024²: over its 300 m that is still ~15 cm / ~29 cm a texel)
 const SHADOW_SIZE = LITE ? 1024 : isTouch ? 2048 : 4096, SHADOW_SIZE_GAME = LITE || isTouch ? 1024 : 2048;
@@ -692,7 +728,7 @@ function setShadowMapSize(n) {
 //   smooth   1024² shadows, the view ends in haze at ~650 m, small details / grass / shrubs only at 60 % of their
 //            usual distance, 1× pixel density; details popping in or out do not force a shadow redraw
 //   quality  the full-size shadow map and up to 2× pixel density (phones 1.6×)
-const FOG_DENSITY = 0.0002, CAMERA_FAR = 9000;
+const FOG_DENSITY = 0.00024, CAMERA_FAR = 9000;
 const GAME_PRESETS = {
   auto: { shadow: SHADOW_SIZE_GAME, far: CAMERA_FAR, fog: FOG_DENSITY, cull: 1, pr: isTouch ? 1.25 : 1.5, shadowOnCull: true },
   smooth: { shadow: 1024, far: 700, fog: 0.0026, cull: 0.6, pr: 1, shadowOnCull: false },
@@ -707,7 +743,7 @@ function applyGameView() {
   culler.scale = g ? g.cull : 1; culler.update(camera.position, true);
   setShadowMapSize(g ? g.shadow : SHADOW_SIZE); sun.shadow.needsUpdate = true;
 }
-sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.5;
+sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE); sun.shadow.bias = -0.000045; sun.shadow.normalBias = 0.16;
 // v1.0: the shadow map is redrawn only when something that casts a shadow or the shadow camera moved (see the loop),
 // not every frame: it was a second full render of ~1.1 M triangles at 4096² each frame.
 sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
@@ -731,7 +767,7 @@ function setSun(h) {
   const warm = 1 - Math.sin(Math.max(0.02, el));
   sun.color.setHSL(0.08, 0.55 * warm + 0.15, 0.93 - 0.18 * warm);
   sun.intensity = 0.25 + 4.6 * Math.max(0, Math.sin(el + 0.05));
-  hemi.intensity = 0.04 + 0.16 * Math.max(0, Math.sin(el + 0.15));
+  hemi.intensity = 0.04 + 0.54 * Math.max(0, Math.sin(el + 0.15));
   scene.fog.color.setHSL(0.08 + 0.48 * (1 - warm), 0.22 + 0.25 * warm, 0.5 + 0.22 * Math.max(0, Math.sin(el + 0.1)));
   if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene); scene.environment = envRT.texture;
   atmo.setSun(sunDir, sun.color, scene.fog.color);
@@ -934,6 +970,7 @@ loadAll().then(gltf => {
   warming = false;
   try { warmScene(); } catch (e) { console.error(e); }
   document.getElementById('loading').remove(); sceneReady = true;
+  if (new URLSearchParams(location.search).get('mod') === 'av') setMode('walk');
   if (wantCar) { wantCar = false; setMode('car'); }   // v1.46: ?mod=toros (Oyun Odası'ndaki Toros Sürüşü kartı)
   if (wantGame) { wantGame = false; setMode('game'); }   // v1.37: Oyun was tapped while this was still loading
   if (thirdPerson) setTimeout(getAvatar, 1500);   // v1.18: fetch the walking character in the background
@@ -993,7 +1030,7 @@ function placeLabels() {
 }
 
 // ---------- Toros (Renault 12 Toros saloon, modelled on the owner's reference picture: src/toros.js) ----------
-const { car, paint, rack, wheels, setLights: torosLights, cabin } = buildToros();
+const { car, body: carBody, updateRide, paint, rack, wheels, setLights: torosLights, cabin } = buildToros();
 function setLights(on) { document.getElementById('optLights').checked = on; torosLights(on); }
 document.getElementById('optLights').addEventListener('change', e => setLights(e.target.checked));
 document.getElementById('optRack').addEventListener('change', e => { rack.visible = e.target.checked; sun.shadow.needsUpdate = true; });
@@ -1005,10 +1042,10 @@ const carShadow = createCarShadow({ renderer, scene, light: sun, car });
 // The character (3.6 MB) is fetched once the village is up, or at once when Walk is opened before that. Until he is
 // in, Walk is the first-person view. V (or the button on a phone, or Settings › Controls) switches between the two.
 let thirdPerson = true; try { thirdPerson = localStorage.getItem('kk_tp') !== '0'; } catch (_) {}
-let avatar = null, avatarAdded = false, solids = null;
+let avatar = null, avatarAdded = false, avatarPrepared = false, solids = null;
 // v1.18: walls, kerbs, fences, steps, posts … as a collision grid read from the finished scene (src/solids.js)
 function buildSolids() {
-  if (solids) return; solids = createSolids({ scene, terrH, baseH: (x, z) => Math.max(terrH(x, z), bridgeDeckY(x, z, 0.9)), deckH: (x, z) => bridgeDeckY(x, z, 0.9), exclude: [car, ...(avatar ? [avatar.root] : [])] });
+  if (solids) return; solids = createSolids({ scene, terrH, baseH: (x, z) => Math.max(terrH(x, z), bridgeDeckY(x, z, 0.9)), deckH: (x, z) => bridgeDeckY(x, z, 0.9), exclude: [car, hunt.group, ...(avatar ? [avatar.root] : [])] });
   // v1.28: on a phone, 4 ms a frame instead of 8 while the view moves (Walk, Game, Toros…): lighter frames for a little longer
   solids.build(window.__solidsSlice || (() => isTouch && mode !== 'orbit' ? 4 : 8)).then(s => console.log('[solids]', s.chunks, 'chunks in', Math.round(s.ms), 'ms'));
 }
@@ -1029,13 +1066,13 @@ function getAvatar() {
     avatar.load().then(root => {
       if (!avatarAdded) { avatarAdded = true; carShadow.addActor(root, new THREE.Vector3(0, 0.9, 0), 1.2); sun.shadow.needsUpdate = true; }
       // compile his shaders off the main thread before he first appears (v1.36: his textures too, one a frame)
-      const v = root.visible; root.visible = true; prepareGpu(root).finally(() => { root.visible = v; syncAvatar(true); });
+      const v = root.visible; root.visible = true; prepareGpu(root).finally(() => { root.visible = v; avatarPrepared = true; syncAvatar(true); });
     }).catch(e => console.error('character failed to load', e));
   }
   return avatar;
 }
 /** Third person is on and the character is in: show him (and spawn him at P when `spawn`). */
-const tpActive = () => mode === 'walk' && thirdPerson && avatar && avatar.ready;
+const tpActive = () => mode === 'walk' && thirdPerson && avatarPrepared && avatar.ready;
 function syncAvatar(spawn) {
   const on = tpActive();
   if (avatar) { if (on && spawn) avatar.spawn(); avatar.visible = on; }
@@ -1045,8 +1082,9 @@ function syncAvatar(spawn) {
   document.getElementById('tWalkJump').classList.toggle('show', isTouch && mode === 'walk');
   sun.shadow.needsUpdate = true;
 }
-function setThirdPerson(on) {
-  thirdPerson = on; try { localStorage.setItem('kk_tp', on ? '1' : '0'); } catch (_) {}
+function setThirdPerson(on, persist = true) {
+  if(on && mode === "walk") hunt.resetView();
+  thirdPerson = on; if(persist) try { localStorage.setItem('kk_tp', on ? '1' : '0'); } catch (_) {}
   document.getElementById('optTP').checked = on;
   if (on) getAvatar();
   if (mode === 'walk') {
@@ -1101,7 +1139,8 @@ function carStep(dt) {
   const vOld = CS.v; CS.v += a * dt; if (!thr && !brk && Math.sign(CS.v) !== Math.sign(vOld) && Math.abs(vOld) < 1) CS.v = 0;
   const maxSt = 0.6 / (1 + Math.abs(CS.v) / 11);
   CS.steer += (st * maxSt - CS.steer) * Math.min(1, dt * 5);
-  CS.h += CS.v * Math.tan(CS.steer) / WB * dt * (hb ? 1.5 : 1);
+  const yawRate = CS.v * Math.tan(CS.steer) / WB;
+  CS.h += yawRate * dt * (hb ? 1.5 : 1);
   const nx = CS.x + Math.cos(CS.h) * CS.v * dt, nz = CS.z - Math.sin(CS.h) * CS.v * dt;
   // collision: three circles (front, middle, rear)
   const p = { x: nx, z: nz }; let hit = false;
@@ -1123,11 +1162,14 @@ function carStep(dt) {
   let rpm = wheelRpm * GEARS[CS.gear - 1] * FINAL;
   if (rpm > 5200 && CS.gear < 4) CS.gear++; if (rpm < 2000 && CS.gear > 1) CS.gear--;
   rpm = Math.max(850 + thr * 600, wheelRpm * GEARS[CS.gear - 1] * FINAL); CS.rpm += (rpm - CS.rpm) * Math.min(1, dt * 6);
+  const braking = (brk && CS.v >= 0) || (thr && CS.v < -0.2);
+  updateRide(CS.dead > 0 ? 0 : dt, a, CS.v * yawRate, !!braking && CS.dead <= 0, CS.v < -0.2);
   updateCarTransform(dt);
   updateEngine(thr);
 }
 const carEuler = new THREE.Euler(0, 0, 0, 'YZX');
-function updateCarTransform() {
+function updateCarTransform(dt) {
+  if (!dt) updateRide(0);
   car.position.set(CS.x, CS.y, CS.z);
   carEuler.set(CS.roll, CS.h, CS.pitch, 'YZX'); car.rotation.copy(carEuler);
   for (const w of wheels) { w.spin.rotation.z = -CS.spin; w.pivot.rotation.y = w.front ? CS.steer : 0; }
@@ -1394,7 +1436,13 @@ function oyunSay(tur) {
 function setMode(m) {
   if (!D) return;
   if (!sceneReady) { wantGame = m === 'game'; if (m !== 'car') wantCar = false; if (wantGame) { document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); return; } }
+  if (mode === 'walk' && m !== 'walk') {
+    hunt.resetView();
+    try { thirdPerson = localStorage.getItem('kk_tp') !== '0'; } catch {}
+    document.getElementById('optTP').checked = thirdPerson;
+  }
   const prev = mode, basePRwas = basePixelRatio(); mode = m;
+  if (prev === 'car' && m !== 'car') updateRide(0);
   if (m !== prev && (m === 'game' || m === 'car')) setTimeout(() => oyunSay(m === 'game' ? 'strike' : 'toros'), 1500);
   document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   controls.enabled = m === 'orbit';
@@ -1422,9 +1470,13 @@ function setMode(m) {
     P.pitch = m === 'fly' ? -0.25 : 0; P.y = m === 'fly' ? Math.max(camera.position.y, terrH(P.x, P.z) + 60) : surfaceAt(P.x, P.z).y; P.vy = 0;
     if (surfaceAt(P.x, P.z).water && (m === 'walk' || m === 'game')) { const [wx, wz] = D.spawn.walk; P.x = wx; P.z = wz; P.y = surfaceAt(wx, wz).y; }
   }
+  if (m === 'walk' && prev === 'orbit' && FULL_VILLAGE && Math.hypot(controls.target.x - V.detay.t[0], controls.target.z - V.detay.t[2]) < 1) {
+    P.x = 251; P.z = 119; P.y = surfaceAt(P.x,P.z).y; P.yaw = -1.17;
+  }
   // the Game renders at its preset's resolution (phones: lower, so it stays smooth with many bots), view distance and shadows
   if (basePixelRatio() !== basePRwas) perf.reset();
   applyGameView();
+  if (m === 'walk' && hunt.owned && prev !== 'walk') setThirdPerson(false, false);
   if (m === 'walk' && thirdPerson) getAvatar();
   syncAvatar(m === 'walk');
   if (m === 'game') { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); game.start();
@@ -1488,7 +1540,7 @@ if (inSite) {
   if (/[?&]tam=1\b/.test(location.search)) fsBtn.hidden = true;
 }
 // v1.46 (owner): the small ‹ in the Toros and the Strike: from the Oyun Odası card (?mod=…) back there, otherwise to Bakış
-const fromCard = /[?&]mod=(oyun|toros)\b/.test(location.search);
+const fromCard = /[?&]mod=(oyun|toros|av)\b/.test(location.search);
 document.getElementById('exitBtn').addEventListener('click', () => {
   if (inSite && fromCard) window.parent.postMessage({ kk: 'siteyeDon' }, '*');
   else setMode('orbit');
@@ -1677,11 +1729,11 @@ function driverCam(dt) {
   const sp = Math.min(1, Math.abs(CS.v) / 14), rough = surfaceAt(CS.x, CS.z, CS.y).road ? 0.25 : 1;
   const shake = (Math.sin(HEAD.t * 23.1) * 0.6 + Math.sin(HEAD.t * 37.7 + 1.3) * 0.4) * 0.006 * sp * rough + Math.sin(HEAD.t * CS.rpm / 60 * 2 * Math.PI * 0.5) * 0.0004;
   _hp.set(DRIVER_EYE.x - HEAD.ax * 0.004, DRIVER_EYE.y + shake - Math.abs(HEAD.ax) * 0.0015, DRIVER_EYE.z + HEAD.lat * 0.005);
-  car.updateMatrixWorld(); camera.position.copy(_hp.applyMatrix4(car.matrixWorld));
+  car.updateMatrixWorld(); camera.position.copy(_hp.applyMatrix4(carBody.matrixWorld));
   HEAD.look += (CS.steer * 0.55 * Math.min(1, Math.abs(CS.v) / 4) - HEAD.look) * (1 - Math.exp(-dt * 3));
   // camera looks down -Z; turning it -90° about Y points it along the car's +X (forward)
   _he.set(-0.07 - carPitchOff * 0.9 + HEAD.ax * 0.0035 + shake * 0.6, -Math.PI / 2 + carYawOff + HEAD.look, HEAD.lat * 0.006);
-  camera.quaternion.copy(car.quaternion).multiply(_hq.setFromEuler(_he));
+  camera.quaternion.copy(car.quaternion).multiply(carBody.quaternion).multiply(_hq.setFromEuler(_he));
 }
 // live mirrors: each one is drawn from the driver's eye reflected in its glass, small and only every few frames
 const mirrorViews = cabin.mirrors.map((m, i) => {
@@ -1732,11 +1784,11 @@ function renderMirrors() {
   const every = isTouch ? 4 : 2; mirrorTick = (mirrorTick + 1) % (every * mirrorViews.length);
   if (mirrorTick % every) return;
   const v = mirrorViews[mirrorTick / every | 0], { m, cam } = v;
-  _me.copy(camera.position); _mc.copy(m.centre).applyMatrix4(car.matrixWorld); _mn.copy(m.n).transformDirection(car.matrixWorld);
+  _me.copy(camera.position); _mc.copy(m.centre).applyMatrix4(carBody.matrixWorld); _mn.copy(m.n).transformDirection(carBody.matrixWorld);
   const dist = _me.clone().sub(_mc).dot(_mn);
   cam.position.copy(_me).addScaledVector(_mn, -2 * dist);                 // the eye seen in the glass
   const d = cam.position.distanceTo(_mc); cam.near = d + 0.01; cam.fov = 2 * Math.atan(m.h / 2 / d) * 180 / Math.PI * 1.05;
-  cam.up.set(0, 1, 0).transformDirection(car.matrixWorld); cam.lookAt(_mt.copy(_mc).multiplyScalar(2).sub(cam.position)); cam.updateProjectionMatrix();
+  cam.up.set(0, 1, 0).transformDirection(carBody.matrixWorld); cam.lookAt(_mt.copy(_mc).multiplyScalar(2).sub(cam.position)); cam.updateProjectionMatrix();
   for (const o of mirrorViews) o.m.glass.visible = false;
   const shadowWas = sun.shadow.needsUpdate, au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; sun.shadow.needsUpdate = false;
   renderer.setRenderTarget(v.rt); renderer.render(scene, cam); renderer.setRenderTarget(null);
@@ -1744,6 +1796,17 @@ function renderMirrors() {
   for (const o of mirrorViews) o.m.glass.visible = true;
 }
 let last = performance.now(), last0 = last;
+function park(s) {
+  Object.assign(CS,{v:0,vy:0,steer:0,pitch:0,roll:0,safeT:0,dead:0});
+  carYawOff = carPitchOff = 0;
+  if (s.x === undefined) return placeCarAtSpawn();
+  const {x,z}=s, h=Math.PI/2;
+  Object.assign(CS,{x,z,h,y:surfaceAt(x,z).y,safe:{x,z,h}});
+  updateCarTransform(0);
+}
+const hunt = createHunt({scene,camera,car,CS,P,mode:()=>mode,setMode,surfaceAt,pushOut,solids:()=>solids,park,toast,dom,isTouch,
+  baseFov:()=>LOOK.fov, third:()=>thirdPerson, firstPerson:()=>{if(thirdPerson) setThirdPerson(false,false);}
+});
 if (LITE) window.__dbg = { CS, carStep, keys, touchIn, P, walkStep, surfaceAt, get mode() { return mode; } };
 // bots on the minimap, in the frame drawMinimap uses (heading up, player in the middle); returns a shared [x, y]
 const mmPt = [0, 0];
@@ -1793,12 +1856,14 @@ renderer.setAnimationLoop(now => {
     const c = Math.cos(CS.h + carYawOff), s = Math.sin(CS.h + carYawOff);
     if (CS.cam === 0) { camPos.set(CS.x - c * 7.2, CS.y + 2.6 + carPitchOff * 6, CS.z + s * 7.2); const minY = terrH(camPos.x, camPos.z) + 1; camPos.y = Math.max(camPos.y, minY); if (camera.position.distanceTo(camPos) > 40) camera.position.copy(camPos); else camera.position.lerp(camPos, 1 - Math.exp(-dt * 6)); camTarget.set(CS.x + Math.cos(CS.h) * 3, CS.y + 1.1, CS.z - Math.sin(CS.h) * 3); camera.lookAt(camTarget); }
     else if (CS.cam === 1) driverCam(dt);
-    else { const local = new THREE.Vector3(0.75, 1.5, 0); car.updateMatrixWorld(); camera.position.copy(local.applyMatrix4(car.matrixWorld)); const fwd = new THREE.Vector3(Math.cos(carYawOff) * 10, -0.6 - carPitchOff * 6, -Math.sin(carYawOff) * 10).applyMatrix4(car.matrixWorld); camera.lookAt(fwd); }
+    else { const local = new THREE.Vector3(0.75, 1.5, 0); car.updateMatrixWorld(); camera.position.copy(local.applyMatrix4(carBody.matrixWorld)); const fwd = new THREE.Vector3(Math.cos(carYawOff) * 10, -0.6 - carPitchOff * 6, -Math.sin(carYawOff) * 10).applyMatrix4(carBody.matrixWorld); camera.lookAt(fwd); }
     cabin.update(Math.abs(CS.v) * 3.6, CS.rpm, CS.steer, !radio.paused || fmSt === 'play');
     { const cockpit = CS.cam === 1; if (hudEl.classList.contains('cockpit') !== cockpit) hudEl.classList.toggle('cockpit', cockpit); }
     focus = car.position; drawMinimap(CS.x, CS.z, Math.PI / 2 - CS.h); updateHud();
     carYawOff *= Math.exp(-dt * (lookId === null ? 2 : 0)); carPitchOff *= Math.exp(-dt * (lookId === null ? 2 : 0));
   }
+  hunt.update(dt);
+  if (mode === 'walk' && mmDue) { drawMinimapTop(); hunt.draw(mctx,botToMinimap); }
   if (big.open && mmDue && (big.t ^= 1)) drawBigMap();   // v1.43: the big map, ~15 times a second while open
   // small village details and far grass patches: shown / hidden by distance (re-checked every 4 m of camera movement)
   // shadow camera follows the focus. v1.0: the shadow map is static and redrawn only when the focus has moved a few
@@ -1847,7 +1912,7 @@ renderer.setAnimationLoop(now => {
   { const cd2 = driving ? 0 : camera.position.distanceToSquared(car.position); car.visible = cd2 < 150 * 150; cabin.group.visible = cd2 < 25 * 25; }
   const shadowRedrawn = carShadow.plan(driving, walkingTP); if (shadowRedrawn) perf.shadowRedrawn();
   const tRender = performance.now();
-  renderer.info.reset(); renderer.render(scene, camera); if (inGame && game) game.renderOverlay(renderer); renderMirrors(); placeLabels();
+  renderer.info.reset(); renderer.render(scene, camera); if (inGame && game) game.renderOverlay(renderer); if(mode === "walk") hunt.render(renderer); renderMirrors(); placeLabels();
   if (bench && bench.active) bench.post(frameMs, tFrame, tRender, shadowRedrawn, cullChanged);
 });
 </script>

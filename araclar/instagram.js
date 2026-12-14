@@ -155,7 +155,7 @@ function aracIlani(x) {
 function yedekler(s, tumFotolar) {
   var out = [], gecti = duyurudaGecen(s);
   function ekle(key, yedek, liste, kimlik) {
-    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik] && !s.haric[k.kimlik] && !gecti(key, x)) out.push(k); });
+    liste.forEach(function (x) { var k = { key: key, x: x, panel: false, yedek: yedek, kimlik: key + '-' + kimlik(x) }; if (!s.paylasilan[k.kimlik] && !(s.haric || {})[k.kimlik] && !gecti(key, x)) out.push(k); });
   }
   // Videolar yalnız kendi kapak resmi varsa paylaşılır; kapak yoksa videoya alakasız görsel konmasın diye atlanır (1 Aralık 2026)
   ekle('v', 'video', read('videolar.json', []).filter(function (x) { return x && x.baslik && x.link && videoKapak(x); }), function (x) { return C.ytId(x.link) || C.shareId('d', x); });
@@ -266,10 +266,22 @@ function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
       EŞİK (Serhat, 6 Aralık 2026; önce 12 ve günde en az 2): en iyi YEDEK ESIK (25) puanın altındaysa slot boş geçer (haber eşiğe takılmaz);
       yedek günde en çok YEDEK_GUNLUK (1) kez paylaşılır, garanti paylaşım yok (GUNLUK_EN_AZ 0): haber yoksa gün 1 ya da 0 paylaşımla geçer.
       Sınırı dolmuş haber artık "başka tür yok" diye paylaşılmaz.
+      STOK BİR YIL YETSİN (Serhat, 13 Aralık 2026): esnaf/foto/video/Sizden, 365 / bekleyen stok günde bir; aralık dolmadan çıkmaz, dolunca öne geçer.
    Her seçim ve her boş geçiş data/instagram.json "gunluk"a yazılır (son 60); `node araclar/instagram.js neden` sonuncuyu okunur yazar. */
 // Serhat, 6 Aralık 2026: "eğer haber yoksa tek gönderim yeter ... hiç çıkmasa bile olur, eşiği ona göre arttır".
 // Yedek (video, foto, esnaf, Sizden, market) günde en çok YEDEK_GUNLUK kez ve yalnız ESIK puanı geçerse paylaşılır; garanti paylaşım yok.
 var ESIK = 25, GUNLUK_EN_AZ = 0, YEDEK_GUNLUK = 1;
+var STOK_GUN = 365, STOK_TUR = { esnaf: 'r', foto: 'f', video: 'v', sizden: 's' };   // Serhat, 13 Aralık 2026: eldeki stok bir yıl yetsin
+// tür başına aralık (gün) = STOK_GUN / bekleyen stok; gecen = o türün son paylaşımından beri geçen gün
+function aralikRaporu(gecmis, stok, now) {
+  var o = {};
+  Object.keys(STOK_TUR).forEach(function (c) {
+    var n = stok[c] || 0; if (!n) return;
+    var son = gecmis.filter(function (h) { return onek(h.id) === STOK_TUR[c]; })[0];
+    o[c] = { stok: n, aralik: Math.max(1, Math.round(STOK_GUN / n)), gecen: son ? Math.round((now - son.t) / 864e5 * 10) / 10 : 999 };
+  });
+  return o;
+}
 var TABAN = { vefat: 60, panel: 50, acil: 45, video: 30, foto: 30, sizden: 25, market: 25, haber: 20, esnaf: 20 };
 var YEREL = [[/köprüköy|çeşnigir|çaşnigir/, 25, 'Köprüköy'], [/keskin/, 15, 'Keskin'],
   [/kırıkkale|yahşihan|delice|sulakyurt|karakeçili|balışeyh|çelebi|bahşılı|bahşili|hacılar|kapulukaya/, 5, 'Kırıkkale']];
@@ -289,11 +301,30 @@ function kucuk(t) { return String(t || '').toLocaleLowerCase('tr'); }
 function performans() { var p = read('instagram-performans.json', null); return (p && p.puan) || PERF_VARSAYILAN; }
 function yerellik(x) { var t = kucuk([x.baslik, x.ad, x.metin].join(' ')); for (var i = 0; i < YEREL.length; i++) if (YEREL[i][0].test(t)) return { puan: YEREL[i][1], yer: YEREL[i][2] }; return { puan: 0, yer: '' }; }
 function acilMi(x) { return ACIL.test(sade(x.baslik)); }
+// KÖYLE İLGİLİ HABER (Serhat, 13 Aralık 2026: "direkt köyle alakalı olanları seçelim, rastgele haber değil"): bölge haberi
+// (kaynak linkli haber/duyuru) Instagram'a yalnız BAŞLIKTA köyümüz geçiyorsa otomatik gider: 1) Köprüköy/Çeşnigir, ya da 2) Keskin ve
+// başlık Keskin'in başka bir köyünü/yerini konu almıyor ("Keskin Cabatobası'nda…", "… köyüne…"). Metne bakılmaz: haber metinlerine
+// eklenen "Köprüköy'ün de kıyısında olduğu…" gibi bağlantı cümleleri genel haberi köy haberi yapmasın. Başlığında "köyümüz/derneğimiz"
+// geçen ya da Tarihten türündeki kayıtlar köyün kendi haberidir, geçer.
+// Kırıkkale geneli, Ankara, ulusal haberler sitede kalır, Instagram'a seçilmez. Panel duyurusu, etkinlik, vefat, özel gün, Tarih notu
+// ve yedekler bu kurala girmez; elle `hazirla <kimlik>` yine çalışır.
+var KESKIN_KURUM = /^(belediye|hastane|devlet|kaymakam|ilçe|müftü|halk|tarım|orman|sağlık|emniyet|jandarma|nüfus|tapu|meslek|lise|anadolu|ziraat|organize|sanayi|merkez)/;
+function koyHaberiMi(x) {
+  var b = String(x.baslik || ''), bk = kucuk(b);
+  if (x.tur === 'Tarihten' || /köprüköy|çeşnigir|çaşnigir|köyümüz|derneğimiz/.test(bk)) return true;   // köyün/derneğin kendi haberi
+  if (!/keskin/.test(bk)) return false;
+  if (/(^|[^a-zçğıöşü])köy(ü|ün|üne|ünde|ünden|ler|lerin|lerine|lerinde|e|de|den)?([^a-zçğıöşü]|$)/.test(bk)) return false;   // başka köy
+  var m = b.match(/Keskin\s+([A-ZÇĞİÖŞÜ][^\s]*)/);   // "Keskin Cabatobası'nda" gibi alt yer adı (kurum adları hariç)
+  if (m && /['’]/.test(m[1]) && !KESKIN_KURUM.test(kucuk(m[1]))) return false;
+  return true;
+}
 // Başlıktaki en geç tarih ("son gün 4 Aralık", "3 Aralık'ta tatil"); "…'dan itibaren" ise 2 gün pay. Yoksa ''.
 function baslikTarihi(x, yil) {
-  var t = kucuk(x.baslik), m, re = /(\d{1,2}) (ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/g, enGec = '';
+  var t = kucuk(x.baslik), m, ekle = '', re = /(\d{1,2}) (ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralık)/g, enGec = '';
+  if (x.tarih) { var e0 = new Date(Date.parse(C.normIso(x.tarih))); if (!isNaN(e0)) { e0.setUTCDate(e0.getUTCDate() - 60); ekle = e0.toISOString().slice(0, 10); } }   // haberin tarihinden 60 günden eskiyse
   while ((m = re.exec(t))) {
     var d = new Date(Date.UTC(+yil, AY_NO[m[2]] - 1, +m[1]));
+    if (ekle && d.toISOString().slice(0, 10) < ekle) d.setUTCFullYear(d.getUTCFullYear() + 1);   // Aralık haberinde "8 Şubat" gelecek yılın 8 Şubat'ı
     if (/itibaren/.test(t.slice(m.index, m.index + 40))) d.setUTCDate(d.getUTCDate() + 2);
     var iso = d.toISOString().slice(0, 10);
     if (iso > enGec) enGec = iso;
@@ -337,10 +368,16 @@ function bekleyen(nowArg, slotArg) {
   adaylar = adaylar.concat(yedekler(s).map(function (k) { k.yas = 0; return k; }));
   adaylar.forEach(function (k) { k.sinif = sinifi(k); k.yerel = k.key === 'd' ? yerellik(k.x) : { puan: 0, yer: '' }; });
   // 2) sert filtreler
-  var haberBugun = bugunHaberSayisi(s, now), elenen = [], sinirdaKalan = [];
+  var haberBugun = bugunHaberSayisi(s, now), elenen = [], sinirdaKalan = [], genelHaber = [];
   var kalan = adaylar.filter(function (k) {
     var c = k.sinif, n = '';
-    if ((c === 'haber' || c === 'acil') && k.yas >= HABER_MAX_SAAT) n = 'haber 48 saatten eski';
+    var koyDisi = (c === 'haber' || c === 'acil') && !koyHaberiMi(k.x);
+    if (koyDisi) {   // YALNIZ HİKÂYE adayı: 48 saat, başlık tarihi geçmemiş, günlük haber sınırı dolmamış (sabah da olur)
+      n = 'köyle ilgili değil: akışa girmez, yalnız hikâye adayı';
+      var bt0 = baslikTarihi(k.x, yil);
+      if (k.yas < HABER_MAX_SAAT && !(bt0 && bt0 < gun) && haberBugun < HABER_GUNLUK) { k.yalnizHikaye = true; genelHaber.push(k); }
+    }
+    else if ((c === 'haber' || c === 'acil') && k.yas >= HABER_MAX_SAAT) n = 'haber 48 saatten eski';
     else if ((c === 'panel' || c === 'vefat' || c === 'tarihnotu') && k.key === 'd' && k.yas >= PANEL_MAX_SAAT) n = 'duyuru 72 saatten eski';
     else if (c === 'ozel' && C.normIso(k.x.tarih) !== gun && k.yas >= YENI_SAAT) n = 'özel gün geçti';
     else if ((c === 'haber' || c === 'acil' || c === 'panel') && k.key === 'd') { var bt = baslikTarihi(k.x, yil); if (bt && bt < gun) n = 'başlıktaki tarih geçti (' + bt + ')'; }
@@ -402,7 +439,24 @@ function bekleyen(nowArg, slotArg) {
   // ÖNCELİK (Serhat, 5 Aralık 2026: "haber olmazsa ekstraları paylaşalım"): günlük sınır dolmadıkça haber/duyuru her zaman
   // yedeklerden (video, foto, esnaf, Sizden, market) önce gelir; puan yalnız haberleri kendi aralarında ve yedekleri kendi aralarında sıralar.
   haberler.sort(function (a, b) { return b.puan - a.puan; });
-  sirali = haberler.concat(sirali.sort(function (a, b) { return b.puan - a.puan; }));
+  sirali.sort(function (a, b) { return b.puan - a.puan; });
+  // STOK BİR YIL YETSİN (Serhat, 13 Aralık 2026): esnaf, fotoğraf, video ve Sizden Gelenler için tür aralığı = STOK_GUN / bekleyen stok (gün).
+  // Aralık dolmadan o tür aday olmaz; dolunca haber olmayan akşam ekstralar arasında öne geçer (en çok gecikmiş tür önce).
+  // Stok artınca aralık kısalır (Sizden Gelenler de, Serhat 13 Aralık 2026). Haber önceliği ve günde 1 ekstra sınırı aynı.
+  var araliklar = aralikRaporu(gecmis, stok, now), vadesi = [];
+  Object.keys(araliklar).forEach(function (c) {
+    var a = araliklar[c], ilk = sirali.filter(function (k) { return k.sinif === c; })[0];
+    if (!ilk) return;
+    if (a.gecen < a.aralik) { sirali = sirali.filter(function (k) { return k.sinif !== c; }); return; }
+    ilk.neden = 'stok aralığı doldu (' + c + ': ' + a.stok + ' kayıt, ' + a.aralik + ' günde 1; ' + Math.floor(a.gecen) + ' gündür yok); ' + ilk.neden;
+    ilk.puan = Math.max(ilk.puan, ESIK);
+    vadesi.push({ k: ilk, oran: a.gecen / a.aralik });
+  });
+  gunluk.araliklar = araliklar;
+  vadesi.sort(function (x, y) { return y.oran - x.oran; });
+  var oneGecen = vadesi.map(function (v) { return v.k; });
+  sirali = oneGecen.concat(sirali.filter(function (k) { return oneGecen.indexOf(k) < 0; }));
+  sirali = haberler.concat(sirali);
   gunluk.ilk3 = sirali.slice(0, 3).map(function (k) { return { kimlik: k.kimlik, sinif: k.sinif, puan: k.puan, neden: k.neden }; });
   // eşik ve günde en az GUNLUK_EN_AZ (1): bu slot dahil kalan öğleden sonra slotları ancak yetiyorsa eşik uygulanmaz
   var t = istanbul(now), ogledenSonra = bugunPaylasimlar(s, now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
@@ -412,9 +466,22 @@ function bekleyen(nowArg, slotArg) {
   var yedekBugun = Object.keys(s.paylasilan).filter(function (id) { return SINIF_ONEK[id.split('-')[0]] && istGun(Date.parse(s.paylasilan[id]) || 0) === gun; }).length;
   if (yedekBugun >= YEDEK_GUNLUK && sirali.some(function (k) { return SINIF_ONEK[k.key]; })) {
     sirali = sirali.filter(function (k) { return !SINIF_ONEK[k.key]; });
+    if (!sirali.length) { var sc0 = sonCare('bugün ekstra paylaşıldı'); if (sc0) return sc0; }
     if (!sirali.length) { gunluk.secilen = null; gunluk.neden = 'bugün ' + yedekBugun + ' yedek paylaşıldı (sınır ' + YEDEK_GUNLUK + '), haber yok: slot boş geçti'; return []; }
   }
+  // YALNIZ HİKÂYE (Serhat, 13 Aralık 2026: "köyle ilgili değilse direkt sadece story olarak at, post olarak atma"; ve "boş geçme"):
+  // akışa gidecek kayıt (köy haberi, panel duyurusu, aralığı dolmuş ekstra) yoksa, köy kuralına takılan son 48 saatlik genel bölge
+  // haberinin en iyisi YALNIZ HİKÂYE olarak paylaşılır (hazirla akış görseli üretmez, yalniz_hikaye: true). Sabah slotunda da olur.
+  // Diğer sert kurallar (vefat, haric, başlık tarihi, günlük 2 haber sınırı, bir daha paylaşılmaz) aynen geçerli.
+  function sonCare(neden) {
+    var l = genelHaber.map(function (k) { return puanla(k); }).sort(function (a, b) { return b.puan - a.puan; });
+    if (!l.length) return null;
+    l[0].neden = 'yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (' + neden + '); ' + l[0].neden;
+    gunluk.secilen = l[0].kimlik; gunluk.puan = l[0].puan; gunluk.neden = l[0].neden; gunluk.yalniz_hikaye = true;
+    return l;
+  }
   if (sirali.length && SINIF_ONEK[sirali[0].key] && sirali[0].puan < ESIK && !tabanGerek) {   // eşik yalnız yedeklere: haber her zaman paylaşılır
+    var sc = sonCare('en iyi ekstra ' + sirali[0].puan + ' < ' + ESIK); if (sc) return sc;
     gunluk.secilen = null; gunluk.neden = 'en iyi aday eşiğin altında (' + sirali[0].puan + ' < ' + ESIK + '): zayıf içerik paylaşılmadı, slot boş geçti';
     return [];
   }
@@ -422,6 +489,7 @@ function bekleyen(nowArg, slotArg) {
     sirali = sinirdaKalan.map(function (k) { k.sinif = k.sinif || 'haber'; return puanla(k); }).sort(function (a, b) { return b.puan - a.puan; });
     sirali.forEach(function (k) { k.neden = 'başka tür yok, günlük sınıra rağmen; ' + k.neden; });
   }
+  if (!sirali.length) { var sc2 = sonCare('uygun kayıt yok'); if (sc2) return sc2; }
   if (!sirali.length) { gunluk.secilen = null; gunluk.neden = sl.durum === 'sabah' ? 'sabah slotuna uygun kayıt yok' : 'uygun kayıt yok'; return []; }
   if (tabanGerek && sirali[0].puan < ESIK) sirali[0].neden = 'günde en az ' + GUNLUK_EN_AZ + ' paylaşım için eşik uygulanmadı; ' + sirali[0].neden;
   gunluk.secilen = sirali[0].kimlik; gunluk.puan = sirali[0].puan; gunluk.neden = sirali[0].neden;
@@ -763,10 +831,12 @@ function kisaltTam(t, n) {
 async function hazirla(kimlik) {
   var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} }, true)).filter(function (k) { return k.kimlik === kimlik; }) : sec();
   if (!list.length) { console.log(JSON.stringify({ kayitlar: [] })); return; }
+  list.forEach(function (k) { if (k.key === 'd' && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) k.yalnizHikaye = true; });   // elle seçilende de
   fs.mkdirSync(OUT, { recursive: true });
   var { chromium } = require('playwright'), br = await chromium.launch();
   for (var k of list) {
     for (var hik of [false, true]) {
+      if (!hik && k.yalnizHikaye) { k.gonderi = null; continue; }   // yalnız hikâye: akış görseli yok
       var dosya = k.kimlik + (hik ? '-hikaye' : '-gonderi') + '.jpg';
       if (k.key === 'd' && C.ilanVar(k.x.tur) && k.x.ilan) {
         // hazır ilan (Serhat, 2 Aralık 2026): sitedeki ilanın aynısı. GitHub'ın çizdiği görsel varsa o, yoksa burada çizilir.
@@ -790,12 +860,13 @@ async function hazirla(kimlik) {
     uyari: kimlik ? [] : gununUyarilari(),                  // stok uyarıları: günün ilk öğleden sonra paylaşımında, yoksa boş
     kayitlar: list.map(function (k) {
       return { kimlik: k.kimlik, tur: k.yedek || k.x.tur || '', sira: k.sira || 0, neden: k.neden || '', baslik: ad(k), gonderi: k.gonderi, hikaye: k.hikaye,
-        dosyalar: ['images/instagram/' + k.kimlik + '-gonderi.jpg', 'images/instagram/' + k.kimlik + '-hikaye.jpg'] };
+        yalniz_hikaye: !!k.yalnizHikaye,   // true: akış gönderisi YOK, yalnız create_story
+        dosyalar: (k.yalnizHikaye ? [] : ['images/instagram/' + k.kimlik + '-gonderi.jpg']).concat(['images/instagram/' + k.kimlik + '-hikaye.jpg']) };
     })
   }, null, 2));
 }
 
-module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, cenazeDuyurusu: cenazeDuyurusu, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
+module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, cenazeDuyurusu: cenazeDuyurusu, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, koyHaberiMi: koyHaberiMi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'saat') {
   console.log(JSON.stringify(saat(), null, 2));
@@ -820,6 +891,9 @@ if (cmd === 'saat') {
 } else if (cmd === 'isaretle') {
   var s = state(), now = new Date().toISOString();
   process.argv.slice(3).forEach(function (id) { s.paylasilan[id] = s.paylasilan[id] || now; });
+  // köyle ilgili olmayan bölge haberi yalnız hikâye olarak paylaşılır: ayrıca yalniz_hikaye'ye yazılır
+  var dk = {}; kayitlar(true).forEach(function (k) { dk[k.kimlik] = k; });
+  process.argv.slice(3).forEach(function (id) { var k = dk[id]; if (k && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) { s.yalniz_hikaye = s.yalniz_hikaye || {}; s.yalniz_hikaye[id] = s.paylasilan[id]; } });
   if (s.gorulen) process.argv.slice(3).forEach(function (id) { delete s.gorulen[id]; });
   kaydet(s);
   console.log(Object.keys(s.paylasilan).length + ' kayıt işaretli');

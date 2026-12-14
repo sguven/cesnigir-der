@@ -139,6 +139,7 @@ kartvizit ya da dükkân fotoğrafıyla, adresi, telefonu (Ara / WhatsApp) ve va
 - Yönetici panelden de doğrudan ekleyebilir (**Yeni işletme ekle**), yayındaki kaydı **Düzenle** / **Sil** ile değiştirir.
 - Paylaşım bağlantısı `https://cesnigirder.org/r/…` (WhatsApp ve Facebook önizlemesinde kartvizit çıkar).
 - Türler `ortak.js` içinde `REHBER_TURLERI`; değişirse `araclar/supabase-meydan.sql`'deki liste de değişmeli.
+- **Esnaf araması** (14 Ara 2026): her işletmeye görünmeyen arama kelimeleri eklenir. Kaynak 1: `ortak.js` içindeki `ESNAF_SOZLUK` (iş alanı sözlüğü; işletmenin adında/açıklamasında "elektrik" geçerse priz, kablo, avize… eklenir). Kaynak 2: panelde "Arama kelimeleri (sitede görünmez)" kutusu (`anahtar` alanı). Arama Türkçe ekleri (elektrikçi, tamirciler) ve bir harflik yazım yanlışını tolere eder, en uygun sonucu üste koyar; site genel aramasında da aynı kelimeler kullanılır. Yeni iş alanı için sözlüğe bir satır eklemek yeterli.
   Kasım 2026'da türler işe göre yenilendi (Otomotiv, Sanayi & İnşaat, Tarım & Hayvancılık, Gıda & Yeme-İçme, Hizmetler, Diğer); eski türler `C.rehberTur` ile yenisine çevrilir.
   Var olan veritabanında bir kez `araclar/supabase-rehber-turleri.sql` çalıştırılmalı.
 
@@ -231,6 +232,11 @@ Günde en çok **1** paylaşım yapılır (Serhat, 10 Aralık 2026; önce 3); pa
 proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
 
 1. **Sert kurallar** (puan bunları delmez): paylaşılmış kayıt bir daha paylaşılmaz; araba ilanı, onaysız fotoğraf, kapaksız video paylaşılmaz;
+   **akışa yalnız köyle ilgili bölge haberi gider**: başlığında Köprüköy/Çeşnigir, "köyümüz/derneğimiz" ya da Keskin geçmeli (Keskin'in başka bir köyünü
+   konu alan başlık, ör. "Keskin Cabatobası'nda…", geçmez; metindeki bağlantı cümlesi sayılmaz; `koyHaberiMi`). Kırıkkale geneli, Ankara, ulusal
+   haberler **yalnız hikâye** olur: o slotta akışa gidecek kayıt (köy haberi, panel duyurusu, aralığı dolmuş ekstra) yoksa en iyisi hikâyeye atılır
+   (sabah slotunda da; `hazirla` çıktısında `yalniz_hikaye: true`, akış görseli yok; `isaretle` bunları `yalniz_hikaye`'ye de yazar).
+   Serhat, 13 Aralık 2026. Panel duyurusu, etkinlik, vefat, özel gün, Tarih notu bu kurala girmez;
    bölge haberi en çok **48 saat**, panel duyurusu 72 saat; **başlığındaki tarih geçmiş** haber paylaşılmaz ("son gün 4 Aralık");
    öğleden sonra tek slot (19.40) olduğu için günde en çok **1** paylaşım (araçtaki `HABER_GUNLUK = 2` sınırı bu yüzden devreye girmez); sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu/vefat ve
    **Keskin/Köprüköy acil haberi** (kar tatili, kapanan yol, kesinti; Serhat, 5 Aralık 2026) içindir ve kotaya sayılmaz.
