@@ -207,7 +207,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
     const kx=Math.cos(a.dir), kz=Math.sin(a.dir), q={x:P.x+kx*1.6,z:P.z+kz*1.6};
     if(!pushOut(q,.4) && !surfaceAt(q.x,q.z).water) { P.x=q.x; P.z=q.z; }
     try { navigator.vibrate?.(hp>0?160:[200,80,300]); } catch {}
-    grunt(1);
+    grunt(1,a);
     if(hp<=0) {
       dead=2.4; deadOv.hidden=false; view.reset();
     } else toast('Yaban domuzu saldırdı!');
@@ -217,7 +217,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
     const p=a.root.position, bird=a.i===3, fowl=isFowl(a.i), boar=a.i===1, d=dist(p,P);
     a.fear-=dt; a.moodT-=dt; a.hitCd-=dt;
     let want=0, target=a.dir;
-    if(boar && hp>0 && a.mood==='calm' && (a.wounded || (a.angry && d<24) || (d<9 && Math.random()<.5*dt*4))) { a.mood='charge'; a.moodT=9; grunt(.6); }
+    if(boar && hp>0 && a.mood==='calm' && (a.wounded || (a.angry && d<24) || (d<9 && Math.random()<.5*dt*4))) { a.mood='charge'; a.moodT=9; grunt(.8,a); }
     if(boar && a.mood==='charge') {
       target=Math.atan2(P.z-p.z,P.x-p.x); want=8.2;
       turnTo(a,target,a.v>5?2.2:6,dt);
@@ -248,7 +248,8 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
       if(a.fear>0) {
         turnTo(a,Math.atan2(p.z-P.z,p.x-P.x),7,dt);
         want=a.speed;
-        if(fowl) { a.state='flap'; a.stateT=random(.5,1.1); }
+        if(fowl) { a.state='flap'; a.stateT=random(.5,1.1); voice('wings',a,1); voice(a.i===4?'quack':'honk',a,1.1); }
+        else if(a.i===0 && !a.barked) { a.barked=true; if(Math.random()<.6) a.callT=0; }
       }
       if(dist(p,zone)>(fowl?85:68)) a.dir=Math.atan2(zone.z-p.z,zone.x-p.x);
     }
@@ -261,34 +262,120 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
     const swim=fowl&&!a.state&&g?.water;
     const delta=-a.dir-a.root.rotation.y;
     a.root.rotation.y+=Math.atan2(Math.sin(delta),Math.cos(delta))*(1-Math.exp(-dt*7));
+    calls(a,dt);
     a.animate(dt,a.v,bird?5+1.35*Math.sin(clock+a.dir):fowl?a.air:0,fowl?(a.state||(swim?'swim':'')):'');
   }
-  function grunt(loud) {
+  // v1.59: animal voices, made on the spot (no sound files): quack, honk, grunt, a deer's bark, bird chirps, wing
+  // beats. Fainter with distance (silent past ~90 m), panned left/right by where the animal is.
+  const ac=()=>{ audio ??= new AudioContext(); if(audio.state==='suspended') audio.resume(); return audio; };
+  function out(a,loud) {   // a gain → panner chain for this animal, or null when too far / no sound yet
+    const c=audio; if(!c || c.state!=='running') return null;
+    let g=loud, pan=0;
+    if(a) {
+      const dx=a.root.position.x-P.x, dz=a.root.position.z-P.z, d=Math.hypot(dx,dz);
+      if(d>90) return null;
+      g*=Math.pow(1-d/90,2)*Math.min(1,6/Math.max(d,1)+.35);
+      const rx=Math.cos(P.yaw), rz=-Math.sin(P.yaw); pan=Math.max(-1,Math.min(1,(dx*rx+dz*rz)/Math.max(d,1)));
+    }
+    if(g<.01) return null;
+    const gain=c.createGain(); gain.gain.value=g;
+    if(c.createStereoPanner) { const p=c.createStereoPanner(); p.pan.value=pan*.8; gain.connect(p); p.connect(c.destination); }
+    else gain.connect(c.destination);
+    return gain;
+  }
+  function tone(dst,t0,dur,f0,f1,type,bp,q,vol) {   // one syllable: an oscillator through a formant filter
+    const c=audio, o=c.createOscillator(), f=c.createBiquadFilter(), e=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(f0,t0); o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    f.type='bandpass'; f.frequency.value=bp; f.Q.value=q;
+    e.gain.setValueAtTime(0,t0); e.gain.linearRampToValueAtTime(vol,t0+.015); e.gain.exponentialRampToValueAtTime(.001,t0+dur);
+    o.connect(f); f.connect(e); e.connect(dst); o.start(t0); o.stop(t0+dur+.02);
+  }
+  function noise(dst,t0,dur,bp,q,vol,am=0) {
+    const c=audio, n=Math.floor(c.sampleRate*dur), b=c.createBuffer(1,n,c.sampleRate), d=b.getChannelData(0);
+    let lp=0;
+    for(let i=0;i<n;i++) { const t=i/c.sampleRate; lp=.8*lp+.2*random(-1,1); d[i]=lp*Math.sin(Math.PI*i/n)*(am?.55+.45*Math.sin(2*Math.PI*am*t):1); }
+    const s=c.createBufferSource(), f=c.createBiquadFilter(), e=c.createGain(); s.buffer=b; f.type='bandpass'; f.frequency.value=bp; f.Q.value=q; e.gain.value=vol;
+    s.connect(f); f.connect(e); e.connect(dst); s.start(t0);
+  }
+  function voice(kind,a,loud=1) {
     try {
-      audio ??= new AudioContext();
-      if(audio.state==='suspended') audio.resume();
-      const len=Math.floor(audio.sampleRate*.45), buf=audio.createBuffer(1,len,audio.sampleRate), d=buf.getChannelData(0);
-      let lp=0;
-      for(let i=0;i<len;i++) { const t=i/audio.sampleRate; lp=.85*lp+.15*random(-1,1); d[i]=lp*(.6+.4*Math.sin(t*2*Math.PI*34))*Math.sin(Math.PI*i/len)*2.2*loud; }
-      const src=audio.createBufferSource(); src.buffer=buf; src.connect(audio.destination); src.start();
+      const dst=out(a,loud); if(!dst) return;
+      const t=audio.currentTime+.01;
+      if(kind==='quack') { const k=1+Math.floor(Math.random()*4); for(let j=0;j<k;j++) tone(dst,t+j*.19,.16,520,380,'sawtooth',1150,4,.5); }
+      else if(kind==='honk') { const k=1+Math.floor(Math.random()*3); for(let j=0;j<k;j++) tone(dst,t+j*.34,.26,330,420,'sawtooth',850,3,.55); }
+      else if(kind==='grunt') { const k=1+Math.floor(Math.random()*3); for(let j=0;j<k;j++) noise(dst,t+j*.32,.28,260,1.2,2.2,32); }
+      else if(kind==='bark') { noise(dst,t,.22,950,3,2); tone(dst,t,.2,700,480,'sawtooth',900,2,.25); }
+      else if(kind==='chirp') { const k=2+Math.floor(Math.random()*3); for(let j=0;j<k;j++) tone(dst,t+j*.11,.08,3200,4600,'sine',4000,1,.18); }
+      else if(kind==='wings') { for(let j=0;j<8;j++) noise(dst,t+j*.11,.08,600,1.5,1.4*(1-j/10)); }
+      else if(kind==='squeal') { tone(dst,t,.45,900,1400,'sawtooth',1300,2,.45); noise(dst,t,.4,700,1,1.2,18); }
     } catch {}
   }
+  const CALL={0:['bark',25,50],1:['grunt',7,16],3:['chirp',4,9],4:['quack',5,13],5:['honk',7,16]};   // kind, min-max s between calls
+  function calls(a,dt) {
+    const c=CALL[a.i]; if(!c || !a.root.visible) return;
+    if(a.callT===undefined) a.callT=random(1,c[2]);
+    if((a.callT-=dt)>0) return;
+    a.callT=random(c[1],c[2]);
+    if(a.i===0 && a.fear<=0) { a.barked=false; return; }   // deer only bark when alarmed
+    voice(c[0],a,a.i===1&&a.mood!=='calm'?1.4:.8);
+  }
+  function grunt(loud,a) { ac(); voice('grunt',a||null,loud*1.4); }
   let audio;
+  // v1.59: every gun has its own report: a boomy old shotgun, a sharp carbine crack, the heavy AWP/AWM blast with a
+  // bolt being worked after it; all of it rolls back off the valley as an echo (two delays through a low-pass)
+  const SND={
+    cifte:{len:.6,lp:1700,crack:.45,thump:58,gain:1.05,bolt:0},
+    av:{len:.42,lp:2700,crack:.7,thump:75,gain:.9,bolt:0},
+    karabina:{len:.32,lp:3800,crack:1,thump:90,gain:.85,bolt:0},
+    awp:{len:.75,lp:2300,crack:1,thump:48,gain:1.2,bolt:.55},
+    awm:{len:.85,lp:2100,crack:1.1,thump:42,gain:1.3,bolt:.6}
+  };
+  const bufs=new Map();
+  let echoIn=null;
+  function echoBus() {
+    if(echoIn) return echoIn;
+    echoIn=audio.createGain(); echoIn.gain.value=.55;
+    const lp=audio.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900;
+    echoIn.connect(lp);
+    for(const [t,fb] of [[.32,.3],[.61,.22]]) {
+      const d=audio.createDelay(1.5), g=audio.createGain(); d.delayTime.value=t; g.gain.value=fb;
+      lp.connect(d); d.connect(g); g.connect(d); d.connect(audio.destination);
+    }
+    return echoIn;
+  }
   function shotSound() {
     try {
-      audio ??= new AudioContext();
-      if(audio.state==='suspended') audio.resume();
-      const length=Math.floor(audio.sampleRate*.32);
-      const sound=audio.createBuffer(1,length,audio.sampleRate);
-      const data=sound.getChannelData(0);
-      let rumble=0;
-      for(let i=0;i<length;i++) {
-        const n=random(-1,1);
-        rumble=.91*rumble+.09*n;
-        data[i]=(.4*n*Math.exp(-50*i/length)+rumble)*Math.exp(-5*i/length);
+      ac();
+      const c=SND[gun.id]||SND.cifte, sr=audio.sampleRate;
+      let sound=bufs.get(gun.id);
+      if(!sound) {
+        const length=Math.floor(sr*c.len);
+        sound=audio.createBuffer(1,length,sr);
+        const data=sound.getChannelData(0);
+        let rumble=0;
+        for(let i=0;i<length;i++) {
+          const t=i/sr, n=random(-1,1);
+          rumble=.93*rumble+.07*n;
+          data[i]=(c.crack*.55*n*Math.exp(-t*90)                 // the crack
+            +.9*Math.sin(2*Math.PI*c.thump*t)*Math.exp(-t*14)       // the thump in the chest
+            +1.6*rumble)*Math.exp(-t*4.2/c.len)*c.gain;             // the boom fading out
+        }
+        bufs.set(gun.id,sound);
       }
-      const source=audio.createBufferSource();
-      source.buffer=sound; source.connect(audio.destination); source.start();
+      const src=audio.createBufferSource(), f=audio.createBiquadFilter(), g=audio.createGain();
+      src.buffer=sound; src.playbackRate.value=random(.96,1.04);
+      f.type='lowpass'; f.frequency.value=c.lp; g.gain.value=.9;
+      src.connect(f); f.connect(g); g.connect(audio.destination); g.connect(echoBus());
+      src.start();
+      if(c.bolt) setTimeout(()=>click(.5),c.bolt*1000), setTimeout(()=>click(.35),c.bolt*1000+180);
+    } catch {}
+  }
+  function click(v) {
+    try {
+      const len=Math.floor(audio.sampleRate*.04), b=audio.createBuffer(1,len,audio.sampleRate), d=b.getChannelData(0);
+      for(let i=0;i<len;i++) d[i]=random(-1,1)*Math.exp(-i/len*9)*v;
+      const s=audio.createBufferSource(), f=audio.createBiquadFilter(); f.type='bandpass'; f.frequency.value=3200;
+      s.buffer=b; s.connect(f); f.connect(audio.destination); s.start();
     } catch {}
   }
   function shoot() {
@@ -320,7 +407,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
     }
     target.hp-=gun.dmg;
     if(target.i===1 && target.hp>0) {   // a wounded boar turns on the hunter
-      target.wounded=true; target.mood='charge'; target.moodT=12; grunt(1);
+      target.wounded=true; target.mood='charge'; target.moodT=12; voice('squeal',target,1.2); grunt(1,target);
       return toast('Yaban domuzu yaralandı, dikkat!');
     }
     // Keep this individual on the ground for the entire session, even after a return trip.
@@ -350,6 +437,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
       if(!on) { if(menu.open) menu.close(); if(shop.open) shop.close(); view.reset(); fire.hidden=true; zone=null; hurtOv.style.opacity=0; deadOv.hidden=true; dead=0; hp=100; }
       else if(chosen) go(chosen);
       else setTimeout(()=>{ if(active() && !chosen) openMenu(); },0);
+      if(on) addEventListener('pointerdown',()=>{ try { ac(); } catch {} },{once:true,capture:true});   // sound may only start after a tap
     }
     view.update(dt,on);
     group.visible=on && !!zone;

@@ -535,7 +535,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.58</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.59</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -663,7 +663,7 @@ if (window.parent !== window) {
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
 
 <script type="module">
-import { createHunt } from './src/hunt.js?v=158';
+import { createHunt } from './src/hunt.js?v=159';
 import * as THREE from 'three';
 import { MapNav } from './src/mapnav.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1565,7 +1565,7 @@ function setMode(m) {
   // on foot the field of view is the player's setting; orbit and the Toros keep 55°
   eyeY = null; const fovNow = m === 'game' ? LOOK.gameFov() : m === 'walk' || m === 'fly' ? LOOK.fov : stdFov(); if (camera.fov !== fovNow) { camera.fov = fovNow; camera.updateProjectionMatrix(); }
   // v1.46: in the Toros the sound plays like a game's (on iPhone not muted by the silent switch); elsewhere the default again
-  try { if (navigator.audioSession) navigator.audioSession.type = m === 'car' ? 'playback' : 'auto'; } catch (e) {}
+  try { if (navigator.audioSession) navigator.audioSession.type = m === 'car' || avlan ? 'playback' : 'auto'; } catch (e) {}   // v1.59: Avlan's shots too
   if (m === 'car') { initAudio(); unlockAudio(); carYawOff = 0; carPitchOff = 0; }
   updateRadio();
   // the engine is only driven from carStep(), so leaving the Toros must switch it off here or it keeps sounding in every other mode
