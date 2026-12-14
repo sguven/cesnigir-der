@@ -139,7 +139,8 @@ function build(dom, o) {
       if (!u || u.indexOf(SITE) !== 0 || /logo/.test(u) || seen[u]) return false; seen[u] = 1; return true; });
   }
 
-  var duyurular = read('duyurular'), etkinlikler = read('etkinlikler'), pazar = read('pazar'), rehber = read('rehber');
+  var duyurular = read('duyurular').filter(function (x) { return !C.ileriTarihli(x); }),   // zamanlı duyurular yayın gününe kadar sayfa almaz
+      etkinlikler = read('etkinlikler'), pazar = read('pazar'), rehber = read('rehber');
   var urls = [], n = 0;
   var newest = duyurular.map(function (x) { return C.normIso(x.tarih); }).filter(Boolean).sort().pop() || '';
   urls.push({ loc: SITE, lastmod: newest });

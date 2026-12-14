@@ -169,7 +169,7 @@ async function kontrol() {
   if (!bilinen.size) { await yaz([...new Set(liste.map(duyuruId))], "ilk"); return { ilk: liste.length }; }
 
   const t = trSimdi();
-  const yeni = liste.filter((x) => !bilinen.has(duyuruId(x)));
+  const yeni = liste.filter((x) => !bilinen.has(duyuruId(x)) && !(normIso(x.tarih) > t.gun));   // zamanlı (ileri tarihli) duyuru günü gelince
   const eski = yeni.filter((x) => { const g = normIso(x.tarih); return !g || gunFarki(t.gun, g) >= ESKI_GUN; });   // bugün ve dün olanlar taze
   await yaz(eski.map(duyuruId), "atlandi");
   const taze = yeni.filter((x) => !eski.includes(x));

@@ -148,7 +148,15 @@
   function duyuruSirali() {
     var d = data.duyurular || [];
     var sabit = function (p) { return p.sabit === 'Evet' || p.sabit === true; };
-    return d.filter(sabit).concat(d.filter(function (p) { return !sabit(p); }));
+    var l = d.filter(function (p) { return !sabit(p); });
+    // zamanlı duyuru (önceden girilip ileri tarihe kurulan) kendi tarihinden eski kayıtların üstüne geçer: yayın günü en üstte görünür
+    l.filter(function (p) { return p.zamanli; }).forEach(function (z) {
+      l.splice(l.indexOf(z), 1);
+      var t = C.normIso(z.tarih), i = 0;
+      while (i < l.length && (C.normIso(l[i].tarih) || '') > t) i++;
+      l.splice(i, 0, z);
+    });
+    return d.filter(sabit).concat(l);
   }
   function ek(col, i) { return E && i >= 0 ? ' data-ek="' + col + '" data-ix="' + i + '"' : ''; }
   function ed(what) { return E ? ' data-ed="' + what + '"' : ''; }
@@ -164,6 +172,7 @@
       '<div class="news-img' + (src || kisa ? '' : ' noimg') + '">' + (src ? '<img ' + kMini(src, kisa ? '(max-width:640px) 120px, 220px' : '(max-width:640px) 100vw, 220px') + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
     return '<a class="news' + (isTarih(p) ? ' tarih' : '') + '" href="#/duyuru/' + esc(pid(p)) + '" data-yc="duyuru:' + esc(pid(p)) + '"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' + gorsel +
       '<div class="news-body"><div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') +
+      (E && C.ileriTarihli(p) ? '<span class="badge" style="background:#FFF1C2;color:#6A4B16">Zamanlı · bu tarihte yayına girer</span>' : '') +
       dateSpan(p) + '</div>' +
       '<h3>' + esc(p.baslik) + '</h3>' + (p.metin ? '<p>' + esc(excerpt(p.metin, 150)) + '</p>' : '') +
       '<span class="read">Devamını oku ›</span></div></a>';
@@ -3568,7 +3577,7 @@
   Promise.all([load('duyurular', []), load('etkinlikler', []), load('resmi-gunler', {}), load('galeri', []), MARKET ? load('pazar', []) : Promise.resolve([]), load('dernek', {}), load('rehber', []), load('videolar', [])])
     .then(function (r) {
       data = {
-        duyurular: C.arr(r[0]).filter(function (x) { return MARKET || !C.marketDuyurusu(x); }), etkinlikler: C.arr(r[1]),
+        duyurular: C.arr(r[0]).filter(function (x) { return (MARKET || !C.marketDuyurusu(x)) && (E || !C.ileriTarihli(x)); }), etkinlikler: C.arr(r[1]),
         resmi: r[2] && typeof r[2] === 'object' ? r[2] : {},
         galeri: C.arr(r[3]).filter(function (x) { return img(x.foto); }), pazar: C.arr(r[4]), rehber: C.arr(r[6]), videolar: C.arr(r[7]).filter(function (x) { return x && x.link; }),
         dernek: r[5] && typeof r[5] === 'object' && !Array.isArray(r[5]) ? r[5] : {}
