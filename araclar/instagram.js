@@ -79,7 +79,7 @@ function cenazeDuyurusu(x) {
 function kayitlar(hepsi) {
   var out = [], t = bugun();
   // Market kapalıyken (ortak.js MARKET_GOSTER) Market'i anlatan duyuru da paylaşılmaz
-  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik && (C.MARKET_GOSTER || !C.marketDuyurusu(x)) && (hepsi || !cenazeDuyurusu(x))) out.push({ key: 'd', x: x, panel: !x.link }); });
+  read('duyurular.json', []).forEach(function (x) { if (x && x.baslik && !C.ileriTarihli(x) && (C.MARKET_GOSTER || !C.marketDuyurusu(x)) && (hepsi || !cenazeDuyurusu(x))) out.push({ key: 'd', x: x, panel: !x.link }); });
   read('etkinlikler.json', []).forEach(function (x) { if (x && x.ad && String(x.tarih || '') >= t && (hepsi || !cenazeDuyurusu(x))) out.push({ key: 'e', x: x, panel: true }); });
   out.forEach(function (k) { k.kimlik = k.key + '-' + C.shareId(k.key, k.x); });
   return out;

@@ -1,5 +1,38 @@
 [
   {
+    "tur": "Duyuru",
+    "tarih": "2026-12-15",
+    "baslik": "Yeni oyun: Toros'la köyümüzü gezin",
+    "metin": "Sitemize yeni bir oyun ekledik: Çeşnigir Toros Sürüşü. Beyaz Toros'a binip Köprüköy'ün 3 boyutlu modelinde çarşıyı, sokakları ve Çeşnigir Köprüsü'nü dolaşabilirsiniz.\n\nToros'ta neler var?\n• 📯 Korna: KORNA düğmesine basılı tuttukça öter.\n• 📻 Radyo: Sürerken Keskin FM'i dinleyebilirsiniz.\n• 💿 CD tak: Köyümüzün türküsü çalar.\n• 🎥 Kamera: Arkadan takip, sürücü koltuğu ya da kaput üstünden bakın.\n\nNasıl sürülür? Soldaki tutamakla direksiyonu çevirin, GAZ ile gidin, FREN ile durun. Telefonu yan çevirirseniz daha rahat sürersiniz.\n\nAçmak için aşağıdaki \"Toros'a binin\" düğmesine dokunun ya da tarayıcıya cesnigirder.org/toros yazın.\n\nİyi yolculuklar!",
+    "foto": "images/haber/toros-surusu-duyuru.jpg",
+    "dugme_link": "toros/",
+    "dugme_yazi": "Toros'a binin",
+    "zamanli": true,
+    "yayin_saat": "14:00"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-22",
+    "zamanli": true,
+    "baslik": "Yeni oyun: Çeşnigir Strike, köyümüzde nişan oyunu",
+    "metin": "Sitemize yeni bir oyun ekledik: Çeşnigir Strike. Köprüköy'ün 3 boyutlu modelinde, aynı sokaklarda, evlerin arasında ve Çeşnigir Köprüsü'nde nişan oyunu oynayabilirsiniz.\n\nOyunda neler var?\n• 🤖 Botlar: Köylü, dede ve gulyabani botlarını vurun.\n• 👥 Birlikte oyna: Arkadaşlarınızla aynı köyde oynayın. Takım'da hep birlikte botlara karşı, Kapışma'da birbirinize karşı.\n• 🛒 Silah marketi: Vurdukça para kazanın, marketten yeni silah alın.\n• ❤️ Can: Camide ve belediyede canınızı doldurun.\n\nNasıl oynanır? Soldaki daireyle yürüyün, ekranı kaydırıp nişan alın, dokununca ateş edin. Telefonu yan çevirirseniz daha rahat oynarsınız.\n\nAçmak için aşağıdaki \"Oyuna başla\" düğmesine dokunun ya da tarayıcıya cesnigirder.org/strike yazın.\n\nBol şans!",
+    "foto": "images/haber/cesnigir-strike-duyuru.jpg",
+    "dugme_link": "strike/",
+    "dugme_yazi": "Oyuna başla",
+    "yayin_saat": "14:00"
+  },
+  {
+    "tur": "Duyuru",
+    "tarih": "2026-12-29",
+    "zamanli": true,
+    "baslik": "Yeni oyun: Köprüköy Av Partisi",
+    "metin": "Sitemize yeni bir oyun ekledik: Köprüköy Av Partisi. Köyümüzün 3 boyutlu modelinde elinizde tüfekle ava çıkıyorsunuz.\n\nAv partisinde neler var?\n• 🗺️ Av yerleri: Haritadan seçin: Çeşnigir Köprüsü, Aşağı lokanta, Kuzey sırtları ya da Güney çayırı.\n• 🦌 Hayvanlar: Geyik, tavşan, ördek, yaban kazı ve yaban domuzu. Dikkat, yaban domuzu üstünüze koşabilir!\n• 🎯 Tüfekler: Eski çifteyle başlarsınız. Avladıkça para kazanır, daha iyi tüfek alırsınız. En iyisiyle çok uzaktan vurabilirsiniz.\n• 🔊 Sesler: Her tüfeğin kendi sesi var, vadide yankılanır.\n\nNasıl oynanır? Dürbünle çevreyi inceleyin, nişan alıp ATEŞ'e basın. Başka yere geçmek için \"Av yeri\" düğmesine dokunun.\n\nAçmak için aşağıdaki \"Ava çık\" düğmesine dokunun ya da tarayıcıya cesnigirder.org/av yazın.\n\nRastgele!",
+    "foto": "images/haber/koprukoy-av-partisi-duyuru.jpg",
+    "dugme_link": "av/",
+    "dugme_yazi": "Ava çık",
+    "yayin_saat": "14:00"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-14",
     "baslik": "Kırıkkale'de aralık doğal gaz sınırı 410,64 metreküp",

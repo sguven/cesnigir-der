@@ -86,6 +86,14 @@ function trSimdi() {
   const d = new Date(Date.now() + 3 * 3600e3);
   return { gun: d.toISOString().slice(0, 10), saat: d.getUTCHours(), dakika: d.getUTCHours() * 60 + d.getUTCMinutes(), gunBasi: new Date(Date.parse(d.toISOString().slice(0, 10) + "T00:00:00Z") - 3 * 3600e3) };
 }
+// zamanlı duyuru (ortak.js ileriTarihli ile aynı): tarihi ileri ya da bugün ama "yayin_saat" henüz gelmedi
+function zamanBekliyor(x: any, t: { gun: string; dakika: number }) {
+  const g = normIso(x.tarih);
+  if (!g || g < t.gun) return false;
+  if (g > t.gun) return true;
+  const s = /^(\d{1,2})[:.](\d{2})$/.exec(String(x.yayin_saat || "").trim());
+  return !!s && t.dakika < +s[1] * 60 + +s[2];
+}
 function gunFarki(a: string, b: string) { return Math.round((Date.parse(a) - Date.parse(b)) / 864e5); }
 
 // ---- VAPID ----
@@ -169,7 +177,7 @@ async function kontrol() {
   if (!bilinen.size) { await yaz([...new Set(liste.map(duyuruId))], "ilk"); return { ilk: liste.length }; }
 
   const t = trSimdi();
-  const yeni = liste.filter((x) => !bilinen.has(duyuruId(x)));
+  const yeni = liste.filter((x) => !bilinen.has(duyuruId(x)) && !zamanBekliyor(x, t));   // zamanlı duyuru günü ve saati gelince
   const eski = yeni.filter((x) => { const g = normIso(x.tarih); return !g || gunFarki(t.gun, g) >= ESKI_GUN; });   // bugün ve dün olanlar taze
   await yaz(eski.map(duyuruId), "atlandi");
   const taze = yeni.filter((x) => !eski.includes(x));

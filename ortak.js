@@ -17,6 +17,18 @@
      Geri açmak için true yapın, sayfalardaki app.js/ortak.js ?v= ekini artırın ve node araclar/site-sayfalari.js çalıştırın. */
   var MARKET_GOSTER = false;
   // Market'i anlatan / Market'e götüren duyuru mu? (Market kapalıyken ziyaretçiye gösterilmez)
+  /* Zamanlı yayın (Serhat, 14 Aralık 2026): tarihi ileri bir gün olan duyuru o güne kadar ziyaretçiye gösterilmez,
+     Instagram görevi seçmez, telefon bildirimi gitmez (supabase/functions/bildirim de aynı kuralı uygular); o gün İstanbul saatiyle
+     00.00'da kendiliğinden yayına girer. Yönetim panelinde görünür. "zamanli": true olanlar yayın günü listenin en üstüne geçer.
+     "yayin_saat": "14:00" verilirse o gün bu saate kadar da bekler (Serhat: oyun duyuruları sabah değil öğleden sonra çıksın). */
+  function trBugun() { var d = new Date(Date.now() + 3 * 36e5); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function trSaat() { var d = new Date(Date.now() + 3 * 36e5); return pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()); }
+  function ileriTarihli(x) {
+    var t = normIso(x && x.tarih), b = trBugun(); if (!t) return false;
+    if (t !== b) return t > b;
+    var s = /^(\d{1,2})[:.](\d{2})$/.exec(String(x.yayin_saat || '').trim());
+    return !!s && trSaat() < pad(+s[1]) + ':' + s[2];
+  }
   function marketDuyurusu(x) { return !!x && /^#\/(pazar|ilan)(\/|$)/.test(String(x.dugme_link || '')); }
   // Esnaf Rehberi (işletme kartları) türleri: işin ne olduğuna göre. Değişirse araclar/supabase-meydan.sql'deki liste de değişmeli.
   var REHBER_TURLERI = ['Otomotiv', 'Sanayi & İnşaat', 'Tarım & Hayvancılık', 'Gıda & Yeme-İçme', 'Hizmetler', 'Diğer'];
@@ -703,7 +715,7 @@
 
   (typeof window !== 'undefined' ? window : globalThis).CD = {
     AY: AY, AY_KISA: AY_KISA, GUN: GUN,
-    DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, MARKET_GOSTER: MARKET_GOSTER, marketDuyurusu: marketDuyurusu, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur, ESNAF_SOZLUK: ESNAF_SOZLUK, esnafKelimeler: esnafKelimeler, esnafGecer: esnafGecer, sadeYaz: sadeYaz,
+    DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, MARKET_GOSTER: MARKET_GOSTER, marketDuyurusu: marketDuyurusu, trBugun: trBugun, ileriTarihli: ileriTarihli, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur, ESNAF_SOZLUK: ESNAF_SOZLUK, esnafKelimeler: esnafKelimeler, esnafGecer: esnafGecer, sadeYaz: sadeYaz,
     slug: slug, VEFAT_BASLIK: VEFAT_BASLIK, vefatAd: vefatAd, badgeClass: badgeClass, esc: esc, pad: pad, normIso: normIso, parts: parts,
     todayIso: todayIso, addDays: addDays, daysBetween: daysBetween, longDate: longDate, relDate: relDate,
     SHARE_COLS: SHARE_COLS, shareId: shareId, sharePath: sharePath, shareVer: shareVer, sharePage: sharePage,
