@@ -90,6 +90,7 @@ function build(dom, o) {
 }
 
 (async function () {
+  require('./oyun-sayfalari.js')();   // strike/ toros/ av/ oyun/: oyunların sade adresleri
   var server = http.createServer(function (req, res) {
     var p = decodeURIComponent(req.url.split('?')[0]);
     if (p.endsWith('/')) p += 'index.html';

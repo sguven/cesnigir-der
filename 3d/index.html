@@ -205,12 +205,19 @@
   var ADRES = 'app/';   // model bu sitenin içinde: 3d/app/
   var bar = document.getElementById('bar'), alan = document.getElementById('alan');
   // Oyun Odası'ndaki "Çeşnigir Strike" kartı buraya ?mod=oyun ile gelir: model açılınca doğrudan Oyun kısmı açılır
-  var oyunMu = /[?&]mod=oyun\b/.test(location.search);
+  // Sade adresler cesnigirder.org/strike/, /toros/, /av/ bu sayfanın kopyalarıdır (araclar/oyun-sayfalari.js üretir); oyunu KK_MOD söyler.
+  // Eski 3d/?mod=… bağlantıları da açılır.
+  var MOD = window.KK_MOD || new URLSearchParams(location.search).get('mod') || '';
+  var oyunMu = MOD === 'oyun';
   // Bu akışta yalnız oyunu anlatan kart görünür (genel gezinme metni, iPhone "Ana Ekrana Ekle" kutusu ve "Yeni sekmede aç" görünmez).
   var birlikteMi = false;
   // Oyun Odası'ndaki "Çeşnigir Toros Sürüşü" kartı ?mod=toros ile gelir: kamera ve müzik seçilir, model açılınca doğrudan Toros
-  var torosMu = /[?&]mod=toros\b/.test(location.search), torosEk = '';
-  var avMu = new URLSearchParams(location.search).get('mod') === 'av';
+  var torosMu = MOD === 'toros', torosEk = '';
+  var avMu = MOD === 'av';
+  // Telefonun "Paylaş" menüsü canonical adresi paylaşır: eski 3d/?mod=… adresinden açılsa da oyunun sade adresi gider
+  var SADE = { oyun: 'strike/', toros: 'toros/', av: 'av/' }[MOD];
+  if (SADE && !window.KK_MOD) [['link[rel="canonical"]', 'href'], ['meta[property="og:url"]', 'content']].forEach(function (x) {
+    var el = document.querySelector(x[0]); if (el) el.setAttribute(x[1], 'https://cesnigirder.org/' + SADE); });
   if (avMu) {
     document.body.classList.add('strike', 'av');
     document.title = 'Köprüköy Av Partisi · Çeşnigir-Der';

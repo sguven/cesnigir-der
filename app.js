@@ -1335,7 +1335,7 @@
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
      Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261214av1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261214ol1', okeyIndi = null;
   function pageOkey() {
     return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';
@@ -2714,6 +2714,19 @@
     if (p.length === 2 && (p[0] === 'duyuru' || p[0] === 'etkinlik') && /^[a-z0-9-]+$/.test(p[1])) return B + 'p/' + p[0].charAt(0) + '-' + p[1] + '.html';
     return '';
   }
+  /* Telefonun "Paylaş" menüsü (Android Chrome) sayfanın canonical adresini paylaşır. Site tek sayfa olduğu için bu adres hep ana sayfada
+     kalıyordu: Oyun Odası, Esnaf Rehberi gibi #/… sayfaları paylaşılınca ana sayfa gidiyordu. Her sayfa açılınca o sayfanın sade adresi yazılır:
+     Oyun Odası cesnigirder.org/oyun/, masa cesnigirder.org/oyun/?masa=57 (oyun/ kendi önizlemesini gösterip masaya götürür). */
+  function siteKok() { var m = document.querySelector('link[rel="manifest"]'); return new URL(m ? m.getAttribute('href').replace(/manifest\.webmanifest.*$/, '') : './', location.href).href; }
+  function paylasimAdresi(page, p, h) {
+    if (E) return;
+    var kok = siteKok(), r = realHref('#/' + h), u;
+    if (page === 'okey') u = kok + 'oyun/' + (+p[1] > 0 ? '?masa=' + (+p[1]) : '');
+    else if (!h || !page) u = kok;
+    else if (r) u = new URL(r, location.href).href;
+    else u = kok + '#/' + h;
+    [['link[rel="canonical"]', 'href'], ['meta[property="og:url"]', 'content']].forEach(function (x) { var el = document.querySelector(x[0]); if (el) el.setAttribute(x[1], u); });
+  }
   function realLinks(root) {
     if (E) return;   // düzenleme modunda sayfa yonetim/ içinde kalır
     root.querySelectorAll('a[href^="#/"]').forEach(function (a) {
@@ -2743,6 +2756,9 @@
     // adreste #/… yoksa üretilmiş sayfanın kendi içeriği (CD_ROUTE) açılır
     var h = location.hash.indexOf('#/') === 0 ? location.hash.replace(/^#\/?/, '') : (window.CD_ROUTE || ''), p = h.split('/'), html;
     var page = p[0] || '';
+    // Oyun Odası yalnız sitenin kökünde açılır: alt sayfadan (duyurular/, p/d-….html) gelince adres "…/duyurular/#/oyun" gibi karışık
+    // görünüyordu ve oyun dosyaları (kart.js, ses, sunucu) yanlış klasörde aranıyordu. Kökteki aynı adrese geçilir.
+    if (B && !E && /^(oyun|okey|kahve|sohbet)$/.test(page)) { location.replace(B + location.hash); return; }
     // Market kapalıyken eski bir bağlantıyla gelen ana sayfaya döner (adres çubuğu da sadeleşir)
     if (!MARKET && (page === 'pazar' || page === 'ilan')) { history.replaceState(null, '', location.pathname + location.search + '#/'); page = ''; }
     if (page === 'duyuru') html = pageArticle(decodeURIComponent(p.slice(1).join('/')));
@@ -2782,6 +2798,7 @@
     if (page === 'okey') okeyAc(+p[1] || 0);
     radyoSync();
     realLinks(main);
+    paylasimAdresi(page, p, h);
     if (ilkAcilis) ilkAcilis = false; else { main.classList.remove('gir'); void main.offsetWidth; main.classList.add('gir'); }   // ilk açılışta beklemeden görünsün
     var navKey = page === 'okey' || page === 'kahve' ? 'oyun' : page === 'duyuru' ? 'duyurular' : page === 'etkinlik' ? 'etkinlikler' : page === 'ilan' ? 'pazar' : page === 'isletme' ? 'rehber' : page === 'konu' ? 'meydan' : page === 'foto' ? 'fotograflar' : page === 'bize-ulasin' ? 'hakkimizda' : page;
     if (page === 'etkinlik' || page === 'ilan' || page === 'isletme' || page === 'duyuru') { var sp = main.querySelector('[data-share-photo]'); if (sp) C.warmSonra(sp.getAttribute('data-share-photo')); }
