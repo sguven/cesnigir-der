@@ -1335,7 +1335,7 @@
   }
   /* Oyun Odası masaları (#/oyun lobi, #/oyun/57 masa; eski #/okey adresleri de açılır): kodu okey.js'te, yalnız bu sayfa açılınca iner.
      Hakem sunucuda (supabase/functions/okey). */
-  var OKEY_JS = 'okey.js?v=20261211t1', okeyIndi = null;
+  var OKEY_JS = 'okey.js?v=20261214av1', okeyIndi = null;
   function pageOkey() {
     return band('Oyun Odası', 'Oyununuzu seçin, masanız açılsın. Arkadaşlarınızı çağırın ya da bilgisayarla oynayın.') +
       '<section class="section ok-sec"><div class="container ok-in"><div id="okeyKutu"><p class="muted" style="font-size:19px">Okey açılıyor…</p></div></div></section>';

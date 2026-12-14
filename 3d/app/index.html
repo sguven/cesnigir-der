@@ -970,6 +970,7 @@ loadAll().then(gltf => {
   warming = false;
   try { warmScene(); } catch (e) { console.error(e); }
   document.getElementById('loading').remove(); sceneReady = true;
+  if (new URLSearchParams(location.search).get('mod') === 'av') setMode('walk');
   if (wantCar) { wantCar = false; setMode('car'); }   // v1.46: ?mod=toros (Oyun Odası'ndaki Toros Sürüşü kartı)
   if (wantGame) { wantGame = false; setMode('game'); }   // v1.37: Oyun was tapped while this was still loading
   if (thirdPerson) setTimeout(getAvatar, 1500);   // v1.18: fetch the walking character in the background
@@ -1539,7 +1540,7 @@ if (inSite) {
   if (/[?&]tam=1\b/.test(location.search)) fsBtn.hidden = true;
 }
 // v1.46 (owner): the small ‹ in the Toros and the Strike: from the Oyun Odası card (?mod=…) back there, otherwise to Bakış
-const fromCard = /[?&]mod=(oyun|toros)\b/.test(location.search);
+const fromCard = /[?&]mod=(oyun|toros|av)\b/.test(location.search);
 document.getElementById('exitBtn').addEventListener('click', () => {
   if (inSite && fromCard) window.parent.postMessage({ kk: 'siteyeDon' }, '*');
   else setMode('orbit');
