@@ -441,10 +441,10 @@ body.avlan #cross { display:block!important }
 @media (orientation:landscape) and (max-height:500px) {
   #huntMenu { width:min(720px,94vw); display:none }
   #huntMenu[open] { display:grid; grid-template-columns:auto 1fr; gap:0 14px; align-items:start }
-  #huntMenu form, #huntMenu h2 { grid-column:2 }
-  #huntMenu h2 { grid-row:1 }
-  #huntMenu .hmMap { grid-column:1; grid-row:1 / span 3; width:min(calc(100vh - 60px - var(--st) - var(--sb)),320px) }
-  #huntMenu .hmList { grid-column:2; margin-top:0 }
+  #huntMenu form, #huntMenu h2 { grid-column:2; grid-row:1 }
+  #huntMenu form { float:none; justify-self:end }
+  #huntMenu .hmMap { grid-column:1; grid-row:1 / span 2; width:min(calc(100vh - 60px - var(--st) - var(--sb)),320px) }
+  #huntMenu .hmList { grid-column:2; grid-row:2; margin-top:0 }
 }
 #huntGlass[hidden] { display:none }
 #huntGlass { position:fixed; inset:0; width:100%; height:100%; z-index:21; pointer-events:none }
@@ -457,8 +457,11 @@ body.is-touch #hunt:not([hidden]) { left:calc(8px + var(--sl)); right:auto; tran
 body.is-touch #hunt button { padding:9px 8px; font-size:13px }
 body.is-touch #huntLenses:not([hidden]) { left:auto; right:calc(10px + var(--sr)); bottom:calc(140px + var(--sb)); flex-wrap:wrap; justify-content:flex-end; max-width:170px }
 body.is-touch #huntLenses button { padding:9px 8px; font-size:13px }
+@media (min-width:701px) { body.is-touch #hunt:not([hidden]) { top:calc(84px + var(--st)); max-width:220px } }
 @media (orientation:landscape) and (max-height:500px) {
-  body.is-touch #hunt:not([hidden]) { top:calc(54px + var(--st)); max-width:200px }
+  body.is-touch.avlan .brand { display:none }
+  body.is-touch.avlan #minimap { width:132px; height:132px; top:calc(62px + var(--st)); right:calc(10px + var(--sr)) }
+  body.is-touch #hunt:not([hidden]) { top:calc(62px + var(--st)); max-width:200px }
   body.is-touch #huntLenses:not([hidden]) { right:calc(130px + var(--sr)); bottom:calc(36px + var(--sb)); max-width:none; flex-wrap:nowrap }
 }
 </style>
