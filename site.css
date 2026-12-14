@@ -44,7 +44,7 @@ main:focus{outline:none}
 /* başlığın arkasında köprü fotoğrafı durur (telefonda da bilgisayarda da). Ana sayfada büyük fotoğraf başlığın altına girdikçe
    kaydırmayla birlikte yavaş yavaş belirir (app.js: --hf, 0 ile 1 arası), diğer sayfalarda hep oradadır. Üstündeki açık ton yazıyı okunur tutar. */
 .header::before,.header::after{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--hf,0);pointer-events:none}
-.header::before{background:url(images/kapak.jpg?v=3) 50% 66%/cover no-repeat #0D1B2E}
+.header::before{background:url(images/kapak.jpg?v=4) 50% 66%/cover no-repeat #0D1B2E;background-image:image-set(url(images/kapak.avif?v=4) type("image/avif"),url(images/kapak.jpg?v=4) type("image/jpeg"))}
 .header::after{background:linear-gradient(90deg,rgba(255,255,255,.7),rgba(255,255,255,.56))}
 .logo b{color:var(--bordo-dark);text-shadow:0 0 6px #fff,0 0 2px #fff}
 .logo small{color:var(--ink);text-shadow:0 0 5px #fff,0 0 2px #fff}
@@ -777,7 +777,7 @@ button.cal-day:hover{filter:brightness(.93)}
 
 /* ---- Telefon (Android) için hız ve dokunma ayarları ---- */
 /* başlığın arkasındaki köprü fotoğrafı açık bir tülün altında durur: telefonda küçük dosyası yeter, ana sayfanın büyük fotoğrafıyla aynı dosya (kırpma yok, aynı fotoğraf) */
-@media (max-width:1180px){ .header::before{background-image:url(images/kapak-1200.jpg)} }
+@media (max-width:1180px){ .header::before{background-image:url(images/kapak-1200.jpg?v=4);background-image:image-set(url(images/kapak-1200.avif?v=4) type("image/avif"),url(images/kapak-1200.jpg?v=4) type("image/jpeg"))} }
 /* içerik gelene kadar alt bilgi ekranın altında bekler: sayfa açılırken aşağı yukarı zıplamaz */
 #icerik .loading{min-height:100vh;min-height:100svh}
 /* küçük bağlantılar parmakla rahat dokunulacak kadar büyük (en az 44 piksel) */
