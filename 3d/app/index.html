@@ -200,6 +200,9 @@ body.is-touch #hitMark i { height: 3px; margin-top: -1.5px; }
 #tGas { right: calc(18px + var(--sr)); bottom: calc(26px + var(--sb)); width: 96px; height: 132px; border-radius: 18px; }
 #tBrake { right: calc(126px + var(--sr)); bottom: calc(26px + var(--sb)); width: 88px; height: 88px; border-radius: 18px; }
 #tGas.down { background: rgba(70,140,70,0.88); }
+/* v1.58 (owner): the Toros horn, over FREN; it sounds as long as the thumb stays on it */
+#tHorn { right: calc(126px + var(--sr)); bottom: calc(124px + var(--sb)); width: 88px; height: 44px; font-size: 14px; border-radius: 14px; }
+#tHorn.down { background: rgba(200,150,40,0.9); }
 /* v1.20: in the Toros the left thumb steers on a wide pill (analog: a light push turns a little) */
 body[data-mode="car"] .joy { width: 184px; height: 92px; border-radius: 46px; }
 body[data-mode="car"] .joyzone .jlabel { width: 184px; bottom: calc(126px + var(--sb)); }
@@ -508,7 +511,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.57</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.58</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -630,6 +633,7 @@ if (window.parent !== window) {
 <div class="tc pad" id="tUp">▲</div>
 <div class="tc pad" id="tDn">▼</div>
 <div class="tc pad" id="tCam">KAMERA</div>
+<div class="tc pad" id="tHorn" aria-label="Korna">📯 KORNA</div>
 <div class="tc pad" id="tView">KAMERA</div>
 <div class="tc pad gbtn" id="tWalkJump">ZIPLA</div>
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
@@ -1125,8 +1129,8 @@ function placeCarAtSpawn() {
   updateCarTransform(0);
 }
 const keys = new Set();
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && mode !== 'orbit') e.preventDefault(); if (e.code === 'KeyC' && mode === 'car') CS.cam = (CS.cam + 1) % 3; if (e.code === 'KeyL' && mode === 'car') setLights(!document.getElementById('optLights').checked); if (e.code === 'KeyV' && mode === 'walk' && !avlan) setThirdPerson(!thirdPerson); });
-addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && mode !== 'orbit') e.preventDefault(); if (e.code === 'KeyC' && mode === 'car') CS.cam = (CS.cam + 1) % 3; if (e.code === 'KeyL' && mode === 'car') setLights(!document.getElementById('optLights').checked); if (e.code === 'KeyH' && mode === 'car' && !e.repeat) hornOn(); if (e.code === 'KeyV' && mode === 'walk' && !avlan) setThirdPerson(!thirdPerson); });
+addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyH') hornOff(); });
 addEventListener('blur', () => keys.clear());
 const touchIn = { left: false, right: false, gas: false, brake: false, up: false, dn: false, jump: false, jx: 0, jy: 0, steer: 0 };
 // is any of these keys down? (v1.1: no rest array and no closure, it is called many times a frame)
@@ -1213,6 +1217,36 @@ function updateEngine(thr) {
   audio.eng.set(CS.rpm, thr, mode === 'car' && document.getElementById('optSound').checked);
 }
 
+// v1.58 (owner, 14 Dec 2026): a real horn in the Toros, cut from the owner's own recording (audio/korna.wav, 0.66 s).
+// The file is a short attack (0-0.195 s) followed by a seamless loop (0.195-0.655 s, cross-faded where it wraps), so
+// the horn sounds exactly as long as KORNA (or H) is held, like a real one: a tap gives a short "düt", a hold a long one.
+// WAV, not MP3: an MP3's encoder padding would shift the loop points. Loaded when the Toros opens (29 KB).
+const HORN_A = 0.195, HORN_B = 0.655, HORN_MIN = 0.16;
+let hornBuf = null, hornReq = null, hornSrc = null, hornG = null, hornT0 = 0, hornWant = false;
+function hornLoad() {
+  initAudio(); if (!audio || hornBuf || hornReq) return hornReq;
+  hornReq = fetch(new URL('./audio/korna.wav', import.meta.url).href).then(r => r.arrayBuffer())
+    .then(b => new Promise((ok, no) => audio.ac.decodeAudioData(b, ok, no))).then(buf => { hornBuf = buf; })
+    .catch(() => { hornReq = null; });
+  return hornReq;
+}
+function hornOn() {
+  hornWant = true; initAudio(); if (!audio) return; unlockAudio();
+  if (!hornBuf) { const p = hornLoad(); if (p) p.then(() => { if (hornWant) hornOn(); }); return; }
+  if (hornSrc) return;
+  const ac = audio.ac, t = ac.currentTime;
+  hornG = ac.createGain(); hornG.gain.value = 0.9; hornG.connect(ac.destination);
+  hornSrc = ac.createBufferSource(); hornSrc.buffer = hornBuf; hornSrc.loop = true; hornSrc.loopStart = HORN_A; hornSrc.loopEnd = HORN_B;
+  hornSrc.connect(hornG); hornSrc.start(t); hornT0 = t;
+}
+function hornOff() {
+  hornWant = false; if (!hornSrc || !audio) return;
+  const ac = audio.ac, t = Math.max(ac.currentTime, hornT0 + HORN_MIN), s = hornSrc, g = hornG;
+  g.gain.setValueAtTime(0.9, t); g.gain.linearRampToValueAtTime(0, t + 0.07); s.stop(t + 0.08);
+  s.onended = () => { try { g.disconnect(); } catch (_) {} };
+  hornSrc = hornG = null;
+}
+
 // v1.8: background music in the Toros (audio/toros_radio.m4a, the owner's recording) — loops while driving, pauses
 // outside the Toros, when "Music" is unchecked or when the tab is hidden; it carries on from where it stopped
 const radio = new Audio(new URL('./audio/toros_radio.m4a', import.meta.url).href);
@@ -1296,7 +1330,7 @@ function updateAmbience(dt) {
   const vil = inRegion(x, z) ? 1 : 0;
   audio.amb.set({ on: optAmb.checked && !document.hidden && sceneReady, level, height: Math.max(0, h), village: vil, trees: vil, water });
 }
-document.addEventListener('visibilitychange', () => { updateRadio(); if (audio && document.hidden) audio.eng.set(CS.rpm, 0, false); });
+document.addEventListener('visibilitychange', () => { updateRadio(); if (document.hidden) hornOff(); if (audio && document.hidden) audio.eng.set(CS.rpm, 0, false); });
 
 // ---------- walk / fly ----------
 const P = { x: 0, z: 0, y: 0, vy: 0, yaw: 0, pitch: 0 };
@@ -1407,6 +1441,9 @@ function moveJoy(e) {
 }
 const holdBtn = (id, k) => { const el = document.getElementById(id); const on = e => { touchIn[k] = true; el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch (_) {} e.stopPropagation(); e.preventDefault(); }; const off = () => { touchIn[k] = false; el.classList.remove('down'); }; el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off); };
 holdBtn('tLeft', 'left'); holdBtn('tRight', 'right'); holdBtn('tGas', 'gas'); holdBtn('tBrake', 'brake'); holdBtn('tUp', 'up'); holdBtn('tDn', 'dn'); holdBtn('tWalkJump', 'jump');
+{ const hb = document.getElementById('tHorn');
+  hb.addEventListener('pointerdown', e => { hb.classList.add('down'); try { hb.setPointerCapture(e.pointerId); } catch (_) {} hornOn(); e.stopPropagation(); e.preventDefault(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) hb.addEventListener(ev, () => { hb.classList.remove('down'); hornOff(); }); }
 document.getElementById('tCam').addEventListener('pointerdown', e => { CS.cam = (CS.cam + 1) % 3; e.stopPropagation(); e.preventDefault(); });
 // v1.18: third-person switch (VIEW on a phone, Settings › Controls) and the camera distance (mouse wheel)
 document.getElementById('tView').addEventListener('pointerdown', e => { setThirdPerson(!thirdPerson); e.stopPropagation(); e.preventDefault(); });
@@ -1422,7 +1459,7 @@ const HINTS = {
   walkTP: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Sağ tarafı sürükle: etrafa bak · ZIPLA: zıpla (duvarların üstünden de) · KAMERA: kendi gözünden bak' : 'Tıklayın, sonra fareyle etrafa bakın · WASD: yürü · Shift: koş · Ctrl+Shift: hızlı koş · Boşluk: zıpla · Tekerlek: yakınlaş · V: kendi gözünden bak · Esc: fareyi bırak',
   hunt: isTouch ? 'Sol başparmak: yürü · Sağ tarafı sürükle: nişan al · ATEŞ: vur · Dürbün / Yakınlaştır: uzağı gör · 🗺️ Av yeri: başka yere git' : 'Tıklayın, sonra fareyle nişan alın · WASD: yürü · Shift: koş · Sol tık / F: ateş · Sağ tık / Z: yakınlaştır · B: dürbün · H: av yeri · Esc: fareyi bırak',
   fly: 'Tıklayın, sonra fareyle bakın · WASD: uç · E/Q: yukarı/aşağı · Shift: hızlı',
-  car: isTouch ? 'Sol başparmak: direksiyon (hafif iterseniz az döner) · GAZ / FREN (geri gitmek için FREN\'e basılı tutun) · Sağ tarafı sürükle: etrafa bak · KAMERA: bakışı değiştir' : '↑/W gaz · ↓/S fren/geri · ←/→ direksiyon · Boşluk el freni · C kamera · L farlar',
+  car: isTouch ? 'Sol başparmak: direksiyon (hafif iterseniz az döner) · GAZ / FREN (geri gitmek için FREN\'e basılı tutun) · KORNA: basılı tuttukça öter · Sağ tarafı sürükle: etrafa bak · KAMERA: bakışı değiştir' : '↑/W gaz · ↓/S fren/geri · ←/→ direksiyon · Boşluk el freni · H korna · C kamera · L farlar',
   game: isTouch ? 'Çeşnigir Strike · Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Çeşnigir Strike · Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
 };
 document.getElementById('hint').textContent = HINTS.orbit;
@@ -1479,7 +1516,7 @@ function setMode(m) {
   document.title = m === 'game' ? 'Çeşnigir Strike · Köprüköy 3D' : 'Köprüköy 3D';   // v1.39
   document.getElementById('viewGroup').hidden = m !== 'orbit';   // v1.21: viewpoints only where they apply (they switch to Orbit)
   const show = (ids, on) => ids.forEach(id => document.getElementById(id).classList.toggle('show', on && isTouch));
-  show(['joyZone'], m === 'walk' || m === 'fly' || m === 'game' || m === 'car'); show(['tUp', 'tDn'], m === 'fly'); show(['tGas', 'tBrake', 'tCam'], m === 'car');
+  show(['joyZone'], m === 'walk' || m === 'fly' || m === 'game' || m === 'car'); show(['tUp', 'tDn'], m === 'fly'); show(['tGas', 'tBrake', 'tCam', 'tHorn'], m === 'car'); if (m === 'car') hornLoad(); else hornOff();
   endJoy(null); document.getElementById('joyLabel').textContent = m === 'car' ? 'DİREKSİYON' : 'YÜRÜ';
   if (document.pointerLockElement && m !== 'walk' && m !== 'fly') document.exitPointerLock();
   if (m === 'walk' || m === 'fly' || m === 'game') {
