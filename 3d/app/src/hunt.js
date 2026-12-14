@@ -68,7 +68,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
     GUNS.forEach((g,k)=>{
       const has=owned.includes(g.id), row=document.createElement('div');
       row.className='hsRow'+(g===gun?' on':'');
-      row.innerHTML='<div><b>'+(k+1)+'. '+g.name+'</b><small>'+g.info+(g.dmg>1?' · domuzu tek atışta':'')+'</small></div>';
+      row.innerHTML='<div><b>'+(isTouch?(k+1)+'. ':'<kbd>'+(k+1)+'</kbd> ')+g.name+'</b><small>'+g.info+(g.dmg>1?' · domuzu tek atışta':'')+'</small></div>';
       const b=document.createElement('button'); b.type='button';
       if(g===gun) { b.textContent='Elinde'; b.disabled=true; }
       else if(has) { b.textContent='Al eline'; b.onclick=()=>{ equip(g); openShop(); }; }
@@ -160,11 +160,23 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
   const down=[];
   place.onclick=openMenu;
   fire.addEventListener('pointerdown',e=>{e.preventDefault();shoot();});
+  // v1.60 (owner): keyboard on a computer: H hunting ground, G guns, 1–5 take an owned gun, F fire
   addEventListener('keydown',e=>{
-    if(e.repeat || menu.open || !active() || e.target.matches?.('input,textarea,select')) return;
-    if(e.code==='KeyH') openMenu();
+    if(e.repeat || !active() || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea,select')) return;
+    if(e.code==='KeyH') { if(menu.open) menu.close(); else { if(shop.open) shop.close(); openMenu(); } return; }
+    if(e.code==='KeyG') { if(shop.open) shop.close(); else { if(menu.open) menu.close(); openShop(); } return; }
+    const n=/^(Digit|Numpad)([1-5])$/.exec(e.code);
+    if(n) {
+      const g=GUNS[+n[2]-1];
+      if(menu.open) { menu.close(); go(GROUNDS[+n[2]-1]); return; }   // in the map: 1–5 pick a ground
+      if(!owned.includes(g.id)) { toast(g.name+': '+g.price+' ₺ ile alınır (G)'); return; }
+      if(g!==gun) { equip(g); toast(g.name); if(shop.open) openShop(); }
+      return;
+    }
+    if(menu.open || shop.open) return;
     if(e.code==='KeyF') shoot();
   });
+  if(!isTouch) { place.textContent='H · 🗺️ Av yeri'; gunsBtn.textContent='G · 🔫 Silahlar'; }
   dom.addEventListener('pointerdown',e=>{
     if(e.button===0 && document.pointerLockElement===dom) shoot();
   });

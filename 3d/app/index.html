@@ -423,6 +423,8 @@ body[data-mode="game"] #fsBtn, body[data-mode="car"] #fsBtn { order: -1; }   /* 
    Phone: status + 🗺️ under the mode tabs on the left, ATEŞ where ZIPLA is, the lenses just above it; nothing on the
    joystick, the tabs or the map. */
 body.avlan #cross { display:block!important }
+/* v1.60 (owner): in Avlan the Yürü / Uç / Toros tabs are not shown (Bakış, Strike, Avlan stay) */
+body.avlan .modes button[data-mode="walk"], body.avlan .modes button[data-mode="fly"], body.avlan .modes button[data-mode="car"] { display:none }
 #hunt:not([hidden]) { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(16px + var(--sb)); z-index:32; display:flex; align-items:center; gap:8px; background:#17382ee8; color:#fff2d0; border:1px solid #cfab6b; padding:5px 5px 5px 12px; border-radius:12px; font:600 14px/1.2 var(--body,sans-serif); white-space:nowrap; -webkit-user-select:none; user-select:none }
 #hunt button, #huntMenu button { background:#efc273; color:#242015; border:0; border-radius:8px; padding:10px 12px; font:bold 14px sans-serif; cursor:pointer; -webkit-tap-highlight-color:transparent }
 #hunt button:hover, #huntMenu button:hover { background:#ffda91 }
@@ -473,6 +475,7 @@ body:not(.avlan) #huntHurt { display:none }
 #huntShop .hsRow.on { border-color:#efc273 }
 #huntShop .hsRow b { display:block; font:700 15px var(--body) }
 #huntShop .hsRow small { opacity:.8 }
+#huntShop kbd, #huntMenu kbd { display:inline-block; min-width:18px; padding:0 5px; margin-right:4px; border:1px solid #cfab6b; border-radius:4px; font:700 12px/18px monospace; text-align:center; color:#ffe6ae }
 #huntGlass[hidden] { display:none }
 #huntGlass { position:fixed; inset:0; width:100%; height:100%; z-index:21; pointer-events:none }
 body.huntZoom #cross, body.huntZoom #minimap, body.huntZoom .lbl, body.huntZoom .hint { visibility:hidden!important }
@@ -535,7 +538,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.59</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.60</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -663,7 +666,7 @@ if (window.parent !== window) {
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
 
 <script type="module">
-import { createHunt } from './src/hunt.js?v=159';
+import { createHunt } from './src/hunt.js?v=160';
 import * as THREE from 'three';
 import { MapNav } from './src/mapnav.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1481,7 +1484,7 @@ const HINTS = {
   orbit: isTouch ? 'Tek parmak: kaydır · İki parmak: açıp kapatarak yakınlaş, çevirerek döndür, yukarı/aşağı kaydırarak eğ · Çift dokun: yakınlaş' : 'Sürükle: kaydır · Tekerlek: yakınlaş · Sağ tuşla ya da Ctrl ile sürükle: döndür / eğ · Çift tıkla: yakınlaş',
   walk: 'Tıklayın, sonra fareyle bakın · WASD: yürü · Shift: koş · Boşluk: zıpla · V: kişiyi göster · Esc: fareyi bırak',
   walkTP: isTouch ? 'Sol başparmak: yürü (kenara kadar iterseniz koşar) · Sağ tarafı sürükle: etrafa bak · ZIPLA: zıpla (duvarların üstünden de) · KAMERA: kendi gözünden bak' : 'Tıklayın, sonra fareyle etrafa bakın · WASD: yürü · Shift: koş · Ctrl+Shift: hızlı koş · Boşluk: zıpla · Tekerlek: yakınlaş · V: kendi gözünden bak · Esc: fareyi bırak',
-  hunt: isTouch ? 'Sol başparmak: yürü · Sağ tarafı sürükle: nişan al · ATEŞ: vur · Dürbün / Yakınlaştır: uzağı gör · 🗺️ Av yeri: başka yere git' : 'Tıklayın, sonra fareyle nişan alın · WASD: yürü · Shift: koş · Sol tık / F: ateş · Sağ tık / Z: yakınlaştır · B: dürbün · H: av yeri · Esc: fareyi bırak',
+  hunt: isTouch ? 'Sol başparmak: yürü · Sağ tarafı sürükle: nişan al · ATEŞ: vur · Dürbün / Yakınlaştır: uzağı gör · 🗺️ Av yeri: başka yere git' : 'Tıklayın, sonra fareyle nişan alın · WASD: yürü · Shift: koş · Sol tık / F: ateş · Sağ tık / Z: yakınlaştır · B: dürbün · H: av yeri · G: silahlar · 1–5: silah değiştir · M: harita · Esc: fareyi bırak',
   fly: 'Tıklayın, sonra fareyle bakın · WASD: uç · E/Q: yukarı/aşağı · Shift: hızlı',
   car: isTouch ? 'Sol başparmak: direksiyon (hafif iterseniz az döner) · GAZ / FREN (geri gitmek için FREN\'e basılı tutun) · KORNA: basılı tuttukça öter · Sağ tarafı sürükle: etrafa bak · KAMERA: bakışı değiştir' : '↑/W gaz · ↓/S fren/geri · ←/→ direksiyon · Boşluk el freni · H korna · C kamera · L farlar',
   game: isTouch ? 'Çeşnigir Strike · Sol başparmak: yürü (kenara kadar iterseniz koşar) · Ekrana dokun: ateş · Basılı tut: sürekli ateş · Sürükle: nişan al · Silaha dokun: değiştir · BOMBA / SİS: at' : 'Çeşnigir Strike · Nişan için tıklayın · WASD yürü · Shift koş · Sol tık ateş · Sağ tık dürbün (AWP) · 1/2/3, Q, tekerlek: silahlar · R doldur · G bomba · F sis · B silahçı · Esc: fareyi bırak',
