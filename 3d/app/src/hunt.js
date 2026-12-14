@@ -28,7 +28,7 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
   const panel=document.createElement('div');
   panel.id='hunt';
   panel.hidden=true;
-  panel.innerHTML='<span></span><button id="interact"></button><button id="routes">Av rotaları</button><button id="huntFire">Atış</button>';
+  panel.innerHTML='<span></span><button id="interact"></button><button id="routes" hidden>Av rotaları</button><button id="huntFire">Atış</button>';
   document.body.append(panel);
   const [status,act,routes,fire]=panel.children;
   const menu=document.createElement('dialog');
@@ -52,6 +52,10 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
   }
   const stopped=()=>Math.abs(CS.v)<1 && CS.dead<=0;
   const atShop=()=>dist(P,shop)<5.8;
+  // Driving from the Toros card or the mode tabs is independent of a saved hunt.
+  const drivingOnly = new URLSearchParams(location.search).get('mod') === 'toros';
+  let huntTrip = false;
+  const canRoute = () => huntTrip && mode() === 'car';
   function interact() {
     if(mode()==='car') {
       if(!stopped()) return toast('Önce Toros’u durdur.');
@@ -65,13 +69,16 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
             toast('Av tüfeği ve gözlem dürbünü hazır · 50 altın kaldı');
           }]
         ]);
-      } else if(dist(P,CS)<5 && CS.dead<=0) setMode('car');
+      } else if(dist(P,CS)<5 && CS.dead<=0) {
+        huntTrip = owned && !drivingOnly;
+        setMode('car');
+      }
       else if(!owned) toast('Pusuladaki sarı işaret silahçı.');
       else toast('Pusuladaki mavi işaret Toros.');
     }
   }
   function travel() {
-    if(mode()!=='car') return;
+    if(!canRoute()) return;
     if(!stopped()) return toast('Rota seçmek için dur.');
     show('Toros ile yolculuk','Hızlı yolculuk için bir durak seç. İstersen menüyü kapatıp kendin de sürebilirsin.',
       [...stops,{name:'Çarşı · Silahçı'}].map(s=>[s.name,()=>{park(s);toast(s.name);}]));
@@ -195,6 +202,7 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
   }
   function update(dt) {
     const m=mode(), driving=m==='car', active=driving||m==='walk';
+    if (!driving) huntTrip = false;
     if(m!==lastMode) {menu.close();lastMode=m;panel.hidden=!active;lastUI='';}
     view.update(dt,m==='walk' && owned && !third());
     group.visible=active;
@@ -215,13 +223,13 @@ export function createHunt({scene,camera,car,CS,P,mode,setMode,surfaceAt,pushOut
     if(zone) for(const a of herd) move(a,dt,player);
     const nearCar=dist(P,CS)<5;
     const label=driving?'İn':!owned&&atShop()?'Silahçı':nearCar?'Toros’a bin':'';
-    const text=zone&&owned?zone.name+' · '+score+' puan'+(!driving&&!isTouch?' · F / tık': ''):
+    const text=driving&&!huntTrip?'':zone&&owned?zone.name+' · '+score+' puan'+(!driving&&!isTouch?' · F / tık': ''):
       !owned?'Silahçı · '+Math.round(dist(player,shop))+' m':
       driving?'Av · '+score+' puan':'Toros · '+Math.round(dist(P,CS))+' m · '+score+' puan';
     const ui=text+label+String(!!zone)+view.observing;
     if(ui!==lastUI) {
       status.textContent=text; act.hidden=!label; act.textContent=key('E')+label;
-      routes.hidden=!driving; fire.hidden=view.observing||!isTouch||driving||!owned||!zone;
+      routes.hidden=!canRoute(); fire.hidden=view.observing||!isTouch||driving||!owned||!zone;
       lastUI=ui;
     }
     document.body.classList.toggle('hunting',!!zone&&owned&&!driving);
