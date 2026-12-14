@@ -1623,3 +1623,6 @@ html.yazi-c .leaflet-container{zoom:.7692}
 [data-ic] .ic-takvim p{text-align:center;font-size:16px;color:var(--ink2)}
 [data-ic] .ev[id]{scroll-margin-top:calc(var(--hdr,110px) + 12px)}
 [data-ic] .ev:focus{outline:2px solid var(--gold);outline-offset:-2px;background:#fff9ea}
+
+/* Esnaf araması: tam eşleşme yoksa ilgili sonuçların üstündeki not (14 Ara 2026) */
+.rh-not{grid-column:1/-1;margin:0 0 4px;color:var(--ink2,#555);font-size:17px}
