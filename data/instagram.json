@@ -915,6 +915,23 @@
       "secilen": "d-2026-12-14-keskin-de-40-haneye-ucretsiz-dogal-gaz-7-milyon-tl",
       "puan": 6.4,
       "neden": "taban +20, tazelik +15, yerellik +15, denge -11, ust_uste -20, saat -8, performans -4.6 (Keskin)"
+    },
+    {
+      "zaman": "2026-12-15T06:41:07.879Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 64,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 3,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": "d-2026-12-13-kirikkale-de-kar-uyarisi-16-aralik-carsamba-kar-be",
+      "puan": 75.4,
+      "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +45, tazelik +11, yerellik +15, aciliyet +20, denge -11, performans -4.6 (Keskin)",
+      "yalniz_hikaye": true
     }
   ],
   "yalniz_hikaye": {
