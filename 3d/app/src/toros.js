@@ -307,7 +307,30 @@ export function buildToros() {
     rack.quaternion.copy(car.quaternion);
     rack.position.set(0, ROOF_LIFT, 0).applyQuaternion(car.quaternion).add(car.position);
   }
-  return { car: chassis, body: car, paint, rack, wheels, setLights, cabin, updateRide };
+  // Keep the original chassis, working dashboard, mirrors, wheels and suspension.
+  function installWagon(model) {
+    const shell = new THREE.Group();
+    shell.rotation.y = Math.PI;
+    shell.position.set(-0.073, -0.018, 0); // centre the axles and match the 29 cm tyres
+    shell.add(model);
+    model.traverse(o => {
+      if (!o.isMesh) return;
+      const name = o.material.name;
+      if (name === 'Fildişi') o.material = paint;
+      if (name === 'Cam') o.material = glassM;
+      if (name === 'Far') o.material = headM;
+      if (name === 'Stop') o.material = tailM;
+      if (name.startsWith('Reverse')) o.material = reverseM;
+      o.castShadow = o.receiveShadow = o.material !== glassM;
+    });
+    car.traverse(o => {
+      if (!o.isMesh || o.userData.cabin) return;
+      for (let p = o.parent; p; p = p.parent) if (p === cabin.group || p.userData.cabin) return;
+      o.visible = false;
+    });
+    car.add(shell);
+  }
+  return { car: chassis, body: car, paint, rack, wheels, setLights, cabin, updateRide, installWagon };
 }
 
 /**
