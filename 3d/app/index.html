@@ -202,6 +202,11 @@ body.is-touch #hitMark i { height: 3px; margin-top: -1.5px; }
 #tGas.down { background: rgba(70,140,70,0.88); }
 /* v1.58 (owner): the Toros horn, over FREN; it sounds as long as the thumb stays on it */
 #tHorn { right: calc(126px + var(--sr)); bottom: calc(124px + var(--sb)); width: 88px; height: 44px; font-size: 14px; border-radius: 14px; }
+body:not(.is-touch)[data-mode="car"] #tHorn {
+  display:flex; left:calc(16px + var(--sl)); right:auto; bottom:calc(16px + var(--sb));
+  width:118px; cursor:pointer;
+}
+body:not(.is-touch) #tHorn::after { content:"H"; margin-left:6px; border:1px solid #ffffff88; padding:1px 4px; border-radius:4px; font-size:11px; }
 #tHorn.down { background: rgba(200,150,40,0.9); }
 /* v1.20: in the Toros the left thumb steers on a wide pill (analog: a light push turns a little) */
 body[data-mode="car"] .joy { width: 184px; height: 92px; border-radius: 46px; }
@@ -660,7 +665,7 @@ if (window.parent !== window) {
 <div class="tc pad" id="tUp">▲</div>
 <div class="tc pad" id="tDn">▼</div>
 <div class="tc pad" id="tCam">KAMERA</div>
-<div class="tc pad" id="tHorn" aria-label="Korna">📯 KORNA</div>
+<button type="button" class="tc pad" id="tHorn" aria-label="Korna" aria-keyshortcuts="H" title="Korna (H)">📯 KORNA</button>
 <div class="tc pad" id="tView">KAMERA</div>
 <div class="tc pad gbtn" id="tWalkJump">ZIPLA</div>
 <div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
@@ -1165,7 +1170,7 @@ function placeCarAtSpawn() {
 const keys = new Set();
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; keys.add(e.code); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code) && mode !== 'orbit') e.preventDefault(); if (e.code === 'KeyC' && mode === 'car') CS.cam = (CS.cam + 1) % 3; if (e.code === 'KeyL' && mode === 'car') setLights(!document.getElementById('optLights').checked); if (e.code === 'KeyH' && mode === 'car' && !e.repeat) hornOn(); if (e.code === 'KeyV' && mode === 'walk' && !avlan) setThirdPerson(!thirdPerson); });
 addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'KeyH') hornOff(); });
-addEventListener('blur', () => keys.clear());
+addEventListener('blur', () => { keys.clear(); hornOff(); });
 const touchIn = { left: false, right: false, gas: false, brake: false, up: false, dn: false, jump: false, jx: 0, jy: 0, steer: 0 };
 // is any of these keys down? (v1.1: no rest array and no closure, it is called many times a frame)
 function kd() { for (let i = 0; i < arguments.length; i++) if (keys.has(arguments[i])) return true; return false; }
@@ -1256,7 +1261,7 @@ function updateEngine(thr) {
 // the horn sounds exactly as long as KORNA (or H) is held, like a real one: a tap gives a short "düt", a hold a long one.
 // WAV, not MP3: an MP3's encoder padding would shift the loop points. Loaded when the Toros opens (29 KB).
 const HORN_A = 0.195, HORN_B = 0.655, HORN_MIN = 0.16;
-let hornBuf = null, hornReq = null, hornSrc = null, hornG = null, hornT0 = 0, hornWant = false;
+let hornBuf = null, hornReq = null, hornSrc = null, hornG = null, hornT0 = 0, hornBackup = null;
 function hornLoad() {
   initAudio(); if (!audio || hornBuf || hornReq) return hornReq;
   hornReq = fetch(new URL('./audio/korna.wav', import.meta.url).href).then(r => r.arrayBuffer())
@@ -1265,16 +1270,28 @@ function hornLoad() {
   return hornReq;
 }
 function hornOn() {
-  hornWant = true; initAudio(); if (!audio) return; unlockAudio();
-  if (!hornBuf) { const p = hornLoad(); if (p) p.then(() => { if (hornWant) hornOn(); }); return; }
-  if (hornSrc) return;
+  if (mode !== 'car' || hornSrc) return;
+  initAudio(); if (!audio) return; unlockAudio();
   const ac = audio.ac, t = ac.currentTime;
+  // A first tap can arrive before the recording has decoded. Use a seamless
+  // short two-tone loop for this press only, even when the network is offline.
+  if (!hornBuf && !hornBackup) {
+    hornBackup = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const samples = hornBackup.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      const phase = 2 * Math.PI * i / ac.sampleRate;
+      samples[i] = 0.19 * Math.sin(400 * phase) + 0.14 * Math.sin(500 * phase);
+    }
+  }
+  document.getElementById('tHorn').classList.add('down');
   hornG = ac.createGain(); hornG.gain.value = 0.9; hornG.connect(ac.destination);
-  hornSrc = ac.createBufferSource(); hornSrc.buffer = hornBuf; hornSrc.loop = true; hornSrc.loopStart = HORN_A; hornSrc.loopEnd = HORN_B;
+  hornSrc = ac.createBufferSource(); hornSrc.buffer = hornBuf || hornBackup; hornSrc.loop = true;
+  if (hornBuf) { hornSrc.loopStart = HORN_A; hornSrc.loopEnd = HORN_B; }
   hornSrc.connect(hornG); hornSrc.start(t); hornT0 = t;
 }
 function hornOff() {
-  hornWant = false; if (!hornSrc || !audio) return;
+  document.getElementById('tHorn').classList.remove('down');
+  if (!hornSrc || !audio) return;
   const ac = audio.ac, t = Math.max(ac.currentTime, hornT0 + HORN_MIN), s = hornSrc, g = hornG;
   g.gain.setValueAtTime(0.9, t); g.gain.linearRampToValueAtTime(0, t + 0.07); s.stop(t + 0.08);
   s.onended = () => { try { g.disconnect(); } catch (_) {} };
@@ -1476,8 +1493,9 @@ function moveJoy(e) {
 const holdBtn = (id, k) => { const el = document.getElementById(id); const on = e => { touchIn[k] = true; el.classList.add('down'); try { el.setPointerCapture(e.pointerId); } catch (_) {} e.stopPropagation(); e.preventDefault(); }; const off = () => { touchIn[k] = false; el.classList.remove('down'); }; el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off); };
 holdBtn('tLeft', 'left'); holdBtn('tRight', 'right'); holdBtn('tGas', 'gas'); holdBtn('tBrake', 'brake'); holdBtn('tUp', 'up'); holdBtn('tDn', 'dn'); holdBtn('tWalkJump', 'jump');
 { const hb = document.getElementById('tHorn');
-  hb.addEventListener('pointerdown', e => { hb.classList.add('down'); try { hb.setPointerCapture(e.pointerId); } catch (_) {} hornOn(); e.stopPropagation(); e.preventDefault(); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) hb.addEventListener(ev, () => { hb.classList.remove('down'); hornOff(); }); }
+  hb.addEventListener('pointerdown', e => { if (e.button !== 0) return; try { hb.setPointerCapture(e.pointerId); } catch (_) {} hornOn(); e.stopPropagation(); e.preventDefault(); });
+  hb.addEventListener('click', e => { if (e.detail === 0 && !hornSrc) { hornOn(); hornOff(); } });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) hb.addEventListener(ev, hornOff); }
 document.getElementById('tCam').addEventListener('pointerdown', e => { CS.cam = (CS.cam + 1) % 3; e.stopPropagation(); e.preventDefault(); });
 // v1.18: third-person switch (VIEW on a phone, Settings › Controls) and the camera distance (mouse wheel)
 document.getElementById('tView').addEventListener('pointerdown', e => { setThirdPerson(!thirdPerson); e.stopPropagation(); e.preventDefault(); });
