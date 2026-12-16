@@ -41,7 +41,7 @@ export function createAvatar({ scene, camera, P, surfaceInto, pushOut, terrH, kd
   function load() {
     if (loading) return loading;
     loading = loadGlb(loader, url).then(gl => {
-      model = gl.scene;
+      model = gl.scene; model.animations = gl.animations;
       model.traverse(o => {
         if (!o.isMesh) return;
         o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;

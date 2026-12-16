@@ -1,3 +1,6 @@
+import { walkVisibility } from './walk_visibility.js';
+import { walkMaterials } from './walk_lite.js';
+import { riverLife } from './riverlife.js';
 // Orchestrates the realism upgrade of the loaded GLB scene: terrain, buildings, roads, bridge, rocks,
 // water, vegetation and lighting. Everything here works on the loaded scene graph; the model data
 // (model/map.glb / data4.js) is never modified, so the geographical layout stays exactly as surveyed.
@@ -6,7 +9,7 @@ import { TexLib } from './pbr.js';
 import { terrainMaterial } from './terrain.js';
 import { buildingMaterialFactory } from './buildings.js';
 import { roadMaterialFactory, rockMaterial, roughenRocks, waterMaterial } from './surfaces.js';
-import { canopyMaterials, trunkMaterial, groundCover } from './vegetation.js';
+import { canopyMaterials, trunkMaterial } from './vegetation.js';
 import { villageMaterials } from './village_materials.js';
 import { buildVillage } from './village.js';
 import { detailBridge } from './bridge.js';
@@ -15,6 +18,7 @@ import { splitMeshByCell, cellSizeFor } from './perf.js';
 
 export async function setupRealism(ctx) {
   const { renderer, model, quality } = ctx;
+  const scenery = [model];
   const off = new Set((location.hash.slice(1) || '').split(',').filter(Boolean)); // debug: #no-water,no-rock,no-road,no-bld,no-terrain
   // v1.36: a phone (touch screen, short side up to 500 px) gets the half-size surface textures (see TexLib)
   // (#tex-small / #tex-full force one or the other, for comparing them)
@@ -68,7 +72,7 @@ export async function setupRealism(ctx) {
   // ---- reservoir -----------------------------------------------------------
   const water = model.getObjectByName('Su_Kizilirmak');
   let waterMat = null;
-  if (water && !off.has('no-water')) { waterMat = waterMaterial(lib, ctx.D.grid, { quality }); water.material = waterMat; water.castShadow = false; water.receiveShadow = true; }
+  if (water && !off.has('no-water')) { waterMat = waterMaterial(lib, ctx.D.grid, { quality, sky: ctx.skyUniforms }); water.material = waterMat; water.castShadow = false; water.receiveShadow = true; }
 
   log('water');
 
@@ -78,11 +82,6 @@ export async function setupRealism(ctx) {
   if (canopy && !off.has('no-trees')) { canopy.material = canopyM.material; canopy.customDepthMaterial = canopyM.depth; canopy.customDistanceMaterial = canopyM.distance; }
   if (trunks && !off.has('no-trees')) trunks.material = trunkM;
   ctx.canopy = canopyM; ctx.trunkMat = trunkM;
-  let cover = null;
-  if (!off.has('no-cover')) {
-    cover = groundCover(lib, { D: ctx.D, terrH: ctx.terrH, surfaceAt: ctx.surfaceAt, macroImage: ctx.macroMap && ctx.macroMap.image, macroMap: ctx.macroMap, quality });
-    if (cover) { for (const m of cover.meshes) { ctx.scene.add(m); ctx.layers.agac.push(m); if (ctx.culler) ctx.culler.add(m, m.userData.maxDist); } }
-  }
   log('vegetation');
 
   // ---- the rebuilt village centre (v0.8) ----------------------------------------------------
@@ -90,7 +89,7 @@ export async function setupRealism(ctx) {
   if (ctx.village && !off.has('no-village')) {
     const M = VM;
     const v = buildVillage(ctx, ctx.village, M); ctx.smokeSources = v.smoke;
-    ctx.scene.add(v.group);
+    ctx.scene.add(v.group); scenery.push(v.group);
     v.group.traverse(o => {
       if (!o.isMesh && !o.isLineSegments) return;
       if (/^V_(road|kerb|pave|square|lawn)/.test(o.name)) ctx.layers.yol.push(o);
@@ -102,7 +101,7 @@ export async function setupRealism(ctx) {
   // ---- v1.10: Çeşnigir park at the bridge's east end (owner's photo from the wooden stairs) ----------------------------
   if (VM && !off.has('no-park')) {
     const p = buildCesnigir(ctx, VM);
-    ctx.scene.add(p.group);
+    ctx.scene.add(p.group); scenery.push(p.group);
     p.group.traverse(o => {
       if (!o.isMesh) return;
       if (/^V_(lawn|csPavers|coping)$/.test(o.name)) ctx.layers.yol.push(o);
@@ -119,7 +118,7 @@ export async function setupRealism(ctx) {
   // map, so all of it was drawn (and drawn again into the shadow map) whatever the camera looked at. As tiles,
   // the renderer skips what is off screen or outside the shadow camera.
   const replace = (from, to) => { if (from === to) return; for (const k of Object.keys(ctx.layers)) ctx.layers[k] = ctx.layers[k].map(o => (o === from ? to : o)); };
-  for (const [name, size] of [['Arazi', 600], ['Arazi_Detay', 600], ['Granit_Kayalar', 500], ['Agaclar_Yaprak', 500], ['Agaclar_Govde', 500]]) {
+  for (const [name, size] of [['Arazi', 225], ['Arazi_Detay', 125], ['Granit_Kayalar', 140], ['Agaclar_Yaprak', 150], ['Agaclar_Govde', 150]]) {
     const o = model.getObjectByName(name); if (o && o.isMesh) replace(o, splitMeshByCell(o, size));
   }
   for (const g of Object.values(ctx.merged)) {
@@ -128,8 +127,10 @@ export async function setupRealism(ctx) {
   }
   log('tiles');
 
-  return { lib, swapped, smoke: ctx.smokeSources || [], update(now) {
+  const life = riverLife(ctx);
+  const renderWalk = walkVisibility(scenery, ctx.D.grid, ctx.scene.getObjectByName('Uzak_Arazi'));
+  return { lib, swapped, renderWalk, setLightWalk: walkMaterials(ctx), smoke: ctx.smokeSources || [], update(now, dt, walking) {
+    life(now, dt, walking);
     if (waterMat && waterMat.userData.shader) waterMat.userData.shader.uniforms.uTime.value = now * 0.001;
-    if (cover) cover.update(now);
   } };
 }

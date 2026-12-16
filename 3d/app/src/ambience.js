@@ -80,6 +80,29 @@ export function createAmbience(ac, dest) {
     }
   }
 
+  // A low heel impact and a shorter, higher scrape, alternating left and right.
+  const grit = noiseBuf(0.65, 'pink');
+  function footstep(kind, left, run) {
+    if (!on || ac.state !== 'running') return;
+    const t = ac.currentTime, hard = kind === 'stone', soft = kind === 'earth';
+    const impact = ac.createOscillator(), heel = ac.createGain();
+    impact.frequency.setValueAtTime(hard ? 172 : 130, t);
+    impact.frequency.exponentialRampToValueAtTime(60, t + 0.075);
+    heel.gain.setValueAtTime(0.0001, t);
+    heel.gain.linearRampToValueAtTime(run ? 0.055 : 0.034, t + 0.006);
+    heel.gain.exponentialRampToValueAtTime(0.0001, t + 0.105);
+    impact.connect(heel); heel.connect(out); impact.start(t); impact.stop(t + 0.11);
+    const src = ac.createBufferSource(), filter = ac.createBiquadFilter(), env = ac.createGain();
+    src.buffer = grit; src.playbackRate.value = 0.9 + Math.random() * 0.2;
+    filter.type = 'bandpass'; filter.frequency.value = hard ? 2200 : soft ? 780 : 1420;
+    const end = t + (soft ? 0.24 : hard ? 0.1 : 0.16);
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(soft ? 0.29 : 0.19, t + 0.022);
+    env.gain.exponentialRampToValueAtTime(0.0001, end);
+    src.connect(filter); filter.connect(env); env.connect(pan(left ? -0.18 : 0.18));
+    src.start(t, Math.random() * 0.28); src.stop(end);
+  }
+
   let nextBird = 0, nextCrow = ac.currentTime + 6, nextGust = 0, nextSwell = 0, nextBug = 0, life = 0, on = false;
   const glide = (param, v, tc = 0.6) => param.setTargetAtTime(v, ac.currentTime, tc);
   return {
@@ -120,6 +143,7 @@ export function createAmbience(ac, dest) {
       }
       if (t > nextCrow) { if (high < 0.8) crow(t + 0.05); nextCrow = t + 14 + Math.random() * 30; }
     },
+    footstep,
     get on() { return on; },
   };
 }

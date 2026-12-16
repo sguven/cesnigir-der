@@ -11,7 +11,7 @@ export class TexLib {
   // instead of 7.3 MB) and a quarter of the graphics memory (~60 MB instead of ~250 MB for the 45 of them).
   constructor(renderer, base = './tex/', small = false) {
     this.base = base; this.small = small; this.loader = new THREE.TextureLoader(); this.cache = new Map();
-    this.aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    this.aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     this.manifest = null;
   }
   async init() {
@@ -19,7 +19,9 @@ export class TexLib {
   }
   tex(file, srgb = false) {
     if (this.cache.has(file)) return this.cache.get(file);
-    const t = this.loader.load(this.base + (this.small && /_[cnr]\.jpg$/.test(file) && !/^water/.test(file) ? 'm/' : '') + file);
+    const scanned = /^(stone_wall|asphalt|grass_dry|rock|shore|plaster)_[cnr]\.jpg$/.test(file);
+    const half = this.small && /_[cnr]\.jpg$/.test(file) && !/^water/.test(file);
+    const t = this.loader.load(this.base + (half ? 'm/' : scanned ? 'scan/' : '') + file);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     this.cache.set(file, t); return t;
@@ -46,9 +48,9 @@ export const GLSL = {
     }
     // Whiteout-blend triplanar normal mapping (world space). Returns a world-space normal.
     vec3 kk_triNormal(sampler2D t, vec3 p, vec3 w, vec3 n, float str) {
-      vec3 tx = texture2D(t, p.zy).xyz * 2.0 - 1.0;
-      vec3 ty = texture2D(t, p.xz).xyz * 2.0 - 1.0;
-      vec3 tz = texture2D(t, p.xy).xyz * 2.0 - 1.0;
+      vec3 tx = w.x > 0.002 ? texture2D(t, p.zy).xyz * 2.0 - 1.0 : vec3(0.0,0.0,1.0);
+      vec3 ty = w.y > 0.002 ? texture2D(t, p.xz).xyz * 2.0 - 1.0 : vec3(0.0,0.0,1.0);
+      vec3 tz = w.z > 0.002 ? texture2D(t, p.xy).xyz * 2.0 - 1.0 : vec3(0.0,0.0,1.0);
       tx.xy *= str; ty.xy *= str; tz.xy *= str;
       tx.x *= sign(n.x); ty.x *= sign(n.y); tz.x *= sign(n.z);
       tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
@@ -95,6 +97,7 @@ export function triplanarMaterial(opts) {
   const { set, scale = set.size, tint = new THREE.Color(1, 1, 1), normalScale = 1.0, roughBase = 1.0, antiTile = 0.5, sharp = 4.0, extraFrag = '', extraUniforms = {}, extraVertex = '', vertexMain = '', fragHead = '', defines = {}, cacheKey = '', ...rest } = opts;
   const mat = new THREE.MeshStandardMaterial({ color: tint, roughness: roughBase, metalness: 0.0, envMapIntensity: 0.8, ...rest });
   mat.userData.kk = { scale, normalScale, antiTile, sharp };
+  mat.userData.walkSurface = { texture: set.c, scale, key: cacheKey, tint: extraUniforms.uTint?.value };
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
       tAlb: { value: set.c }, tNor: { value: set.n }, tRgh: { value: set.r },

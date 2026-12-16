@@ -499,6 +499,27 @@ body.is-touch #huntLenses button { padding:9px 8px; font-size:13px }
   body.is-touch #hunt:not([hidden]) { top:calc(62px + var(--st)); max-width:200px }
   body.is-touch #huntLenses:not([hidden]) { right:calc(130px + var(--sr)); bottom:calc(36px + var(--sb)); max-width:none; flex-wrap:nowrap }
 }
+/* Clear sight lines on foot. Keep the map available from Yerler. */
+body.strolling #labels, body.strolling #cross, body.strolling.quietMap #minimap { display:none!important }
+body.strolling .brand { display:none }
+body.strolling .hint { transition:opacity .4s; pointer-events:none }
+body.strolling.immersed .hint, body.strolling.immersed .topbar { opacity:0 }
+body.strolling .topbar { transition:opacity .35s }
+body.strolling #walkGroup, body.strolling #walkSun { flex:none }
+body.strolling #walkStops button { font-size:14px }
+body.strolling .toast { white-space:nowrap }
+body.strolling #gearBtn { white-space:nowrap }
+body.strolling .toast { top:calc(84px + var(--st)); font-size:17px; padding:7px 14px; pointer-events:none }
+body.strolling #panel { right:calc(12px + var(--sr)); left:auto }
+#walkGroup .row { margin:8px 0 }
+#walkGroup .pbtn, #walkGroup .chip { min-height:38px }
+#walkGroup .note { line-height:1.45; margin-top:12px }
+@media(max-width:700px) {
+  body.strolling #panel { right:0; left:0; max-height:70% }
+  body.strolling .modes { overflow-x:auto; scrollbar-width:none }
+  body.strolling .modes button { min-width:max-content; padding-inline:7px }
+  body.strolling #gearBtn .gtx { display:inline }
+}
 </style>
 <script>
 // v1.40: inside the site's iframe env(safe-area-inset-*) is always 0, so on a notched phone in full screen (or opened
@@ -543,7 +564,7 @@ if (window.parent !== window) {
 <div class="topbar">
   <button type="button" id="exitBtn" aria-label="Oyundan çık" title="Oyundan çık">‹</button>
   <button class="gear siteBtn" id="siteBtn" hidden aria-label="Çeşnigir-Der sitesine dön">‹ Site</button>
-  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.62</div></div>
+  <div class="brand"><h1>Köprüköy</h1><div class="sub">Keskin · Kırıkkale, Türkiye — 3D v1.66</div></div>
   <div class="modes" id="modes" role="tablist" aria-label="Gezinme şekli">
     <button data-mode="orbit" class="on" title="Köye yukarıdan bakın">Bakış</button>
     <button data-mode="walk" title="Köyün içinde yürüyün">Yürü</button>
@@ -561,6 +582,17 @@ if (window.parent !== window) {
 </div>
 
 <aside class="panel hidden" id="panel">
+  <div id="walkGroup" hidden>
+    <div class="group-title">Yürüyüşe buradan başla</div>
+    <div class="row" id="walkStops"></div>
+    <div class="row">
+      <label class="chip"><input type="checkbox" id="walkMap"> Mini harita</label>
+      <label class="chip" title="Gölgeleri ve hareketli kuşları kapatır, daha az ayrıntı çizer"><input type="checkbox" id="walkLite"> Düşük donanım</label>
+      <label class="chip"><input type="checkbox" id="walkFps"> FPS göster</label>
+      <label class="chip" title="Bulunduğunuz yere göre rüzgâr, kuş, su ve böcek sesleri"><input type="checkbox" id="optAmb" checked> Doğa sesleri</label>
+    </div>
+    <p class="note" id="walkHelp"></p>
+  </div>
   <div id="viewGroup">
     <div class="group-title">Nereye bakalım?</div>
     <div class="row" id="views">
@@ -629,7 +661,7 @@ if (window.parent !== window) {
       <label class="chip"><input type="checkbox" id="lyAgac" checked> Ağaçlar ve kayalar</label>
       <label class="chip"><input type="checkbox" id="lyYol" checked> Yollar</label>
       <label class="chip"><input type="checkbox" id="lyEtiket" checked> Yer adları</label>
-      <label class="chip" title="Bulunduğunuz yere göre rüzgâr, kuş, su ve böcek sesleri"><input type="checkbox" id="optAmb" checked> Doğa sesleri</label>
+
     </div>
   </div>
   <!-- v1.21: the rarely used settings fold away -->
@@ -646,10 +678,10 @@ if (window.parent !== window) {
     </div>
   </details>
   </div>
-  <div hidden><!-- sun: disabled for now, fixed at 15:00 -->
+  <div id="walkSun" hidden>
     <div class="group-title">Güneş</div>
     <label class="chip" style="width:100%;justify-content:space-between"><span>Saat <b id="sunVal">15:00</b></span>
-      <input type="range" id="sun" min="6" max="20" step="0.25" value="15" style="flex:1;margin-left:10px" aria-label="Günün saati"></label>
+      <input type="range" id="sun" min="8" max="18.5" step="0.25" value="15" style="flex:1;margin-left:10px" aria-label="Günün saati"></label>
   </div>
 </aside>
 
@@ -668,7 +700,7 @@ if (window.parent !== window) {
 <button type="button" class="tc pad" id="tHorn" aria-label="Korna" aria-keyshortcuts="H" title="Korna (H)">📯 KORNA</button>
 <div class="tc pad" id="tView">KAMERA</div>
 <div class="tc pad gbtn" id="tWalkJump">ZIPLA</div>
-<div id="loading" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
+<div id="loading" role="status" style="position:fixed;inset:0;display:grid;place-items:center;font:600 20px var(--display);letter-spacing:.04em">Model yükleniyor…</div>
 
 <script type="module">
 import { createHunt } from './src/hunt.js?v=162';
@@ -678,6 +710,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createStroll, stops } from './src/stroll.js';
 import { setupRealism } from './src/realism.js';
 import { createAtmosphere, buildOuterLand } from './src/atmosphere.js';
 import { tagBuildings } from './src/buildings.js';
@@ -714,12 +747,14 @@ if (isTouch) {
 }
 const FULL_VILLAGE = !/\bcentre-only\b/.test(location.hash);   // v0.9: the whole village is rebuilt from Google Maps; #centre-only restores v0.8
 // render quality tier: 0 = lite, 1 = mobile, 2 = desktop
+const URLQ = new URLSearchParams(location.search);
+const walkEntry = URLQ.get('mod') === 'yuru';
 const QUALITY = LITE ? 0 : isTouch ? 1 : 2;
 PERF.quality = QUALITY;
 
 // ---------- sahne ----------
 const host = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ antialias: !walkEntry, powerPreference: 'high-performance' });
 // v1.0: the pixel ratio comes from basePixelRatio() and the auto-resolution meter (set up below, before the first frame).
 // Desktop is capped at 1.5 (was 2): on a high-DPI screen that is 44 % fewer pixels to shade, hardly visible in a 3D scene.
 let mode = 'orbit';
@@ -728,7 +763,12 @@ let mode = 'orbit';
 // v1.26: a touch screen also has a pixel budget (~1.2 M drawn pixels): a tablet (an iPad is ~4× a phone's screen area)
 // is drawn at the density that fits it instead of the phone's 1.35×; phones are under the budget and keep theirs
 const TOUCH_PX = 1.2e6;
+const walkLite = document.getElementById('walkLite');
 const basePixelRatio = () => {
+  // Bound the number of shaded pixels even on a 4K monitor. The meter can still scale down.
+  if (mode === 'walk' && !avlan) {
+    return Math.min(devicePixelRatio, walkLite.checked ? 0.85 : isTouch ? 1.25 : 1, Math.sqrt((walkLite.checked ? 416000 : 1200000) / Math.max(1, VP.w * VP.h)));
+  }
   if (LITE) return 1;
   const want = Math.min(devicePixelRatio, mode === 'game' ? GAME_PRESETS[gamePreset].pr : isTouch ? (mode === 'orbit' ? 1.6 : 1.35) : 1.5);
   return isTouch ? Math.max(1, Math.min(want, Math.sqrt(TOUCH_PX / Math.max(1, VP.w * VP.h)))) : want;
@@ -750,7 +790,7 @@ measureVP();
 // Orbit and the Toros use 55°. Held upright, a phone would show only a 27° wide strip of that (one tree filled the
 // screen), so in portrait the view is widened until it is about 38° across, 74° top to bottom at most.
 const stdFov = () => { const a = VP.w / VP.h; return a >= 1 ? 55 : Math.min(74, Math.max(55, 2 * Math.atan(Math.tan(19 * Math.PI / 180) / a) * 180 / Math.PI)); };
-renderer.setPixelRatio(basePixelRatio());
+renderer.setPixelRatio(walkEntry ? 1 : basePixelRatio());
 renderer.setSize(VP.w, VP.h);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.08;
@@ -787,7 +827,16 @@ const GAME_PRESETS = {
 let gamePreset = 'auto'; try { const q = localStorage.getItem('kk_quality'); if (q && GAME_PRESETS[q]) gamePreset = q; } catch (_) {}
 /** View distance, haze, detail distance and shadow-map size for the current mode (the Game's preset, or the defaults). */
 function applyGameView() {
-  const g = mode === 'game' ? GAME_PRESETS[gamePreset] : null;
+  const stroll = mode === 'walk' && !avlan;
+  const lightWalk = stroll && walkLite.checked;
+  const g = lightWalk ? { shadow: 512, far: 310, fog: 0.0068, cull: 0.20 }
+    : stroll ? { shadow: isTouch || LITE ? 768 : 1024, far: 840, fog: 0.00225, cull: 0.55 }
+    : mode === 'game' ? GAME_PRESETS[gamePreset] : null;
+  renderer.shadowMap.enabled = !lightWalk;
+  if (realism) realism.setLightWalk(lightWalk);
+  culler.walking = stroll;
+  culler.walkRange = lightWalk ? 145 : Infinity;
+  sun.shadow.normalBias = stroll ? 0.072 : 0.16;
   camera.far = g ? g.far : CAMERA_FAR; camera.updateProjectionMatrix();
   scene.fog.density = g ? g.fog : FOG_DENSITY;
   culler.scale = g ? g.cull : 1; culler.update(camera.position, true);
@@ -802,7 +851,7 @@ renderer.info.autoReset = false;
 scene.add(sun, sun.target);
 scene.fog = new THREE.FogExp2(0xcfd9df, FOG_DENSITY);
 // v1.21: clouds, cloud shadows, aerial haze, the land beyond the map and the colour grade (src/atmosphere.js)
-const atmo = createAtmosphere({ scene, renderer, isTouch, sky });
+const atmo = createAtmosphere({ scene, renderer, isTouch: isTouch || walkEntry, sky });
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envScene = new THREE.Scene(); const envSky = new Sky(); envSky.scale.setScalar(1000); envScene.add(envSky);
 let envRT = null, sunHour = 15;
@@ -825,7 +874,13 @@ function setSun(h) {
   if (h < 7.6 || h > 18.6) setLights(true);
   sun.shadow.needsUpdate = true;
 }
-document.getElementById('sun').addEventListener('input', e => setSun(+e.target.value));
+const clockSlider = document.getElementById('sun');
+// Show the time while dragging. Rebuild the sky texture only when the thumb is released.
+clockSlider.addEventListener('input', e => {
+  const minutes = Math.round(+e.target.value * 60);
+  document.getElementById('sunVal').textContent = String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+});
+clockSlider.addEventListener('change', e => setSun(+e.target.value));
 
 // ---------- veri ----------
 let D = null;
@@ -884,7 +939,7 @@ function pushOut(p, r) {
 
 // ---------- model ----------
 const layers = { bina: [], agac: [], yol: [] };
-const culler = new DistanceCuller();   // v1.0: hides small village details and far grass patches (src/perf.js)
+const culler = new DistanceCuller();   // v1.0: hides distant detail (src/perf.js)
 let waterMat = null, terrainMesh = null, realism = null, VILLAGE = null, sceneReady = false, warming = false;
 function mergeByMaterial(group) {
   group.updateMatrixWorld(true);
@@ -1004,26 +1059,28 @@ loadAll().then(gltf => {
   try { atmo.addBirds(terrH); } catch (e) { console.error(e); }
   buildMinimapBase();
   placeCarAtSpawn();
-  return setupRealism({ renderer, scene, model: m, merged, D, terrH, surfaceAt, quality: QUALITY, isTouch, layers, sun, hemi, sky: su, camera, controls, village: VILLAGE, culler })
+  return setupRealism({ renderer, scene, model: m, merged, D, terrH, surfaceAt, quality: QUALITY, isTouch, layers, sun, hemi, sky: su, skyUniforms: atmo.dome.material.uniforms, camera, controls, village: VILLAGE, culler })
     .then(r => { realism = r; waterMat = null; try { console.log('[atmo] smoke from', atmo.addSmoke(r.smoke), 'chimneys'); } catch (e) { console.error(e); } culler.update(camera.position, true); sun.shadow.needsUpdate = true; })
     .catch(err => console.error('realism layer failed, falling back to base materials', err));
 }).then(() => {
   // v1.1: build the Game's bots, weapons and effects now and compile every shader of the scene while "Loading…" is
   // still up, so that nothing compiles in the middle of a round (the first look at a material, the first shot, the
   // first bot used to stall a frame for 20–200 ms). The loop draws nothing until the shaders are ready (8 s at most).
-  try { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); } catch (e) { console.error(e); }
+  try { if (!walkEntry && !game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); } catch (e) { console.error(e); }
   try { atmo.patch(scene); } catch (e) { console.error(e); }
+  // Start a walk without drawing the entire 2 km map or warming every vehicle interior first.
+  if (walkEntry) return;
   car.visible = true; cabin.group.visible = true;   // v1.28: the loop hides a far Toros; its shaders are compiled with the rest
   warming = true;
   return Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 8000))]).catch(() => {});
 }).then(() => {
   warming = false;
-  try { warmScene(); } catch (e) { console.error(e); }
+  try { if (!walkEntry) warmScene(); } catch (e) { console.error(e); }
   document.getElementById('loading').remove(); sceneReady = true;
+  if (walkEntry) startWalk(URLQ.get('yer'));
   if (wantHunt) { wantHunt = false; setMode('hunt'); }   // v1.57: Avlan (Oyun Odası'ndaki Av Partisi kartı)
   if (wantCar) { wantCar = false; setMode('car'); }   // v1.46: ?mod=toros (Oyun Odası'ndaki Toros Sürüşü kartı)
   if (wantGame) { wantGame = false; setMode('game'); }   // v1.37: Oyun was tapped while this was still loading
-  if (thirdPerson && !avlan) setTimeout(getAvatar, 1500);   // v1.18: fetch the walking character in the background
   setTimeout(buildSolids, 800);
 }).catch(err => { document.getElementById('loading').textContent = 'Model yüklenemedi. Lütfen sayfayı yenileyin.'; console.error(err); });
 
@@ -1098,13 +1155,16 @@ const carShadow = createCarShadow({ renderer, scene, light: sun, car });
 // ---------- v1.18: walk in third person (a villager seen from behind and above: src/avatar.js) ----------
 // The character (3.6 MB) is fetched once the village is up, or at once when Walk is opened before that. Until he is
 // in, Walk is the first-person view. V (or the button on a phone, or Settings › Controls) switches between the two.
-let thirdPerson = true; try { thirdPerson = localStorage.getItem('kk_tp') !== '0'; } catch (_) {}
+function savedView() { try { return localStorage.getItem('kk_tp') === '1'; } catch { return false; } }
+let thirdPerson = savedView();
 let avatar = null, avatarAdded = false, avatarPrepared = false, solids = null;
 // v1.18: walls, kerbs, fences, steps, posts … as a collision grid read from the finished scene (src/solids.js)
 function buildSolids() {
   if (solids) return; solids = createSolids({ scene, terrH, baseH: (x, z) => Math.max(terrH(x, z), bridgeDeckY(x, z, 0.9)), deckH: (x, z) => bridgeDeckY(x, z, 0.9), exclude: [car, hunt.group, ...(avatar ? [avatar.root] : [])] });
-  // v1.28: on a phone, 4 ms a frame instead of 8 while the view moves (Walk, Game, Toros…): lighter frames for a little longer
-  solids.build(window.__solidsSlice || (() => isTouch && mode !== 'orbit' ? 4 : 8)).then(s => console.log('[solids]', s.chunks, 'chunks in', Math.round(s.ms), 'ms'));
+  const walking = () => mode === 'walk' && !avlan;
+  const budget = window.__solidsSlice || (() => walking() ? 2 : isTouch && mode !== 'orbit' ? 4 : 8);
+  solids.build(budget, window.__solidsSlice ? null : walking)
+    .then(s => console.log('[solids]', s.chunks, 'chunks in', Math.round(s.ms), 'ms'));
 }
 // v1.36: hands a newly loaded model (the walking villager, the Game's people) to the graphics card ahead of its first
 // appearance: one texture a frame, then its shaders, compiled without holding a frame up. Shown for the first time
@@ -1146,7 +1206,7 @@ function setThirdPerson(on, persist = true) {
   if (on) getAvatar();
   if (mode === 'walk') {
     if (on) { const was = avatar && avatar.ready; syncAvatar(was); }
-    else { P.pitch = 0; eyeY = null; syncAvatar(false); }
+    else { P.pitch = 0; P.vy = 0; stroll.reset(); eyeY = null; syncAvatar(false); }
   }
 }
 const colorsEl = document.getElementById('colors');
@@ -1305,7 +1365,11 @@ radio.loop = true; radio.preload = 'none'; radio.volume = 0.6;
 // v1.46 (owner): in the Toros "Köy havası" plays by default, a tune made here with WebAudio (src/koyhavasi.js, no
 // recording, no copyright). The "🎵 Türkü aç" button switches to the owner's recording above instead; never both at once.
 // "Müziksiz" on the Toros Sürüşü start card (?muzik=0) turns the default tune off (optMusic), the Türkü button still works.
-const URLQ = new URLSearchParams(location.search);
+if (walkEntry) {
+  const loading = document.getElementById('loading');
+  loading.style.cssText += ';z-index:100;color:#fff;background:linear-gradient(#101e1966,#101e19ca),url(../../images/kopru-bugun.jpg) center/cover';
+  loading.textContent = 'Köprüköy yükleniyor…';
+}
 let koyHavasi = null, turku = false;
 // v1.50 (owner): "📻 Radyo aç" plays Keskin FM 102.1 live (the same stream as the site's radio, keskinfm.com/api/stream).
 // Radio and Türkü never play together: turning one on turns the other off; while either plays the Köy havası is silent.
@@ -1356,7 +1420,8 @@ document.getElementById('optMusic').addEventListener('change', updateRadio);
   if (URLQ.get('mod') === 'toros' && URLQ.get('muzik') === '0') document.getElementById('optMusic').checked = false; }
 // v1.21: nature sounds (src/ambience.js). Browsers only allow sound after a tap / key press, so the first one starts it.
 const optAmb = document.getElementById('optAmb');
-optAmb.addEventListener('change', () => { try { localStorage.setItem('kk_amb', optAmb.checked ? '1' : '0'); } catch (_) {} });
+try { optAmb.checked = localStorage.getItem('kk_amb') !== '0'; } catch {}
+optAmb.addEventListener('change', () => { if (optAmb.checked) kickAudio(); try { localStorage.setItem('kk_amb', optAmb.checked ? '1' : '0'); } catch (_) {} });
 // v1.46: iOS can report 'interrupted' rather than 'suspended', so any state but 'running' is woken; a one-sample silent
 // buffer played inside the tap is what really unlocks Web Audio on older iPhones
 function unlockAudio() {
@@ -1365,7 +1430,7 @@ function unlockAudio() {
   try { const b = audio.ac.createBufferSource(); b.buffer = audio.ac.createBuffer(1, 1, 22050); b.connect(audio.ac.destination); b.start(0); } catch (e) {}
 }
 const kickAudio = () => { if (!optAmb.checked && mode !== 'car') return; initAudio(); unlockAudio(); };
-for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, kickAudio, { passive: true });
+for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, kickAudio, { passive: true, capture: true });
 // v1.46: the Toros Sürüşü opens straight into the Toros after loading, with no tap inside the model; where the browser
 // kept the sound locked until then, the first touch (GAZ, the wheel) starts the music
 { const first = () => { if (mode !== 'car') return; removeEventListener('pointerdown', first, true); updateRadio(); }; addEventListener('pointerdown', first, true); }
@@ -1393,7 +1458,11 @@ const LOOK = { sens: 1, fov: 55 };
 // There the Game uses 40° tall (≈ 1.45× closer; 45° was still too wide for the owner); portrait, iPad and desktop keep the player's 55°.
 LOOK.gameFov = () => (isTouch && VP.w > VP.h * 1.6 ? Math.round(LOOK.fov * 40 / 55) : LOOK.fov);
 let eyeY = null;   // camera height on foot: follows the feet with a short lag over kerbs and road edges (null = snap)
+const stroll = createStroll({ P, surfaceInto, pushOut, footstep(kind, left, run) {
+  if (optAmb.checked && !document.hidden) audio?.amb?.footstep(kind, left, run);
+} });
 function walkStep(dt, fly) {
+  let lift = 0;
   // touch: pushing the joystick to its rim runs
   const run = kd('ShiftLeft', 'ShiftRight') || touchIn.jx * touchIn.jx + touchIn.jy * touchIn.jy > 0.92 * 0.92;
   let f = (kd('KeyW', 'ArrowUp') ? 1 : 0) - (kd('KeyS', 'ArrowDown') ? 1 : 0) - touchIn.jy;
@@ -1406,6 +1475,8 @@ function walkStep(dt, fly) {
     P.x += (fx * cp * f + rx * r) * sp * dt; P.z += (fz * cp * f + rz * r) * sp * dt; P.y += spn * f * sp * dt;
     const up = (kd('KeyE', 'Space') || touchIn.up ? 1 : 0) - (kd('KeyQ', 'KeyC') || touchIn.dn ? 1 : 0); P.y += up * sp * 0.7 * dt;
     P.y = Math.max(P.y, terrH(P.x, P.z) + 2);
+  } else if (mode === 'walk' && !avlan) {
+    lift = stroll.step(dt, fx * f + rx * r, fz * f + rz * r, run, kd('Space') || touchIn.jump, solids?.ready ? solids : null);
   } else {
     const nx = P.x + (fx * f + rx * r) * sp * dt, nz = P.z + (fz * f + rz * r) * sp * dt;
     const g = surfaceInto(walkG, nx, nz, P.y + 0.5);
@@ -1419,7 +1490,7 @@ function walkStep(dt, fly) {
   // not jolt. In the air (jump, fall) and after a teleport they follow exactly, so nothing feels delayed.
   const wantY = P.y + (fly ? 0 : EYE);
   if (fly || eyeY === null || P.vy !== 0 || Math.abs(wantY - eyeY) > 1.2) eyeY = wantY; else eyeY += (wantY - eyeY) * (1 - Math.exp(-dt * 20));
-  camera.position.set(P.x, eyeY, P.z);
+  camera.position.set(P.x, eyeY + lift, P.z);
   camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
 }
 // mouse look (desktop: pointer lock)
@@ -1545,7 +1616,7 @@ function setMode(m) {
   const av = m === 'hunt'; if (av) m = 'walk';
   if (avlan && !av) {   // leaving Avlan: the walker's own view setting again
     hunt.resetView(); avlan = false;
-    try { thirdPerson = localStorage.getItem('kk_tp') !== '0'; } catch {}
+    thirdPerson = savedView();
     document.getElementById('optTP').checked = thirdPerson;
   }
   if (av && !avlan) { avlan = true; if (thirdPerson) { thirdPerson = false; P.pitch = 0; eyeY = null; } }
@@ -1557,7 +1628,11 @@ function setMode(m) {
   document.getElementById('hint').textContent = avlan ? HINTS.hunt : HINTS[m];
   document.getElementById('hud').classList.toggle('show', m === 'car');
   document.getElementById('musicBtn').hidden = m !== 'car';   // v1.29: the Toros music button only in the Toros
-  document.getElementById('gearBtn').hidden = m !== 'orbit';   // v1.43: in the Game the owner's SİLAH and BOT buttons instead
+  const walking = m === 'walk' && !avlan;
+  stroll.reset();
+  document.body.classList.toggle('strolling', walking);
+  document.getElementById('walkGroup').hidden = document.getElementById('walkSun').hidden = !walking;
+  document.getElementById('gearBtn').hidden = m !== 'orbit' && !walking;   // v1.43: in the Game the owner's SİLAH and BOT buttons instead
   document.getElementById('wpnBtn').hidden = document.getElementById('botBtn').hidden = m !== 'game';
   closePanel();
   closeBigMap();
@@ -1584,7 +1659,7 @@ function setMode(m) {
   // the Game renders at its preset's resolution (phones: lower, so it stays smooth with many bots), view distance and shadows
   if (basePixelRatio() !== basePRwas) perf.reset();
   applyGameView();
-  if (m === 'walk' && thirdPerson) getAvatar();
+  if (walking && thirdPerson) getAvatar();
   syncAvatar(m === 'walk');
   if (avlan) document.getElementById('hint').textContent = HINTS.hunt;
   if (m === 'game') { if (!game) game = createGame({ scene, camera, P, D, terrH, surfaceAt, surfaceInto, pushOut, look: LOOK, kd, isTouch, touchIn, EYE, village: VILLAGE, solids: () => solids, prepare: prepareGpu }); game.start();
@@ -1668,8 +1743,31 @@ function togglePanel(btn, only) {
   closePanel(); if (was) return;
   if (only) p.dataset.only = only; p.classList.remove('hidden'); btn.setAttribute('aria-expanded', 'true');
 }
+function startWalk(id) {
+  const [, name, x, z, yaw, pitch] = stops.find(s => s[0] === id) || stops[0];
+  anim = null;
+  setThirdPerson(false, false);
+  setMode('walk');
+  Object.assign(P, { x, z, yaw, pitch, y: surfaceAt(x, z).y, vy: 0 });
+  eyeY = null;
+  toast(name);
+}
+for (const [id, name] of stops) {
+  const button = document.createElement('button');
+  button.className = 'pbtn'; button.textContent = name;
+  button.addEventListener('click', () => startWalk(id));
+  document.getElementById('walkStops').append(button);
+}
+document.getElementById('walkHelp').textContent = isTouch
+  ? 'Sol başparmağınızla yürüyün. Etrafa bakmak için sağ tarafı sürükleyin. Kamera ile bakış açısını değiştirin.'
+  : 'WASD veya ok tuşlarıyla yürüyün. Fareyle bakmak için sahneye tıklayın. Esc ile fareyi bırakın. V ile kamerayı değiştirin.';
+document.body.classList.add('quietMap');
+const walkMap = document.getElementById('walkMap');
+walkMap.addEventListener('change', e => document.body.classList.toggle('quietMap', !e.target.checked));
 const gearBtn = document.getElementById('gearBtn');
 gearBtn.addEventListener('click', () => togglePanel(gearBtn, ''));
+document.addEventListener('pointerlockchange', () => document.body.classList.toggle('immersed', document.pointerLockElement === dom));
+dom.addEventListener('pointerdown', () => { if (mode === 'walk' && !avlan) { closePanel(); document.activeElement?.blur(); } });
 for (const [id, only] of [['wpnBtn', 'wpn'], ['botBtn', 'bot']]) {
   const b = document.getElementById(id);
   b.addEventListener('pointerdown', e => e.stopPropagation());   // not a shot or a turn of the view
@@ -1714,6 +1812,7 @@ function measureMinimap() { mmD = mmClip.clientWidth; }
 const mmPos = { x: 0, z: 0, h: 0 };
 function drawMinimap(x, z, heading) {
   mmPos.x = x; mmPos.z = z; mmPos.h = heading;
+  if (mode === 'walk' && !avlan && !walkMap.checked) return;
   if (!mmReady) return; if (!mmD) measureMinimap(); if (!mmD) return;
   const k = mmD / mm.width, s = MM_UPM / MMR * k, h = mmD / 2;
   mmBase.style.transform = `translate(${h}px,${h}px) rotate(${-heading}rad) scale(${s}) translate(${(-(x - X0) * MMR).toFixed(2)}px,${(-(z - Z0) * MMR).toFixed(2)}px)`;
@@ -1779,7 +1878,7 @@ function fit(force) {
   camera.aspect = VP.w / VP.h; if (mode === 'orbit' || mode === 'car') camera.fov = stdFov();
   else if (mode === 'game' && !(game && game.state.scoped)) camera.fov = LOOK.gameFov();   // v1.50: turning the phone switches 55° ↔ 40°
   camera.updateProjectionMatrix(); renderer.setSize(VP.w, VP.h);
-  if (isTouch) try { perf.refresh(); } catch (_) {}   // v1.26: the touch pixel budget depends on the size (perf is set up below)
+  if (isTouch || mode === 'walk') try { perf.refresh(); } catch (_) {}   // v1.26: the touch pixel budget depends on the size (perf is set up below)
 }
 // phones report the new size late after a turn or when the browser bars slide away: listen widely, and look again shortly after
 const fitSoon = () => { fit(); mmD = 0; setTimeout(fit, 120); setTimeout(fit, 500); setTimeout(() => { mmD = 0; }, 520); };
@@ -1807,6 +1906,14 @@ const perf = createPerfMeter(renderer, document.getElementById('perf'), basePixe
 }
 const loadPref = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (_) { return d; } };
 const savePref = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (_) {} };
+walkLite.checked = loadPref('kk_walkLite', false);
+walkLite.addEventListener('change', () => {
+  savePref('kk_walkLite', walkLite.checked);
+  applyGameView(); perf.reset();
+});
+const walkFps = document.getElementById('walkFps');
+walkFps.checked = URLQ.get('fps') === '1';
+walkFps.addEventListener('change', () => { perf.visible = walkFps.checked; });
 for (const [id, k, set] of [['optFps', 'kk_fps', v => { perf.visible = v; }], ['optAutoRes', 'kk_autores', v => { perf.auto = v; }]]) {
   const el = document.getElementById(id); el.checked = id === 'optFps' ? /[?&]fps=1/.test(location.search) : true; set(el.checked);   // v1.29: no settings panel; ?fps=1 shows the meter
   el.addEventListener('change', e => { set(e.target.checked); savePref(k, e.target.checked); });
@@ -1924,7 +2031,7 @@ const BENCH = parseBench(location.hash);
 const bench = BENCH ? createBench({ cfg: BENCH, renderer, camera, P, touchIn, surfaceAt, setMode, getGame: () => game, perf, shadowMapSize: () => sun.shadow.mapSize.x, preset: () => gamePreset, solidsReady: () => !!(solids && solids.ready) }) : null;
 let benchWait = 30;   // frames to let the scene settle after loading before the run starts
 renderer.setAnimationLoop(now => {
-  if (warming) return;   // shaders are compiling in the background: drawing now would make each one block
+  if (warming || (!sceneReady && walkEntry)) return;   // shaders are compiling in the background: drawing now would make each one block
   if (bench && sceneReady && !bench.active && !bench.done && --benchWait <= 0) { if (BENCH.preset) setGamePreset(BENCH.preset); bench.begin(); last = now; }
   const tFrame = performance.now();
   // real elapsed time (capped at 0.25 s): on slow devices a 0.05 s cap made walking crawl at low frame rates
@@ -1933,8 +2040,9 @@ renderer.setAnimationLoop(now => {
   // the minimap moves every frame (a CSS transform); only the Game's bots on it are redrawn ~30 times a second
   mmT -= dt; const mmDue = mmT <= 0; if (mmDue) mmT = 1 / 30;
   if (waterMat) { waterMat.normalMap.offset.x = now * 0.000006; waterMat.normalMap.offset.y = now * 0.000004; }
-  if (realism) realism.update(now);
-  atmo.update(now, camera); updateAmbience(dt);
+  const touring = mode === 'walk' && !avlan;
+  const lightWalk = touring && walkLite.checked;
+  atmo.update(now, camera, lightWalk); updateAmbience(dt);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0 && CS.dead <= 0) toast(''); }
   let focus;
   if (!D) { renderer.render(scene, camera); return; }
@@ -1966,9 +2074,9 @@ renderer.setAnimationLoop(now => {
     carYawOff *= Math.exp(-dt * (lookId === null ? 2 : 0)); carPitchOff *= Math.exp(-dt * (lookId === null ? 2 : 0));
   }
   hunt.update(dt);
-  if (mode === 'walk' && mmDue) { drawMinimapTop(); hunt.draw(mctx,botToMinimap); }
+  if (mode === 'walk' && mmDue && !touring) { drawMinimapTop(); hunt.draw(mctx,botToMinimap); }
   if (big.open && mmDue && (big.t ^= 1)) drawBigMap();   // v1.43: the big map, ~15 times a second while open
-  // small village details and far grass patches: shown / hidden by distance (re-checked every 4 m of camera movement)
+  // small village details: shown / hidden by distance (re-checked every 4 m of camera movement)
   // shadow camera follows the focus. v1.0: the shadow map is static and redrawn only when the focus has moved a few
   // metres (6 m on foot, 4 % of the view size in orbit), the view size changed, the Toros drives (it casts a shadow),
   // or something else asked for it (time of day, layers, culling). Light, camera and map always change together.
@@ -1994,16 +2102,16 @@ renderer.setAnimationLoop(now => {
     const ahead = flyExt * 0.45, ax = P.x - Math.sin(P.yaw) * ahead, az = P.z - Math.cos(P.yaw) * ahead;
     focus = carAhead.set(ax, terrH(ax, az), az);
   }
-  const ext = mode === 'orbit' ? Math.min(900, Math.max(150, camera.position.distanceTo(focus) * 1.2)) : flyExt ? flyExt : phoneCar ? 190 : mover ? 150 : 140;
-  const step = mode === 'orbit' ? ext * 0.04 : flyExt ? flyExt * (isTouch ? 0.3 : 0.16) : phoneCar ? 40 : mover ? 24 : 6;
-  // small village details and far grass patches: shown / hidden by distance (re-checked every 4 m of camera movement);
+  const ext = touring ? (walkLite.checked ? 39 : 52) : mode === 'orbit' ? Math.min(900, Math.max(150, camera.position.distanceTo(focus) * 1.2)) : flyExt ? flyExt : phoneCar ? 190 : mover ? 150 : 140;
+  const step = touring ? 18 : mode === 'orbit' ? ext * 0.04 : flyExt ? flyExt * (isTouch ? 0.3 : 0.16) : phoneCar ? 40 : mover ? 24 : 6;
+  // small village details: shown / hidden by distance (re-checked every 4 m of camera movement);
   // the shadow map only needs a refresh when something inside it appeared or went
   // (v1.26: not when flying on a phone either: small details popping in or out redrew the whole map every few metres)
-  const cullChanged = culler.update(camera.position, false, (inGame && !GAME_PRESETS[gamePreset].shadowOnCull) || (flyExt && isTouch) ? 0 : ext); if (cullChanged) sun.shadow.needsUpdate = true;
+  const cullChanged = culler.update(camera.position, false, touring || (inGame && !GAME_PRESETS[gamePreset].shadowOnCull) || (flyExt && isTouch) ? 0 : ext); if (cullChanged) sun.shadow.needsUpdate = true;
   if (sun.shadow.needsUpdate || shadowFocus.distanceToSquared(focus) > step * step || Math.abs(ext - shadowExt) > shadowExt * 0.08) {
     const sc = sun.shadow.camera; if (sc.right !== ext) { sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = 1; sc.far = 4000; sc.updateProjectionMatrix(); }
     shadowCentre.copy(focus);
-    if (mover || flyExt) {   // snap the centre to the texel grid of the light (its right / up axes)
+    if (touring || mover || flyExt) {   // snap the centre to the texel grid of the light (its right / up axes)
       const texel = 2 * ext / sun.shadow.mapSize.x, a = focus.dot(lightRight), b = focus.dot(lightUp);
       shadowCentre.addScaledVector(lightRight, Math.round(a / texel) * texel - a).addScaledVector(lightUp, Math.round(b / texel) * texel - b);
     }
@@ -2013,9 +2121,16 @@ renderer.setAnimationLoop(now => {
   // v1.28: the parked Toros is ~65 draw calls (body, wheels, chrome, the whole cabin) and was drawn from anywhere in the
   // village, 700 m away in the Game: now only within 150 m (its cabin within 25 m, where the windows show it)
   { const cd2 = driving ? 0 : camera.position.distanceToSquared(car.position); car.visible = cd2 < 150 * 150; cabin.group.visible = cd2 < 25 * 25; }
-  const shadowRedrawn = carShadow.plan(driving, walkingTP); if (shadowRedrawn) perf.shadowRedrawn();
+  if (realism) realism.update(now, dt, touring && !lightWalk);
+  const shadowRedrawn = !lightWalk && carShadow.plan(driving, walkingTP); if (shadowRedrawn) perf.shadowRedrawn();
   const tRender = performance.now();
-  renderer.info.reset(); renderer.render(scene, camera); if (inGame && game) game.renderOverlay(renderer); if(mode === "walk") hunt.render(renderer); renderMirrors(); placeLabels();
+  renderer.info.reset();
+  if (touring && realism) realism.renderWalk(renderer, scene, camera, sun, shadowRedrawn);
+  else renderer.render(scene, camera);
+  if (inGame && game) game.renderOverlay(renderer);
+  if (mode === 'walk') hunt.render(renderer);
+  renderMirrors();
+  if (!touring && labelsEl.style.display !== 'none') placeLabels();
   if (bench && bench.active) bench.post(frameMs, tFrame, tRender, shadowRedrawn, cullChanged);
 });
 </script>

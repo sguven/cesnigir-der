@@ -169,8 +169,54 @@ function ringStones(vertices, path, cx, span) {
   }
 }
 
+// A single channel elevation mask, projected along the reflected view ray in surfaces.js.
+// Use the same profile and arch outlines as the masonry, with no second render of the village.
+export function bridgeElevation() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024; canvas.height = 128;
+  const c = canvas.getContext('2d');
+  c.setTransform(1024 / 114, 0, 0, -128 / 10, 512, 128);
+  c.fillStyle = '#fff';
+  c.beginPath(); c.moveTo(-57, 0);
+  for (let x = -57; x <= 57; x++) c.lineTo(x, deckAt(x) + 0.94);
+  c.lineTo(57, 0); c.closePath();
+  for (const [x, w, ys, ya, yb] of OPENINGS) {
+    c.moveTo(x - w / 2, yb + POS[1]);
+    for (const [u, v] of mirror(archHalf(w, ys, ya, 14))) c.lineTo(x + u, v + POS[1]);
+    c.lineTo(x + w / 2, yb + POS[1]); c.closePath();
+  }
+  c.fill('evenodd');
+  return new THREE.CanvasTexture(canvas);
+}
+
+// Hand-set capstones. Both ends of each stone follow the sloping parapet, including at the crown.
+function coping(vertices) {
+  for (const sign of [-1, 1]) {
+    let start = -55;
+    for (let i = 0; start < 55; i++) {
+      const end = Math.min(55, start + 0.86 + 0.13 * Math.sin(i * 7.3 + sign));
+      if (end - start < 0.08) break;
+      const top = 0.94 + 0.013 * Math.sin(3.7 * i + sign);
+      const ring = (inset, h) => [
+        [start + inset, -1], [start + inset, 1], [end - inset, 1], [end - inset, -1],
+      ].map(([x, side]) => [x, deckAt(x) - POS[1] + h, sign * 2.775 + side * (0.297 - inset)]);
+      let lower = ring(0.008, 0.72);
+      for (const upper of [ring(0.008, top - 0.025), ring(0.033, top)]) {
+        for (let j = 0; j < 4; j++) {
+          const k = (j + 1) % 4;
+          vertices.push(...lower[j], ...lower[k], ...upper[k], ...lower[j], ...upper[k], ...upper[j]);
+        }
+        lower = upper;
+      }
+      vertices.push(...lower[0], ...lower[1], ...lower[2], ...lower[0], ...lower[2], ...lower[3]);
+      start = end;
+    }
+  }
+}
+
 export function bridgeBodyGeometry() {
   const stones = [];
+  coping(stones);
   const shape = new THREE.Shape();
   shape.moveTo(-DECK_END, -2); shape.lineTo(DECK_END, -2);
   for (let x = DECK_END; x >= -DECK_END - 1e-6; x -= 1.5) shape.lineTo(x, deckAt(x) - POS[1]);

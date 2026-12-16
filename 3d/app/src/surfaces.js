@@ -1,5 +1,6 @@
 // Roads, pavements, granite outcrops and the reservoir surface.
 import * as THREE from 'three';
+import { bridgeElevation } from './bridge.js';
 import { triplanarMaterial, addWorldVaryings } from './pbr.js';
 
 // ------------------------------------------------------------------ roads
@@ -123,7 +124,7 @@ export function makeHeightTexture(grid) {
   return t;
 }
 
-export function waterMaterial(lib, grid, { quality = 2 } = {}) {
+export function waterMaterial(lib, grid, { quality = 2, sky }) {
   const n1 = lib.tex('water1_n.jpg'), n2 = lib.tex('water2_n.jpg');
   // R16F supports linear filtering in WebGL2 without OES_texture_float_linear.
   // Heights are grid nodes: align the endpoints to the first and last texel centres.
@@ -131,7 +132,7 @@ export function waterMaterial(lib, grid, { quality = 2 } = {}) {
   const mat = new THREE.MeshStandardMaterial({ color: 0x1d3a3c, roughness: 0.08, metalness: 0.0, transparent: true, opacity: 0.94, envMapIntensity: 9.0, depthWrite: true });
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, {
-      tN1: { value: n1 }, tN2: { value: n2 }, tHeight: { value: heightTex }, uTime: { value: 0 },
+      tSky: sky.uSky, uSun: sky.uSun, tBridge: { value: bridgeElevation() }, tN1: { value: n1 }, tN2: { value: n2 }, tHeight: { value: heightTex }, uTime: { value: 0 },
       uGrid: { value: new THREE.Vector4(grid.x0 - cell / 2, grid.z0 - cell / 2, grid.size + cell, 0) },
       uShallow: { value: new THREE.Color(0x4e6e5a) }, uDeep: { value: new THREE.Color(0x213e40) },
       // v1.10: north of the Çeşnigir Bridge the canyon water is muted green (drone 15)
@@ -139,20 +140,26 @@ export function waterMaterial(lib, grid, { quality = 2 } = {}) {
     });
     addWorldVaryings(shader);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D tN1, tN2, tHeight; uniform float uTime; uniform vec4 uGrid; uniform vec3 uShallow, uDeep, uGreenShallow, uGreenDeep;`)
+      .replace('#include <common>', `#include <common>\nuniform vec3 uSun; uniform sampler2D tSky, tN1, tN2, tHeight, tBridge; uniform float uTime; uniform vec4 uGrid; uniform vec3 uShallow, uDeep, uGreenShallow, uGreenDeep;`)
       .replace('#include <map_fragment>', /* glsl */`
         vec2 guv = (vWPos.xz - uGrid.xy) / uGrid.z;
         float ground = texture2D(tHeight, guv).r;
         float depth = max(0.0, vWPos.y - ground);
         vec3 toCam = cameraPosition - vWPos; float camD = length(toCam); vec3 V = toCam / camD;
         // two scales of wind ripples, drifting in slightly different directions
-        vec2 p1 = vWPos.xz * 0.045 + uTime * vec2(0.013, 0.009);
-        vec2 p2 = vWPos.xz * 0.19 + uTime * vec2(-0.021, 0.017);
+        vec2 p1 = vWPos.xz * vec2(0.039,0.096) + uTime * vec2(0.013, 0.009);
+        vec2 p2 = mat2(0.804,0.594,-0.594,0.804)*vWPos.xz * vec2(0.094,0.38) + uTime * vec2(-0.021, 0.017);
         vec3 w1 = texture2D(tN1, p1).xyz * 2.0 - 1.0;
         vec3 w2 = texture2D(tN2, p2).xyz * 2.0 - 1.0;
-        float calm = 0.55 + 0.45 * texture2D(tN1, vWPos.xz * 0.0015 + uTime * 0.002).b; // wind patches
+        float calm = 0.55 + 0.45 * texture2D(tN1, vWPos.xz * 0.005 + uTime * 0.002).b; // wind patches
         float distFade = 1.0 / (1.0 + camD * 0.0025);
         vec2 ripple = (w1.xy * 0.55 + w2.xy * 0.45) * 0.29 * calm * distFade;
+        // Stretch real, non-periodic ripple detail across the prevailing wind.
+        // The two normal images have small slopes, so amplify and compress their peaks.
+        vec2 windUV = vec2(vWPos.x + 0.31*vWPos.z, vWPos.z - 0.31*vWPos.x);
+        vec2 swell = texture2D(tN1,windUV * vec2(0.024,0.077) - vec2(0.006,0.001)*uTime).rg - 0.498;
+        ripple = (ripple + 0.002) * 2.1 + swell * 0.86 * distFade;
+        ripple /= 1.0 + 3.5 * abs(ripple);
         vec3 wN = normalize(vec3(ripple.x, 1.0, ripple.y));
         // colour: turbid green-brown shallows, dark blue-green deep water (an inland reservoir, not the sea)
         float dk = 1.0 - exp(-depth * 0.35);
@@ -168,8 +175,46 @@ export function waterMaterial(lib, grid, { quality = 2 } = {}) {
         // fresnel: more reflection at grazing angles, softer shoreline
         float fres = pow(1.0 - clamp(dot(V, wN), 0.0, 1.0), 5.0);
         diffuseColor.a = mix(0.86, 0.98, fres) * smoothstep(0.0, 0.9, depth);
-        float kkFres = fres;`)
+        // Wind-streaks and small wavelets meeting the bank. Fade the fine detail with distance.
+        float lap = sin(12.0 * depth - uTime * 2.7 + w2.y * 2.0);
+        float shore = (1.0 - smoothstep(0.08, 0.8, depth)) * smoothstep(0.0, 0.14, depth);
+        diffuseColor.rgb += vec3(0.12,0.14,0.12) * shore * smoothstep(0.55,1.0,lap) * (0.5 + 0.45*w1.x);
+        diffuseColor.a = max(diffuseColor.a, shore * 0.65);
+        // Reflect the nearest face of the bridge in its own coordinate system.
+        mat2 toDeck = mat2(0.95519,0.2960,-0.2960,0.95519);
+        vec2 uvDeck = toDeck * (vWPos.xz + vec2(376.89,277.44));
+        vec2 ray = toDeck * (-V.xz + ripple * 0.31);
+        float side = sign(uvDeck.y);
+        float hit = (abs(uvDeck.y) - 3.0) / max(0.001,-side * ray.y);
+        float height = hit * (V.y + ripple.y * 1.08);
+        vec2 proj = vec2(0.5 + (uvDeck.x + ray.x * hit) / 114.0, height * 0.1);
+        float reflection = texture2D(tBridge,proj).a * step(0.0,hit) * step(0.001,-side * ray.y)
+          * step(abs(proj.x - 0.5),0.5) * step(0.0,height) * step(height,10.0)
+          * (1.0 - smoothstep(38.0,95.0,hit));
+        float occlusion = (1.0-smoothstep(2.6,6.2,abs(uvDeck.y))) * step(abs(uvDeck.x),55.0);
+        diffuseColor.rgb *= 1.0 - 0.44 * occlusion;`)
       .replace('#include <normal_fragment_maps>', `normal = kk_viewN(wN);`)
+      .replace('#include <opaque_fragment>', `
+        // Broken sky reflections between the darker troughs.
+        // A short height-field test puts the dark river banks below the reflected sky.
+        vec2 bankDir = -V.xz / uGrid.z;
+        vec2 h = vec2(texture2D(tHeight, guv + bankDir * 38.).r, texture2D(tHeight,guv + bankDir*94.).r);
+        vec2 screenH = h - vec2(38.,94.) * (V.y + ripple.y*0.82);
+        float bank = smoothstep(-2.,2.,max(screenH.x,screenH.y));
+        float glimmer = clamp(0.42 + dot(ripple, V.xz)*6.0,0.0,1.0);
+        // Sample the same sky as the viewer and fragment it along the surface normals.
+        vec3 r = reflect(-V,wN);
+        float az = atan(r.z,r.x) - atan(uSun.z,uSun.x);
+        vec2 skyUV = vec2(0.591+az*0.15915494,0.5+asin(clamp(abs(r.y),0.,1.))*0.31831);
+        vec3 scattered = textureLod(tSky,skyUV,3.2).rgb * vec3(0.67,0.80,0.84);
+        outgoingLight = mix(outgoingLight*0.79,vec3(0.022,0.088,0.055),0.49*dk);
+        outgoingLight = mix(outgoingLight,scattered, (0.12+fres*0.37)*smoothstep(0.0,0.55,uSun.y));
+        outgoingLight = mix(outgoingLight,vec3(0.066,0.083,0.054)*(0.73+glimmer),bank*0.64);
+        outgoingLight *= 0.84 + 0.30*glimmer;
+        outgoingLight += vec3(0.06,0.08,0.10) * pow(glimmer,6.0) * (0.2+fres);
+        vec3 reflectedStone = mix(vec3(0.038,0.036,0.026),vec3(0.23,0.18,0.11),smoothstep(0.0,7.0,height));
+        outgoingLight = mix(outgoingLight, reflectedStone, reflection * (0.37 + 0.5 * fres) * (1.0 - 0.21 * glimmer));
+        #include <opaque_fragment>`)
       .replace('#include <roughnessmap_fragment>', `float roughnessFactor = roughness + 0.08 * (1.0 - calm) + 0.1 * (1.0 - distFade);`);
     mat.userData.shader = shader;
   };

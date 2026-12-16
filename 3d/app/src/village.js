@@ -1148,6 +1148,17 @@ export function buildVillage(ctx, layout, M) {
           holes.push({ x, y: wy, w: ww, h: wh }); panes.push({ x, y: wy, w: ww, h: wh });
           // sill
           add('trim', box(ww + 0.2, 0.06, 0.26, x, wy - wh / 2 - 0.03, 0.1), fm);
+          // Geraniums on a few sills. Keep the survey RNG untouched so gardens and other houses stay put.
+          if (isFront && !isBarn && !b.plain && (id*7 + i*5 + k*11) % 6 === 0 && !/school|shop|market|kahve|okulu/.test(b.kind)) {
+            const sy = wy - wh / 2;
+            add('woodRaw', box(0.73,0.14,0.18,x,sy+0.07,0.12),fm);
+            add('metalDark', box(0.76,0.018,0.2,x,sy+0.14,0.12),fm);
+            for (let j = -2; j <= 2; j++) {
+              const px = x + j*0.136, py = sy + 0.19 + 0.04*Math.sin(id+j*3.8);
+              add('vine', new THREE.IcosahedronGeometry(1,0).scale(0.15,0.109,0.12).translate(px,py,0.13),fm);
+              add(id%3 ? 'redPlastic' : 'whitePlastic', new THREE.IcosahedronGeometry(0.054,0).translate(px,py+0.09,0.16),fm);
+            }
+          }
           // air-conditioner under some upper / side windows
           if (!isBarn && acPlaced.n < 1 && rnd() < 0.12) { acPlaced.n++; add('metal', box(0.8, 0.55, 0.3, x + ww / 2 + 0.55, wy - 0.1, 0.17), fm); add('metalDark', box(0.9, 0.03, 0.35, x + ww / 2 + 0.55, wy - 0.4, 0.17), fm); }
         }
@@ -1202,6 +1213,36 @@ export function buildVillage(ctx, layout, M) {
       add('yellowSign', box(L * 0.62, 0.55, 0.06, -L * 0.1, cy + 0.42, 2.0), fm);
       add('bluePaint', box(2.2, 0.9, 1.0, -L / 2 + 1.5, y0 + 0.45, 1.3), fm);     // the ice-cream freezer by the door
       add('redPaint', box(0.8, 1.7, 0.7, L / 2 - 1.2, y0 + 0.85, 0.6), fm);       // the red drinks fridge
+      // Recessed fridge, split sliding lids on the freezer and slatted produce crates.
+      const left = -L/2 + 1.5, right = L/2 - 1.2;
+      for (const dx of [-0.53,0.53]) {
+        add('whitePlastic',box(1.04,0.055,0.97,left+dx,y0+0.92,1.3),fm);
+        add('metalDark',box(0.26,0.035,0.05,left+dx,y0+0.96,1.69),fm);
+      }
+      for (let j=0;j<8;j++) add('metalDark',box(0.41,0.014,0.01,left-0.77,y0+0.17+j*0.035,1.805),fm);
+      add('metalDark',box(0.68,1.35,0.02,right,y0+0.85,0.96),fm);
+      for (let j=0;j<4;j++) {
+        add('metal',box(0.64,0.022,0.035,right,y0+0.22+j*0.31,0.98),fm);
+        for (let i=0;i<6;i++) add(['greenPaint','redPaint','whitePlastic'][(i+j)%3],cyl(0.029,0.042,0.21,right-0.25+i*0.1,y0+0.34+j*0.31,0.99,7),fm);
+      }
+      if (b.x > 260 && b.x < 265 && b.z > 115 && b.z < 120) {
+        for (const side of [-1,1]) {
+          const decal = new THREE.PlaneGeometry(0.98,0.78).rotateY(side*Math.PI/2);
+          add('signIce',decal.translate(left+side*1.102,y0+0.46,1.3),fm);
+        }
+        add('signIce',new THREE.PlaneGeometry(1.02,0.78).translate(left+0.15,y0+0.46,1.802),fm);
+        add('metalDark',box(2.23,0.085,1.02,left,y0+0.07,1.3),fm);
+        add('shopBoard',new THREE.PlaneGeometry(L*0.61,0.54).translate(-L*0.1,cy+0.42,2.035),fm);
+      }
+      for (let j=0;j<2;j++) {
+        const px = right + j*0.63 - 0.32;
+        add('woodRaw',box(0.58,0.15,0.39,px,y0+0.095,1.51),fm);
+        for (const a of [-1,1]) {
+          add('woodRaw',box(0.6,0.061,0.025,px,y0+0.218,1.51+a*0.2),fm);
+          add('woodRaw',box(0.025,0.22,0.4,px+a*0.28,y0+0.13,1.51),fm);
+        }
+        for(let i=0;i<15;i++) add(j?'greenPaint':'redPlastic',new THREE.IcosahedronGeometry(0.062,1).translate(px+(i%5-2)*0.102,y0+0.227+0.018*Math.cos(i*5),1.4+Math.floor(i/5)*0.11),fm);
+      }
       add('beton', boxY(L + 0.6, 2.4, b.yLow - b.yTop - 0.3, y0 + 0.02, 0, 1.2), fm);   // the shop's own step of pavement
     }
     // v1.13: Köprü Et Balık — a glazed gallery on the upper floor behind a timber balcony over the road side, a

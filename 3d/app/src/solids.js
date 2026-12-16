@@ -117,10 +117,29 @@ export function createSolids({ scene, terrH, baseH = terrH, deckH = null, exclud
 
   const S = {
     ready: false,
-    /** Build in slices of `ms` per animation frame (v1.28: or of what ms() returns, asked every frame); resolves when done. */
-    build(ms = 8) {
+    /** Prefer spare time between frames while walking. Keep the frame budget as a fallback. */
+    build(ms = 8, preferIdle = null) {
       const t0 = performance.now(), slice = typeof ms === 'function' ? ms : () => ms;
-      return new Promise(res => { const f = () => { if (work(performance.now() + slice())) { S.ready = true; S.ms = performance.now() - t0; res(S); } else requestAnimationFrame(f); }; f(); });
+      return new Promise(resolve => {
+        function schedule() {
+          if (preferIdle?.() && typeof requestIdleCallback === 'function') {
+            requestIdleCallback(idle, { timeout: 32 });
+          } else {
+            requestAnimationFrame(() => run(slice()));
+          }
+        }
+        function idle(deadline) {
+          // Leave headroom for input. Make progress even on continuously busy devices.
+          run(deadline.didTimeout ? 1 : Math.max(1, Math.min(4, deadline.timeRemaining() - 1)));
+        }
+        function run(budget) {
+          if (!work(performance.now() + budget)) return schedule();
+          S.ready = true;
+          S.ms = performance.now() - t0;
+          resolve(S);
+        }
+        schedule();
+      });
     },
     /**
      * The highest solid in a disk of radius r around (x, z) that rises above `above`; Infinity for a tall solid

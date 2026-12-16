@@ -113,7 +113,10 @@ function blockVariants(n, seg, r0 = 0.24) {
       let dx = x - qx, dy = y - qy, dz = z - qz; const L = Math.hypot(dx, dy, dz);
       let nx = x, ny = y, nz = z; if (L > 1e-6) { nx = qx + dx / L * r; ny = qy + dy / L * r; nz = qz + dz / L * r; }
       const k = 1 + (hashf(Math.round(x * 8) + v * 7, Math.round(y * 8), Math.round(z * 8)) - 0.5) * 0.14;
-      p.setXYZ(i, nx * k, ny * k * (y < -0.45 ? 1 : 1), nz * k);
+      // Broken, slanted fracture planes. The same warp at shared corners keeps the faces closed.
+      const shear = 0.28 * Math.sin(v*2.27), taper = 1.0 - (ny + 0.5) * (0.12 + 0.13*(v % 3));
+      p.setXYZ(i, nx * k * taper + ny * shear, ny * k + nx * (0.14 - shear) - nz * 0.18,
+        nz * k * (0.85 + nx * 0.28) + ny * shear * 0.65);
     }
     g = mergeVertices(g, 1e-4); g.computeVertexNormals();
     out.push(g);
@@ -127,6 +130,7 @@ function blockVariants(n, seg, r0 = 0.24) {
 // green water to the cliffs of the far bank. The ground (and the old boulders and trees on it) north of the park is
 // slid east by `canyonShift`, ramping in from the quay, fading out at the band's edges.
 const sstep = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
+let bankOffset = () => 0;
 export function canyonShift(x, z) {
   const zA = -376 + 24 * sstep(-285, -248, x);   // starts at the quay west of the park, closer to the stairs east of it
   const off = 38 * sstep(zA, zA - 62, z) * (1 - sstep(-640, -860, z));
@@ -141,6 +145,7 @@ export function shearMesh(mesh) {
   for (let i = 0; i < src.count; i++) {
     v.fromBufferAttribute(src, i).applyMatrix4(m); const s = canyonShift(v.x, v.z);
     if (s !== 0) { v.x += s; n++; }
+    const dy = bankOffset(v.x, v.z); if (dy) { v.y += dy; n++; }
     v.applyMatrix4(inv); pos[i * 3] = v.x; pos[i * 3 + 1] = v.y; pos[i * 3 + 2] = v.z;
   }
   if (!n) return 0;
@@ -178,6 +183,29 @@ export function editCesnigirTerrain(grid) {
       if (Math.abs(t - grid.h[k]) > 0.01) { grid.h[k] = t; changed.set(k, t); }
     }
   }
+  // The north edge of the valley floor was stamped into a single 8 m row.
+  // Blend onto the hillside over 6 rows. Preserve the road, park and water heights.
+  const dy = new Float32Array(grid.h.length);
+  const row = Math.round((-316 - z0) / cs);
+  for (let i = 0; i <= seg; i++) {
+    const x = x0 + i * cs;
+    const amount = sstep(-244, -205, x) * (1 - sstep(-60, -28, x));
+    if (!amount) continue;
+    const k = i + W1 * row, lo = grid.h[k], hi = grid.h[k - W1*6];
+    for (let j = 1; j < 6; j++) {
+      const n = k - W1*j, t = j / 6;
+      const slope = lo + (hi-lo) * sstep(0,1,t) + Math.sin(x*0.09+j*0.6)*1.1;
+      dy[n] = Math.min(0, slope-grid.h[n]) * amount;
+      grid.h[n] += dy[n]; changed.set(n, grid.h[n]);
+    }
+  }
+  // Keep pre-existing rocks and trees on exactly the same slope.
+  bankOffset = (x,z) => {
+    if (x < -252 || x > -20 || z < -372 || z > -308) return 0;
+    const u = (x-x0)/cs, v = (z-z0)/cs, i = Math.floor(u), j = Math.floor(v);
+    const a = u-i, b = v-j, k = j*W1+i;
+    return ((1-a)*dy[k]+a*dy[k+1])*(1-b) + ((1-a)*dy[k+W1]+a*dy[k+W1+1])*b;
+  };
   return changed;
 }
 /** Applies the edited grid heights to the GLB terrain mesh (its vertices sit on the same 8 m grid). */
@@ -195,7 +223,7 @@ export function syncTerrainMesh(mesh, grid, changed) {
     if (uv) { uv[i * 2] = uvA.getX(i) - canyonShift(w.x, w.z) / size; uv[i * 2 + 1] = uvA.getY(i); }
     const fi = (w.x - x0) / cs, fj = (w.z - z0) / cs, ii = Math.round(fi), jj = Math.round(fj);
     if (Math.abs(fi - ii) < 0.03 && Math.abs(fj - jj) < 0.03) { const k = ii + W1 * jj; if (changed.has(k)) { w.y = changed.get(k); v.copy(w.applyMatrix4(inv)); n++; } }
-    else if (canyonShift(w.x, w.z) !== 0 || (w.x > -345 && w.x < -239 && w.z > -400 && w.z < -280)) {   // a vertex between grid nodes (decimated mesh)
+    else if (bankOffset(w.x,w.z) || canyonShift(w.x, w.z) !== 0 || (w.x > -345 && w.x < -239 && w.z > -400 && w.z < -280)) {   // a vertex between grid nodes (decimated mesh)
       const i0 = Math.floor(fi), j0 = Math.floor(fj), u = fi - i0, t = fj - j0, H = grid.h;
       w.y = (H[i0 + W1 * j0] * (1 - u) + H[i0 + 1 + W1 * j0] * u) * (1 - t) + (H[i0 + W1 * (j0 + 1)] * (1 - u) + H[i0 + 1 + W1 * (j0 + 1)] * u) * t;
       v.copy(w.applyMatrix4(inv)); n++;
@@ -230,7 +258,10 @@ function clearBoulders(m) {
   const comp = new Map(), v = new THREE.Vector3();
   for (let i = 0; i < nV; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); const r = find(i); let c = comp.get(r); if (!c) comp.set(r, c = { x: 0, z: 0, n: 0, x0: 1e9, x1: -1e9 }); c.x += v.x; c.z += v.z; c.n++; c.x0 = Math.min(c.x0, v.x); c.x1 = Math.max(c.x1, v.x); }
   const drop = new Set();
-  for (const [r, c] of comp) { const x = c.x / c.n, z = c.z / c.n, rad = (c.x1 - c.x0) / 2; if (x < -360 || x > -180 || z < -400 || z > -280) continue;
+  for (const [r, c] of comp) { const x = c.x / c.n, z = c.z / c.n, rad = (c.x1 - c.x0) / 2;
+    // These outcrops were baked across the former cliff. Do not stretch them over the new grade.
+    if (x > -245-rad && x < -25+rad && z > -368-rad && z < -314+rad) { drop.add(r); continue; }
+    if (x < -360 || x > -180 || z < -400 || z > -280) continue;
     if (lineDist(x, z, STAIRS) < rad + 1.4 || inPoly(x, z, PARK) || inPoly(x, z, ROCK) || inPoly(x, z, PLAZA)) drop.add(r); }
   if (!drop.size) return 0;
   const keep = []; for (let t = 0; t < nTri; t++) if (!drop.has(find(vi(t, 0)))) keep.push(vi(t, 0), vi(t, 1), vi(t, 2));
@@ -262,7 +293,8 @@ function cesnigirMaterials(lib, M) {
       float lich = smoothstep(0.6, 0.78, kk_tri(tRgh, vWPos * 0.38 + 7.0, kkW).r); albedo = mix(albedo, vec3(0.11, 0.11, 0.1), lich * 0.6);
       float crust = smoothstep(0.58, 0.82, kk_tri(tRgh, vWPos * 0.17 + 2.0, kkW).r) * smoothstep(0.0, 0.7, kkN.y); albedo = mix(albedo, vec3(0.74, 0.72, 0.66), crust * 0.4);
       float wet = 1.0 - smoothstep(-0.2, 0.9, vWPos.y); albedo *= 1.0 - 0.35 * wet;
-      albedo *= 0.78 + 0.26 * smoothstep(-0.3, 0.9, kkN.y);` });
+      float band = texture2D(tAlb,vec2(vWPos.x*0.071+vWPos.z*0.09,vWPos.y*0.14)).g;
+      albedo *= (0.45 + 0.51 * smoothstep(-0.3, 0.9, kkN.y)) * (0.53+0.92*band);` });
   const cutStone = triplanarMaterial({ set: stone, scale: stone.size, normalScale: 0.9, antiTile: 0.3, sharp: 8, tint: new THREE.Color(0xc8c4ba), roughBase: 0.95, cacheKey: 'cs_cutstone',
     extraFrag: 'albedo = mix(albedo, vec3(dot(albedo, vec3(0.33))), 0.5) * 1.15; albedo *= 0.88 + 0.24 * kk_tri(tRgh, vWPos * 0.21 + 2.0, kkW).r; albedo *= 1.0 - 0.35 * (1.0 - smoothstep(-0.3, 0.8, vWPos.y));' });
   // new pine (the stairs in the photo are honey yellow), weathered brown boards on the old deck

@@ -86,27 +86,6 @@ export function splitMeshByCell(mesh, size = PERF.cell) {
   return group;
 }
 
-/**
- * Split an InstancedMesh into per-cell InstancedMeshes (instances bucketed by position) with bounding spheres,
- * so frustum culling (main and shadow pass) works on them. Returns the new meshes.
- */
-export function splitInstancedByCell(mesh, size) {
-  const n = mesh.count, buckets = new Map(), m4 = new THREE.Matrix4(), p = new THREE.Vector3();
-  for (let i = 0; i < n; i++) { mesh.getMatrixAt(i, m4); p.setFromMatrixPosition(m4); const k = cellOf(p.x, p.z, size); let b = buckets.get(k); if (!b) buckets.set(k, b = []); b.push(i); }
-  const out = [], col = new THREE.Color();
-  for (const ids of buckets.values()) {
-    const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, ids.length);
-    ids.forEach((src, j) => { mesh.getMatrixAt(src, m4); im.setMatrixAt(j, m4); if (mesh.instanceColor) { mesh.getColorAt(src, col); im.setColorAt(j, col); } });
-    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
-    im.computeBoundingSphere();   // instance-aware sphere (InstancedMesh.computeBoundingSphere covers every instance)
-    // the cards sway a few cm in the vertex shader: pad the sphere so nothing pops at the frustum edge
-    im.boundingSphere.radius += 2;
-    im.name = mesh.name; im.castShadow = mesh.castShadow; im.receiveShadow = mesh.receiveShadow; im.frustumCulled = true;
-    out.push(im);
-  }
-  return out;
-}
-
 // --------------------------------------------------------------------------------------------- distance culling
 // Small pieces (window trims, railings, steps, pipes, signs, garden furniture, cables ...) are a third of the
 // village's triangles but a few pixels each beyond ~200 m. Material keys of the procedural village (village.js).
@@ -120,7 +99,7 @@ export function viewDistance(key, quality = PERF.quality) {
 // v1.41: near / far pairs. A key listed here is merged on its own fixed grid (the near and the far copy must cover the
 // same cells, or a cell would show both or neither) and drawn only from `min` to `max` metres (distance from the camera
 // to the edge of the cell's bounding sphere, as for the details above).
-export const LOD = { csGranite: [0, 90, 200], csGraniteFar: [90, Infinity, 200] };   // [min, max, cell size]
+export const LOD = { csGranite: [0, 90, 54], csGraniteFar: [90, Infinity, 54] };   // [min, max, cell size]
 export const viewMin = (key) => (LOD[key] ? LOD[key][0] : 0);
 
 /**
@@ -128,14 +107,14 @@ export const viewMin = (key) => (LOD[key] ? LOD[key][0] : 0);
  * carries userData.layerOff and stays hidden). Hidden meshes are skipped by the main pass and the shadow pass.
  */
 export class DistanceCuller {
-  constructor() { this.items = []; this.last = new THREE.Vector3(1e9, 0, 0); this.scale = 1; }
-  add(obj, maxDist, minDist = 0) {
-    if (!isFinite(maxDist) && !minDist) return;
+  constructor() { this.items = []; this.last = new THREE.Vector3(1e9, 0, 0); this.scale = 1; this.walking = false; this.walkRange = Infinity; }
+  add(obj, maxDist, minDist = 0, walkLimit = Infinity) {
+    if (!isFinite(maxDist) && !minDist && !isFinite(walkLimit)) return;
     obj.updateMatrixWorld(true);
     // an InstancedMesh's own bounding sphere covers its instances; the geometry's is one card at the origin
     const bs = obj.isInstancedMesh ? (obj.boundingSphere || (obj.computeBoundingSphere(), obj.boundingSphere)) : (obj.geometry.boundingSphere || (obj.geometry.computeBoundingSphere(), obj.geometry.boundingSphere));
     const c = bs.center.clone().applyMatrix4(obj.matrixWorld);
-    this.items.push({ obj, c, r: bs.radius, d: maxDist, d0: minDist });
+    this.items.push({ obj, c, r: bs.radius, walkLimit, d: maxDist, d0: minDist });
   }
   /**
    * Returns true when visibility changed (the shadow map then needs a refresh). With `within`, only changes closer
@@ -145,7 +124,7 @@ export class DistanceCuller {
     if (!force && camPos.distanceToSquared(this.last) < 16) return false;   // re-check after 4 m of movement
     this.last.copy(camPos); let changed = false;
     for (const it of this.items) {
-      const d = camPos.distanceTo(it.c) - it.r, v = !it.obj.userData.layerOff && d < it.d * this.scale && (!it.d0 || this.scale > 1e5 || d >= it.d0 * this.scale);
+      const d = camPos.distanceTo(it.c) - it.r, v = !it.obj.userData.layerOff && d < it.d * this.scale && (!this.walking || d < Math.min(it.walkLimit,this.walkRange)) && (!it.d0 || this.scale > 1e5 || d >= it.d0 * this.scale);
       if (it.obj.visible !== v) { it.obj.visible = v; if (d < within) changed = true; }
     }
     return changed;
@@ -163,7 +142,13 @@ export class DistanceCuller {
 export function createPerfMeter(renderer, el, base, size = () => [innerWidth, innerHeight]) {
   let frames = 0, acc = 0, t0 = performance.now(), slow = 0, fast = 0, scale = 1, shown = true, auto = true, lastPR = 0, probe = null, hold = 0, shadows = 0;
   const times = new Float32Array(512);
-  const apply = () => { const pr = Math.max(0.5, base() * scale); if (Math.abs(pr - lastPR) > 0.01) { lastPR = pr; renderer.setPixelRatio(pr); renderer.setSize(...size()); } };
+  const apply = () => {
+    const target = base(), pr = Math.max(Math.min(0.5, target * 0.8), target * scale);
+    if (Math.abs(pr - lastPR) <= 0.01) return;
+    lastPR = pr;
+    // setPixelRatio also calls setSize. Resize the buffer just once, keeping its CSS size.
+    renderer.setDrawingBufferSize(...size(), pr);
+  };
   apply();
   return {
     get scale() { return scale; },

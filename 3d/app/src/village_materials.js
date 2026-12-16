@@ -48,6 +48,25 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
   M.bluePaint = std({ color: 0x2f62b8, roughness: 0.6, metalness: 0.25, side: THREE.DoubleSide });   // garage door, sheet-metal yard fence, the shop's freezer
   M.redPaint = std({ color: 0xc23a2e, roughness: 0.6, metalness: 0.2 });                              // fence posts, the shop's drinks fridge
   M.yellowSign = std({ color: 0xe8b81e, roughness: 0.7, metalness: 0.0 });                            // the shop's sign board
+  M.signIce = std({ roughness:0.55, map:canvasTex(512,384,(c,W,H)=>{
+    const enamel = c.createLinearGradient(0,0,0,H);
+    enamel.addColorStop(0,'#507c98'); enamel.addColorStop(1,'#183b54');
+    c.fillStyle=enamel; c.fillRect(0,0,W,H);
+    c.strokeStyle='#e0d5b1'; c.lineWidth=6; c.strokeRect(12,12,W-24,H-24);
+    c.fillStyle='#d79345'; c.beginPath(); c.moveTo(192,137); c.lineTo(320,137); c.lineTo(256,241); c.fill();
+    for(const [x,y,col] of [[219,118,'#ebad89'],[290,121,'#ba654f'],[257,80,'#fff3cd']]){
+      c.fillStyle=col; c.beginPath(); c.arc(x,y,43,0,Math.PI*2); c.fill();
+    }
+    c.fillStyle='#fff1c9'; c.font='bold 64px sans-serif'; c.textAlign='center';
+    c.fillText('DONDURMA',W/2,325);
+  }) });
+  M.shopBoard = std({ roughness: 0.63, map: canvasTex(1024, 144, (c,W,H) => {
+    c.fillStyle = '#e4b643'; c.fillRect(0,0,W,H);
+    c.fillStyle = '#502d24'; c.strokeStyle = c.fillStyle; c.lineWidth = 5; c.strokeRect(9,9,W-18,H-18);
+    c.font = 'bold 87px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('KÖY BAKKALI',W/2,H/2+5);
+    for (const x of [80,W-80]) { c.beginPath(); c.arc(x,H/2,10,0,2*Math.PI); c.fill(); }
+  }) });
   M.bronze = std({ color: 0x3a3c2e, roughness: 0.5, metalness: 0.65, envMapIntensity: 0.7 });           // dark olive patina (docs/reference/02)
   // ---- çarşı (v0.9.2): sign board, Turkish flag, plaque, kiosk / çardak roofs, plastic café furniture, kerb blocks ----
   M.greenRoof = std({ color: 0x3f6b4a, roughness: 0.6, metalness: 0.25, side: THREE.DoubleSide });
@@ -216,19 +235,32 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       float track = exp(-rut * rut);
       // soft shoulder: the surface fades into soil beyond the edge (|u| > 1)
       float shoulder = smoothstep(0.84 + 0.10 * wear, 1.12, au);
+      // Scattered coarse aggregate and dusty tails. Filter fine grains at grazing angles.
+      vec2 st = vWPos.xz;
+      float grit = texture2D(tSoilR, st * 1.12).r;
+      float wash = texture2D(tDirtC, st * 0.087 + grit * 0.009).g;
+      float closeUp = 1.0 - smoothstep(0.008,0.09,length(fwidth(st)));
       ${frag}
+      float fleck = smoothstep(0.52,0.76,grit) * closeUp;
+      albedo *= 0.83 + 0.34*wash + (0.5-grit)*0.24*closeUp;
       albedo = mix(albedo, dustC * 1.3, shoulder);
+      albedo *= 1.0 - fleck * (0.24 + 0.35*shoulder);
       rough = mix(rough, 0.95, shoulder);` });
   // v0.9.5: pale, dusty worn asphalt as in Street View 02/15/17
   M.road_asphalt = roadMat('rd_asphalt', { set: asphalt, ns: 0.6, tint: 0xebe7df, rough: 0.97 }, /* glsl */`
       // old village asphalt: dust creeping in from the edges, tyre-polished tracks, faded patches
       // v1.41: much paler. The owner's 24 drone photos (Dec 2026) show the village's asphalt faded to a light dusty grey,
       // hardly darker than the concrete lanes; here it was a near-black charcoal (the texture averages ~25 % grey)
-      albedo = mix(albedo * 7.0, vec3(0.76, 0.70, 0.60) * (0.85 + 0.3 * kk_tri(tSoilR, vWPos * 0.031, kkW).r), 0.5);
+      albedo = mix(albedo * ${lib.small ? '7.0' : '3.65'}, vec3(0.58, 0.54, 0.50) * (0.85 + 0.3 * kk_tri(tSoilR, vWPos * 0.031, kkW).r), 0.21);
       float edgeDust = smoothstep(0.55, 0.98, au) * (0.5 + 0.5 * wear);
       albedo = mix(albedo, dustC * 1.05, edgeDust * 0.43 + wear * 0.12);
       albedo *= 1.0 - 0.14 * track;
       albedo *= 0.86 + 0.28 * kk_tri(tSoilR, vWPos * 0.02 + 3.0, kkW).r;
+      // Irregular tar seams, interrupted by resurfacing.
+      float drift = texture2D(tDirtC, st * 0.24).g;
+      float line = sin(vRuv.y*0.43 + vRuv.x*2.7 + drift*0.62 + grit*0.12);
+      float seam = (1.0 - smoothstep(0.006,0.03,abs(line))) * smoothstep(0.24,0.48,wash);
+      albedo *= 1.0 - 0.47 * seam * closeUp;
       // repair patches
       float patchN = kk_tri(tSoilR, vWPos * 0.05 + 7.0, kkW).r;
       albedo *= 1.0 - 0.24 * smoothstep(0.55, 0.73, patchN);
@@ -253,13 +285,19 @@ export function villageMaterials(lib, { quality = 2 } = {}) {
       albedo *= (0.88 + 0.24 * wear) * 1.3;   // flush with the ground, so the lane is told by its paler surface alone
       rough = mix(rough, 0.7, track * 0.4);`);
   // stabilised earth square: no ruts, lots of tyre scuffing
-  M.square = roadMat('rd_square', { set: gravel, ns: 0.7, tint: 0xe0d8c8, rough: 1.0 }, /* glsl */`
+  M.square = roadMat('rd_square', { set: lib.set('shore'), ns: 0.86, tint: 0xe0d8c8, rough: 1.0 }, /* glsl */`
       vec3 pd = vWPos * 0.25;
       vec3 earth = kk_tri2(tDirtC, pd, kkW, kkK).rgb;
-      albedo = mix(earth * 1.08, albedo, 0.45);
+      albedo = mix(earth * 0.9, albedo * vec3(0.91,1.36,1.77), 0.78);
+      float washed = texture2D(tDirtC, vWPos.xz*0.082).g;
+      albedo *= (0.75+0.48*washed);
       // the çarşı is pale, dusty compacted gravel, almost white in the sun (photos 02, 05)
-      albedo = mix(albedo, vec3(0.80, 0.77, 0.70) * (0.88 + 0.24 * kk_tri(tSoilR, vWPos * 0.13, kkW).r), 0.62);
+      albedo = mix(albedo, vec3(0.74, 0.69, 0.62) * (0.88 + 0.24 * kk_tri(tSoilR, vWPos * 0.13, kkW).r), 0.155);
       albedo *= 0.9 + 0.2 * kk_tri(tSoilR, vWPos * 0.07 + 2.0, kkW).r;
+      // The bends across the square are tyre scuffs in gravel, not painted lines.
+      float arc = length((vWPos.xz - vec2(239.,118.))*vec2(0.8,1.0)) + wearN*0.24;
+      float scuff = abs(abs(arc - 16.0) - 0.76);
+      albedo *= 1.0 - (1.0-smoothstep(0.035,0.28,scuff)) * (0.10 + 0.12*wear);
       shoulder = 0.0;`);
   for (const k of ['road_asphalt', 'road_concrete', 'road_dirt', 'square']) M[k].userData.isRoad = true;
 

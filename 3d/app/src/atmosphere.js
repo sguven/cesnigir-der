@@ -1,8 +1,8 @@
 // v1.21: "a real place" — the air, the sky and the land beyond the map.
 // The scene used to stop at the edge of the 2 km survey square (a slab in an empty grey void, a flat white sky above
 // it, no haze), which is what made it look like a model on a table. Everything here is cheap enough for a phone:
-//   clouds        a fair-weather cumulus layer drawn on a dome behind everything (one draw call, procedural noise)
-//   cloud shadows the same clouds, projected along the sun, darken the sunlight on the ground and drift with the wind
+//   clouds        a fair-weather cumulus layer drawn on a dome behind everything (one draw call, CC0 panorama)
+//   cloud shadows broad moving cloud shadows darken the sunlight on the ground and drift with the wind
 //                 (a few lines added to the standard lighting shader chunk; no extra pass, no extra texture)
 //   aerial haze   distance haze that is warm and bright towards the sun and cool and blue away from it, the way
 //                 real air looks on a dry afternoon; distant hills fade into it
@@ -11,7 +11,7 @@
 //   grade         AgX tone mapping with a little more contrast and colour, like a camera's standard picture profile
 import * as THREE from 'three';
 
-// value noise shared by the cloud dome and the cloud shadows on the ground, so the shadows match the clouds above
+// value noise for the soft cloud shadows on the ground
 export const NOISE = /* glsl */`
   float kkH21(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
   float kkVN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -27,24 +27,27 @@ export const CLOUD = { height: 1900, cover: 0.56, soft: 0.20 };
 // the visible sky: blue gradient, sun glow and disc, and the cloud layer, all in one shader on a dome that is drawn after
 // the opaque scene (so only the pixels where the sky actually shows are shaded). three's Sky stays for the lighting
 // (the environment map), its colours are just not the ones a camera sees on a dry Anatolian afternoon.
-function cloudDome(lite) {
+function cloudDome() {
+  // An equirectangular sky needs just one texture lookup. Keep the gradient for dawn and dusk.
+  const panorama = new THREE.TextureLoader().load(new URL('../tex/scan/sky.jpg',import.meta.url).href,
+    () => { uniforms.uSkyReady.value = 1; });
+  panorama.colorSpace = THREE.SRGBColorSpace;
+  panorama.wrapS = THREE.RepeatWrapping;
   const uniforms = {
-    uT: { value: 0 }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 0.95, 0.88) },
+    uSky: { value: panorama }, uSkyReady: { value: 0 },
+    uSun: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 0.95, 0.88) },
     uZenith: { value: new THREE.Color(0.065, 0.23, 0.54) }, uHorizon: { value: new THREE.Color(0.64, 0.77, 0.94) },
-    uLit: { value: new THREE.Color(1.9, 1.86, 1.8) }, uShade: { value: new THREE.Color(0.62, 0.68, 0.8) },
     uAway: { value: new THREE.Color(0.86, 0.95, 1.08) }, uToSun: { value: new THREE.Color(1.18, 1.04, 0.86) },
-    uCover: { value: CLOUD.cover }, uSoft: { value: CLOUD.soft }, uH: { value: CLOUD.height },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms, depthWrite: false, side: THREE.BackSide, fog: false,
-    defines: lite ? { KK_LITE: '' } : {},
     vertexShader: /* glsl */`
       varying vec3 vDir;
       void main() { vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
     fragmentShader: /* glsl */`
-      uniform float uT, uCover, uSoft, uH; uniform vec3 uSun, uSunCol, uZenith, uHorizon, uLit, uShade, uAway, uToSun;
+      uniform sampler2D uSky; uniform float uSkyReady;
+      uniform vec3 uSun, uSunCol, uZenith, uHorizon, uAway, uToSun;
       varying vec3 vDir;
-      ${NOISE}
       void main() {
         vec3 d = normalize(vDir);
         float mu = dot(d, uSun);
@@ -55,34 +58,13 @@ function cloudDome(lite) {
         sky += uSunCol * (pow(max(mu, 0.0), 5.0) * 0.32 + pow(max(mu, 0.0), 48.0) * 0.6);
         sky += uSunCol * smoothstep(0.99985, 0.99993, mu) * 30.0;
         vec3 col = sky;
-        if (d.y > 0.012) {
-          float h = max(80.0, uH - cameraPosition.y);
-          vec2 p = cameraPosition.xz + d.xz * (h / d.y);
-          float base = kkCloudBase(p, uT);
-          vec2 q = p * 0.0034 + vec2(uT * 0.03, 0.0);
-          #ifdef KK_LITE
-          float den = base + (kkVN(q) - 0.5) * 0.12;
-          #else
-          float den = base + (kkVN(q) - 0.5) * 0.11 + (kkVN(q * 2.3 + 4.1) - 0.5) * 0.05;   // ragged edges
-          #endif
-          float a = smoothstep(uCover, uCover + uSoft, den);
-          if (a > 0.003) {
-            // thicker towards the sun = darker; the cloud's core is grey, thin edges and the sunny side are bright
-            vec2 toSun = normalize(uSun.xz + 1e-4) * 260.0;
-            #ifdef KK_LITE
-            float den2 = base - 0.04;                                          // phones: no second look towards the sun
-            #else
-            float den2 = kkCloudBase(p + toSun, uT);
-            #endif
-            float lit = clamp(0.7 + (den - den2) * 3.0 - (den - uCover) * 0.9, 0.0, 1.0);
-            vec3 c = mix(uShade, uLit, lit);
-            c += uSunCol * (pow(max(mu, 0.0), 8.0) * 0.8 + pow(max(mu, 0.0), 40.0) * 1.5) * (1.0 - a * 0.6);
-            float far = 1.0 - smoothstep(0.015, 0.3, d.y);           // far clouds sink into the haze and get thin
-            c = mix(c, hz * 1.1, far * 0.7);
-            a *= smoothstep(0.045, 0.29, d.y) * 0.88;
-            col = mix(sky, c, a);
-          }
-        }
+        float daylight = smoothstep(0.03,0.54,uSun.y);
+        float az = atan(d.z,d.x) - atan(uSun.z,uSun.x);
+        vec2 uv = vec2(0.591 + az*0.15915494, 0.5+asin(y)*0.31831);
+        vec3 cloud = textureLod(uSky,uv,0.0).rgb;
+        cloud *= mix(vec3(1.45,0.88,0.53),vec3(1.35,1.42,1.53),daylight);
+        cloud += uSunCol * (pow(max(mu,0.),24.)*0.43 + smoothstep(0.99979,0.99995,mu)*16.0);
+        col = mix(sky,cloud,smoothstep(0.003,0.14,d.y)*uSkyReady*(0.28+0.72*daylight));
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -124,10 +106,10 @@ function patchChunks(sunDir, fogSun, fogAway, perVertex = false) {
 #endif`;
   // cloud shadows: materials that opt in (define KK_CLOUDSHADOW, uniform kkCloudT) get their sunlight dimmed under a cloud
   const cloudFn = `
-uniform float kkCloudT;
+uniform float kkCloudT; uniform vec3 kkCloudSun;
 ${NOISE}
 float kkCloudShadow( vec3 w ) {
-  vec3 sd = ${v3(sunDir)};
+  vec3 sd = kkCloudSun;
   vec2 p = w.xz + sd.xz * ( ( ${CLOUD.height.toFixed(1)} - w.y ) / max( sd.y, 0.15 ) );
   float a = smoothstep( ${CLOUD.cover.toFixed(3)} - 0.03, ${(CLOUD.cover + CLOUD.soft).toFixed(3)} + 0.02, kkCloudBase( p, kkCloudT ) );
   return 1.0 - 0.32 * a;
@@ -158,8 +140,8 @@ vec3 CustomToneMapping( vec3 color ) {
   vec3 c = AgXToneMapping( color );
   c = max( c, 0.0 );
   float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
-  c = mix( vec3( l ), c, 1.055 );                                   // saturation
-  c = pow( max( c, 0.0 ), vec3( 0.99 ) ) * 1.03;                   // contrast, mid-tones kept
+  c = mix( vec3( l ), c, 1.12 );                                   // saturation
+  c = pow( max( c, 0.0 ), vec3( 1.075 ) ) * 1.1;                   // contrast, mid-tones kept
   c *= vec3( 1.012, 1.0, 0.985 );                                  // a little warmth
   return clamp( c, 0.0, 1.0 );
 }`);
@@ -372,15 +354,18 @@ export function birdFlocks(flocks) {
 
 // ---------------------------------------------------------------- the whole thing
 export function createAtmosphere({ scene, renderer, isTouch, sky }) {
-  const dome = cloudDome(isTouch); if (sky) sky.visible = false; scene.add(dome);
+  const dome = cloudDome(); if (sky) sky.visible = false; scene.add(dome);
   const cloudT = { value: 0 };
   renderer.toneMapping = THREE.CustomToneMapping;
   const patched = new WeakSet();
   return {
     dome, cloudT,
-    /** sun direction and colours; must run before the scene's shaders compile (the sun is fixed at 15:00) */
+    /** sun direction and colours; must run before the scene's shaders compile (cloud direction follows the live sun) */
     setSun(sunDir, sunColor, fogColor) {
       const u = dome.material.uniforms; u.uSun.value.copy(sunDir); u.uSunCol.value.copy(sunColor);
+      const golden = 1 - THREE.MathUtils.smoothstep(sunDir.y, 0.15, 0.55);
+      u.uHorizon.value.setRGB(0.65+0.42*golden, 0.80-0.13*golden, 0.97-0.56*golden);
+      u.uZenith.value.setRGB(0.045,0.23-0.093*golden,0.65-0.32*golden);
       fogColor.copy(u.uHorizon.value);   // the haze is the colour of the sky at the horizon
       patchChunks(sunDir, u.uToSun.value, u.uAway.value, isTouch);   // v1.26: phones: cloud shadows per vertex
     },
@@ -393,7 +378,7 @@ export function createAtmosphere({ scene, renderer, isTouch, sky }) {
           if (!m || patched.has(m) || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) continue;
           patched.add(m); n++;
           const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
-          m.onBeforeCompile = function (s, r) { prev.call(this, s, r); s.uniforms.kkCloudT = cloudT; };
+          m.onBeforeCompile = function (s, r) { prev.call(this, s, r); s.uniforms.kkCloudT = cloudT; s.uniforms.kkCloudSun = dome.material.uniforms.uSun; };
           m.customProgramCacheKey = () => key + '|kkcs';
           m.defines = Object.assign({}, m.defines, { KK_CLOUDSHADOW: '' });
           m.needsUpdate = true;
@@ -415,9 +400,12 @@ export function createAtmosphere({ scene, renderer, isTouch, sky }) {
       ]);
       scene.add(this.birds.group);
     },
-    update(now, camera) {
-      const t = now * 0.001; cloudT.value = t; dome.material.uniforms.uT.value = t;
+    update(now, camera, quiet = false) {
       dome.position.copy(camera.position);
+      if (this.smoke) this.smoke.points.visible = !quiet;
+      if (this.birds) this.birds.group.visible = !quiet;
+      if (quiet) return;
+      const t = now * 0.001; cloudT.value = t;
       if (this.smoke) this.smoke.update(t, renderer, camera);
       if (this.birds) this.birds.update(t);
     },

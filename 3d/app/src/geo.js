@@ -31,9 +31,11 @@ export class GeoBatch {
     if (!geo.attributes.uv) geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
     if (!geo.attributes.normal) geo.computeVertexNormals();
     // window panes: pane-local uv + pane size, so the glass shader can draw frames
-    const wuv = new Float32Array(n * 2), wsz = new Float32Array(n * 2);
-    if (win) { const uv = geo.attributes.uv; for (let i = 0; i < n; i++) { wuv[i * 2] = uv.getX(i); wuv[i * 2 + 1] = uv.getY(i); wsz[i * 2] = win[0]; wsz[i * 2 + 1] = win[1]; } }
-    geo.setAttribute('aWuv', new THREE.BufferAttribute(wuv, 2)); geo.setAttribute('aWsz', new THREE.BufferAttribute(wsz, 2));
+    if (key === 'glass') {
+      const wuv = new Float32Array(n * 2), wsz = new Float32Array(n * 2);
+      if (win) { const uv = geo.attributes.uv; for (let i = 0; i < n; i++) { wuv[i * 2] = uv.getX(i); wuv[i * 2 + 1] = uv.getY(i); wsz[i * 2] = win[0]; wsz[i * 2 + 1] = win[1]; } }
+      geo.setAttribute('aWuv', new THREE.BufferAttribute(wuv, 2)); geo.setAttribute('aWsz', new THREE.BufferAttribute(wsz, 2));
+    }
     if (!geo.index) { const ix = new (n > 65535 ? Uint32Array : Uint16Array)(n); for (let i = 0; i < n; i++) ix[i] = i; geo.setIndex(new THREE.BufferAttribute(ix, 1)); }
     if (!this.buckets.has(key)) this.buckets.set(key, []);
     this.buckets.get(key).push(geo);
@@ -48,11 +50,15 @@ export class GeoBatch {
       const mat = typeof materials === 'function' ? materials(key) : materials[key];
       if (!mat) { console.warn('[village] no material for', key); continue; }
       let tris = 0; for (const g of gs) tris += g.index.count / 3;
-      for (const [, g] of mergeByCell(gs, LOD[key] ? LOD[key][2] : cellSizeFor(tris))) {
+      // Window frames and street furniture need much smaller cells than walls or ground.
+      const dist = viewDistance(key), detail = isFinite(dist) && !LOD[key];
+      const cell = LOD[key] ? LOD[key][2] : detail ? 80 : tris > 8000 ? 145 : cellSizeFor(tris);
+      const limit = detail ? 86 : LOD[key] ? 550 : 385;
+      for (const [, g] of mergeByCell(gs, cell)) {
         const mesh = new THREE.Mesh(g, mat); mesh.name = 'V_' + key; mesh.castShadow = shadows && !/^(road|pave|kerb|square|lawn|lines)/.test(key); mesh.receiveShadow = true;
         mesh.userData.vkey = key;
         group.add(mesh);
-        if (culler) culler.add(mesh, viewDistance(key), viewMin(key));
+        if (culler) culler.add(mesh, dist, viewMin(key), limit);
       }
     }
     this.buckets.clear();

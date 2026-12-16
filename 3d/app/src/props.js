@@ -8,7 +8,7 @@ import { mergeByCell } from './perf.js';
 
 function hash(x, z) { const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453; return s - Math.floor(s); }
 
-const TREE_LOD = 60, TREE_CELL = 250;   // v1.41: near / far trees (see buildProps)
+const TREE_LOD = 60, TREE_CELL = 90;   // v1.41: near / far trees (see buildProps)
 // A shared, three-lobed crown. Clone the template, not three separate meshes per tree.
 // 144 triangles close up and 48 at distance, in the existing canopy batches.
 const crowns = new Map();
@@ -64,11 +64,56 @@ function cone(r, h, cx, cy, cz, color, seed) {
  * props: [{kind, x, z, yaw, prev, species, size, ...}], trees: [{x, z, species, size}], wires: flat xyz pairs.
  * Street furniture is added to the shared GeoBatch `bat`; trees and wires become their own meshes.
  */
+// In the square you can stand under the mulberries. Grow the shoots from the actual forks,
+// with a pair of static leaf sprays at each tip. All the trees share a single cutout draw.
+function marketTree(t, s, y, seed, trunks, sprays, bat) {
+  const up = new THREE.Vector3(0,1,0);
+  const at = (a,r,h) => new THREE.Vector3(t.x + s*r*Math.cos(a), y+s*h, t.z+s*r*Math.sin(a));
+  const branch = (p,q,r,b) => {
+    const d = q.clone().sub(p), centre = p.clone().lerp(q,0.5);
+    const g = new THREE.CylinderGeometry(b*s, r*s, d.length(), 5, 1, true);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up,d.normalize()));
+    trunks.push(g.translate(centre.x,centre.y,centre.z));
+  };
+  // Wide foot and exposed roots where the packed soil meets the stone tree pit.
+  trunks.push(cyl(0.31*s,0.45*s,0.68*s,t.x,y+0.22*s,t.z,9));
+  bat.add('mudBase',cyl(0.84,0.92,0.32,t.x,y-0.015,t.z,14));
+  for (let i=0; i<14; i++) {
+    const a = i*Math.PI/7;
+    const g = box(0.16,0.40,0.39,0,0,0).rotateY(-a);
+    bat.add('beton',g.translate(t.x+0.90*Math.cos(a),y+0.018,t.z+0.90*Math.sin(a)));
+  }
+  for (let j=0; j<10; j++) {
+    const a = j*2.4 - seed, r = 0.6+hash(seed,j)*0.7;
+    const p = at(a,r,2.82+hash(j,seed)), base = at(a,0,1.78+0.7*hash(j,seed+2));
+    branch(base,p,0.16,0.08);
+    for (let k=0; k<5; k++) {
+      const id=j*5+k, angle=a+0.48*(k-2);
+      const l = (id%3===0 ? 1.3 : 2.35)+hash(seed,id+47);
+      const q = at(angle,l,3.1+hash(id+84,seed)*2.25+0.65*(3.2-l));
+      branch(p,q,0.075,0.024);
+      for (let m=0; m<3; m++) {
+        const b = angle+m*2.4, f=hash(seed+id,m+7);
+        const tip = q.clone().addScaledVector(new THREE.Vector3(Math.cos(b)*0.82,f*1.38-0.38,Math.sin(b)*0.82),s);
+        branch(q,tip,0.031,0.006);
+        for (let layer=0; layer<2; layer++) {
+          const g = new THREE.PlaneGeometry(s*(1.48+0.5*f),s*(1.24+0.45*f));
+          g.rotateZ(f-0.5).rotateX(layer ? -1.12 : 0.42).rotateY(b+layer*1.3).translate(tip.x,tip.y,tip.z);
+          const tint = new THREE.Color(layer ? 0x759947 : 0x98b654).multiplyScalar(0.69+0.64*f);
+          const colors = new THREE.BufferAttribute(new Float32Array(12),3);
+          for (let i=0;i<4;i++) colors.setXYZ(i,tint.r,tint.g,tint.b);
+          sprays.push(g.setAttribute('color',colors));
+        }
+      }
+    }
+  }
+}
+
 export function buildProps(ctx, M, { props, trees, wires }, bat) {
   const { terrH } = ctx;
   // v1.41: every canopy also goes into a far copy of coarser blobs; near the camera the full trees are drawn, further
   // away the far copy (TREE_LOD m from the edge of a merge cell's bounding sphere). Cones are cheap and stay as they are.
-  const near = [], far = [], trunks = [];
+  const near = [], far = [], trunks = [], sprays = [];
   const canopies = { push(g) { near.push(g); far.push(g.userData.far || g.clone()); delete g.userData.far; } };
   const meshes = [];
   for (const p of props) if (p.kind === 'tree') trees.push({ ...p, force: true });
@@ -85,6 +130,10 @@ export function buildProps(ctx, M, { props, trees, wires }, bat) {
       }
       case 'mulberry': {
         trunks.push(cyl(0.22 * s, 0.34 * s, 2.6 * s, t.x, y + 1.3 * s, t.z, 7));
+        if (Math.hypot(t.x - 246, t.z - 132) < 48) {
+          marketTree(t,s,y,seed,trunks,sprays,bat);
+          break;
+        }
         // Fork the trunk below the leaves, keeping the roots and collision footprint.
         for (let j = 0; j < 3; j++) {
           const a = j * Math.PI * 2 / 3 - seed * 2.4;
@@ -134,14 +183,23 @@ export function buildProps(ctx, M, { props, trees, wires }, bat) {
       }
     }
   }
-  if (near.length) {
+  if (sprays.length) {
+    const crown = new THREE.Mesh(mergeGeometries(sprays), new THREE.MeshLambertMaterial({
+      map: ctx.lib.tex('foliage.png', true), alphaTest: 0.47, vertexColors:true, side:THREE.DoubleSide,
+      emissive: 0x253114,
+    }));
+    crown.castShadow = crown.receiveShadow = true;
+    crown.name = 'Koy_Agac_Yaprak_Dut'; meshes.push(crown);
+    ctx.culler?.add(crown, 550, 0, 285);
+  }
+  if (trunks.length || near.length) {
     // v1.0: merged per map cell (not village-wide) so trees behind / beside the camera are culled
     const lod = !!ctx.culler, cell = lod ? TREE_CELL : undefined;
     for (const [list, range] of lod ? [[near, [0, TREE_LOD]], [far, [TREE_LOD, Infinity]]] : [[near, null]]) {
       for (const [, g] of mergeByCell(list, cell)) { const m = new THREE.Mesh(g, ctx.canopy.material); m.customDepthMaterial = ctx.canopy.depth; m.customDistanceMaterial = ctx.canopy.distance;
-        m.castShadow = m.receiveShadow = true; m.name = 'Koy_Agac_Yaprak'; if (list === far) m.userData.far = true; meshes.push(m); if (range) ctx.culler.add(m, range[1], range[0]); }
+        m.castShadow = m.receiveShadow = true; m.name = 'Koy_Agac_Yaprak'; if (list === far) m.userData.far = true; meshes.push(m); if (range) ctx.culler.add(m, range[1], range[0], 385); }
     }
-    for (const [, tg] of mergeByCell(trunks)) { const tm = new THREE.Mesh(tg, ctx.trunkMat); tm.castShadow = tm.receiveShadow = true; tm.name = 'Koy_Agac_Govde'; meshes.push(tm); }
+    for (const [, tg] of mergeByCell(trunks, 145)) { const tm = new THREE.Mesh(tg, ctx.trunkMat); tm.castShadow = tm.receiveShadow = true; tm.name = 'Koy_Agac_Govde'; meshes.push(tm); ctx.culler?.add(tm, Infinity, 0, 385); }
   }
 
   // ---- street furniture into the shared batch ----

@@ -116,7 +116,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           wN = kk_triNormal(tConN, pc, kkW, kkN, 0.8);
           rough = 0.92;
         } else {
-          albedo *= tint / 0.78;                    // plaster texture is ~0.78 grey; tint carries the colour
+          albedo *= tint / ${lib.small ? '0.78' : '0.36'};
         }
         // ---- weathering -------------------------------------------------
         // v1.17: every house has an age (0 = rendered last year, 1 = fifty years of sun, frost and rain); the old
@@ -126,7 +126,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
         float age = sqrt(kk_hash(bid * 5.17 + 1.3)) * (1.0 - fresh);
         vec2 wp = kk_wall(vWPos, kkN) + vec2(mod(bid, 97.0) * 3.7, 0.0);
         float vert = 1.0 - smoothstep(0.35, 0.6, abs(kkN.y));      // 1 on walls, 0 on the parapet tops
-        if (wallKind >= 0.14) {
+        if (wallKind >= 0.14 && distance(cameraPosition,vWPos) < 82.0) {
           // blotchy tone: lime wash renewed in patches, older coats showing through
           float mott = kk_fbm(wp * vec2(0.45, 0.6));
           albedo *= 0.93 + 0.14 * mott;
@@ -151,7 +151,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           // spalled render: the coat has fallen off in patches, most of all low down and on the old houses;
           // behind it hollow red brick (houses since the 1970s) or the old rubble and mud mortar
           float sp = kk_fbm(wp * vec2(0.85, 1.1) + 21.0) + 0.16 * (1.0 - smoothstep(0.2, 1.4, hAbove)) - 0.1 * smoothstep(1.4, 3.5, hAbove);
-          float thr = mix(0.88, 0.6, age);
+          float thr = mix(0.92, 0.68, age);
           float spall = smoothstep(thr, thr + 0.015, sp) * vert;
           float rim = (smoothstep(thr - 0.035, thr, sp) - spall) * vert;
           if (spall > 0.001) {
@@ -323,8 +323,19 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           float hw = kk_hash(wid);
           // behind the glass: dark interior, drawn curtain, or lit room — varies per window
           vec3 interior = hw < 0.45 ? vec3(0.015, 0.02, 0.022) : hw < 0.8 ? vec3(0.42, 0.38, 0.3) * (0.7 + 0.5 * kk_hash(wid + 2.0)) : vec3(0.03, 0.035, 0.03);
-          float curtainFold = 0.85 + 0.15 * sin(vWuv.x * 60.0 + hw * 10.0);
-          interior *= hw >= 0.45 && hw < 0.8 ? curtainFold : 1.0;
+          // View-dependent parallax: curtains 14 cm behind the glass, a dimmer back wall beyond.
+          vec3 viewDir = normalize(cameraPosition - vWPos);
+          vec3 faceN = normalize(cross(dFdx(vWPos), dFdy(vWPos)));
+          vec3 right = cross(vec3(0.,1.,0.),faceN);
+          vec2 slope = vec2(dot(viewDir,right),viewDir.y) / max(0.22,dot(viewDir,faceN));
+          vec2 curtainUV = vWuv - slope * 0.14 / max(vWsz, vec2(0.5));
+          float folds = 0.76 + 0.19 * sin(curtainUV.x * 58.0 + hw * 10.0) + 0.055*cos(curtainUV.x*121.0);
+          float gap = hw < 0.45 ? 0.3 : 0.018 + 0.14 * hw;
+          float drape = smoothstep(gap, gap + 0.016, abs(curtainUV.x - 0.5) + 0.09*(curtainUV.y-0.38)*(curtainUV.y-0.38));
+          vec3 cloth = mix(vec3(0.35,0.255,0.16),vec3(0.52,0.49,0.42),hw);
+          vec3 room = vec3(0.025,0.021,0.018) * (0.65 + 0.6*smoothstep(-0.5,0.2,vWuv.y-slope.y));
+          if(vWsz.y > 0.7 && hw < 0.86) interior = mix(room, cloth * folds, drape);
+          interior *= 1.0 - 0.45*smoothstep(0.7,1.0,curtainUV.y);
           // reveal shading near the frame
           interior *= 0.6 + 0.4 * smoothstep(0.0, 0.08, edge - 0.07);
           float frameTone = 0.72 + 0.25 * kk_hash(kkBid * 0.91);
@@ -332,8 +343,8 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
           // v1.17: frames yellow with the years; dust and dried rain spots gather on the lower half of the pane
           float gAge = sqrt(kk_hash(kkBid * 5.17 + 1.3));
           frameCol *= mix(vec3(1.0), vec3(0.97, 0.93, 0.82), gAge);
-          // A cool skylight gradient behind the reveal, without a reflection pass.
-          interior += vec3(0.035, 0.062, 0.085) * smoothstep(0.18, 0.94, vWuv.y);
+          float glint = 0.035 + 0.33*pow(1.0-clamp(dot(faceN,viewDir),0.0,1.0),4.0);
+          interior = mix(interior,vec3(0.45,0.64,0.85),glint*smoothstep(-0.15,0.3,-viewDir.y));
           diffuseColor.rgb = mix(interior, frameCol, fr);
           float kkDust = (1.0 - smoothstep(0.0, 0.7, vWuv.y)) * (0.12 + 0.3 * gAge) * (0.6 + 0.4 * texture2D(tNoise, vWuv * vWsz * 0.7 + kkBid * 0.37).r) * (1.0 - fr);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.39, 0.34), kkDust);
@@ -387,14 +398,31 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
 
   function ashlar(tint = 0xd9cdb6) {
     const key = 'ashlar' + tint; if (cache.has(key)) return cache.get(key);
-    const m = triplanarMaterial({ set: stone, scale: stone.size, normalScale: 1.0, antiTile: 0.3, sharp: 8, tint: new THREE.Color(tint), cacheKey: 'ashlar',
+    const m = triplanarMaterial({ set: stone, scale: 2.6, normalScale: 0.74, antiTile: 0.0, sharp: 8, tint: new THREE.Color(tint), cacheKey: 'ashlar',
       side: THREE.DoubleSide,
       extraFrag: /* glsl */`
         // centuries of weathering: uneven tone per block area, soot/dust streaks, and a dark damp band with
         // algae just above the reservoir level (water surface is y = 0), lighter mineral bloom higher up
-        float blockVar = kk_tri(tRgh, vWPos * 0.21 + 2.0, kkW).r;
-        albedo *= 0.82 + 0.36 * blockVar;
-        float damp = 1.0 - smoothstep(0.2, 2.4, vWPos.y);
+        // Grey limestone, pale on the worn faces with warm mineral deposits in the cavities.
+        float value = dot(albedo, vec3(0.27,0.57,0.16));
+        albedo = mix(albedo, vec3(value*1.03,value,value*0.96),0.67) * 1.25;
+        // Mineral traces and dust settle at the parapet feet. Finer mottling breaks the repeating paving.
+        vec2 deckPos = mat2(0.95519,0.296,-0.296,0.95519) * (vWPos.xz + vec2(376.89,277.44));
+        if (kkN.y > 0.86 && abs(deckPos.y) < 2.56) {
+          // Follow the deck centreline. Blend tone across the bridge without doubling mortar lines.
+          vec2 uv = deckPos / vec2(3.0,2.25);
+          vec3 paving = texture2D(tAlb, uv).rgb;
+          float wear = dot(paving,vec3(0.28,0.55,0.17));
+          albedo = mix(paving, vec3(wear),0.68)*1.06;
+          vec2 bump = texture2D(tNor,uv).xy - 0.5;
+          wN = normalize(kkN + vec3(bump.x+0.296*bump.y,0.,bump.y-0.296*bump.x)*1.28);
+        }
+        float pits = texture2D(tNor, vWPos.xz * 1.4 + vWPos.y*0.2).g;
+        float patina = texture2D(tAlb, deckPos * 0.134 + vec2(0.0,vWPos.y*0.09)).r;
+        float edgeDirt = smoothstep(1.96,2.56,abs(deckPos.y))*step(abs(deckPos.y),2.57)*max(kkN.y,0.0);
+        albedo *= (0.68 + 0.46*patina + 0.28*pits) * (1.0 - 0.39*edgeDirt);
+        albedo = mix(albedo,vec3(0.17,0.18,0.067),edgeDirt*smoothstep(0.52,0.67,pits)*0.37);
+        float damp = 1.0 - smoothstep(0.2, 2.4, vWPos.y + (patina-0.5)*0.65);
         albedo = mix(albedo, albedo * vec3(0.49, 0.48, 0.43), damp);
         float algae = (1.0 - smoothstep(0.6, 1.8, vWPos.y)) * smoothstep(0.3, 0.7, kk_tri(tRgh, vWPos * 0.9, kkW).r);
         albedo = mix(albedo, vec3(0.2, 0.27, 0.15), algae * 0.6);
@@ -416,7 +444,7 @@ export function buildingMaterialFactory(lib, { quality = 2 } = {}) {
     if (name === 'Kapi') return door();
     if (name === 'Beyaz_Silme') return trim();
     if (name === 'Baca') return chimney();
-    if (name === 'Kesme_Tas' || name === 'Kesme_Tas_Golge') return ashlar(name === 'Kesme_Tas' ? 0xd6c9b0 : 0xbfb29a);
+    if (name === 'Kesme_Tas' || name === 'Kesme_Tas_Golge') return ashlar(name === 'Kesme_Tas' ? 0xf9faf9 : 0xdddede);
     if (name === 'Metal_Korkuluk') { original.color.setHex(0x3a3d40); original.roughness = 0.55; original.metalness = 0.6; return original; }
     if (name === 'Gunes_Paneli') { original.color.setHex(0x0b1a2e); original.roughness = 0.2; original.metalness = 0.4; original.envMapIntensity = 1.0; return original; }
     if (name === 'Kursun_Kubbe') { original.color.setHex(0x6d7478); original.roughness = 0.5; original.metalness = 0.55; original.envMapIntensity = 0.8; return original; }
