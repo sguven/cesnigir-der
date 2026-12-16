@@ -1,7 +1,7 @@
 // Small-scale life on a quiet walk. All geometry is local and shared between birds.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { animal } from './wildlife.js';
+import { animal } from './wildlife.js?v=167';
 import { mulberry32 } from './village_layout.js';
 
 // Use the rendered triangles for shore contact. Grid heights alone can leave objects suspended
@@ -96,7 +96,7 @@ function createFlock(ctx) {
   }));
   wake.rotation.x = -Math.PI/2; wake.renderOrder = 3;
   const ducks = [[-330,-250],[-333,-249],[-330,-247],[-276,-384],[-277,-386],[-378,-264]].map(([x,z], i) => {
-    const bird = animal(4), ring = wake.clone();
+    const bird = animal(4,camera), ring = wake.clone();
     ring.scale.set(0.53,0.24,1); ring.position.set(-0.24,0.024,0);
     bird.root.add(ring); flock.add(bird.root);
     return { bird, x, z, offset:i * 2.21 };

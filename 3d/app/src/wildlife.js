@@ -1,5 +1,7 @@
 import * as T from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { sculpt, coatMaterial } from './fauna_shapes.js';
+import { mammal } from './fauna_mammals.js';
+import { bird } from './fauna_birds.js';
 
 export const species = [
   { name: 'Geyik', points: 100, speed: 7, size: 1, coat: 0xa7673c },
@@ -12,153 +14,148 @@ export const species = [
 ];
 export const isFowl = i => i >= 4;
 
-// Build each rigid part once per species. Local +X is forward.
-const fur = new T.MeshStandardMaterial({vertexColors:true, flatShading:true, roughness:1});
-const templates = [];
-function model(i) {
-  const deer=i===0, boar=i===1, hare=i===2, bird=i===3;
-  const root = new T.Group(), body = new T.Group();
-  root.add(body);
-  const coat=species[i].coat, dark=0x2c211d, cream=0xe6d7ae;
-  function part(parent,x,y,z,draw) {
-    const shapes=[];
-    function oval(color,x,y,z,a,b,c,angle=0,tilt=0) {
-      const g=new T.IcosahedronGeometry(1,1);
-      g.scale(a,b,c).rotateZ(angle).rotateX(tilt).translate(x,y,z);
-      const rgb=new T.Color(color), count=g.attributes.position.count;
-      const colors=new T.BufferAttribute(new Float32Array(count*3),3);
-      for(let j=0;j<count;j++) colors.setXYZ(j,rgb.r,rgb.g,rgb.b);
-      g.setAttribute('color',colors);
-      shapes.push(g);
-    }
-    draw(oval);
-    const mesh=new T.Mesh(mergeGeometries(shapes),fur);
-    parent.add(mesh); mesh.position.set(x,y,z);
-    return mesh;
+// Three subtle coats share the same shader and texture, including the mip chain.
+const shades = [];
+function coat(tone) {
+  if (!shades[tone]) {
+    shades[tone] = coatMaterial().clone();
+    shades[tone].color.setHex([0xfff2df, 0xffffff, 0xe0dad7][tone]);
   }
-  if(i>=4) {
-    // duck (mallard drake) / greylag goose: torso, head+neck, two wings (children 2, 3), two legs (4, 5)
-    const goose=i===5, h=goose?.2:.15, bill=goose?0xe58a3a:0xd9b234, legC=goose?0xe7a08c:0xe08a2c;
-    part(body,0,h,0,o=>{
-      o(coat,0,.1,0,goose?.38:.31,goose?.17:.14,goose?.2:.16);
-      o(goose?0xe9e3d4:0x3a2f2a,-.3,.13,0,.11,.06,.09,.3);                 // tail
-      o(goose?0xd6d0c2:0xd8d3c8,.02,.02,0,goose?.3:.25,.08,goose?.16:.13);  // pale belly
-      if(!goose) o(0x5b3b2b,.2,.16,0,.13,.1,.13);                           // chestnut breast
-    });
-    part(body,goose?.27:.24,h+(goose?.2:.17),0,o=>{
-      o(goose?coat:0xeeeeee,0,-.02,0,goose?.055:.06,goose?.17:.035,goose?.055:.06);   // neck (drake: white ring)
-      o(goose?0x7a7065:0x1d5a3a,.03,goose?.17:.08,0,goose?.075:.085,.065,goose?.06:.07);    // head
-      o(bill,goose?.12:.13,goose?.15:.065,0,goose?.07:.07,.022,.035);
-      for(const s of [-1,1]) o(0x111111,goose?.06:.07,goose?.19:.1,s*(goose?.045:.05),.014,.014,.014);
-    });
-    for(const s of [-1,1]) part(body,0,h+.14,s*.08,o=>{
-      o(coat,-.02,0,s*.22,.2,.025,.24);
-      o(goose?0x5c554d:0x6a6460,-.1,0,s*.48,.13,.02,.2);
-      if(!goose) o(0x2c4aa8,-.03,.005,s*.2,.06,.02,.05);   // blue speculum
-    });
-    for(const s of [-1,1]) part(body,.02,h,s*.06,o=>{
-      o(legC,0,-h*.5,0,.022,h*.5,.022);
-      o(legC,.045,-h+.01,0,.06,.012,.045);
-    });
-    return root;
-  }
-  const h=deer?.96:boar?.68:hare?.39:0;
-  part(body,0,h,0,o=>{
-    o(coat,0,0,0,bird?.39:.64,bird?.19:.32,boar?.33:.235);
-    o(boar?dark:cream,-.54,bird?.03:.09,0,.14,.135,.11);
-    if(boar) o(0x382c25,.13,.23,0,.53,.16,.21,-.14);
-    if(deer) o(coat,.49,.25,0,.19,.45,.18,-.45);
-    if(bird) o(dark,-.46,0,0,.32,.045,.13);
-  });
-  part(body,bird?.3:hare?.47:deer?.72:.62,h+(deer?.64:boar?-.08:.21),0,o=>{
-    o(bird?0x314639:coat,0,0,0,.22,.19,.17);
-    if(!hare) o(bird?0xd8a541:coat,.18,-.055,0,.21,bird?.044:.105,.11,-.24);
-    if(!bird) o(dark,hare?.2:.36,-.09,0,.05,.054,.082);
-    for(const s of [-1,1]) {
-      o(0x16110d,.09,.04,s*.145,.036,.04,.034);
-      if(bird) continue;
-      o(coat,-.1,hare?.38:.18,s*.13,.07,hare?.32:.14,.055,.32,s*.32);
-      if(hare) o(0xcd947e,-.05,.39,s*.14,.04,.24,.046,.32,s*.32);
-      if(boar) o(cream,.29,-.11,s*.11,.028,.08,.026,-.32);
-      if(deer) {
-        o(0xc6a377,-.03,.36,s*.18,.032,.29,.032,.45,s*.38);
-        for(let j=0;j<3;j++) o(0xc6a377,.06-j*.09,.35+j*.14,s*(.16+j*.055),.022,.14,.023,-.42);
-      }
-    }
-  });
-  for(const s of [-1,1]) {
-    if(bird) part(body,0,0,s*.1,o=>{
-      o(coat,0,0,s*.29,.25,.07,.33);
-      o(dark,-.09,0,s*.68,.17,.048,.32);
-    });
-    else for(const f of [-1,1]) part(body,f*.38,h,s*.145,o=>{
-      const len=h-.04;
-      o(coat,0,-len*.22,0,f<0?.16:.105,len*.41,.094);
-      o(coat,0,-len*.7,0,.055,len*.31,.05);
-      o(dark,.035,-len,0,hare?.16:.078,.05,.057);
-    });
-  }
-  return root;
+  return shades[tone];
 }
 
-const shadeGeo=new T.CircleGeometry(1,16).rotateX(-Math.PI/2);
-const shadeMat=new T.MeshBasicMaterial({color:0x231808,transparent:true,opacity:.23,depthWrite:false});
-export function animal(i) {
-  templates[i] ??= model(i);
-  const root=templates[i].clone(), body=root.children[0], size=species[i].size*(.9+Math.random()*.22);
+// Cache immutable parts by species and detail level. Switching resolution only
+// replaces geometry references, never the transforms of the moving limbs.
+const models = species.map(() => []);
+function model(i, level) {
+  if (models[i][level]) return models[i][level];
+  const parts = [];
+  function geometry(draw) {
+    const m = sculpt(level);
+    draw(m);
+    return m.build();
+  }
+  (i < 3 ? mammal : bird)(i, (x,y,z,draw,flight) => {
+    parts.push({x,y,z,geometry:geometry(draw), flight:flight && geometry(flight)});
+  });
+  return models[i][level] = parts;
+}
+
+let contact;
+function contactShadow() {
+  if (contact) return contact.clone();
+  const pixels = new Uint8Array(32*32*4).fill(255);
+  for (let i=0; i<1024; i++) {
+    const x=(i%32-15.5)/16, y=(Math.floor(i/32)-15.5)/16;
+    pixels[i*4+3] = 117 * Math.max(0, 1-x*x-y*y)**2;
+  }
+  const map = new T.DataTexture(pixels,32,32);
+  map.magFilter = map.minFilter = T.LinearFilter;
+  map.needsUpdate = true;
+  contact = new T.Mesh(new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),
+    new T.MeshBasicMaterial({map,color:0x24180f,transparent:true,depthWrite:false}));
+  return contact.clone();
+}
+
+const walkPhase = [0, Math.PI, Math.PI, 0], gallopPhase = [3.43,0,3.96,.54], boundPhase = [0,2.79,.12,2.94];
+const shadowWidth = [.97,1.06,.85,0,.47,.61];
+const shadowDepth = [.43,.56,.4,0,.26,.34];
+const extent = [2.16,1.55,1.39,1.76,.92,1.14];
+
+export function animal(i, camera) {
+  const sp = species[i], size = sp.size*(.9+Math.random()*.22);
+  const root = new T.Group(), body = new T.Group(), shade = contactShadow();
+  const fowl = isFowl(i), winged = i>=3, hare=i===2;
   root.scale.setScalar(size);
-  const shade=new T.Mesh(shadeGeo,shadeMat);
-  shade.scale.set(.65,.1,.32); root.add(shade);
-  let phase=Math.random()*6, graze=0;
-  const sp=species[i], legs=body.children.slice(2);
-  // quadrupeds: walk/trot with the diagonal pairs, gallop (rotary, front pair then hind pair) when running; the stride
-  // gets longer and quicker with speed, the body pitches and bobs with it. Hare: bounds. Bird: flaps.
-  // Waterfowl: waddle on land, paddle on water, flap and tuck the feet in the air.
+  root.add(body,shade);
+  shade.position.y=.026;
+  shade.scale.set(shadowWidth[i],1,shadowDepth[i]);
+  let level = 1, phase = Math.random()*6.28, time=phase*2;
+  const fur = coat(Math.floor(Math.random()*3));
+  for (const {x,y,z,geometry} of model(i,level)) {
+    const part = new T.Mesh(geometry,fur);
+    part.position.set(x,y,z);
+    body.add(part);
+  }
+  const parts = body.children, head = parts[1];
+  function detail() {
+    if (!camera) return;
+    // Projected size with overlapping bands prevents toggling on a boundary.
+    const d2 = camera.position.distanceToSquared(root.position);
+    const apparent = extent[i]*size*camera.projectionMatrix.elements[5];
+    const close = level===0 ? .16 : .19, far = level===2 ? .065 : .055;
+    const next = apparent*apparent > d2*close*close ? 0 : apparent*apparent < d2*far*far ? 2 : 1;
+    if (level === next) return;
+    const shape = model(i, next);
+    for (let j=0;j<parts.length;j++) parts[j].geometry=shape[j].geometry;
+    level=next;
+  }
+
   function animate(dt,speed,altitude,state='') {
-    const fowl=i>=4, run=speed/sp.speed;
-    if(fowl) {
-      const flying=state==='fly', swim=state==='swim', flap=flying||state==='flap';
-      phase+=dt*(flap?14:speed?4+speed*4.5:1.5);
+    detail();
+    time += dt;
+    const run=Math.min(1,speed/sp.speed), moving=Math.min(1,speed*3);
+    if (winged) {
+      const flight=!fowl||state==='fly', swim=state==='swim', flap=flight||state==='flap';
+      const rate=i===3?21:i===4?25:18;
+      phase+=dt*(flap ? rate : swim ? 2.3 : 1.9+Math.min(speed,2.2)*6.8);
       const beat=Math.sin(phase);
-      body.position.y=altitude/size+(swim?-.12+.01*beat:flying?.03*beat:.015*Math.abs(beat));
-      body.rotation.x=!flap&&!swim&&speed?beat*.13:0;   // the waddle
-      body.rotation.z=flying?.08:state==='flap'?.18:0;
-      body.children[1].rotation.z=speed&&!flying?.12*Math.sin(phase*2):-.05+.04*Math.sin(phase*.3);
-      for(const k of [0,1]) {
-        const w=legs[k], s=k?1:-1;
-        if(flap) { w.rotation.set(beat*.95*s,0,0); w.scale.set(1,1,1); }
-        else { w.rotation.set(0,s*1.42,.05); w.scale.set(1,1,.62); }   // folded along the back
+      const glide=i===3?T.MathUtils.smoothstep(Math.sin(time*1.75),.5,.94):0;
+      body.position.y=altitude/size+(swim?-(i===5?.244:.197)+.009*beat:flap?.026*beat:.012*moving*Math.abs(beat));
+      body.rotation.x=flap||swim?0:.108*beat*moving;
+      body.rotation.z=flight?.044:state==='flap'?.17:swim?.02*beat:0;
+      if (i===5) {
+        const neck = models[i][level][1];
+        head.geometry = flight ? neck.flight : neck.geometry;
       }
-      for(const k of [2,3]) {
-        const l=legs[k];
-        l.visible=!swim;
-        l.rotation.z=flying?-1.25:speed?(k===2?1:-1)*beat*.6:0;
+      head.rotation.z=T.MathUtils.damp(head.rotation.z,flight?(i===5?-.04:-.24):
+        -.064+.055*Math.sin(time*2.35)+.088*moving*Math.sin(phase*2),7,dt);
+      head.rotation.y=flight?0:.13*Math.sin(time*1.55);
+      for(let j=0;j<2;j++) {
+        const s=j?1:-1, w=parts[2+j];
+        w.visible=flap;
+        if (flap) {
+          w.scale.set(1,1,1);
+          w.rotation.set(s*((beat*.91-.105)*(1-glide)-.14*glide),
+            -s*(.09+.09*Math.cos(phase)*(1-glide)),.055*Math.cos(phase));
+        } else {
+          // The folded feathers already belong to the torso.
+          w.scale.set(.1,.1,.1);
+          w.rotation.set(0,0,0);
+        }
+        if(fowl) {
+          const leg=parts[4+j];
+          leg.visible=!swim&&!flight;
+          leg.rotation.z=flight?-2.32:moving*s*beat*.61;
+          leg.scale.y=flight?.75:1;
+        }
       }
-      shade.visible=!swim; shade.position.y=.045;
+      shade.visible=!swim&&!flight&&altitude<.45&&level!==2;
       return;
     }
-    const bird=i===3, hare=i===2;
-    phase+=dt*(bird?13:speed?2.4+speed*1.25:1.7);
-    const beat=Math.sin(phase);
-    if(bird) {
-      body.position.y=altitude/size+.03*beat;
-      legs.forEach((l,j)=>l.rotation.x=(j===0?1:-1)*beat*.82);
-      shade.position.y=.045; return;
+
+    const gallop=run>.55;
+    const rate=hare?6.1:i===1?5.6:4.6;
+    phase+=dt*moving*(rate+run*(hare?13:10));
+    const beat=Math.sin(phase), swing=moving*(.20+run*(hare?.52:.62));
+    const offset=hare?boundPhase:gallop?gallopPhase:walkPhase;
+    for(let j=0;j<4;j++){
+      const leg=parts[j+2], stride=phase+offset[j], front=j%2;
+      leg.rotation.z=(j<2?-.05:.05)*(1-moving)+swing*Math.sin(stride)*(front?1:.84);
+      // Shorten the returning leg, extend the planted one through the stride.
+      leg.scale.y=1+Math.min(.1,leg.rotation.z**2*.44)-moving*(hare?.28:.155)*Math.max(0,Math.cos(stride));
     }
-    const gallop=run>.55, amp=speed?Math.min(.78,.22+run*.6):0;
-    // legs: 0 hind-left, 1 fore-left, 2 hind-right, 3 fore-right
-    const off=hare?[0,.9,0,.9]:gallop?[3.6,0,3.9,.35]:[0,Math.PI,Math.PI,0];
-    legs.forEach((l,j)=>{ l.rotation.z=amp*Math.sin(phase+off[j])*(j%2?1:.85); });
-    if(hare) body.position.y=speed?.48*Math.max(0,beat)*Math.min(1,run*1.4):0;
-    else body.position.y=speed?(gallop?.07:.025)*Math.abs(Math.sin(phase+(gallop?.4:0))):0;
-    body.rotation.z=speed?(gallop?.09:.025)*Math.sin(phase+1.2):0;
-    // grazing: head down now and then while standing (not the boar's snout, it roots)
-    graze+=dt*(speed?-3:.35); graze=Math.max(0,Math.min(1,graze));
-    const down=!speed&&Math.sin(phase*.23)>.2?1:0;
-    body.children[1].rotation.z=T.MathUtils.damp(body.children[1].rotation.z,speed?-.05*run:(down?-.55:.05)+.05*beat,4,dt);
-    shade.position.y=.045;
+    body.position.y=hare?.35*Math.max(0,beat)*moving*(.34+.66*run):
+      moving*(gallop?.068:.014)*Math.abs(beat);
+    body.rotation.z=moving*(hare?.135:gallop?.076:.017)*Math.sin(phase+1.2);
+    const graze=T.MathUtils.smoothstep(Math.sin(time*.85),.25,.8)*(1-moving);
+    const dip=i===0?1.52:i===1?.59:.84;
+    const nod=.039*Math.sin(time*2.1)+moving*.052*Math.cos(phase)-.09*run;
+    head.rotation.z=T.MathUtils.damp(head.rotation.z,nod-graze*dip,4,dt);
+    head.rotation.y=(1-moving)*(.14*Math.sin(time*1.28)+.065*Math.sin(time*2.47));
+    shade.visible=level!==2;
   }
-  return {root,body,animate,...species[i],i,wait:0};
+  return {root,body,animate,...sp,i,wait:0};
 }
 
 // Rotate around the torso instead of the feet. Ground tilt is sampled at the landing spot.

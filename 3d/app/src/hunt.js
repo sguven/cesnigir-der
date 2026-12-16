@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { createHuntView } from './huntView.js?v=157';
-import { animal, fall, isFowl } from './wildlife.js?v=158';
+import { animal, fall, isFowl } from './wildlife.js?v=167';
 import { SITES } from './village_data.js';
 
 // v1.57 (owner, 14 Dec 2026): hunting is its own "Avlan" mode. No gun shop, no driving to the grounds: the player
@@ -91,7 +91,8 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
   // the place picker: the whole map, a pin for every ground (tap a pin or a name)
   const menu=document.createElement('dialog');
   menu.id='huntMenu';
-  menu.innerHTML='<form method="dialog"><button aria-label="Kapat">×</button></form><h2>Av yeri seç</h2>'+
+  menu.innerHTML='<form method="dialog"><button aria-label="Kapat">×</button></form>'+
+    '<div class="hmHead"><h2>Av yeri seç</h2><label class="hmPerf" title="Gölgeleri kapatır ve çevreyi daha az ayrıntıyla çizer"><input type="checkbox" id="avLite"> Düşük donanım</label></div>'+
     '<div class="hmMap"><canvas width="400" height="400"></canvas></div><div class="hmList"></div>';
   document.body.append(menu);
   for(const ev of ['pointerdown','mousedown','touchstart']) menu.addEventListener(ev,stop);
@@ -430,7 +431,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
     }
     // Keep this individual on the ground for the entire session, even after a return trip.
     down.push({root:target.root,zone,advance:fall(target,surfaceAt)});
-    const replacement=animal(target.i); reset(replacement);
+    const replacement=animal(target.i,camera); reset(replacement);
     replacement.wait=random(24,42);
     replacement.root.visible=false;
     group.add(replacement.root);
@@ -467,7 +468,7 @@ export function createHunt({scene,camera,P,active,surfaceAt,pushOut,solids,toast
       zone=here;
       for(const d of down) d.root.visible=d.zone===zone;
       if(zone && !herd.length) for(const i of HERD) {
-        const a=animal(i); reset(a); herd.push(a); group.add(a.root);
+        const a=animal(i,camera); reset(a); herd.push(a); group.add(a.root);
       }
       if(zone) for(const a of herd) spawn(a,true);
       group.visible=!!zone;
