@@ -28,7 +28,7 @@
   Köprüköy 3D sayfası.
   3D modelin kendisi bu sitenin içindedir (3d/app/) ve burada güncellenir; bu sayfa onu tam ekran açar.
   (Kasım 2026'ya kadar ayrı depodan, sguven.github.io/koprukoy-3d adresinden açılıyordu; o depo artık arşivdir.)
-  Model büyük (yaklaşık 8 MB) olduğu için kendiliğinden yüklenmez: ziyaretçi "Başlat"a dokununca iner.
+  Model, ziyaretçi yürüyüşü ya da kuşbakışı görünümü seçince yüklenir.
   Sitenin diğer sayfalarına hiçbir yük eklemez.
 -->
 <style>
@@ -121,6 +121,41 @@
   .torosKart .basla{margin-top:10px}
   .torosKart .turkuNot{margin:6px 0 0;font-size:15px;line-height:1.35;color:var(--ink2)}
   @media (max-height:700px){.torosKart h2{margin:6px 0 4px;font-size:16px}.torosKart .secim button{min-height:52px}}
+  /* The ordinary 3D entrance uses a photograph of the bridge from the association archive. */
+  body:not(.strike):not(.oyunda) .bar{position:absolute;inset:0 0 auto;z-index:2;background:linear-gradient(#101b21b0,transparent);padding:calc(12px + env(safe-area-inset-top)) 5vw 26px}
+  body:not(.strike):not(.oyunda) .bar a,body:not(.strike):not(.oyunda) .bar b{font-size:16px;text-shadow:0 1px 4px #15160d}
+  body:not(.strike) .giris{overflow:auto;justify-content:flex-start;align-items:flex-start;padding:0;
+    background:linear-gradient(90deg,rgba(10,24,22,.63),transparent 78%),linear-gradient(0deg,#091713ed,transparent 72%),url(../images/kopru-bugun.jpg) center center/cover}
+  .genelKart{margin:auto 0 0;max-width:700px;padding:calc(88px + env(safe-area-inset-top)) 30px max(6vh,30px) 7vw;background:none;box-shadow:none;color:#fffcf2}
+  .genelKart .ilce{font-weight:700;letter-spacing:.22em;font-size:13px;color:#ffdda7}
+  .genelKart h1{font:normal clamp(62px,8vw,104px)/1.08 Georgia,serif;color:inherit;letter-spacing:-.042em;margin:6px 0 12px}
+  .genelKart .girisNot{max-width:455px;line-height:1.48;font-size:19px}
+  .rota{margin:26px 0 12px}
+  .rota label{display:block;margin-bottom:8px;font-weight:600;font-size:15px}
+  .rota .sec,.diger{display:flex;gap:12px;max-width:480px}
+  .rota select,.rota button{height:54px;min-height:0;margin:0;border:0;border-radius:9px;padding:0 16px;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer}
+  .rota select{background:var(--cream);color:var(--ink);flex:1;min-width:0}
+  .rota button{width:auto;background:#f6ca86;color:#282315;gap:18px}
+  .rota button:hover{background:#ffdb9f}
+  .rota button span{font-size:24px}
+  .genelKart .not{font-size:14px;line-height:1.5;color:#e0e4da;max-width:445px}
+  .diger{gap:24px}
+  .diger button,.diger a{border:0;background:none;color:inherit;cursor:pointer;font-family:inherit;font-size:15px;font-weight:600;text-underline-offset:4px;text-decoration:underline;padding:10px 0}
+  .genelKart .iphone{font-size:14px;margin-top:10px}
+  @media(max-width:620px) {
+    body:not(.strike) .giris{background-image:linear-gradient(0deg,#0b1c18 0%,#0b1c18ce 39%,transparent 87%),url(../images/kopru-bugun.jpg)}
+    .genelKart{padding:calc(84px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}
+    .rota .sec{flex-direction:column;gap:9px}
+    .rota select{flex:none;width:100%}
+    .genelKart .girisNot{font-size:17px}
+    .rota{margin-top:18px}
+  }
+  @media(max-height:530px) {
+    .genelKart{padding-top:68px;padding-bottom:12px}
+    .genelKart h1{font-size:52px}
+    .genelKart .girisNot,.genelKart .ilce{display:none}
+    .rota{margin-top:12px}
+  }
 </style>
 </head>
 <body>
@@ -132,16 +167,32 @@
 <main id="alan">
   <div class="giris" id="giris">
     <div class="kart genelKart">
-      <h1>Köyümüzü 3 boyutlu gezin</h1>
-      <p>Köprüköy'ün sokakları, evleri ve tarihi Çeşnigir Köprüsü. Köyün içinde yürüyün, yukarıdan uçun, Toros'la dolaşın ya da Çeşnigir Strike oyununu oynayın.</p>
-      <p class="not">Model büyüktür (yaklaşık 8 MB). Wi-Fi'de açmanızı öneririz. Açılması telefona göre yarım dakika kadar sürebilir.</p>
-      <button type="button" class="basla" id="basla">Başlat</button>
+      <div class="ilce">KESKİN &nbsp; / &nbsp; KIRIKKALE</div>
+      <h1>Köprüköy</h1>
+      <p class="girisNot">Bakkalın önünden çarşıya yürüyün, taş köprüyü geçin ya da Kızılırmak kıyısında soluklanın.</p>
+      <div class="rota">
+        <label for="durak">Başlangıç noktası</label>
+        <div class="sec">
+          <select id="durak">
+            <option value="sokak">Köy sokağı</option>
+            <option value="carsi">Çarşı</option>
+            <option value="kopru">Çeşnigir Köprüsü</option>
+            <option value="kiyi">Kızılırmak kıyısı</option>
+            <option value="park">İskele yolu</option>
+          </select>
+          <button type="button" class="basla" id="basla">Yürüyüşe başla <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <p class="not">İlk yükleme biraz sürebilir. Gezerken Yerler menüsünden konumu ve saati değiştirebilirsiniz.</p>
       <p class="iphone"><b>iPhone ve iPad'de tam ekran için:</b> Safari'nin alttaki Paylaş düğmesine (kare ve yukarı ok) dokunun, "Ana Ekrana Ekle"yi seçin. Sonra ana ekrandaki Köprüköy 3D simgesinden açın; tarayıcı çubukları olmadan açılır.</p>
-      <a class="yeni" href="app/" target="_blank" rel="noopener">Yeni sekmede aç</a>
+      <div class="diger">
+        <button type="button" id="kusbakisi">Kuşbakışı aç</button>
+        <a id="yeni" href="app/?mod=yuru&amp;yer=sokak" target="_blank" rel="noopener">Yeni sekmede aç</a>
+      </div>
     </div>
     <div class="kart strikeKart" id="strikeKart">
       <div class="bas">
-        <img class="logo" src="../images/cesnigir-strike-360.webp" width="92" height="92" alt="Çeşnigir Strike">
+        <img class="logo" loading="lazy" src="../images/cesnigir-strike-360.webp" width="92" height="92" alt="Çeşnigir Strike">
         <div><h1>Köyümüzde oynanan oyun</h1>
         <p class="ozet">Köprüköy'ün <b>birebir aynı</b> 3D modelinde: aynı sokaklar, evler ve köprü.</p></div>
       </div>
@@ -175,7 +226,7 @@
     </div>
     <div class="kart strikeKart torosKart" id="torosKart">
       <div class="bas">
-        <img class="logo" src="../images/toros-surusu-360.webp" width="92" height="92" alt="Çeşnigir Toros Sürüşü">
+        <img class="logo" loading="lazy" src="../images/toros-surusu-360.webp" width="92" height="92" alt="Çeşnigir Toros Sürüşü">
         <div><h1>Toros'la köyü gezin</h1>
         <p class="ozet">Köprüköy'ün <b>birebir aynı</b> 3D modelinde: çarşı, sokaklar ve Çeşnigir Köprüsü.</p></div>
       </div>
@@ -328,12 +379,27 @@
   ['gesturestart', 'gesturechange', 'dblclick'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (document.body.classList.contains('oyunda')) e.preventDefault(); }, { passive: false }); });
   document.addEventListener('contextmenu', function (e) { if (document.body.classList.contains('oyunda')) e.preventDefault(); });
   document.addEventListener('selectionchange', function () { if (!document.body.classList.contains('oyunda')) return; var s = window.getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); });
+  var durak = document.getElementById('durak');
+  var yer = new URLSearchParams(location.search).get('yer');
+  if (Array.from(durak.options).some(function(o){return o.value === yer;})) durak.value = yer;
+  var havadan = MOD === 'bakis';
+  function geziEki() {
+    return oyunMu || torosMu || avMu || havadan ? '' : '&mod=yuru&yer=' + encodeURIComponent(durak.value);
+  }
+  function geziAdresleri() {
+    if (oyunMu || torosMu || avMu) return;
+    var adres = ADRES + geziEki().replace(/^&/, '?');
+    document.getElementById('tam').href = document.getElementById('yeni').href = adres;
+  }
+  durak.addEventListener('change', geziAdresleri);
+  geziAdresleri();
+  document.getElementById('kusbakisi').addEventListener('click', function(e){ havadan = true; geziAdresleri(); ac(e); });
   function ac(e) {
     var tam = !!e && dokunmatik && tamEkranaGec();
     // tam ekran olamıyorsa (iPhone) ya da ana ekrandan açıldıysa: sitenin üst çubuğu gizlenir, model bütün alanı kaplar
     if (!tam && (uygulama || (dokunmatik && !tamVar))) { document.body.classList.add('tamekran'); tam = true; }
     var f = document.createElement('iframe');
-    f.src = ADRES + '?site=1' + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '') + torosEk + (avMu ? '&mod=av' : '') + (birlikteMi ? '#birlikte' : '');
+    f.src = ADRES + '?site=1' + geziEki() + (tam ? '&tam=1' : '') + (oyunMu ? '&mod=oyun' : '') + torosEk + (avMu ? '&mod=av' : '') + (birlikteMi ? '#birlikte' : '');
     f.title = 'Köprüköy 3D modeli';
     f.allow = 'fullscreen; autoplay; gyroscope; accelerometer; xr-spatial-tracking';
     f.setAttribute('allowfullscreen', '');
@@ -370,7 +436,7 @@
   document.addEventListener('webkitfullscreenchange', kenarSonra);
   // model hazır olunca kendisi de ister
   window.addEventListener('message', function (e) { if (e.origin === location.origin && e.data && e.data.kk === 'kenarIste') kenarGonder(); });
-  document.getElementById('basla').addEventListener('click', ac);
+  document.getElementById('basla').addEventListener('click', function(e){havadan = false; geziAdresleri(); ac(e);});
   if (/[?&]bas(la)?\b/.test(location.search)) ac();   // ?basla ile doğrudan açılır
 
   // Ziyaretçi sayacı (yalnız gerçek adreste)
