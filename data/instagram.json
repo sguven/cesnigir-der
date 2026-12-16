@@ -976,6 +976,23 @@
       "secilen": "d-2026-12-15-yeni-oyun-toros-la-koyumuzu-gezin",
       "puan": 76.2,
       "neden": "taban +50, tazelik +15, denge +8, saat +3, performans +0.2 (Köprüköy)"
+    },
+    {
+      "zaman": "2026-12-16T06:41:19.097Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 63,
+      "elenen": 63,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": "d-2026-12-14-kirikkale-de-aralik-dogal-gaz-siniri-410-64-metrek",
+      "puan": 13.4,
+      "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +3, yerellik +5, denge -10, performans -4.6 (Kırıkkale)",
+      "yalniz_hikaye": true
     }
   ],
   "yalniz_hikaye": {
