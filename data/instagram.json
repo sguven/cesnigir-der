@@ -103,7 +103,10 @@
     "s-16": "KÖPRÜKÖYÜN GELECEĞİ HAKKINDA (Sizden Gelenler) — Serhat 10 Aralık 2026: Instagram’da paylaşılmasın"
   },
   "gorulen": {
-    "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z"
+    "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z",
+    "d-2026-12-16-keskin-de-iki-mahallenin-yollari-yenilendi-20-mily": "2026-12-17T16:41:29.213Z",
+    "d-2026-12-17-kirikkale-de-abdal-ezgileri-konseri-buyuk-ilgi-gor": "2026-12-17T16:41:29.213Z",
+    "d-2026-12-17-ankara-kirikkale-yolunda-yol-calismasi-nedeniyle-u": "2026-12-17T16:41:29.213Z"
   },
   "foto_onay": {
     "f-2026-11-25-204644-1xmfm": "2026-11-30T22:19:11.349Z",
@@ -1046,6 +1049,49 @@
       "ilk3": [],
       "secilen": null,
       "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-17T16:41:29.374Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 65,
+      "elenen": 3,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 3
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 12
+        },
+        "foto": {
+          "stok": 25,
+          "aralik": 15,
+          "gecen": 4.4
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 7
+        },
+        "sizden": {
+          "stok": 5,
+          "aralik": 73,
+          "gecen": 8.3
+        }
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-16-keskin-de-iki-mahallenin-yollari-yenilendi-20-mily",
+          "sinif": "haber",
+          "puan": 7.4,
+          "neden": "taban +20, tazelik +15, yerellik +15, denge -10, ust_uste -20, saat -8, performans -4.6 (Keskin)"
+        }
+      ],
+      "secilen": "d-2026-12-16-keskin-de-iki-mahallenin-yollari-yenilendi-20-mily",
+      "puan": 7.4,
+      "neden": "taban +20, tazelik +15, yerellik +15, denge -10, ust_uste -20, saat -8, performans -4.6 (Keskin)"
     }
   ],
   "yalniz_hikaye": {
