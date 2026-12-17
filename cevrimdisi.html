@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7A2E1C">
+<title>İnternet yok · Çeşnigir-Der</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FAF6EF;color:#231A14;font:19px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+main{max-width:420px}
+img{width:120px;height:120px}
+h1{font:700 26px/1.3 Georgia,"Times New Roman",serif;margin:14px 0 8px;color:#7A2E1C}
+p{margin:0 0 20px;color:#5A4C40}
+button{font:inherit;font-weight:700;background:#7A2E1C;color:#fff;border:0;border-radius:10px;padding:14px 28px;min-height:52px;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<img src="/images/logo-160.png" alt="">
+<h1>İnternet bağlantısı yok</h1>
+<p>Telefonunuz şu an internete bağlı değil. Bağlantı gelince sayfa kendiliğinden açılır.</p>
+<button type="button" onclick="location.reload()">Yeniden dene</button>
+</main>
+<script>window.addEventListener('online', function () { location.reload(); });</script>
+</body>
+</html>

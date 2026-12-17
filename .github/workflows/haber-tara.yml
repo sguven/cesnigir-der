@@ -1,0 +1,51 @@
+# Haber görevi (her gün 14:00 İstanbul) için haber adaylarını toplar (araclar/haber-tara.py).
+# Kaynaklar sabit listeden gelir: data/haber-kaynaklari.json. Görevin daha önce incelediği haberler
+# (haber-islenmis dalı, araclar/haber-islenmis.py) listeye tekrar girmez.
+# Haber görevi bulutta çalışıyor ve haber sitelerine bağlanamıyor; GitHub'ın sunucuları bağlanabiliyor.
+# Sonuç "haber-adaylari" dalına haber-adaylari.json olarak yazılır; site (main dalı) DEĞİŞMEZ.
+name: Haber adayları
+
+on:
+  schedule:
+    - cron: "50 9 * * *"   # 12:50 İstanbul (GitHub bazen 10-30 dk gecikir; haber görevi 14:00'te)
+  workflow_dispatch:
+  # Haber görevi çalışmaya başlarken bu dala boş bir commit gönderir; böylece liste görev anında taze üretilir
+  # (GitHub'ın zamanlanmış çalıştırması güvenilir değil: 3 Aralık'ta hiç çalışmadı).
+  push:
+    branches: [haber-tara-istek]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: haber-tara
+  cancel-in-progress: true
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Daha önce incelenen haberler
+        run: |
+          git fetch -q --depth=1 origin haber-islenmis && git show FETCH_HEAD:islenmis.json > /tmp/islenmis.json \
+            || echo '{"kayitlar": []}' > /tmp/islenmis.json
+
+      - name: Haberleri topla
+        run: python3 araclar/haber-tara.py /tmp/haber-adaylari.json /tmp/islenmis.json
+
+      - name: haber-adaylari dalına yaz
+        run: |
+          git config user.name "Haber adayları (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan haber-adaylari
+          git rm -rq --cached .
+          cp /tmp/haber-adaylari.json haber-adaylari.json
+          git add haber-adaylari.json
+          git commit -q -m "Haber adayları $(TZ=Europe/Istanbul date '+%Y-%m-%d %H:%M')"
+          git push -q -f origin HEAD:haber-adaylari
