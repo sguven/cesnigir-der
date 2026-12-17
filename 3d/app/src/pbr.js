@@ -21,7 +21,7 @@ export class TexLib {
     if (this.cache.has(file)) return this.cache.get(file);
     const scanned = /^(stone_wall|asphalt|grass_dry|rock|shore|plaster)_[cnr]\.jpg$/.test(file);
     const half = this.small && /_[cnr]\.jpg$/.test(file) && !/^water/.test(file);
-    const t = this.loader.load(this.base + (half ? 'm/' : scanned ? 'scan/' : '') + file);
+    const t = this.loader.load(this.base + ((scanned ? 'scan/' : '') + (half ? 'm/' : '')) + file);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     this.cache.set(file, t); return t;

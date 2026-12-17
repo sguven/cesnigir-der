@@ -539,6 +539,7 @@ if (window.parent !== window) {
 </script>
 <script type="importmap">
 { "imports": {
+  "./src/pbr.js": "./src/pbr.js?v=scan-mobile1",
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 },
@@ -2146,7 +2147,7 @@ renderer.setAnimationLoop(now => {
   // v1.28: the parked Toros is ~65 draw calls (body, wheels, chrome, the whole cabin) and was drawn from anywhere in the
   // village, 700 m away in the Game: now only within 150 m (its cabin within 25 m, where the windows show it)
   { const cd2 = driving ? 0 : camera.position.distanceToSquared(car.position); car.visible = cd2 < 150 * 150; cabin.group.visible = cd2 < 25 * 25; }
-  if (realism) realism.update(now, dt, touring && !lightWalk);
+  if (realism) realism.update(now, dt, driving || (touring && !lightWalk));
   const shadowRedrawn = !lightWalk && carShadow.plan(driving, walkingTP); if (shadowRedrawn) perf.shadowRedrawn();
   const tRender = performance.now();
   renderer.info.reset();
