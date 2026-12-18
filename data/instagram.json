@@ -1109,6 +1109,42 @@
       "puan": 0.4,
       "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +11, yerellik +5, denge -11, ust_uste -20, performans -4.6 (Kırıkkale)",
       "yalniz_hikaye": true
+    },
+    {
+      "zaman": "2026-12-18T16:41:01.307Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 64,
+      "elenen": 2,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 30,
+          "aralik": 12,
+          "gecen": 13
+        },
+        "foto": {
+          "stok": 25,
+          "aralik": 15,
+          "gecen": 5.4
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 8
+        },
+        "sizden": {
+          "stok": 5,
+          "aralik": 73,
+          "gecen": 9.3
+        }
+      },
+      "elle_gun": "Tanıtım videosu Reels (19.00)",
+      "ertelenen": "esnaf",
+      "secilen": null,
+      "neden": "bugün elle paylaşım günü (Tanıtım videosu Reels (19.00)): ekstra paylaşılmadı, sırası gelen esnaf ertesi güne kaldı"
     }
   ],
   "yalniz_hikaye": {
