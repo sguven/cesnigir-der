@@ -2856,7 +2856,7 @@
         k = k * k * (3 - 2 * k);   // başta ve sonda yumuşak
       }
       k = Math.round(k * 100) / 100;
-      if (k !== hfLast) { hfLast = k; document.querySelector('.header').style.setProperty('--hf', k); }   // yalnız başlıkta: kaydırırken bütün sayfa yeniden hesaplanmaz (zayıf telefonlarda akıcı)
+      if (k !== hfLast) { hfLast = k; var hh = document.querySelector('.header'); hh.style.setProperty('--hf', k); hh.classList.toggle('hf-tam', k >= 1); }   // hf-tam: fotoğraf tam görünür, buzlu cam kapanır (site.css)   // yalnız başlıkta: kaydırırken bütün sayfa yeniden hesaplanmaz (zayıf telefonlarda akıcı)
     });
   }
 
