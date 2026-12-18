@@ -1454,6 +1454,10 @@ html.yazi-c .leaflet-container{zoom:.7692}
    Artık aynı zemin, çizgi ve gölge başlığın içindeki tek bir katmanda (app.js: .hd-zemin) ve yalnız saydamlığı değişiyor:
    ekran kartı bunu boyamadan yapar. Görünüm birebir aynı. Yalnız ana sayfada; diğer sayfalarda bu katman gizli. */
 .hd-zemin{display:none}
+/* Başlığın köprü fotoğrafı (::before) tam görünürken altındaki buzlu cam hiç görünmez: o zaman bulanıklık hesaplanmaz (app.js: hf-tam).
+   Buzlu cam kaydırırken her karede ekran kartını en çok yoran iş; iç sayfalarda ve ana sayfada kapak geçildikten sonra boşuna çalışıyordu.
+   Fotoğrafın saydamlığı da ayrı katmanda değişir (will-change): kaydırırken başlık yeniden boyanmaz. */
+.header::before,.header::after{will-change:opacity}
 .ana-sayfa .header{background:transparent;border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ana-sayfa .hd-zemin{display:block;position:absolute;left:0;right:0;top:0;bottom:-4px;z-index:-2;pointer-events:none;will-change:opacity;
   background:var(--white);border-bottom:4px solid var(--bordo);box-shadow:0 2px 6px rgba(35,26,20,.08)}
@@ -1461,6 +1465,7 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .ana-sayfa .hd-zemin{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
 }
 @media (max-width:900px){ .ana-sayfa .hd-zemin{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.9)} }
+.header.hf-tam,.hf-tam .hd-zemin{-webkit-backdrop-filter:none;backdrop-filter:none}   /* üstteki @supports kuralından sonra gelmeli */
 
 /* ---------- Ana sayfa: sinematik açılış (bilgisayar ve geniş ekran, 13 Aralık 2026) ----------
    Sayfa en üstteyken köprü fotoğrafı ekranın en üstünden başlar; başlığın zemini ve amblem satırı gizlenir (fotoğrafta zaten
@@ -1474,22 +1479,24 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .ana-sayfa .hero{position:relative}
   .ana-sayfa .hero::after{content:"";position:absolute;inset:auto 0 0;height:42%;pointer-events:none;
     background:linear-gradient(to top,rgba(12,8,5,.62),rgba(12,8,5,.28) 45%,rgba(12,8,5,0));opacity:0;transition:opacity .6s ease}
-  .ana-sayfa .hd-zemin{transition:opacity .55s ease}
-  .ana-sayfa .header::before,.ana-sayfa .header::after{transition:opacity .55s ease}
+  .ana-sayfa .hd-zemin{transition:opacity .55s ease,visibility 0s}
+  .sine-ust .hd-zemin{transition:opacity .55s ease,visibility 0s .55s}
+  /* geçiş yalnız sinematik hâle girerken: kaydırırken --hf her karede değişir, geçiş olsaydı her karede yeniden başlar ve fotoğraf kaydırmanın gerisinden gelirdi */
+  .sine-ust .header::before,.sine-ust .header::after{transition:opacity .55s ease}
   .ana-sayfa .logo,.ana-sayfa .ara-btn,.ana-sayfa .yb-btn{transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1),visibility 0s,color .4s,background-color .4s,border-color .4s}
   .ana-sayfa .nav{position:relative;isolation:isolate;transition:transform .75s cubic-bezier(.22,.61,.36,1)}
   .ana-sayfa .nav::before{content:"";position:absolute;inset:-7px -14px;z-index:-1;border-radius:16px;pointer-events:none;opacity:0;
     background:rgba(20,13,8,.38);border:1px solid rgba(255,255,255,.28);
-    -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transition:opacity .6s ease}
+    -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}   /* görünmezken gizli: buzlu cam boşuna hesaplanmaz */
   .ana-sayfa .nav a,.ana-sayfa .nav-diger-btn{transition:color .45s,background-color .2s}   /* text-shadow geçişsiz: geçişi her karede menüyü yeniden dizdiriyordu (18 Ara) */
 
   /* en üstte: sinematik hâl */
   .sine-ust .hero::after{opacity:1}
-  .sine-ust .hd-zemin{opacity:0}
+  .sine-ust .hd-zemin{opacity:0;visibility:hidden}
   .sine-ust .header::before,.sine-ust .header::after{opacity:0}
   .sine-ust .logo{opacity:0;transform:translateY(-14px);visibility:hidden;pointer-events:none;transition:opacity .45s ease,transform .5s ease,visibility 0s .5s}
   .sine-ust .nav{transform:translateY(var(--sine-y))}
-  .sine-ust .nav::before{opacity:1}
+  .sine-ust .nav::before{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
   .sine-ust .nav a:not([aria-current="page"]),.sine-ust .nav-diger-btn:not(.aktif){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
   .sine-ust .nav a:not([aria-current="page"]):hover,.sine-ust .nav-diger-btn:not(.aktif):hover,.sine-ust .nav-diger.acik .nav-diger-btn:not(.aktif){background:rgba(255,255,255,.18);color:#fff}
   .sine-ust .nav .nav-diger-liste a{color:var(--ink);text-shadow:none}
@@ -1518,14 +1525,16 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .ana-sayfa .hero{position:relative}
   .ana-sayfa .hero::after{content:"";position:absolute;inset:auto 0 0;height:48%;pointer-events:none;
     background:linear-gradient(to top,rgba(12,8,5,.6),rgba(12,8,5,.25) 55%,rgba(12,8,5,0));opacity:0;transition:opacity .5s ease}
-  .ana-sayfa .hd-zemin{transition:opacity .45s ease}
-  .ana-sayfa .header::before,.ana-sayfa .header::after{transition:opacity .45s ease}
+  .ana-sayfa .hd-zemin{transition:opacity .45s ease,visibility 0s}
+  .sine-ust .hd-zemin{transition:opacity .45s ease,visibility 0s .45s}
+  /* geçiş yalnız sinematik hâle girerken: kaydırırken --hf her karede değişir, geçiş olsaydı her karede yeniden başlar ve fotoğraf kaydırmanın gerisinden gelirdi */
+  .sine-ust .header::before,.sine-ust .header::after{transition:opacity .45s ease}
   .ana-sayfa .logo{transition:opacity .4s ease,transform .5s cubic-bezier(.22,.61,.36,1),visibility 0s}
   .ana-sayfa .ara-btn,.ana-sayfa .menu-btn{transition:transform .6s cubic-bezier(.22,.61,.36,1),color .35s,background-color .35s,border-color .35s}
 
   /* en üstte: sinematik hâl */
   .sine-ust .hero::after{opacity:1}
-  .sine-ust .hd-zemin{opacity:0}
+  .sine-ust .hd-zemin{opacity:0;visibility:hidden}
   .sine-ust .header::before,.sine-ust .header::after{opacity:0}
   .sine-ust .logo{opacity:0;transform:translateY(-12px);visibility:hidden;pointer-events:none;transition:opacity .35s ease,transform .45s ease,visibility 0s .45s}
   .sine-ust .ara-btn,.sine-ust .menu-btn{transform:translateY(var(--sine-y)) scale(.85);transform-origin:100% 100%;color:#fff;border-color:rgba(255,255,255,.7);background:rgba(20,13,8,.36);
