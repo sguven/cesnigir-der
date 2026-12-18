@@ -2865,6 +2865,7 @@
   function sineOlc() {
     var hd = document.querySelector('.header'), nv = $('nav'), hero = document.querySelector('.hero'), hin = hd && hd.querySelector('.header-in');
     if (!hd || !nv || !hin) return;
+    if (!hd.querySelector('.hd-zemin')) hd.insertAdjacentHTML('afterbegin', '<span class="hd-zemin" aria-hidden="true"></span>');   // zemin katmanı (site.css): kaydırırken boyamasız geçiş
     document.documentElement.style.setProperty('--bh', hd.offsetHeight + 'px');
     if (!hero) return;
     var y = window.innerWidth < 1181 ? hero.offsetHeight - hin.offsetTop - hin.offsetHeight + 8 : hero.offsetHeight - nv.offsetTop - nv.offsetHeight - 22;
