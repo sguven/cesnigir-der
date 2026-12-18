@@ -1092,6 +1092,23 @@
       "secilen": "d-2026-12-16-keskin-de-iki-mahallenin-yollari-yenilendi-20-mily",
       "puan": 7.4,
       "neden": "taban +20, tazelik +15, yerellik +15, denge -10, ust_uste -20, saat -8, performans -4.6 (Keskin)"
+    },
+    {
+      "zaman": "2026-12-18T06:40:58.944Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 64,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 3,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": "d-2026-12-17-kirikkale-de-abdal-ezgileri-konseri-buyuk-ilgi-gor",
+      "puan": 0.4,
+      "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +11, yerellik +5, denge -11, ust_uste -20, performans -4.6 (Kırıkkale)",
+      "yalniz_hikaye": true
     }
   ],
   "yalniz_hikaye": {
