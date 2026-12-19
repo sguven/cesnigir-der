@@ -1145,6 +1145,23 @@
       "ertelenen": "esnaf",
       "secilen": null,
       "neden": "bugün elle paylaşım günü (Tanıtım videosu Reels (19.00)): ekstra paylaşılmadı, sırası gelen esnaf ertesi güne kaldı"
+    },
+    {
+      "zaman": "2026-12-19T06:41:26.369Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 64,
+      "elenen": 64,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 62
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": "d-2026-12-17-ankara-kirikkale-yolunda-yol-calismasi-nedeniyle-u",
+      "puan": -6.6,
+      "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +3, yerellik +5, denge -10, ust_uste -20, performans -4.6 (Kırıkkale)",
+      "yalniz_hikaye": true
     }
   ],
   "yalniz_hikaye": {
