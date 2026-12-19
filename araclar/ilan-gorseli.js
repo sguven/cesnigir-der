@@ -56,8 +56,8 @@ async function bekleyenler() {
     var ad = dosyaAdi(x), g = DIR + '/' + ad + '-gonderi.jpg', s = DIR + '/' + ad + '-hikaye.jpg';
     await ciz(br, x.tur, x.ilan, path.join(root, g), false);
     await ciz(br, x.tur, x.ilan, path.join(root, s), true);
-    // ilan değiştiyse eski görseller silinir
-    [x.foto, x.ilan_hikaye].forEach(function (o) { if (o && o.indexOf(DIR + '/') === 0 && o !== g && o !== s) try { fs.unlinkSync(path.join(root, o)); } catch (e) {} });
+    // ilan değiştiyse eski görseller silinir (panelin geçici fotoğrafı olan boş şablon sablon-*.jpg asla silinmez)
+    [x.foto, x.ilan_hikaye].forEach(function (o) { if (o && o.indexOf(DIR + '/') === 0 && !/\/sablon-/.test(o) && o !== g && o !== s) try { fs.unlinkSync(path.join(root, o)); } catch (e) {} });
     x.foto = g; x.ilan_hikaye = s; delete x.ilan_ciz;
     console.log('Çizildi: ' + g);
   }
