@@ -3,18 +3,19 @@
     "tur": "Vefat",
     "tarih": "2026-12-19",
     "baslik": "Başımız sağ olsun",
-    "metin": "Köyümüz sakinlerinden Merhum Paşa Büken in eşi  Hüsne BÜKEN Hakk’ın rahmetine kavuşmuştur.\nMerhumeye Allah’tan rahmet; kederli ailesine, yakınlarına ve tüm sevenlerine başsağlığı ve sabır dileriz.\n• Cenaze tarihi: 19 Aralık 2026, Cumartesi\n• Vakit: İkindi namazını müteakip\n• Yer: Köprüköy. Camii\n• Defin: Köprüköy",
+    "metin": "Köyümüz sakinlerinden Merhum Paşa Büken’in eşi Hüsne BÜKEN Hakk’ın rahmetine kavuşmuştur.\nMerhumeye Allah’tan rahmet; kederli ailesine, yakınlarına ve tüm sevenlerine başsağlığı ve sabır dileriz.\n• Cenaze tarihi: 19 Aralık 2026, Cumartesi\n• Vakit: İkindi namazını müteakip\n• Yer: Köprüköy Camii\n• Defin: Köprüköy",
     "ilan": {
-      "ad": "Merhum Paşa Büken in eşi  Hüsne BÜKEN",
+      "ad": "Merhum Paşa Büken’in eşi Hüsne BÜKEN",
       "cins": "Kadın",
       "giris": "Köyümüz sakinlerinden",
       "tarih": "2026-12-19",
       "vakit": "İkindi",
-      "yer": "Köprüköy. Camii",
+      "yer": "Köprüköy Camii",
       "defin": "Köprüköy"
     },
     "foto": "images/ilan/vefat-2026-12-19-merhum-pasa-buken-in-esi-husne-buken-e6f857-gonderi.jpg",
-    "ilan_hikaye": "images/ilan/vefat-2026-12-19-merhum-pasa-buken-in-esi-husne-buken-e6f857-hikaye.jpg"
+    "ilan_hikaye": "images/ilan/vefat-2026-12-19-merhum-pasa-buken-in-esi-husne-buken-e6f857-hikaye.jpg",
+    "ilan_ciz": true
   },
   {
     "tur": "haber",
