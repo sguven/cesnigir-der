@@ -277,17 +277,17 @@
     "kaynak_link": "https://archives.saltresearch.org/handle/123456789/8212"
   },
   {
-    "foto": "images/yuklenen/2026-12-01-180001-kopru-salt-soylemezoglu.jpg",
-    "kategori": "koy",
-    "aciklama": "Kızılırmak ve Çeşnigir Köprüsü, ardında kayalık tepe. Eski bir fotoğraf.",
-    "kaynak": "Salt Araştırma, Harika-Kemali Söylemezoğlu Arşivi (TSOH020, 1. fotoğraf) · CC BY-NC-ND 4.0",
-    "kaynak_link": "https://archives.saltresearch.org/handle/123456789/73320"
-  },
-  {
     "foto": "images/yuklenen/2026-12-01-180003-kopru-soylemezoglu.jpg",
     "kategori": "koy",
     "aciklama": "Çeşnigir Köprüsü'nün yandan görünüşü; kemerler, ırmak kıyısı ve kayalık yamaç. Eski bir fotoğraf.",
     "kaynak": "Salt Araştırma, Harika-Kemali Söylemezoğlu Arşivi (TSOH020, 2. fotoğraf) · CC BY-NC-ND 4.0",
+    "kaynak_link": "https://archives.saltresearch.org/handle/123456789/73320"
+  },
+  {
+    "foto": "images/yuklenen/2026-12-01-180001-kopru-salt-soylemezoglu.jpg",
+    "kategori": "koy",
+    "aciklama": "Kızılırmak ve Çeşnigir Köprüsü, ardında kayalık tepe. Eski bir fotoğraf.",
+    "kaynak": "Salt Araştırma, Harika-Kemali Söylemezoğlu Arşivi (TSOH020, 1. fotoğraf) · CC BY-NC-ND 4.0",
     "kaynak_link": "https://archives.saltresearch.org/handle/123456789/73320"
   },
   {
