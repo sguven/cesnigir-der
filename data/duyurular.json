@@ -1,5 +1,22 @@
 [
   {
+    "tur": "Vefat",
+    "tarih": "2026-12-19",
+    "baslik": "Başımız sağ olsun",
+    "metin": "Köyümüz sakinlerinden Merhum Paşa Büken in eşi  Hüsne BÜKEN Hakk’ın rahmetine kavuşmuştur.\nMerhumeye Allah’tan rahmet; kederli ailesine, yakınlarına ve tüm sevenlerine başsağlığı ve sabır dileriz.\n• Cenaze tarihi: 19 Aralık 2026, Cumartesi\n• Vakit: İkindi namazını müteakip\n• Yer: Köprüköy. Camii\n• Defin: Köprüköy",
+    "ilan": {
+      "ad": "Merhum Paşa Büken in eşi  Hüsne BÜKEN",
+      "cins": "Kadın",
+      "giris": "Köyümüz sakinlerinden",
+      "tarih": "2026-12-19",
+      "vakit": "İkindi",
+      "yer": "Köprüköy. Camii",
+      "defin": "Köprüköy"
+    },
+    "ilan_ciz": true,
+    "foto": "images/ilan/sablon-vefat.jpg"
+  },
+  {
     "tur": "haber",
     "tarih": "2026-12-16",
     "baslik": "Keskin'de iki mahallenin yolları yenilendi: 20 milyon TL",
