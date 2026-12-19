@@ -1162,6 +1162,61 @@
       "puan": -6.6,
       "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +3, yerellik +5, denge -10, ust_uste -20, performans -4.6 (Kırıkkale)",
       "yalniz_hikaye": true
+    },
+    {
+      "zaman": "2026-12-19T16:41:04.849Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 63,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 1
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 30,
+          "aralik": 12,
+          "gecen": 14
+        },
+        "foto": {
+          "stok": 25,
+          "aralik": 15,
+          "gecen": 6.4
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 9
+        },
+        "sizden": {
+          "stok": 5,
+          "aralik": 73,
+          "gecen": 10.3
+        }
+      },
+      "ilk3": [
+        {
+          "kimlik": "r-2026-11-25-oray-ford-ozel-servis",
+          "sinif": "esnaf",
+          "puan": 31.5,
+          "neden": "stok aralığı doldu (esnaf: 30 kayıt, 12 günde 1; 14 gündür yok); taban +20, denge +14, saat -3, performans -1.5, stok +2"
+        },
+        {
+          "kimlik": "r-2026-11-25-hacibayramogullari-oto-lastik",
+          "sinif": "esnaf",
+          "puan": 31.49,
+          "neden": "taban +20, denge +14, saat -3, performans -1.5, stok +2"
+        },
+        {
+          "kimlik": "r-2026-11-25-guler-ford-tamir-bakim",
+          "sinif": "esnaf",
+          "puan": 31.48,
+          "neden": "taban +20, denge +14, saat -3, performans -1.5, stok +2"
+        }
+      ],
+      "secilen": "r-2026-11-25-oray-ford-ozel-servis",
+      "puan": 31.5,
+      "neden": "stok aralığı doldu (esnaf: 30 kayıt, 12 günde 1; 14 gündür yok); taban +20, denge +14, saat -3, performans -1.5, stok +2"
     }
   ],
   "yalniz_hikaye": {
