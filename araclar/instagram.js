@@ -123,12 +123,14 @@ function boyut(fp) {
   return { w: 0, h: 0 };
 }
 // Paylaşılabilecek kalitedeki fotoğraflar, en kalitelisi önce: kısa kenarı FOTO_MIN pikselden küçükler atlanır;
+// ama Serhat'ın foto_onay'a aldığı fotoğraf küçük de olsa kalır (Serhat, 20 Aralık 2026: "küçük de olsa Köyümüzden'in hepsini ekle");
 // kalanlar piksel sayısına, eşitse dosya boyutuna (daha çok ayrıntı) göre büyükten küçüğe sıralanır (Serhat, 30 Kasım 2026).
 function fotoKimlik(x) { return 'f-' + path.basename(x.foto).replace(/\.[a-z0-9]+$/i, ''); }
 function kaliteliFotolar() {
+  var onay = (read('instagram.json', null) || {}).foto_onay || {};
   return read('galeri.json', []).filter(function (x) { return x && x.foto && fs.existsSync(path.join(root, x.foto)); })
     .map(function (x) { var fp = path.join(root, x.foto), b = boyut(fp); return { x: x, w: b.w, h: b.h, kb: fs.statSync(fp).size }; })
-    .filter(function (o) { return Math.min(o.w, o.h) >= FOTO_MIN; })
+    .filter(function (o) { return Math.min(o.w, o.h) >= FOTO_MIN || onay[fotoKimlik(o.x)]; })   // Serhat onayladıysa küçük de olsa paylaşılır
     .sort(function (a, b) { return (b.w * b.h - a.w * a.h) || (b.kb - a.kb); });
 }
 // 4. basamak: günü doldurmak için, öncelik sırasıyla. Yaşa bakılmaz; yalnızca daha önce paylaşılmamış olanlar.
@@ -952,9 +954,10 @@ if (cmd === 'saat') {
   }, null, 2));
 } else if (cmd === 'foto-onayla' || cmd === 'foto-reddet') {
   var s = state(), now = new Date().toISOString(), hedef = cmd === 'foto-onayla' ? s.foto_onay : s.foto_red, diger = cmd === 'foto-onayla' ? s.foto_red : s.foto_onay;
-  var gecerli = kaliteliFotolar().map(function (o) { return fotoKimlik(o.x); });
+  // Serhat açıkça onaylarsa 800 pikselden küçük fotoğraf da kuyruğa girer (20 Aralık 2026); bilinmeyen kimlik yine reddedilir
+  var gecerli = read('galeri.json', []).filter(function (x) { return x && x.foto && fs.existsSync(path.join(root, x.foto)); }).map(fotoKimlik);
   process.argv.slice(3).forEach(function (id) {
-    if (gecerli.indexOf(id) < 0) { console.error('Bilinmeyen ya da düşük kaliteli fotoğraf: ' + id); return; }
+    if (gecerli.indexOf(id) < 0) { console.error('Bilinmeyen fotoğraf: ' + id); return; }
     hedef[id] = hedef[id] || now; delete diger[id];
   });
   kaydet(s);
