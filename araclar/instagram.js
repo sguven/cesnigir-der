@@ -24,14 +24,16 @@
    (data/instagram.json "foto_onay"). Onaylı fotoğraf yoksa fotoğraf basamağı atlanır, sıradaki yedeğe geçilir;
    geç gelen onay bir sonraki çalışmada kullanılır.
 
-   Kural (Serhat, 29 Kasım 2026): her çalışmada tek kayıt paylaşılır, günde en çok 3 paylaşım; hedef sayı yok, zayıf içerikle slot doldurulmaz (Serhat, 6 Aralık 2026). Paylaşılmış kayıt bir daha paylaşılmaz.
+   Kural (Serhat, 29 Kasım 2026): her çalışmada tek kayıt paylaşılır; 10 Aralık 2026'dan beri günde 1 normal paylaşım (19.40) + yalnız
+   öncelikli kayıt için sabah 09.40 (aşağıda "PAYLAŞIM SAATLERİ"); hedef sayı yok, zayıf içerikle slot doldurulmaz (Serhat, 6 Aralık 2026). Paylaşılmış kayıt bir daha paylaşılmaz.
    SEÇİM (Serhat onayı, 5 Aralık 2026): eski yaş basamakları (24 saat / 72 saat / dolgu) yerine PUANLI SEÇİM (aşağıda, bekleyen()):
    önce sert kurallar (araba yok, foto ön onayı, öğleden sonra en çok 2 haber/duyuru, bölge haberi en çok 48 saat, başlıktaki tarihi
    geçmiş haber yok, sabah slotu yalnız öncelikli kayıt), sonra özel gün ve Tarih notu, sonra puan: sınıf tabanı, tazelik, yerellik
    (Köprüköy > Keskin > Kırıkkale), aciliyet, tür dengesi, saat uyumu, Instagram performansı, stok, kalite. Zayıf aday (ESIK altı) varsa
    slot boş geçer; yedek günde en çok 1, garanti paylaşım yok, 0 olabilir (Serhat, 6 Aralık 2026). Her seçim data/instagram.json "gunluk"a yazılır (`neden` komutu).
-   Günlük sınır (Serhat, 3 Aralık 2026): günün öğleden sonra paylaşımlarından en fazla 2'si haber ya da duyuru (etkinlik, vefat, düğün ilanı dahil)
-   olur; bekleyen haber/duyuru ertesi günün paylaşımlarına kalır (bölge haberi 48, panel duyurusu 72 saate kadar). Paylaşılacak başka tür
+   Günlük sınır (Serhat, 3 Aralık 2026): günün öğleden sonra paylaşımlarından en fazla 2'si (HABER_GUNLUK) haber ya da duyuru (etkinlik, vefat,
+   düğün ilanı dahil) olur. 10 Aralık'tan beri öğleden sonra tek paylaşım olduğu için bu sınır fiilen devreye girmez; günde en çok 1 haber
+   akışa gider (sabah slotundaki öncelikli kayıt hariç), ama paylaşım sayısı yeniden artarsa sınır hazır durur; bekleyen haber/duyuru ertesi günün paylaşımlarına kalır (bölge haberi 48, panel duyurusu 72 saate kadar). Paylaşılacak başka tür
    hiç yoksa da sınır aşılmaz (6 Aralık 2026'dan beri; önce yine paylaşılıyordu).
    "Saat", kaydın bu aracın onu ilk gördüğü andan beri geçen süredir (data/instagram.json "gorulen").
 
@@ -234,7 +236,7 @@ function turIciSira(key, liste, s, now, rnd) {
   else if (key === 's') l.sort(function (a, b) { return (fotolu(b.x) - fotolu(a.x)) || yeniOnce(a, b); });   // uzunluk bakılmaz (Serhat, 7 Aralık 2026)
   return l;   // fotoğraflar kaliteliFotolar() sırasında gelir
 }
-var HABER_GUNLUK = 2;                 // bir günde en fazla bu kadar haber/duyuru (Serhat, 3 Aralık 2026)
+var HABER_GUNLUK = 2;                 // bir günde en fazla bu kadar haber/duyuru (Serhat, 3 Aralık 2026). Günde 1 normal paylaşımla (GUNLUK_TOPLAM) fiilen etkisiz
 // bugün (İstanbul) paylaşılan haber/duyuru sayısı: d- (duyuru, haber, ilan) ve e- (etkinlik) kimlikleri
 // Tarihimizden Notlar (araclar/tarih-notu.js) bu sınıra sayılmaz (Serhat, 3 Aralık 2026)
 function tarihNotuKimlikleri() {
@@ -532,10 +534,16 @@ function nedenYazi(g) {
 function gununUyarilari(nowArg) {
   var now = nowArg || Date.now();
   var ogleden = bugunPaylasimlar(state(), now).filter(function (d) { return d >= dakika(SAATLER.normal[0]) - 5; }).length;
-  return ogleden || saat(now).durum !== 'normal' ? [] : stokRaporu().uyari;
+  if (ogleden || saat(now).durum !== 'normal') return [];
+  var u = stokRaporu().uyari, pf = read('instagram-performans.json', null), yas = pf && pf.guncellendi ? (now - Date.parse(pf.guncellendi)) / 864e5 : 999;
+  if (istanbul(now).hg === 1 && yas >= 6) u.push('Instagram performans verisi ' + Math.floor(yas) + ' gündür güncellenmedi: get_data ile yenilenecek');
+  return u;
 }
-/* PERFORMANS (Windsor). Instagram görevi haftada bir (pazartesi ilk öğleden sonra çalışmasında) Windsor'dan son 30 günün akış
-   gönderilerini okur (timestamp, media_caption, media_reach, media_like_count) ve `performans <dosya>` ile bu dosyayı yazar.
+/* PERFORMANS (Windsor). Instagram görevi haftada bir (pazartesi ilk öğleden sonra çalışmasında, `hazirla` çıktısının uyari alanı
+   boş değilse) Windsor'dan son 30 günün akış gönderilerini okur. Bu yüzden pazartesi akşamı, performans dosyası 6 günden eskiyse
+   gununUyarilari() bir "performans verisi eski" uyarısı ekler (20 Aralık 2026: stok uyarısı olmayan haftalarda veri hiç yenilenmiyordu).
+   Elle hazırlanan Reels/gönderiler (açıklamasında aracın "#ÇeşnigirDer" etiketi olmayanlar) hesaba katılmaz; son 30 günde 3'ten az gönderisi
+   olan türün puanı önceki dosyadan korunur (tek gönderi puanı oynatmasın). Gönderileri (timestamp, media_caption, media_reach, media_like_count) ve `performans <dosya>` ile bu dosyayı yazar.
    Tür, açıklamanın başından bulunur (HABER:/DUYURU: + "Kaynak" = bölge haberi, VİDEO:, ESNAF REHBERİ:, SİZDEN GELENLER:,
    başlıksız = fotoğraf…). Puan = türün beğeni/erişim oranının türler ortancasına göre farkı × 10, az gönderide n/(n+5) ile küçültülür,
    ±8 ile sınırlı. Saat dilimi istatistiği yalnız bilgi içindir (veri birikince SAAT_UYUM elle güncellenir). */
@@ -552,6 +560,7 @@ function igSinifi(c) {
 }
 function performansHesapla(satirlar) {
   var tur = {}, slot = {};
+  satirlar = satirlar.filter(function (r) { return /#ÇeşnigirDer( |$)/.test(String(r.media_caption || '')); });   // yalnız aracın gönderileri
   satirlar.forEach(function (r) {
     var reach = +r.media_reach || 0, like = +r.media_like_count || 0;
     if (!reach || !r.timestamp) return;
@@ -583,10 +592,10 @@ function stokRaporu() {
   if (dolgu < 5) uyari.push('esnaf dışında ' + dolgu + ' yedek içerik kaldı');
   return { stok: say, uyari: uyari };
 }
-// PAYLAŞIM SAATLERİ (Serhat, 4 Aralık 2026; saatler 8 Aralık 2026'da değişti, aşağıya bakın). "Öğleden sonra" = günün 3 normal slotu.
+// PAYLAŞIM SAATLERİ (Serhat, 4 Aralık 2026; son değişiklik 10 Aralık 2026, aşağıya bakın). "Öğleden sonra" = günün normal slotu (şu an yalnız 19.40).
 // Sabah slotu yalnız "öncelikli" kayıtlar içindir: özel gün tebriği, panelden girilen duyuru/ilan/etkinlik (son 24 saat) ve pazar günkü
-// Tarihimizden Notlar. Bunlar yoksa sabah paylaşım yapılmaz. Sabah paylaşımları günlük kotaya (GUNLUK_TOPLAM = 3, HABER_GUNLUK = 2)
-// sayılmaz (Serhat, 4 Aralık 2026): öğleden sonraki 3 slot her gün çalışır. Zamanlanmış görev bu saatlerde uyanır ve önce `saat` komutunu çalıştırır; saatleri değiştirmek için
+// Tarihimizden Notlar. Bunlar yoksa sabah paylaşım yapılmaz. Sabah paylaşımları günlük kotaya (GUNLUK_TOPLAM, HABER_GUNLUK)
+// sayılmaz (Serhat, 4 Aralık 2026). Aşağıdaki 8 Aralık notu tarihçedir; geçerli olan 10 Aralık notudur. Zamanlanmış görev bu saatlerde uyanır ve önce `saat` komutunu çalıştırır; saatleri değiştirmek için
 // yalnız burayı ve görevin cron saatlerini (uyanma saatleri) değiştirmek yeter.
 // 8 Aralık 2026 (Serhat): "ilk paylaşım 11 gibi olsun" → 11.40/17.40/19.40 (önce 16.40/18.40/20.40). Öğlen haberleri 14.00'te girdiği için
 // 11.40'ta haber çıkmaz (dünün 48 saatlik haberleri hariç), günün haberleri 17.40/19.40'ta. Akşam slotları en yoğun aralıkta. Dayanak: hesabın Instagram
@@ -902,7 +911,8 @@ if (cmd === 'saat') {
 } else if (cmd === 'performans') {
   // Windsor get_data çıktısını (data dizisi ya da {data: […]}) okur, data/instagram-performans.json'u yazar
   var ham = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), satirlar = Array.isArray(ham) ? ham : ham.data || [];
-  var pf = performansHesapla(satirlar);
+  var pf = performansHesapla(satirlar), eski = read('instagram-performans.json', null);
+  if (eski && eski.puan) Object.keys(eski.puan).forEach(function (c) { if (!(c in pf.puan) || pf.tur[c].n < 3) { pf.puan[c] = eski.puan[c]; (pf.eski_korunan = pf.eski_korunan || []).push(c); } });
   fs.writeFileSync(path.join(root, 'data', 'instagram-performans.json'), JSON.stringify(pf, null, 2) + '\n');
   console.log(JSON.stringify(pf.puan));
 } else if (cmd === 'hazirla') {
