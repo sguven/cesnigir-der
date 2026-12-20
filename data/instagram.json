@@ -1250,6 +1250,21 @@
       "secilen": "r-2026-11-25-oray-ford-ozel-servis",
       "puan": 31.5,
       "neden": "stok aralığı doldu (esnaf: 30 kayıt, 12 günde 1; 14 gündür yok); taban +20, denge +14, saat -3, performans -1.5, stok +2"
+    },
+    {
+      "zaman": "2026-12-20T06:41:06.129Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 92,
+      "elenen": 92,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 1,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 91
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ],
   "yalniz_hikaye": {
