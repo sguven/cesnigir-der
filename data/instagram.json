@@ -1265,6 +1265,42 @@
       "ilk3": [],
       "secilen": null,
       "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-20T16:41:17.224Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 92,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 1
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 1
+        },
+        "foto": {
+          "stok": 55,
+          "aralik": 7,
+          "gecen": 7.4
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 10
+        },
+        "sizden": {
+          "stok": 5,
+          "aralik": 73,
+          "gecen": 11.3
+        }
+      },
+      "elle_gun": "Serhat: ilk fotoğraf (köprü kemerleri) yarın 21 Aralık'ta çıksın",
+      "ertelenen": "foto",
+      "secilen": null,
+      "neden": "bugün elle paylaşım günü (Serhat: ilk fotoğraf (köprü kemerleri) yarın 21 Aralık'ta çıksın): ekstra paylaşılmadı, sırası gelen foto ertesi güne kaldı"
     }
   ],
   "yalniz_hikaye": {
