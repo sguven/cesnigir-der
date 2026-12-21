@@ -36,7 +36,9 @@ window.CD_EN = function (h) {
     matsu: ['K. Matsumura and M. Weeden, “Büklükale in the Hittite Period”', u(K.matsu)],
     tdv: ['A. Taneri, “Çaşnigîr”, TDV Encyclopedia of Islam 8, 1993', u(K.tdv)],
     nisanyan: ['Nişanyan Place Names, Köprüköy (Keskin)', u(K.nisanyan)],
-    kardes: ['Memoirs of Mehmet Bektaş, as told by Adnan Yılmaz', u(K.kardes)]
+    kardes: ['Memoirs of Mehmet Bektaş, as told by Adnan Yılmaz', u(K.kardes)],
+    saluk: 'Y. Saluk, Documentation of the Cultural Assets of Keskin, Kırıkkale (in Turkish), Istanbul Technical University master\'s thesis, 2014, pp. 32-33 (based on the Keskin cultural inventory of the Ankara Conservation Council)',
+    kandemir: 'Seyyah Kandemir, Ankara Vilayeti, Türk Maarif Cemiyeti, 1932 (cited in Y. Saluk, Documentation of the Cultural Assets of Keskin, Kırıkkale (in Turkish), Istanbul Technical University master\'s thesis, 2014, pp. 12-13)'
   };
 
   function dilBand(crumb, h1, p) {
@@ -62,8 +64,11 @@ window.CD_EN = function (h) {
     ['1852', 'Letters are exchanged about repairing the dilapidated bridge; the work is ordered to be put out to open tender. In these letters, the bridge is described as the bridge built by Sultan Murad Han.', [KE.pehl]],
     ['1892', 'The French traveller Comte de Cholet, crossing the bridge, sees a stone lion statue on the left bank of the river. The statue is no longer there.', [KE.pehl, 'Cevdet Çulpan, Türk Taş Köprüleri']],
     ['26 December 1919', 'Mustafa Kemal Pasha and the Representative Committee (Heyet-i Temsiliye), travelling from Sivas to Ankara, set out from Kaman in the morning and stop in Köprüköy, a hundred kilometres from Ankara, where they drink coffee. After spending the night in the village of Beynam, they enter Ankara the next day.', [KE.satan, KE.atam], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Pasha and the committee being welcomed, archive photograph'], ['ataturk-yol-haritasi.jpg', 'Map of the Sivas–Ankara journey; Köprüköy on 26 December']]],
+    ['19 July 1930', 'The traveller Seyyah Kandemir, going from Köprüköy to Keskin, describes the village\'s fine vineyards, the narrow valleys along the Kızılırmak, the high cliffs and the ruined vineyard houses along the road.', [KE.kandemir]],
     ['1936', 'The Austrian K. Ritter, who saw the bridge twice, writes that in its present form the structure cannot be counted among the pre-Ottoman bridges.', [KE.pehl]],
     ['29 February 1972', 'A municipality is founded in Köprüköy; the village becomes a township (belde).', [KE.vikiKoy]],
+    ['14 March 1980', 'The Çeşnigir Bridge is placed under legal protection (registered) by decision no. 11789 of the High Council of Immovable Antiquities and Monuments.', [KE.saluk]],
+    ['1990', 'On 27 March 1990, Köprüköy and the areas near it are declared 1st and 2nd degree archaeological sites by decision no. 1170. On 4 December the same year, the village school building is also registered by decision no. 1543 of the Ankara Conservation Council.', [KE.saluk]],
     ['Dam years', 'The bridge ends up inside the Kapulukaya Dam Lake; part of its piers is under water. A new bridge is built nearby, and the historic bridge is closed to vehicles.', [KE.pehl, KE.kure]],
     ['2009', 'Excavations at Büklükale begin, led by the Japanese archaeologist Kimiyoshi Matsumura. A fragment of a Hittite tablet found the following year is the westernmost Hittite tablet find known.', [KE.matsu, KE.ahiEvran]],
     ['2010', 'The bridge is restored (Highways 4th Regional Directorate); its paving is returned to its original form. Today the bridge is open to pedestrians.', [KE.pehl, KE.kure]],
@@ -94,7 +99,8 @@ window.CD_EN = function (h) {
         'According to legend, the bridge was rebuilt in the 16th century during the Egyptian campaign of Sultan Selim I (Yavuz); the work is said to be by Mimar Sinan.',
         'Deli Battal, head of the guards who protected the bridge, was punished in 1822 by order of Sultan Mahmud II for oppressing the people.',
         'The French traveller Comte de Cholet, who crossed the bridge in 1892, writes that he saw a stone lion statue on the bank.',
-        'In 1852, the repair of the bridge was estimated to cost 5,900 kuruş; the work was ordered to be put out to open tender.'
+        'In 1852, the repair of the bridge was estimated to cost 5,900 kuruş; the work was ordered to be put out to open tender.',
+        'The Çeşnigir Bridge was registered and placed under legal protection in 1980; in 1990 Köprüköy and the areas near it were declared 1st and 2nd degree archaeological sites.'
       ].map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></div>';
   }
 
@@ -152,6 +158,12 @@ window.CD_EN = function (h) {
         tAlinti('Deli Battal, the derbend ağası who oppressed the people, was captured and punished in 1822 by order of Sultan Mahmud II.', 'Ottoman archive documents') +
         para('Over time the system broke down; the archives record complaints about ağas who unlawfully demanded extra money from the people, and about governors demanding taxes from exempt villagers. In 1831 the pass’s exemption was abolished; after the Tanzimat reforms, road security passed first to the zaptiye (Ottoman police) and then to the gendarmerie. Of those days, only the bridge remains today.') +
         src([KE.pehl, KE.nisanyan, KE.vikiKoy]) +
+        '<h3 class="t-ara">1930: through a traveller\'s eyes</h3>' +
+        para('On 19 July 1930 the traveller <b>Seyyah Kandemir</b> passed from Köprüköy to Keskin. In his piece “On the Way to Keskin” he mentions the village\'s fine vineyards, and describes the scorching summer sun, the narrow valleys along the Kızılırmak, the high cliffs and the ruined vineyard houses by the road. The piece appears in his book “Ankara Vilayeti”, published in 1932.') +
+        src([KE.kandemir]) +
+        '<div class="box box-pad t-koruma"><h3>Under protection</h3>' +
+        rows([['Çeşnigir Bridge', 'Registered cultural asset: 14 March 1980, High Council of Immovable Antiquities and Monuments, decision 11789'], ['Köprüköy and nearby areas', '1st and 2nd degree archaeological site: 27 March 1990, decision 1170'], ['Village school building', 'Registered: 4 December 1990, Ankara Conservation Council for Cultural and Natural Assets, decision 1543']]) +
+        src([KE.saluk]) + '</div>' +
         '<div class="box box-pad t-koybilgi"><h3>Köprüköy today</h3>' +
         rows([['Location', 'Keskin, Kırıkkale; on the eastern shore of the Kapulukaya Dam Lake'], ['Distance', 'Keskin 25 km, Kırıkkale 37 km, Ankara about 113 km'], ['Altitude', '803 m'], ['Population', '662 (2025, TurkStat)'],
           ['Livelihood', 'Farming (wheat, barley, chickpeas, potatoes), livestock and fishing']]) + src([KE.vikiKoy, ['TurkStat ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], KE.kure]) + '</div>' +

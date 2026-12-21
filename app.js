@@ -1633,7 +1633,10 @@
     matsu: ['K. Matsumura ve M. Weeden, "Büklükale in the Hittite Period"', 'https://discovery.ucl.ac.uk/id/eprint/10198203/'],
     tdv: ['A. Taneri, "Çaşnigîr", TDV İslâm Ansiklopedisi 8, 1993', 'https://islamansiklopedisi.org.tr/casnigir'],
     nisanyan: ['Nişanyan Yeradları, Köprüköy (Keskin)', 'https://www.nisanyanyeradlari.com/?yer=K%C3%B6pr%C3%BCk%C3%B6y'],
-    kardes: ['Mehmet Bektaş\'ın anıları, aktaran Adnan Yılmaz', 'https://www.adnanyilmaz.com.tr/2020/01/28/100-yilinda-samsundan-kirsehire-gelen-mustafa-kemal-pasa/']
+    kardes: ['Mehmet Bektaş\'ın anıları, aktaran Adnan Yılmaz', 'https://www.adnanyilmaz.com.tr/2020/01/28/100-yilinda-samsundan-kirsehire-gelen-mustafa-kemal-pasa/'],
+    /* Tescil ve sit kararları: tez, Ankara Koruma Kurulu\'nun Keskin Kültür Envanteri\'ne dayanır. Kandemir notu tezden aktarılır. */
+    saluk: 'Y. Saluk, Kırıkkale-Keskin\'deki Kültür Varlıklarının Belgelenmesi, İTÜ Yüksek Lisans Tezi, 2014, s. 32-33 (Ankara Koruma Kurulu, Keskin Kültür Envanteri\'ne dayanır)',
+    kandemir: 'Seyyah Kandemir, Ankara Vilayeti, Türk Maarif Cemiyeti, 1932 (aktaran Y. Saluk, Kırıkkale-Keskin\'deki Kültür Varlıklarının Belgelenmesi, İTÜ Yüksek Lisans Tezi, 2014, s. 12-13)'
   };
   function srcHtml(list, etiket) {
     if (!list || !list.length) return '';
@@ -1659,8 +1662,11 @@
     ['1852', 'Harap olan köprünün onarılması için yazışmalar yapılır; işin açık eksiltmeyle verilmesi emredilir. Yazışmalarda köprü, Sultan Murad Han\'ın yaptırdığı köprü olarak anılır.', [K.pehl]],
     ['1892', 'Köprüden geçen Fransız gezgin Comte de Cholet, ırmağın sol kıyısında taştan bir aslan heykeli görür. Heykel bugün yerinde değildir.', [K.pehl, 'Cevdet Çulpan, Türk Taş Köprüleri']],
     ['26 Aralık 1919', 'Mustafa Kemal Paşa ve Heyet-i Temsiliye, Sivas\'tan Ankara\'ya giderken sabah Kaman\'dan yola çıkar; Ankara\'ya yüz kilometre uzaklıktaki Köprüköy\'de mola verip birer kahve içer. Geceyi Beynam köyünde geçiren heyet, ertesi gün Ankara\'ya girer.', [K.satan, K.atam], [['ataturk-karsilama-1919.jpg', 'Mustafa Kemal Paşa ve heyetin karşılanışı, arşiv fotoğrafı'], ['ataturk-yol-haritasi.jpg', 'Sivas–Ankara yolculuğunun haritası; Köprüköy 26 Aralık']]],
+    ['19 Temmuz 1930', 'Gezgin Seyyah Kandemir, Köprüköy\'den Keskin\'e giderken köyün güzel bağlarını, Kızılırmak boyundaki dar vadileri, yüksek kayalıkları ve yol boyundaki harap bağ evlerini anlatır.', [K.kandemir]],
     ['1936', 'Köprüyü iki kez gören Avusturyalı K. Ritter, yapının bugünkü hâliyle Osmanlı öncesi köprüler arasında sayılamayacağını yazar.', [K.pehl]],
     ['29 Şubat 1972', 'Köprüköy\'de belediye kurulur, köy belde olur.', [K.vikiKoy]],
+    ['14 Mart 1980', 'Çeşnigir Köprüsü, Gayrimenkul Eski Eserler ve Anıtlar Yüksek Kurulu\'nun 11789 sayılı kararıyla yasal koruma altına alınır (tescil).', [K.saluk]],
+    ['1990', 'Köprüköy ve yakınındaki alanlar 27 Mart 1990\'da 1170 sayılı kararla 1. ve 2. derece arkeolojik sit alanı ilan edilir. Aynı yıl 4 Aralık\'ta Ankara Koruma Kurulu\'nun 1543 sayılı kararıyla köydeki okul binası da tescil edilir.', [K.saluk]],
     ['Baraj yılları', 'Köprü, Kapulukaya Baraj Gölü\'nün içinde kalır; ayaklarının bir bölümü su altındadır. Yakına yeni bir köprü yapılır, tarihi köprü araç trafiğine kapanır.', [K.pehl, K.kure]],
     ['2009', 'Japon arkeolog Kimiyoshi Matsumura başkanlığında Büklükale kazıları başlar. Ertesi yıl bulunan Hitit tableti parçası, bilinen en batıdaki Hitit tableti buluntusudur.', [K.matsu, K.ahiEvran]],
     ['2010', 'Köprü onarılır (Karayolları 4. Bölge Müdürlüğü); döşemesi aslına uygun hâle getirilir. Köprü bugün yayalara açıktır.', [K.pehl, K.kure]],
@@ -1785,6 +1791,12 @@
         tAlinti('Halka zulmeden derbend ağası Deli Battal, 1822\'de Sultan II. Mahmud\'un emriyle yakalanıp cezalandırıldı.', 'Osmanlı arşiv belgeleri') +
         para('Zamanla düzen bozuldu; arşivlerde halktan kanuna aykırı fazla para isteyen ağalara ve muaf köylülerden vergi isteyen valilere dair şikâyetler geçer. 1831\'de derbendin muafiyeti kaldırıldı; Tanzimat\'tan sonra yol güvenliği önce zaptiyeye, sonra jandarmaya geçti. O günlerden geriye bugün yalnızca köprü kaldı.') +
         srcHtml([K.pehl, K.nisanyan, K.vikiKoy]) +
+        '<h3 class="t-ara">1930: bir gezginin gözünden</h3>' +
+        para('19 Temmuz 1930\'da Köprüköy\'den Keskin\'e geçen gezgin <b>Seyyah Kandemir</b>, "Keskin\'e Doğru Giderken" başlıklı yazısında köyün güzel bağlarından söz eder. Yaz güneşinin kavurucu sıcağını, Kızılırmak boyunca uzanan dar vadileri, yüksek kayalıkları ve yol kenarındaki harap bağ evlerini anlatır. Yazı, 1932\'de yayımlanan "Ankara Vilayeti" kitabında yer alır.') +
+        srcHtml([K.kandemir]) +
+        '<div class="box box-pad t-koruma"><h3>Koruma altında</h3>' +
+        rows([['Çeşnigir Köprüsü', 'Tescilli kültür varlığı: 14 Mart 1980, Gayrimenkul Eski Eserler ve Anıtlar Yüksek Kurulu, karar 11789'], ['Köprüköy ve yakınındaki alanlar', '1. ve 2. derece arkeolojik sit alanı: 27 Mart 1990, karar 1170'], ['Köydeki okul binası', 'Tescilli: 4 Aralık 1990, Ankara Kültür ve Tabiat Varlıklarını Koruma Kurulu, karar 1543']]) +
+        srcHtml([K.saluk]) + '</div>' +
         '<div class="box box-pad t-koybilgi"><h3>Bugün Köprüköy</h3>' +
         rows([['Konum', 'Kırıkkale, Keskin; Kapulukaya Baraj Gölü\'nün doğu kıyısı'], ['Uzaklık', 'Keskin 25 km, Kırıkkale 37 km, Ankara yaklaşık 113 km'], ['Rakım', '803 m'], ['Nüfus', '662 (2025, TÜİK)'],
           ['Geçim', 'Tarım (buğday, arpa, nohut, patates), hayvancılık ve balıkçılık']]) + srcHtml([K.vikiKoy, ['TÜİK ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], K.kure]) + '</div>' +
@@ -1851,7 +1863,8 @@
         'Rivayete göre 16. yüzyılda Yavuz Sultan Selim\'in Mısır Seferi sırasında köprü yeniden yapıldı; işin Mimar Sinan\'a ait olduğu söylenir.',
         'Köprüyü koruyan derbendcilerin ağası Deli Battal, halka zulmettiği için 1822\'de Sultan II. Mahmud\'un emriyle cezalandırıldı.',
         '1892\'de köprüden geçen Fransız gezgin Comte de Cholet, kıyıda taştan bir aslan heykeli gördüğünü yazar.',
-        '1852\'de köprünün onarımı için 5.900 kuruş gerektiği hesaplandı; işin açık eksiltmeyle verilmesi emredildi.'
+        '1852\'de köprünün onarımı için 5.900 kuruş gerektiği hesaplandı; işin açık eksiltmeyle verilmesi emredildi.',
+        'Çeşnigir Köprüsü 1980\'de tescil edilerek yasal koruma altına alındı; Köprüköy ve yakınındaki alanlar da 1990\'da 1. ve 2. derece arkeolojik sit alanı ilan edildi.'
       ].map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></div>';
   }
   // "Sonraki bölüm" ile gidilen başlık yapışkan üst menünün altında kalmasın diye başlık yüksekliği CSS'e verilir (--hdr)
