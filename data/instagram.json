@@ -1381,6 +1381,41 @@
       "secilen": "d-2026-12-21-elmas-nur-bilal",
       "puan": 73,
       "neden": "taban +50, tazelik +15, denge +8 (Kırıkkale)"
+    },
+    {
+      "zaman": "2026-12-21T16:41:02.616Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 91,
+      "elenen": 1,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 1
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 2
+        },
+        "foto": {
+          "stok": 54,
+          "aralik": 7,
+          "gecen": 0.9
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 11
+        },
+        "sizden": {
+          "stok": 5,
+          "aralik": 30,
+          "gecen": 12.3
+        }
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "uygun kayıt yok"
     }
   ],
   "yalniz_hikaye": {
