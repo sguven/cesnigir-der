@@ -1683,7 +1683,7 @@
   function enYukle() {
     if (enYuk) return enYuk;
     enYuk = new Promise(function (ok, hata) {
-      var j = document.createElement('script'); j.src = B + 'en.js?v=20261221t2';
+      var j = document.createElement('script'); j.src = B + 'en.js?v=20261221k1';
       j.onload = function () {
         try {
           EN = window.CD_EN({ B: B, MAP: MAP, K: K, EG: EG, IS: IS, VH: VH, esc: esc, kSet: kSet, kSrc: kSrc, credit: credit, rows: rows, para: para,
@@ -1717,13 +1717,24 @@
     route();
   });
 
-  /* Tarihimiz: hikâye sırasıyla bölümler. Kapak fotoğrafı, sonra
-     1 Köprü · 2 Köprüden önce (Büklükale) · 3 Köprüden doğan köy (derbend) · 4 Atatürk · 5 Rivayetler · 6 Tarihçe.
+  /* Tarihimiz: bölümler eskiden yeniye (kronolojik). Kapak fotoğrafı, sonra
+     1 Köprüden önce (Büklükale, MÖ 3000) · 2 Köprü (13. yy; ölçüler, ad, kim yaptırdı, rivayetler) · 3 Osmanlı'da köyümüz (derbend, taş yapı) ·
+     4 Atatürk (1919) · 5 Belde yıllarından bugüne (nüfus, başkanlar, bugün) · Biliyor muydunuz? · 6 Tarihçe (yıl yıl özet).
+     TB: [kimlik, kısa ad, menüdeki tarih, bölüm başındaki dönem]. Kimlikler (t-kopru, t-rivayet, t-tas-yapi...) eski bağlantılar için aynı kalır.
      Her bilginin kaynağı yanında yazılı (K, srcHtml); kaynaksız bilgi eklenmez. Köprü bilgilerinde Vikipedi kaynak alınmaz. */
-  var TB = [['t-kopru', 'Köprü'], ['t-once', 'Köprüden önce'], ['t-koy', 'Köyümüz'], ['t-ataturk', 'Atatürk'], ['t-rivayet', 'Rivayetler'], ['t-tarihce', 'Tarihçe']];
+  var TB = [['t-once', 'Köprüden önce', 'MÖ 3000', 'MÖ 3000 – MÖ 6. yüzyıl'], ['t-kopru', 'Köprü', '13. yy', '13. yüzyıl (tahmin) ve sonrası'],
+    ['t-koy', 'Osmanlı\'da köyümüz', '1777', 'Osmanlı dönemi: 1777 – 1900\'lerin başı'], ['t-ataturk', 'Atatürk', '1919', '26 Aralık 1919'],
+    ['t-bugun', 'Bugüne', '1972', '1972\'den bugüne'], ['t-tarihce', 'Tarihçe', 'Özet', 'Bütün olaylar, eskiden yeniye']];
   function tBolum(i, alt, ic, sinif) {
     return '<section class="t-bolum' + (sinif ? ' ' + sinif : '') + '" id="' + TB[i][0] + '"><div class="t-okuma">' +
-      '<p class="t-kicker">Bölüm ' + (i + 1) + ' · ' + TB[i][1] + '</p><h2 class="t-baslik">' + alt + '</h2>' + ic + '</div></section>';
+      '<p class="t-kicker">Bölüm ' + (i + 1) + ' · ' + TB[i][1] + '</p><h2 class="t-baslik">' + alt + '</h2><p class="t-donem">' + TB[i][3] + '</p>' + ic + '</div></section>';
+  }
+  // Bölüm menüsü: her düğmede önce tarih, sonra bölümün adı (eskiden yeniye)
+  function tMenu() {
+    if (E) return '';
+    return '<nav class="ic-bolum t-menu container" aria-label="Sayfa bölümleri">' + TB.map(function (t) {
+      return '<a href="#' + t[0] + '" data-git="' + t[0] + '"><b>' + t[2] + '</b>' + t[1] + '</a>';
+    }).join('') + '</nav>';
   }
   function tAlinti(soz, kim) {
     return '<blockquote class="t-alinti"><p>' + soz + '</p><cite>' + kim + '</cite></blockquote>';
@@ -1739,9 +1750,21 @@
       '<span class="t-kapak-kredi">' + credit(EG, 'Cesnigir_paradise3.jpg') + '</span></div>' +
       '<div class="container"><div class="stats t-stats">' + stats.map(function (s) { return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></div>' +
 
-      bolumler(TB) +
+      tMenu() +
+      /* 2. Köprüden önce */
+      tBolum(0, 'Köprüden önce: 5.000 yıllık bir geçit',
+        '<p class="t-giris">Köprümüz eski, ama geçit ondan da eski. Irmağın karşı kıyısındaki kayalık tepede insanlar beş bin yıldır yaşıyor.</p>' +
+        figure('buklukale.jpg', 'Kızılırmak kıyısında Büklükale ören yerinin kayalık tepesi; sağda Çeşnigir Köprüsü.', 'Büklükale tepesi ve sağda Çeşnigir Köprüsü. ' + credit(IS, 'B%C3%BCkl%C3%BCkale_01.jpg')) +
+        para('Köprünün karşı kıyısındaki <b>Büklükale</b>, ırmağın en dar yerinde kurulmuş eski bir şehirdir. Kazı ekibine göre burada MÖ 3000 civarından Osmanlı dönemine kadar yaşanmış; bu dar geçit her çağda önemli bir geçiş noktası olmuştur. Ekip, yakında bir Roma köprüsünün kalıntılarını da kaydetmiştir.') +
+        para('Kazılar 2009\'dan beri Japon arkeolog Kimiyoshi Matsumura başkanlığında sürüyor. Hitit\'ten Büyük İskender dönemine kadar pek çok çağın izleri çıktı. Burada 2010\'da bulunan çivi yazılı Hitit tableti parçası, bilinen en batıdaki Hitit tableti buluntusudur.') +
+        srcHtml([K.ahiEvran, K.matsu, K.hdn23, K.hdnIsk, K.sabah23]) +
+        '<h3 class="t-ara">Kroisos bu geçitten mi geçti?</h3>' +
+        para('Herodot, Lidya Kralı Kroisos\'un MÖ 6. yüzyılda Kızılırmak\'ı köprülerden geçtiğini düşündüğünü yazar (Yunanlara göre ise ırmağı Thales bir hendekle çevirmişti); ancak Herodot yer adı vermez. Arkeolog Olcay Zengin Koşan\'ın aktardığına göre, bu geçişin bugünkü köprünün yerindeki daha eski bir köprüden olabileceği öne sürülmüştür (O\'Grady, 2002). Bu görüşün dayanağı, Garstang ve Gurney\'in köprünün altında Roma dönemine ve daha eskiye ait köprü taşları görmüş olmasıdır. Yine de bu bir ihtimal; kesinleştiren bir belge yok.') +
+        srcHtml([K.kosan, K.gg]) +
+        tSonraki(1)) +
+
       /* 1. Köprü */
-      tBolum(0, 'Kızılırmak\'ın en dar yerinde bir köprü',
+      tBolum(1, 'Kızılırmak\'ın en dar yerinde bir köprü',
         '<p class="t-giris">Ankara ile Kırşehir arasındaki eski yol, Kızılırmak\'ı kayaların ırmağı daralttığı noktada geçerdi. Yüzyıllardır orada duran taş köprü, köyümüze de adını verdi: Çeşnigir Köprüsü.</p>' +
         '<div class="pair">' +
         figure('kopru-1972.jpg', 'Çeşnigir Köprüsü 1972\'de: baraj öncesi, kemerlerin altından akan turkuaz Kızılırmak.', '<b>1972:</b> baraj suları yükselmeden önce. ' + credit(VH, 'K%C3%B6pr%C3%BCk%C3%B6y_15_09_1972_historischen_%C3%87e%C5%9Fnigir-Br%C3%BCcke_%C3%BCber_den_K%C4%B1z%C4%B1l%C4%B1rmak.jpg')) +
@@ -1760,20 +1783,15 @@
         tAlinti('"Sultan Murad Han ... Hazretlerinin bina ve inşa buyurmuş oldukları Çaşnigir Köprüsü"', 'Osmanlı arşiv belgesi, 27 Temmuz 1852') +
         para('Belge hangi Sultan Murad olduğunu belirtmez. Pehlivanlı, o yıllarda köprünün üzerinde bugün kayıp bir kitabe bulunmuş olabileceğini düşünür.') +
         srcHtml([K.pehl, K.kure]) +
-        tSonraki(1)) +
-
-      '<div class="t-ara-kutu">' + biliyorKutu() + '</div>' +
-
-      /* 2. Köprüden önce */
-      tBolum(1, 'Köprüden önce: 5.000 yıllık bir geçit',
-        '<p class="t-giris">Köprümüz eski, ama geçit ondan da eski. Irmağın karşı kıyısındaki kayalık tepede insanlar beş bin yıldır yaşıyor.</p>' +
-        figure('buklukale.jpg', 'Kızılırmak kıyısında Büklükale ören yerinin kayalık tepesi; sağda Çeşnigir Köprüsü.', 'Büklükale tepesi ve sağda Çeşnigir Köprüsü. ' + credit(IS, 'B%C3%BCkl%C3%BCkale_01.jpg')) +
-        para('Köprünün karşı kıyısındaki <b>Büklükale</b>, ırmağın en dar yerinde kurulmuş eski bir şehirdir. Kazı ekibine göre burada MÖ 3000 civarından Osmanlı dönemine kadar yaşanmış; bu dar geçit her çağda önemli bir geçiş noktası olmuştur. Ekip, yakında bir Roma köprüsünün kalıntılarını da kaydetmiştir.') +
-        para('Kazılar 2009\'dan beri Japon arkeolog Kimiyoshi Matsumura başkanlığında sürüyor. Hitit\'ten Büyük İskender dönemine kadar pek çok çağın izleri çıktı. Burada 2010\'da bulunan çivi yazılı Hitit tableti parçası, bilinen en batıdaki Hitit tableti buluntusudur.') +
-        srcHtml([K.ahiEvran, K.matsu, K.hdn23, K.hdnIsk, K.sabah23]) +
-        '<h3 class="t-ara">Kroisos bu geçitten mi geçti?</h3>' +
-        para('Herodot, Lidya Kralı Kroisos\'un MÖ 6. yüzyılda Kızılırmak\'ı köprülerden geçtiğini düşündüğünü yazar (Yunanlara göre ise ırmağı Thales bir hendekle çevirmişti); ancak Herodot yer adı vermez. Arkeolog Olcay Zengin Koşan\'ın aktardığına göre, bu geçişin bugünkü köprünün yerindeki daha eski bir köprüden olabileceği öne sürülmüştür (O\'Grady, 2002). Bu görüşün dayanağı, Garstang ve Gurney\'in köprünün altında Roma dönemine ve daha eskiye ait köprü taşları görmüş olmasıdır. Yine de bu bir ihtimal; kesinleştiren bir belge yok.') +
-        srcHtml([K.kosan, K.gg]) +
+        '<h3 class="t-ara" id="t-rivayet">Köprünün rivayetleri</h3>' +
+        para('Her eski köprü gibi bizimkinin de dilden dile anlatılan hikâyeleri var. Bunlar belgeye değil, kuşaktan kuşağa aktarılan anlatılara dayanır.') +
+        '<div class="pair" style="margin-bottom:0"><div class="box box-pad"><h3>Kan Taşı</h3>' +
+        '<p>Karakeçili\'den derlenen bir rivayete göre köprü sekiz kez yapılmaya çalışılmış, hiçbirinde başarılamamış. Ustabaşı rüyasında, çocuklarının kanına bulanmış iki taş konursa köprünün ayakta kalacağını görmüş. Bu taşlar büyük kemere konmuş ve bugün "Kan Taşı" diye gösterilir.</p>' +
+        '<p>Rivayetin sonunda seferden dönen hükümdar köprüyü çok beğenir. Ancak usta "sayenizde" deyince, bu eserlerin Allah\'ın sayesinde yapıldığını söyleyerek gücenir, köprüden geçmez ve ırmağı yine sığ bir yerden geçer.</p>' +
+        srcHtml([K.ozcelik, K.ozkan]) + '</div>' +
+        '<div class="box box-pad"><h3>Türküde Köprüköy</h3>' +
+        '<p>"Nettin Kızılırmak Allı Gelini" türküsünde anlatılan olayın köyümüzde yaşandığı rivayet edilir. Anlatılana göre karşı köye giden gelin alayı köprüden geçerken köprü yıkılır, gelin ve alaydan pek çok kişi ırmağa kapılır. Ardından Kızılırmak\'a sitem eden ağıtlar yakılır.</p>' +
+        srcHtml(['Z. Umucu, Kırşehir İli Kızılırmak Havzası Ağıtları, Süleyman Demirel Üniversitesi, 2013 (aktaran Vikipedi)', ['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div>' +
         tSonraki(2)) +
 
       /* 3. Köprüden doğan köy */
@@ -1798,9 +1816,6 @@
         para('Fiş, yapının ilk kullanımını cami olarak yazar; ancak ne zaman ve neden okul olarak kullanılmaya başlandığını söylemez. Yapıyı kimin yaptırdığı da bilinmiyor. Fişin hazırlandığı tarih belgede okunmuyor.') +
         para('Tezde, Ankara Koruma Kurulu\'nun Keskin kültür envanterine dayanılarak, yapının <b>4 Aralık 1990</b> tarihli ve <b>1543 sayılı</b> kurul kararıyla koruma altına alındığı aktarılır. Kurul kararının metnine biz ulaşamadık; bu bilgi teze dayanır.') +
         srcHtml([['Y. Saluk, Kırıkkale-Keskin\'deki Kültür Varlıklarının Belgelenmesi..., İTÜ yüksek lisans tezi, 2014, s. 32-33, Şekil B.44-45 ve F.29 (YÖK tez no 363623)', 'https://tez.yok.gov.tr/UlusalTezMerkezi/']]) +
-        '<div class="box box-pad t-koybilgi"><h3>Bugün Köprüköy</h3>' +
-        rows([['Konum', 'Kırıkkale, Keskin; Kapulukaya Baraj Gölü\'nün doğu kıyısı'], ['Uzaklık', 'Keskin 25 km, Kırıkkale 37 km, Ankara yaklaşık 113 km'], ['Rakım', '803 m'], ['Nüfus', '662 (2025, TÜİK)'],
-          ['Geçim', 'Tarım (buğday, arpa, nohut, patates), hayvancılık ve balıkçılık']]) + srcHtml([K.vikiKoy, ['TÜİK ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], K.kure]) + '</div>' +
         tSonraki(3)) +
 
       /* 4. Atatürk */
@@ -1820,17 +1835,22 @@
         srcHtml([K.satan, K.atam, K.kardes]) +
         tSonraki(4), 't-koyu') +
 
-      /* 5. Rivayetler */
-      tBolum(4, 'Köprünün rivayetleri',
-        '<p class="t-giris">Her eski köprü gibi bizimkinin de dilden dile anlatılan hikâyeleri var. Bunlar belgeye değil, kuşaktan kuşağa aktarılan anlatılara dayanır.</p>' +
-        '<div class="pair" style="margin-bottom:0"><div class="box box-pad"><h3>Kan Taşı</h3>' +
-        '<p>Karakeçili\'den derlenen bir rivayete göre köprü sekiz kez yapılmaya çalışılmış, hiçbirinde başarılamamış. Ustabaşı rüyasında, çocuklarının kanına bulanmış iki taş konursa köprünün ayakta kalacağını görmüş. Bu taşlar büyük kemere konmuş ve bugün "Kan Taşı" diye gösterilir.</p>' +
-        '<p>Rivayetin sonunda seferden dönen hükümdar köprüyü çok beğenir. Ancak usta "sayenizde" deyince, bu eserlerin Allah\'ın sayesinde yapıldığını söyleyerek gücenir, köprüden geçmez ve ırmağı yine sığ bir yerden geçer.</p>' +
-        srcHtml([K.ozcelik, K.ozkan]) + '</div>' +
-        '<div class="box box-pad"><h3>Türküde Köprüköy</h3>' +
-        '<p>"Nettin Kızılırmak Allı Gelini" türküsünde anlatılan olayın köyümüzde yaşandığı rivayet edilir. Anlatılana göre karşı köye giden gelin alayı köprüden geçerken köprü yıkılır, gelin ve alaydan pek çok kişi ırmağa kapılır. Ardından Kızılırmak\'a sitem eden ağıtlar yakılır.</p>' +
-        srcHtml(['Z. Umucu, Kırşehir İli Kızılırmak Havzası Ağıtları, Süleyman Demirel Üniversitesi, 2013 (aktaran Vikipedi)', ['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div>' +
+      /* 5. Bugüne */
+      tBolum(4, 'Belde yıllarından bugüne',
+        '<p class="t-giris">Köprüköy 1972\'de belde oldu; nüfus 2.000\'in altına düşünce 2013\'te yeniden köy oldu. Tarihi köprü bugün yayalara açık, kanyon ise turizme açıldı.</p>' +
+        srcHtml([K.vikiKoy, K.kure]) +
+        '<div class="box box-pad t-koybilgi"><h3>Bugün Köprüköy</h3>' +
+        rows([['Konum', 'Kırıkkale, Keskin; Kapulukaya Baraj Gölü\'nün doğu kıyısı'], ['Uzaklık', 'Keskin 25 km, Kırıkkale 37 km, Ankara yaklaşık 113 km'], ['Rakım', '803 m'], ['Nüfus', '662 (2025, TÜİK)'],
+          ['Geçim', 'Tarım (buğday, arpa, nohut, patates), hayvancılık ve balıkçılık']]) + srcHtml([K.vikiKoy, ['TÜİK ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], K.kure]) + '</div>' +
+        '<div class="pair" style="margin-top:22px"><div class="box box-pad"><h3>Nüfusun seyri</h3>' +
+        rows([['1840\'lar', 'yaklaşık 945 (vergi defterlerinden tahmin)'], ['1985', '3.020'], ['1990', '2.914'], ['2000', '3.836'], ['2010', '1.638'], ['2013', '1.023'], ['2020', '604'], ['2024', '720'], ['2025', '662']]) +
+        '<p class="muted small" style="margin:10px 0 0">Kaynak: 1840\'lar için temettuat defterleri (Pehlivanlı); 1985–2010 için <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">Vikipedi, Köprüköy (Keskin)</a>; 2013 sonrası <a href="https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu" target="_blank" rel="noopener">TÜİK Adrese Dayalı Nüfus Kayıt Sistemi</a> (31 Aralık 2025 sonuçları)</p></div>' +
+        '<div class="box box-pad"><h3>Belde dönemi belediye başkanları</h3>' +
+        rows([['1972', 'Hacı Erbek (ilk başkan)'], ['1973', 'Mehmet Güven'], ['1977', 'M. Dede Köprülü'], ['1984', 'Şerafettin Güven'], ['1989', 'Şerafettin Güven'], ['1994', 'Muzaffer Büken'], ['1999', 'Selahattin Güven'], ['2004', 'Oğuzhan Köprülü'], ['2009', 'Hasan Taşpınar']]) +
+        '<p class="muted small" style="margin:10px 0 0">Kaynak: Vikipedi, Köprüköy (Keskin); ilk başkan için dernek bilgisi</p></div></div>' +
         tSonraki(5)) +
+
+      '<div class="t-ara-kutu">' + biliyorKutu() + '</div>' +
 
       /* 6. Tarihçe */
       tBolum(5, 'Yıl yıl tarihçe',
@@ -1847,15 +1867,9 @@
           }).join('');
           return '<li><b>' + t[0] + '</b>' + t[1] + (foto ? '<span class="t-fotos">' + foto + '</span>' : '') + srcHtml(t[2]) + '</li>';
         }).join('') + '</ul>' +
-        '<div class="pair" style="margin-top:28px"><div class="box box-pad"><h3>Nüfusun seyri</h3>' +
-        rows([['1840\'lar', 'yaklaşık 945 (vergi defterlerinden tahmin)'], ['1985', '3.020'], ['1990', '2.914'], ['2000', '3.836'], ['2010', '1.638'], ['2013', '1.023'], ['2020', '604'], ['2024', '720'], ['2025', '662']]) +
-        '<p class="muted small" style="margin:10px 0 0">Kaynak: 1840\'lar için temettuat defterleri (Pehlivanlı); 1985–2010 için <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">Vikipedi, Köprüköy (Keskin)</a>; 2013 sonrası <a href="https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu" target="_blank" rel="noopener">TÜİK Adrese Dayalı Nüfus Kayıt Sistemi</a> (31 Aralık 2025 sonuçları)</p></div>' +
-        '<div class="box box-pad"><h3>Belde dönemi belediye başkanları</h3>' +
-        rows([['1972', 'Hacı Erbek (ilk başkan)'], ['1973', 'Mehmet Güven'], ['1977', 'M. Dede Köprülü'], ['1984', 'Şerafettin Güven'], ['1989', 'Şerafettin Güven'], ['1994', 'Muzaffer Büken'], ['1999', 'Selahattin Güven'], ['2004', 'Oğuzhan Köprülü'], ['2009', 'Hasan Taşpınar']]) +
-        '<p class="muted small" style="margin:10px 0 0">Kaynak: Vikipedi, Köprüköy (Keskin); ilk başkan için dernek bilgisi</p></div></div>' +
         '<p class="muted small" style="margin-top:20px">Başlıca kaynak: Prof. Dr. Hamit Pehlivanlı, <a href="https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242" target="_blank" rel="noopener">"Osmanlılarda Yol Emniyetinin Sağlanmasında Derbendlerin Yeri ve Çaşnigir Köprüsü Derbendi"</a> (Yedi Kıta, sayı 52, Aralık 2012; Osmanlı arşiv belgeleri, Cevdet Çulpan ve Fügen İlter\'in çalışmalarına dayanır). Diğer kaynaklar her bilginin yanında yazılıdır.</p>', 't-son');
   }
-  /* Biliyor muydunuz? kutusu: Köprü ve Köprüden önce bölümleri arasında, tek kopya. Kaynaklar aşağıdaki bölümlerde ve Tarihçe'de yazılı. */
+  /* Biliyor muydunuz? kutusu: Tarihçe'den hemen önce, maddeler eskiden yeniye; tek kopya. Kaynaklar aşağıdaki bölümlerde ve Tarihçe'de yazılı. */
   function biliyorKutu() {
     return '<div class="container"><div class="box box-pad t-biliyor"><h3>Biliyor muydunuz?</h3><ul class="check-list">' +
       ['Köyümüzün eski adları: 1777\'de kayıtlarda "Çaşnigir Köprüsü", 1815\'te "Çaşnigir Derbendi". Halk arasında bugün de kısaca "Köprü" denir.',
@@ -1863,8 +1877,8 @@
         'Köprünün karşısındaki Büklükale\'de 2010\'da bulunan Hitit tableti parçası, bilinen en batıdaki Hitit tableti buluntusudur.',
         'Rivayete göre 16. yüzyılda Yavuz Sultan Selim\'in Mısır Seferi sırasında köprü yeniden yapıldı; işin Mimar Sinan\'a ait olduğu söylenir.',
         'Köprüyü koruyan derbendcilerin ağası Deli Battal, halka zulmettiği için 1822\'de Sultan II. Mahmud\'un emriyle cezalandırıldı.',
-        '1892\'de köprüden geçen Fransız gezgin Comte de Cholet, kıyıda taştan bir aslan heykeli gördüğünü yazar.',
-        '1852\'de köprünün onarımı için 5.900 kuruş gerektiği hesaplandı; işin açık eksiltmeyle verilmesi emredildi.'
+        '1852\'de köprünün onarımı için 5.900 kuruş gerektiği hesaplandı; işin açık eksiltmeyle verilmesi emredildi.',
+        '1892\'de köprüden geçen Fransız gezgin Comte de Cholet, kıyıda taştan bir aslan heykeli gördüğünü yazar.'
       ].map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></div>';
   }
   // "Sonraki bölüm" ile gidilen başlık yapışkan üst menünün altında kalmasın diye başlık yüksekliği CSS'e verilir (--hdr)
@@ -2575,7 +2589,7 @@
         if (s.id === 't-tarihce') return;
         var h = s.querySelector('h2'), k = s.querySelector('.t-kicker');
         var t = metin((k ? k.textContent.replace(/^Bölüm \d+ · /, '') + ': ' : '') + (h ? h.textContent : ''));
-        if (h) h.remove(); if (k) k.remove();
+        if (h) h.remove(); if (k) k.remove(); s.querySelectorAll('.t-donem').forEach(function (x) { x.remove(); });
         out.push({ g: 'tarih', t: t, b: metin(s.textContent), h: '#/tarihimiz', hedef: s.id });
       });
     } catch (e) { /* bölümler aranmaz, Tarihçe aranır */ }

@@ -142,6 +142,10 @@ main:focus{outline:none}
 .t-kicker{margin:0 0 6px;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
 .t-baslik{font-size:clamp(26px,5vw,36px);color:var(--bordo-dark);margin-bottom:14px}
 .t-baslik::after{content:"";display:block;width:64px;height:4px;background:var(--gold);margin-top:10px}
+.t-donem{display:inline-block;margin:-4px 0 18px;padding:4px 12px;border-radius:999px;background:#FBF5E8;border:1px solid #D9C49A;color:#74521A;font-weight:700;font-size:16px}
+.t-menu a{flex-direction:column;align-items:flex-start;justify-content:center;gap:0!important;line-height:1.2}
+.t-menu a b{font-size:13px;color:#74521A;letter-spacing:.03em}
+.t-menu a:after{display:none}
 .t-giris{font-family:var(--serif);font-size:clamp(19px,2.6vw,22px);line-height:1.55;color:var(--ink);margin:0 0 22px}
 .t-ara{font-size:clamp(21px,3.6vw,25px);color:var(--bordo-dark);margin:30px 0 10px}
 .t-okuma .t-src{margin:-4px 0 6px}
