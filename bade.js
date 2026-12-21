@@ -175,19 +175,25 @@
     });
   }
 
-  let pose='rest', sitting=true, lying=false, reverse=false, time=0, duration=2.55;
+  let pose='rest', sitting=true, lying=false, reverse=false, time=0, duration=rnd(9,14), hold=0, nextNap=true;
   let steps=[], habits=[], stroke=false, flight=null, walk=null, lastAction='';
   function play(name,back=false,rate=1) {
     const row=poses[name]||gestures[name];
-    pose=name;reverse=back;time=0;duration=row[6]*row[7]/(24*rate);
+    pose=name;reverse=back;time=0;
+    hold=name==='nap'?rnd(26,44):name==='rest'?rnd(12,21):0;
+    duration=row[6]*row[7]/(24*rate)+hold;
     root.dataset.pose=pose;
   }
   function plan() {
-    // Sıra her turda karışır. Uzun süre aynı yerde kalmaz.
-    if(!habits.length) habits=expanded?['walk','jump','wash','walk','nap','jump','tail','sniff']:['walk','rest'];
-    const other=habits.filter(a=>a!==lastAction);
-    const action=other.length?choose(other):habits[0];
-    habits.splice(habits.indexOf(action),1);
+    // Bir uyku sonrası kısa bir hareket, ardından yerinde dinlenme.
+    let action='rest';
+    if(expanded && nextNap){action='nap';nextNap=false;}
+    else if(lastAction==='nap'||(lastAction==='rest'&&!expanded)){
+      if(!habits.length)habits=expanded?['walk','walk','wash','tail','sniff','jump']:['walk'];
+      const other=habits.filter(a=>a!==lastAction);
+      action=other.length?choose(other):habits[0];
+      habits.splice(habits.indexOf(action),1);
+    }else if(expanded && lastAction!=='rest')nextNap=true;
     lastAction=action;
     const sit=['wash','tail','rest'].includes(action);
     if (sitting!==sit) steps.push(sit?'sit':'rise');
@@ -213,7 +219,7 @@
         play('sit');return;
       }
       const sign=x>(lane.left+lane.right)/2?-1:1;
-      target=x+sign*Math.min(room,stride*rnd(1.7,5.7));
+      target=x+sign*Math.min(room,stride*rnd(.85,2.4));
     }
     target=clamp(target,next.left,next.right);
     if ((target-x)*dir<-3) {
@@ -285,6 +291,11 @@
     if (!flight) x=clamp(x,lane.left,lane.right);
     draw(pose,reverse?1-t:t,clamp(x,s*351,html.clientWidth-s*351),y,s);
   }
+  function visualTime() {
+    if(pose==='rest')return .55;
+    const clip=duration-hold, pauseAt=clip*.52;
+    return clamp((time<=pauseAt?time:Math.max(pauseAt,time-hold))/clip);
+  }
   let previous=0,timer=0,raf=0;
   function schedule(ms) {
     clearTimeout(timer);
@@ -308,9 +319,8 @@
       return;
     }
     time+=dt;
-    const t=clamp(time/duration);
-    paint(t);
-    if (t>=1)advance();
+    paint(visualTime());
+    if (time>=duration)advance();
     schedule(stamp<followUntil?0:flight||walk?20:48);
   }
   function refresh() {
@@ -332,10 +342,11 @@
       heart.animate([{opacity:1},{opacity:0,transform:'translate('+rnd(-15,15)+'px,-26px)'}],{duration:880,fill:'forwards'});
       stroke=true;
       if(!flight&&!walk && !['down','sit','turn'].includes(pose)){
-        if(pose==='nap' && time/duration>.33 && time/duration<.77)time=duration*.77;
-        const t=time/duration;
-        duration=Math.min(duration,pose==='wash'?1.7:pose==='nap'?1.3:.76);
-        time=t*duration;
+        const t=visualTime();
+        duration=Math.min(duration-hold,pose==='wash'?1.7:pose==='nap'?1.3:.76);
+        hold=0;
+        time=(pose==='nap'&&t>.33&&t<.77?.77:t)*duration;
+        schedule(0);
       }
     }
     setTimeout(()=>heart.remove(),900);
