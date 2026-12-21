@@ -113,6 +113,7 @@ function build(dom, o) {
     var out = await pg.evaluate(function () {
       document.getElementById('icerik').classList.remove('gir');
       var tt = document.getElementById('toTop'); if (tt) tt.remove();
+      var bade = document.getElementById('bade'); if (bade) bade.remove();   // Hareketli katman her açılışta bir kez oluşturulur.
       var yt = document.getElementById('yaziTipi'); if (yt) yt.remove();   // yazı tipi tanımını app.js her açılışta kendi ekler (kod indikten sonra)   // "Yukarı" düğmesini app.js her açılışta kendi ekler
       document.body.removeAttribute('style'); document.documentElement.removeAttribute('style');
       var imgs = [].map.call(document.querySelectorAll('#icerik img[alt]:not([alt=""])'), function (i) { return { src: i.getAttribute('data-tam') || i.getAttribute('src'), alt: i.getAttribute('alt') }; });   // küçük kopya değil, fotoğrafın kendisi
