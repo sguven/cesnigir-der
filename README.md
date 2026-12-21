@@ -174,6 +174,12 @@ yeni adresle değiştirmek yeter. Düğmeyi kaldırmak için `pageHome` içindek
 arama motoru sayfaları ve Instagram'daki market ilanları kapalıdır. Kod, `data/pazar.json`, Supabase kayıtları ve paneldeki
 Market yönetimi duruyor. Geri açmak için `true` yapın, `ortak.js?v=` ve `app.js?v=` eklerini artırın, `node araclar/site-sayfalari.js` çalıştırın.
 
+## Facebook grubunda paylaş (panel)
+
+Paneldeki her duyurunun altındaki düğme yazı + kısa bağlantıyı panoya kopyalar, fotoğrafı telefona kaydeder (iPhone'da paylaşım ekranı, bilgisayarda
+"Fotoğrafı kopyala") ve `data/dernek.json` içindeki `facebook` adresini (grubu) açan düğmeyi gösterir. Yazı ve fotoğraf panoya birlikte konmaz: Android'de
+ikisinden yalnız biri kalır. Kod: `yonetim/duzen.js` (`fbPaylas`).
+
 ## Sürüm eki
 
 Sayfalardaki `site.css?v=…`, `app.js?v=…` gibi ekler, yeni sürüm yayınlanınca telefonda eski dosyanın kalmamasını sağlar.
