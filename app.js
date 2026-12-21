@@ -1683,7 +1683,7 @@
   function enYukle() {
     if (enYuk) return enYuk;
     enYuk = new Promise(function (ok, hata) {
-      var j = document.createElement('script'); j.src = B + 'en.js?v=20261206t2';
+      var j = document.createElement('script'); j.src = B + 'en.js?v=20261221t2';
       j.onload = function () {
         try {
           EN = window.CD_EN({ B: B, MAP: MAP, K: K, EG: EG, IS: IS, VH: VH, esc: esc, kSet: kSet, kSrc: kSrc, credit: credit, rows: rows, para: para,
@@ -1785,6 +1785,19 @@
         tAlinti('Halka zulmeden derbend ağası Deli Battal, 1822\'de Sultan II. Mahmud\'un emriyle yakalanıp cezalandırıldı.', 'Osmanlı arşiv belgeleri') +
         para('Zamanla düzen bozuldu; arşivlerde halktan kanuna aykırı fazla para isteyen ağalara ve muaf köylülerden vergi isteyen valilere dair şikâyetler geçer. 1831\'de derbendin muafiyeti kaldırıldı; Tanzimat\'tan sonra yol güvenliği önce zaptiyeye, sonra jandarmaya geçti. O günlerden geriye bugün yalnızca köprü kaldı.') +
         srcHtml([K.pehl, K.nisanyan, K.vikiKoy]) +
+        '<h3 class="t-ara" id="t-tas-yapi">Köyün eski taş yapısı</h3>' +
+        para('Köyün ortasında, kesme ve moloz taştan örülmüş, kemerli pencereli eski bir yapı durur. Devletin anıt envanterindeki fişinde bu yapının adı <b>"Okul Binası"</b> olarak geçer; aynı fişte yapının <b>ilk kullanımı "Cami"</b> olarak yazılıdır.') +
+        '<div class="pair">' +
+        figure('tas-yapi-okul-ktb-1.jpg', 'Köprüköy\'deki eski taş yapı: kesme taş köşeli, moloz taş duvarlı, yarım daire kemerli pencereli, kırma çatılı dikdörtgen bina (Keskin, Kırıkkale).', 'Yapının iki cephesi. <span class="kredi">Fotoğraf: Kültür ve Turizm Bakanlığı; aktaran <a href="https://tez.yok.gov.tr/UlusalTezMerkezi/" target="_blank" rel="noopener">Y. Saluk, İTÜ tezi (2014), Şekil B.44</a></span>') +
+        figure('tas-yapi-okul-ktb-2.jpg', 'Köprüköy\'deki eski taş yapının kemerli pencereleri ve kesme taş köşeleri, yakından (Keskin, Kırıkkale).', 'Kemerli pencereler ve kesme taş köşeler. <span class="kredi">Fotoğraf: Kültür ve Turizm Bakanlığı; aktaran <a href="https://tez.yok.gov.tr/UlusalTezMerkezi/" target="_blank" rel="noopener">Y. Saluk, İTÜ tezi (2014), Şekil B.45</a></span>') + '</div>' +
+        '<div class="pair"><div class="box box-pad"><h3>Anıt fişinde yazanlar</h3>' +
+        rows([['Adı', 'Okul Binası'], ['Yapım tarihi', '19. yüzyıl sonu – 20. yüzyıl başı'], ['Mimari çağı', 'Geç Osmanlı'], ['Malzeme', 'Kesme taş ve moloz taş, harçlı kâgir'],
+          ['Plan', 'Kuzey–güney doğrultusunda uzanan dikdörtgen, kırma çatı'], ['Pencere ve kapı', 'Her cephede yarım daire kemerli pencereler; kuzey cephenin ortasında basık kemerli kapı'],
+          ['İlk kullanımı', 'Cami'], ['Fiş hazırlandığında', 'Boş'], ['Önerilen kullanım', 'Kütüphane'], ['Yaptıran, kitabe', 'Fişte boş bırakılmış']]) + '</div>' +
+        '<figure class="fig" style="margin:0"><img ' + kSet(B + 'images/tas-yapi-anit-fisi.jpg') + ' alt="Köprüköy\'deki eski taş yapının anıt envanter fişi: daktiloyla doldurulmuş form, yapının fotoğrafı, adı Okul Binası, orijinal kullanımı Cami (Keskin, Kırıkkale)." loading="lazy" style="aspect-ratio:auto"><figcaption>Yapının anıt fişi. <span class="kredi">Belge: Eski Eserler ve Müzeler Genel Müdürlüğü anıt fişi, Ankara Koruma Kurulu arşivi; aktaran <a href="https://tez.yok.gov.tr/UlusalTezMerkezi/" target="_blank" rel="noopener">Y. Saluk, İTÜ tezi (2014), Şekil F.29</a></span> <a href="' + B + 'images/tas-yapi-anit-fisi.jpg" target="_blank" rel="noopener">Büyüt</a></figcaption></figure></div>' +
+        para('Fiş, yapının ilk kullanımını cami olarak yazar; ancak ne zaman ve neden okul olarak kullanılmaya başlandığını söylemez. Yapıyı kimin yaptırdığı da bilinmiyor. Fişin hazırlandığı tarih belgede okunmuyor.') +
+        para('Tezde, Ankara Koruma Kurulu\'nun Keskin kültür envanterine dayanılarak, yapının <b>4 Aralık 1990</b> tarihli ve <b>1543 sayılı</b> kurul kararıyla koruma altına alındığı aktarılır. Kurul kararının metnine biz ulaşamadık; bu bilgi teze dayanır.') +
+        srcHtml([['Y. Saluk, Kırıkkale-Keskin\'deki Kültür Varlıklarının Belgelenmesi..., İTÜ yüksek lisans tezi, 2014, s. 32-33, Şekil B.44-45 ve F.29 (YÖK tez no 363623)', 'https://tez.yok.gov.tr/UlusalTezMerkezi/']]) +
         '<div class="box box-pad t-koybilgi"><h3>Bugün Köprüköy</h3>' +
         rows([['Konum', 'Kırıkkale, Keskin; Kapulukaya Baraj Gölü\'nün doğu kıyısı'], ['Uzaklık', 'Keskin 25 km, Kırıkkale 37 km, Ankara yaklaşık 113 km'], ['Rakım', '803 m'], ['Nüfus', '662 (2025, TÜİK)'],
           ['Geçim', 'Tarım (buğday, arpa, nohut, patates), hayvancılık ve balıkçılık']]) + srcHtml([K.vikiKoy, ['TÜİK ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], K.kure]) + '</div>' +
