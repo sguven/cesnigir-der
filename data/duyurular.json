@@ -4,17 +4,17 @@
     "tarih": "2027-01-03",
     "zamanli": true,
     "yayin_saat": "14:00",
-    "baslik": "Köyümüzün eski taş yapısı",
-    "metin": "Köyümüzün ortasında, kesme ve moloz taştan örülmüş, kemerli pencereli eski bir yapı duruyor. Çoğumuz önünden her gün geçiyoruz; peki geçmişini ne kadar biliyoruz?\n\nBir yüksek lisans tezinde yer alan devlet anıt envanteri fişine göre bu yapının adı \"Okul Binası\" olarak kayıtlı. Aynı fişte yapının ilk kullanımı \"Cami\" olarak yazılı. Fiş, yapıyı 19. yüzyıl sonu ile 20. yüzyıl başına, yani Geç Osmanlı dönemine tarihlendiriyor. Fiş hazırlandığında yapının boş olduğu ve kütüphane olarak kullanılmasının önerildiği de yazılı.\n\nTezde aktarıldığına göre yapı, 4 Aralık 1990 tarihli ve 1543 sayılı koruma kurulu kararıyla koruma altına alınmış. Kurul kararının metnine biz ulaşamadık; bu bilgi teze dayanıyor.\n\nBilinmeyenler de var: Yapıyı kimin yaptırdığı, ne zaman ve neden okul olarak kullanılmaya başlandığı belgelerde yazmıyor.\n\nAnıt fişinin kendisi, yapının fotoğrafları ve ayrıntılar Tarihimiz sayfasındaki \"Köyün eski taş yapısı\" bölümünde.\n\nBu yapıyla ilgili bilgisi, hatırası ya da eski bir fotoğrafı olan hemşehrilerimiz Sizden Gelenler bölümünde paylaşırsa ya da derneğimize yazarsa çok seviniriz.",
+    "baslik": "Köyümüzün metruk taş binası",
+    "metin": "Köyümüzün ortasında, kesme ve moloz taştan örülmüş, kemerli pencereli metruk bir taş bina duruyor. Çoğumuz önünden her gün geçiyoruz; peki geçmişini ne kadar biliyoruz?\n\nBir yüksek lisans tezinde yer alan devlet anıt envanteri fişine göre bu binanın adı \"Okul Binası\" olarak kayıtlı. Aynı fişte binanın ilk kullanımı \"Cami\" olarak yazılı. Fiş, binayı 19. yüzyıl sonu ile 20. yüzyıl başına, yani Geç Osmanlı dönemine tarihlendiriyor. Fiş hazırlandığında binanın boş olduğu ve kütüphane olarak kullanılmasının önerildiği de yazılı.\n\nTezde aktarıldığına göre bina, 4 Aralık 1990 tarihli ve 1543 sayılı koruma kurulu kararıyla koruma altına alınmış. Kurul kararının metnine biz ulaşamadık; bu bilgi teze dayanıyor.\n\nBilinmeyenler de var: Binayı kimin yaptırdığı, ne zaman ve neden okul olarak kullanılmaya başlandığı belgelerde yazmıyor.\n\nAnıt fişinin kendisi, binanın fotoğrafları ve ayrıntılar Tarihimiz sayfasındaki \"Köyün eski taş yapısı\" bölümünde.\n\nBu binayla ilgili bilgisi, hatırası ya da eski bir fotoğrafı olan hemşehrilerimiz Sizden Gelenler bölümünde paylaşırsa ya da derneğimize yazarsa çok seviniriz.",
     "foto": "images/haber/koprukoy-eski-tas-yapi-tarihten.jpg",
-    "foto_aciklama": "Köprüköy'deki eski taş yapı: kemerli pencereler ve kesme taş köşeler",
+    "foto_aciklama": "Köprüköy'deki metruk taş bina: kemerli pencereler ve kesme taş köşeler",
     "fotolar": [
       {
         "foto": "images/tas-yapi-anit-fisi.jpg",
-        "aciklama": "Yapının anıt fişi. Belge: Eski Eserler ve Müzeler Genel Müdürlüğü, Ankara Koruma Kurulu arşivi; aktaran Y. Saluk, İTÜ tezi (2014)."
+        "aciklama": "Binanın anıt fişi. Belge: Eski Eserler ve Müzeler Genel Müdürlüğü, Ankara Koruma Kurulu arşivi; aktaran Y. Saluk, İTÜ tezi (2014)."
       }
     ],
-    "olay_tarihi": "Geç Osmanlı (anıt fişine göre)",
+    "olay_tarihi": "Geç Osmanlı",
     "kaynak": "Y. Saluk, Kırıkkale-Keskin'deki Kültür Varlıklarının Belgelenmesi, İTÜ yüksek lisans tezi, 2014 (YÖK tez no 363623)",
     "link": "https://tez.yok.gov.tr/UlusalTezMerkezi/",
     "dugme_link": "#/tarihimiz",
