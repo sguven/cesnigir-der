@@ -77,10 +77,18 @@ window.CD_EN = function (h) {
     ['Arch spans', 'From the Ankara side: 3.75 · 4.00 · 4.13 · 6.28 · 18.60 · 5.90 m'], ['Relief openings', 'One east of the main arch, five to the west'],
     ['Hidden chambers', 'Three pointed-arch relieving chambers inside the structure'], ['Material', 'Cut stone']]) + src([KE.pehl, KE.ozkan]);
 
-  var TB = [['t-kopru', 'The Bridge'], ['t-once', 'Before the Bridge'], ['t-koy', 'Our Village'], ['t-ataturk', 'Atatürk'], ['t-rivayet', 'Legends'], ['t-tarihce', 'Timeline']];
+  // Parts in chronological order, same as app.js TB: [id, short name, date in menu, period under the heading]
+  var TB = [['t-once', 'Before the Bridge', '3000 BC', '3000 BC – 6th century BC'], ['t-kopru', 'The Bridge', '13th c.', '13th century (estimate) and after'],
+    ['t-koy', 'Our Village in Ottoman Times', '1777', 'Ottoman period: 1777 – early 1900s'], ['t-ataturk', 'Atatürk', '1919', '26 December 1919'],
+    ['t-bugun', 'To Today', '1972', 'From 1972 to today'], ['t-tarihce', 'Timeline', 'Summary', 'All events, from oldest to newest']];
   function tBolum(i, alt, ic, sinif) {
     return '<section class="t-bolum' + (sinif ? ' ' + sinif : '') + '" id="' + TB[i][0] + '"><div class="t-okuma">' +
-      '<p class="t-kicker">Part ' + (i + 1) + ' · ' + TB[i][1] + '</p><h2 class="t-baslik">' + alt + '</h2>' + ic + '</div></section>';
+      '<p class="t-kicker">Part ' + (i + 1) + ' · ' + TB[i][1] + '</p><h2 class="t-baslik">' + alt + '</h2><p class="t-donem">' + TB[i][3] + '</p>' + ic + '</div></section>';
+  }
+  function tMenu() {
+    return '<nav class="ic-bolum t-menu container" aria-label="Page sections">' + TB.map(function (t) {
+      return '<a href="#' + t[0] + '" data-git="' + t[0] + '"><b>' + t[2] + '</b>' + t[1] + '</a>';
+    }).join('') + '</nav>';
   }
   function tAlinti(soz, kim) { return '<blockquote class="t-alinti"><p>' + soz + '</p><cite>' + kim + '</cite></blockquote>'; }
   function tSonraki(i) {
@@ -93,8 +101,8 @@ window.CD_EN = function (h) {
         'A fragment of a Hittite tablet found in 2010 at Büklükale, across from the bridge, is the westernmost Hittite tablet find known.',
         'According to legend, the bridge was rebuilt in the 16th century during the Egyptian campaign of Sultan Selim I (Yavuz); the work is said to be by Mimar Sinan.',
         'Deli Battal, head of the guards who protected the bridge, was punished in 1822 by order of Sultan Mahmud II for oppressing the people.',
-        'The French traveller Comte de Cholet, who crossed the bridge in 1892, writes that he saw a stone lion statue on the bank.',
-        'In 1852, the repair of the bridge was estimated to cost 5,900 kuruş; the work was ordered to be put out to open tender.'
+        'In 1852, the repair of the bridge was estimated to cost 5,900 kuruş; the work was ordered to be put out to open tender.',
+        'The French traveller Comte de Cholet, who crossed the bridge in 1892, writes that he saw a stone lion statue on the bank.'
       ].map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul></div></div>';
   }
 
@@ -106,9 +114,22 @@ window.CD_EN = function (h) {
       '<h1>Our History</h1><p>A bridge that has stood for centuries at the narrowest point of the Kızılırmak, and the village that grew around it.</p></div></div>' +
       '<span class="t-kapak-kredi">' + credit(h.EG, 'Cesnigir_paradise3.jpg') + '</span></div>' +
       '<div class="container"><div class="stats t-stats">' + stats.map(function (s) { return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></div>' +
+      tMenu() +
+
+      /* 2. Before the Bridge */
+      tBolum(0, 'Before the bridge: a 5,000-year-old crossing',
+        '<p class="t-giris">Our bridge is old, but the crossing is even older. People have lived on the rocky hill across the river for five thousand years.</p>' +
+        figure('buklukale.jpg', 'The rocky hill of the Büklükale archaeological site on the Kızılırmak; the Çeşnigir Bridge on the right.', 'Büklükale hill, with the Çeşnigir Bridge on the right. ' + credit(h.IS, 'B%C3%BCkl%C3%BCkale_01.jpg')) +
+        para('<b>Büklükale</b>, across the river from the bridge, is an ancient city founded at the narrowest point of the river. According to the excavation team, people lived here from around 3000 BC until the Ottoman period; this narrow crossing was an important passage in every age. The team also recorded the remains of a Roman bridge nearby.') +
+        para('Excavations have been under way since 2009, led by the Japanese archaeologist Kimiyoshi Matsumura. Traces of many periods, from the Hittites to the time of Alexander the Great, have come to light. The fragment of a Hittite cuneiform tablet found here in 2010 is the westernmost Hittite tablet find known.') +
+        src([KE.ahiEvran, KE.hdn23, KE.hdnIsk, KE.sabah23]) +
+        '<h3 class="t-ara">Did Croesus cross here?</h3>' +
+        para('Herodotus writes that he believes King Croesus of Lydia crossed the Kızılırmak by bridges in the 6th century BC (the Greeks said instead that Thales diverted the river with a ditch); but Herodotus gives no place name. As the archaeologist Olcay Zengin Koşan reports, it has been suggested that this crossing may have been over an older bridge on the site of today’s bridge (O’Grady, 2002). This view is based on Garstang and Gurney having seen bridge stones from the Roman period and earlier beneath the bridge. Still, it is only a possibility; no document confirms it.') +
+        src([KE.kosan, KE.gg]) +
+        tSonraki(1)) +
 
       /* 1. The Bridge */
-      tBolum(0, 'A bridge at the narrowest point of the Kızılırmak',
+      tBolum(1, 'A bridge at the narrowest point of the Kızılırmak',
         '<p class="t-giris">The old road between Ankara and Kırşehir crossed the Kızılırmak where the rocks narrow the river. The stone bridge that has stood there for centuries also gave our village its name: the Çeşnigir Bridge.</p>' +
         '<div class="pair">' +
         figure('kopru-1972.jpg', 'The Çeşnigir Bridge in 1972: before the dam, the turquoise Kızılırmak flowing under its arches.', '<b>1972:</b> before the dam waters rose. ' + credit(h.VH, 'K%C3%B6pr%C3%BCk%C3%B6y_15_09_1972_historischen_%C3%87e%C5%9Fnigir-Br%C3%BCcke_%C3%BCber_den_K%C4%B1z%C4%B1l%C4%B1rmak.jpg')) +
@@ -127,20 +148,15 @@ window.CD_EN = function (h) {
         tAlinti('“The Çaşnigir Bridge, which His Majesty Sultan Murad Han ... had built”', 'Ottoman archive document, 27 July 1852 (translated)') +
         para('The document does not say which Sultan Murad. Pehlivanlı thinks that in those years the bridge may have carried an inscription that is now lost.') +
         src([KE.pehl, KE.kure]) +
-        tSonraki(1)) +
-
-      '<div class="t-ara-kutu">' + biliyor() + '</div>' +
-
-      /* 2. Before the Bridge */
-      tBolum(1, 'Before the bridge: a 5,000-year-old crossing',
-        '<p class="t-giris">Our bridge is old, but the crossing is even older. People have lived on the rocky hill across the river for five thousand years.</p>' +
-        figure('buklukale.jpg', 'The rocky hill of the Büklükale archaeological site on the Kızılırmak; the Çeşnigir Bridge on the right.', 'Büklükale hill, with the Çeşnigir Bridge on the right. ' + credit(h.IS, 'B%C3%BCkl%C3%BCkale_01.jpg')) +
-        para('<b>Büklükale</b>, across the river from the bridge, is an ancient city founded at the narrowest point of the river. According to the excavation team, people lived here from around 3000 BC until the Ottoman period; this narrow crossing was an important passage in every age. The team also recorded the remains of a Roman bridge nearby.') +
-        para('Excavations have been under way since 2009, led by the Japanese archaeologist Kimiyoshi Matsumura. Traces of many periods, from the Hittites to the time of Alexander the Great, have come to light. The fragment of a Hittite cuneiform tablet found here in 2010 is the westernmost Hittite tablet find known.') +
-        src([KE.ahiEvran, KE.hdn23, KE.hdnIsk, KE.sabah23]) +
-        '<h3 class="t-ara">Did Croesus cross here?</h3>' +
-        para('Herodotus writes that he believes King Croesus of Lydia crossed the Kızılırmak by bridges in the 6th century BC (the Greeks said instead that Thales diverted the river with a ditch); but Herodotus gives no place name. As the archaeologist Olcay Zengin Koşan reports, it has been suggested that this crossing may have been over an older bridge on the site of today’s bridge (O’Grady, 2002). This view is based on Garstang and Gurney having seen bridge stones from the Roman period and earlier beneath the bridge. Still, it is only a possibility; no document confirms it.') +
-        src([KE.kosan, KE.gg]) +
+        '<h3 class="t-ara" id="t-rivayet">Legends of the bridge</h3>' +
+        para('Like every old bridge, ours has stories passed on by word of mouth. They are based not on documents but on tales handed down from generation to generation.') +
+        '<div class="pair" style="margin-bottom:0"><div class="box box-pad"><h3>The Blood Stone (Kan Taşı)</h3>' +
+        '<p>According to a legend collected among the Karakeçili, people tried eight times to build the bridge and failed every time. The master builder saw in a dream that the bridge would stand if two stones smeared with his children’s blood were set into it. These stones were placed in the great arch, and today they are pointed out as the “Kan Taşı” (Blood Stone).</p>' +
+        '<p>At the end of the legend, the ruler, returning from a campaign, admires the bridge greatly. But when the master builder says “thanks to you”, the ruler is offended, saying that such works are made thanks to God; he does not cross the bridge and once again fords the river at a shallow spot.</p>' +
+        src([KE.ozcelik, KE.ozkan]) + '</div>' +
+        '<div class="box box-pad"><h3>Köprüköy in a folk song</h3>' +
+        '<p>It is said that the event told in the folk song “Nettin Kızılırmak Allı Gelini” (“What have you done, Kızılırmak, to the bride in red”) took place in our village. According to the tale, as a wedding procession on its way to the village across the river was crossing the bridge, the bridge collapsed, and the bride and many in the procession were swept away by the river. Laments reproaching the Kızılırmak were then sung.</p>' +
+        src(['Z. Umucu, Kırşehir İli Kızılırmak Havzası Ağıtları, Süleyman Demirel University, 2013 (cited by Turkish Wikipedia)', ['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div>' +
         tSonraki(2)) +
 
       /* 3. Our Village */
@@ -165,9 +181,6 @@ window.CD_EN = function (h) {
         para('The card gives the building’s original use as a mosque, but it does not say when or why it came to be used as a school. Who had it built is also unknown. The date the card was made cannot be read on the document.') +
         para('Citing the Ankara Conservation Council’s cultural inventory of Keskin, the thesis states that the building was placed under protection by council decision <b>no. 1543 of 4 December 1990</b>. We have not been able to see the text of the decision; this information rests on the thesis.') +
         src([['Y. Saluk, Kırıkkale-Keskin’deki Kültür Varlıklarının Belgelenmesi..., İTÜ master’s thesis, 2014, pp. 32-33, Figs. B.44-45 and F.29 (YÖK thesis no. 363623)', 'https://tez.yok.gov.tr/UlusalTezMerkezi/']]) +
-        '<div class="box box-pad t-koybilgi"><h3>Köprüköy today</h3>' +
-        rows([['Location', 'Keskin, Kırıkkale; on the eastern shore of the Kapulukaya Dam Lake'], ['Distance', 'Keskin 25 km, Kırıkkale 37 km, Ankara about 113 km'], ['Altitude', '803 m'], ['Population', '662 (2025, TurkStat)'],
-          ['Livelihood', 'Farming (wheat, barley, chickpeas, potatoes), livestock and fishing']]) + src([KE.vikiKoy, ['TurkStat ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], KE.kure]) + '</div>' +
         tSonraki(3)) +
 
       /* 4. Atatürk */
@@ -187,17 +200,22 @@ window.CD_EN = function (h) {
         src([KE.satan, KE.atam, KE.kardes]) +
         tSonraki(4), 't-koyu') +
 
-      /* 5. Legends */
-      tBolum(4, 'Legends of the bridge',
-        '<p class="t-giris">Like every old bridge, ours has stories passed on by word of mouth. They are based not on documents but on tales handed down from generation to generation.</p>' +
-        '<div class="pair" style="margin-bottom:0"><div class="box box-pad"><h3>The Blood Stone (Kan Taşı)</h3>' +
-        '<p>According to a legend collected among the Karakeçili, people tried eight times to build the bridge and failed every time. The master builder saw in a dream that the bridge would stand if two stones smeared with his children’s blood were set into it. These stones were placed in the great arch, and today they are pointed out as the “Kan Taşı” (Blood Stone).</p>' +
-        '<p>At the end of the legend, the ruler, returning from a campaign, admires the bridge greatly. But when the master builder says “thanks to you”, the ruler is offended, saying that such works are made thanks to God; he does not cross the bridge and once again fords the river at a shallow spot.</p>' +
-        src([KE.ozcelik, KE.ozkan]) + '</div>' +
-        '<div class="box box-pad"><h3>Köprüköy in a folk song</h3>' +
-        '<p>It is said that the event told in the folk song “Nettin Kızılırmak Allı Gelini” (“What have you done, Kızılırmak, to the bride in red”) took place in our village. According to the tale, as a wedding procession on its way to the village across the river was crossing the bridge, the bridge collapsed, and the bride and many in the procession were swept away by the river. Laments reproaching the Kızılırmak were then sung.</p>' +
-        src(['Z. Umucu, Kırşehir İli Kızılırmak Havzası Ağıtları, Süleyman Demirel University, 2013 (cited by Turkish Wikipedia)', ['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div>' +
+      /* 5. To today */
+      tBolum(4, 'From township years to today',
+        '<p class="t-giris">Köprüköy became a township in 1972; when the population fell below 2,000, it became a village again in 2013. Today the historic bridge is open to pedestrians, and the canyon has been opened to tourism.</p>' +
+        src([KE.vikiKoy, KE.kure]) +
+        '<div class="box box-pad t-koybilgi"><h3>Köprüköy today</h3>' +
+        rows([['Location', 'Keskin, Kırıkkale; on the eastern shore of the Kapulukaya Dam Lake'], ['Distance', 'Keskin 25 km, Kırıkkale 37 km, Ankara about 113 km'], ['Altitude', '803 m'], ['Population', '662 (2025, TurkStat)'],
+          ['Livelihood', 'Farming (wheat, barley, chickpeas, potatoes), livestock and fishing']]) + src([KE.vikiKoy, ['TurkStat ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], KE.kure]) + '</div>' +
+        '<div class="pair" style="margin-top:22px"><div class="box box-pad"><h3>Population over time</h3>' +
+        rows([['1840s', 'about 945 (estimate from tax registers)'], ['1985', '3,020'], ['1990', '2,914'], ['2000', '3,836'], ['2010', '1,638'], ['2013', '1,023'], ['2020', '604'], ['2024', '720'], ['2025', '662']]) +
+        '<p class="muted small" style="margin:10px 0 0">Source: tax (temettuat) registers for the 1840s (Pehlivanlı); <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">Turkish Wikipedia, Köprüköy (Keskin)</a> for 1985–2010; <a href="https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu" target="_blank" rel="noopener">TurkStat Address-Based Population Registration System</a> from 2013 (results of 31 December 2025)</p></div>' +
+        '<div class="box box-pad"><h3>Mayors in the township years</h3>' +
+        rows([['1972', 'Hacı Erbek (first mayor)'], ['1973', 'Mehmet Güven'], ['1977', 'M. Dede Köprülü'], ['1984', 'Şerafettin Güven'], ['1989', 'Şerafettin Güven'], ['1994', 'Muzaffer Büken'], ['1999', 'Selahattin Güven'], ['2004', 'Oğuzhan Köprülü'], ['2009', 'Hasan Taşpınar']]) +
+        '<p class="muted small" style="margin:10px 0 0">Source: Turkish Wikipedia, Köprüköy (Keskin); the first mayor from association information</p></div></div>' +
         tSonraki(5)) +
+
+      '<div class="t-ara-kutu">' + biliyor() + '</div>' +
 
       /* 6. Timeline */
       tBolum(5, 'Timeline, year by year',
@@ -210,12 +228,6 @@ window.CD_EN = function (h) {
           }).join('');
           return '<li><b>' + t[0] + '</b>' + t[1] + (foto ? '<span class="t-fotos">' + foto + '</span>' : '') + src(t[2]) + '</li>';
         }).join('') + '</ul>' +
-        '<div class="pair" style="margin-top:28px"><div class="box box-pad"><h3>Population over time</h3>' +
-        rows([['1840s', 'about 945 (estimate from tax registers)'], ['1985', '3,020'], ['1990', '2,914'], ['2000', '3,836'], ['2010', '1,638'], ['2013', '1,023'], ['2020', '604'], ['2024', '720'], ['2025', '662']]) +
-        '<p class="muted small" style="margin:10px 0 0">Source: tax (temettuat) registers for the 1840s (Pehlivanlı); <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">Turkish Wikipedia, Köprüköy (Keskin)</a> for 1985–2010; <a href="https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu" target="_blank" rel="noopener">TurkStat Address-Based Population Registration System</a> from 2013 (results of 31 December 2025)</p></div>' +
-        '<div class="box box-pad"><h3>Mayors in the township years</h3>' +
-        rows([['1972', 'Hacı Erbek (first mayor)'], ['1973', 'Mehmet Güven'], ['1977', 'M. Dede Köprülü'], ['1984', 'Şerafettin Güven'], ['1989', 'Şerafettin Güven'], ['1994', 'Muzaffer Büken'], ['1999', 'Selahattin Güven'], ['2004', 'Oğuzhan Köprülü'], ['2009', 'Hasan Taşpınar']]) +
-        '<p class="muted small" style="margin:10px 0 0">Source: Turkish Wikipedia, Köprüköy (Keskin); the first mayor from association information</p></div></div>' +
         '<p class="muted small" style="margin-top:20px">Main source: Prof. Dr. Hamit Pehlivanlı, <a href="' + u(K.pehl) + '" target="_blank" rel="noopener">“Osmanlılarda Yol Emniyetinin Sağlanmasında Derbendlerin Yeri ve Çaşnigir Köprüsü Derbendi”</a> (Yedi Kıta, no. 52, December 2012; based on Ottoman archive documents and the work of Cevdet Çulpan and Fügen İlter). Other sources are given next to each item. This page is a translation of the Turkish original.</p>', 't-son');
   }
 
