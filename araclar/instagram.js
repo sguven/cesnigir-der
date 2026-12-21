@@ -279,18 +279,20 @@ function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n');
       yedek günde en çok YEDEK_GUNLUK (1) kez paylaşılır, garanti paylaşım yok (GUNLUK_EN_AZ 0): haber yoksa gün 1 ya da 0 paylaşımla geçer.
       Sınırı dolmuş haber artık "başka tür yok" diye paylaşılmaz.
       STOK BİR YIL YETSİN (Serhat, 13 Aralık 2026): esnaf/foto/video/Sizden, 365 / bekleyen stok günde bir; aralık dolmadan çıkmaz, dolunca öne geçer.
+      Sizden Gelenler istisna (Serhat, 21 Aralık 2026): stok bitene kadar sabit 30 günde bir (SABIT_ARALIK).
    Her seçim ve her boş geçiş data/instagram.json "gunluk"a yazılır (son 60); `node araclar/instagram.js neden` sonuncuyu okunur yazar. */
 // Serhat, 6 Aralık 2026: "eğer haber yoksa tek gönderim yeter ... hiç çıkmasa bile olur, eşiği ona göre arttır".
 // Yedek (video, foto, esnaf, Sizden, market) günde en çok YEDEK_GUNLUK kez ve yalnız ESIK puanı geçerse paylaşılır; garanti paylaşım yok.
 var ESIK = 25, GUNLUK_EN_AZ = 0, YEDEK_GUNLUK = 1;
 var STOK_GUN = 365, STOK_TUR = { esnaf: 'r', foto: 'f', video: 'v', sizden: 's' };   // Serhat, 13 Aralık 2026: eldeki stok bir yıl yetsin
+var SABIT_ARALIK = { sizden: 30 };   // Serhat, 21 Aralık 2026: Sizden Gelenler bitene kadar ayda bir (stoktan bağımsız)
 // tür başına aralık (gün) = STOK_GUN / bekleyen stok; gecen = o türün son paylaşımından beri geçen gün
 function aralikRaporu(gecmis, stok, now) {
   var o = {};
   Object.keys(STOK_TUR).forEach(function (c) {
     var n = stok[c] || 0; if (!n) return;
     var son = gecmis.filter(function (h) { return onek(h.id) === STOK_TUR[c]; })[0];
-    o[c] = { stok: n, aralik: Math.max(1, Math.round(STOK_GUN / n)), gecen: son ? Math.round((now - son.t) / 864e5 * 10) / 10 : 999 };
+    o[c] = { stok: n, aralik: SABIT_ARALIK[c] || Math.max(1, Math.round(STOK_GUN / n)), gecen: son ? Math.round((now - son.t) / 864e5 * 10) / 10 : 999 };
   });
   return o;
 }
