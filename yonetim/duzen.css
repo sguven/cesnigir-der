@@ -480,6 +480,27 @@ html.ed-arsiv .ed-dock{display:none}
 .ed-ho-not{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:#FFF4E5;border:1px solid #E9B872;color:#6B4210;font-size:16px}
 .ed-ho-not .ed-i{flex:none;margin-top:2px}
 
+/* Facebook grubunda paylaş */
+.ed-btn.ed-fb{flex:1 0 100%;border-color:#1463C7;color:#1463C7;min-height:50px}
+.ed-btn.ed-fb:hover{background:#EAF2FC}
+.ed-fb-liste{list-style:none;margin:0;padding:0}
+.ed-fb-adim{display:flex;gap:12px;margin:0 0 14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.ed-fb-adim>div{flex:1;min-width:0}
+.ed-fb-adim [data-bas]{display:block;font-size:19px;line-height:1.35;margin:2px 0 10px}
+.ed-fb-adim .ed-help{margin:0 0 10px}
+.ed-fb-adim .ed-btn{width:100%}
+.ed-fb-no{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--bordo);color:#fff;font-weight:700}
+.ed-fb-adim.tamam .ed-fb-no{background:#0B7A54}
+.ed-fb-adim.tamam [data-bas]{color:#085E40}
+.ed-fb-metin{max-height:92px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--cream);font-size:16px;line-height:1.45;user-select:text;-webkit-user-select:text}
+.ed-fb-foto{display:block;max-width:100%;height:84px;object-fit:contain;border-radius:8px}
+.ed-fb-satir{display:flex;gap:12px;align-items:center;margin:0 0 10px}
+.ed-fb-satir .ed-fb-foto{flex:0 1 auto;max-width:45%}
+.ed-fb-satir .ed-help{flex:1;margin:0}
+/* tamamlanan adımın düğmesi geri plana çekilir: asıl düğme "Facebook grubunu aç" */
+.ed-fb-adim.tamam .ed-btn{border-color:transparent;background:none;min-height:44px;text-decoration:underline;font-size:16px}
+.ed-fb-adim.tamam{padding-bottom:4px}
+
 /* ---------------- Panelde hareket yok (14 Ara 2026) ----------------
    Yönetim panelinde menü ve düğmeler yerinde sabit durur: kayma, süzülme, geçiş ve canlandırma kapalı. Başlığın köprü fotoğrafı
    kaydırmayla belirmez, hep görünür. Yalnız "Bekleyin" dönen halkası çalışır (işlemin sürdüğü belli olsun). Ziyaretçi sitesine dokunmaz. */
