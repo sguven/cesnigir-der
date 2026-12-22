@@ -37,7 +37,8 @@
     if (document.getElementById('yaziTipi')) return;
     var st = document.createElement('style'); st.id = 'yaziTipi';
     st.textContent = '@font-face{font-family:Merriweather;font-style:normal;font-weight:700 900;font-display:swap;src:url(' + B + 'fonts/merriweather-700-tr.woff2) format("woff2")}' +
-      '@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 700;font-display:swap;src:url(' + B + 'fonts/sourcesans3-tr.woff2) format("woff2")}';
+      '@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 700;font-display:swap;src:url(' + B + 'fonts/sourcesans3-tr.woff2) format("woff2")}' +
+      '@font-face{font-family:Rakkas;font-style:normal;font-weight:400;font-display:swap;src:url(' + B + 'fonts/rakkas-tr.woff2) format("woff2")}';   // yalnız Tarihimiz kullanır, orada iner
     document.head.appendChild(st);
   })();
   var MAP = 'https://maps.app.goo.gl/WZUFDn7iB7aiHGTf8';
@@ -1683,10 +1684,10 @@
   function enYukle() {
     if (enYuk) return enYuk;
     enYuk = new Promise(function (ok, hata) {
-      var j = document.createElement('script'); j.src = B + 'en.js?v=20261221k1';
+      var j = document.createElement('script'); j.src = B + 'en.js?v=20261223t1';
       j.onload = function () {
         try {
-          EN = window.CD_EN({ B: B, MAP: MAP, K: K, EG: EG, IS: IS, VH: VH, esc: esc, kSet: kSet, kSrc: kSrc, credit: credit, rows: rows, para: para,
+          EN = window.CD_EN({ B: B, MAP: MAP, K: K, EG: EG, IS: IS, VH: VH, esc: esc, kSet: kSet, kSrc: kSrc, credit: credit, rows: rows, para: para, tKur: tKur,
             srcHtml: srcHtml, dilDugme: dilDugme, geziHaritaBolum: geziHaritaBolum, data: data, pid: pid, isTarih: isTarih, gezi: GEZI });
           ok();
         } catch (e) { enYuk = null; hata(); }
@@ -1725,36 +1726,115 @@
   var TB = [['t-once', 'Köprüden önce', 'MÖ 3000', 'MÖ 3000 – MÖ 6. yüzyıl'], ['t-kopru', 'Köprü', '13. yy', '13. yüzyıl (tahmin) ve sonrası'],
     ['t-koy', 'Osmanlı\'da köyümüz', '1777', 'Osmanlı dönemi: 1777 – 1900\'lerin başı'], ['t-ataturk', 'Atatürk', '1919', '26 Aralık 1919'],
     ['t-bugun', 'Bugüne', '1972', '1972\'den bugüne'], ['t-tarihce', 'Tarihçe', 'Özet', 'Bütün olaylar, eskiden yeniye']];
-  function tBolum(i, alt, ic, sinif) {
-    return '<section class="t-bolum' + (sinif ? ' ' + sinif : '') + '" id="' + TB[i][0] + '"><div class="t-okuma">' +
-      '<p class="t-kicker">Bölüm ' + (i + 1) + ' · ' + TB[i][1] + '</p><h2 class="t-baslik">' + alt + '</h2><p class="t-donem">' + TB[i][3] + '</p>' + ic + '</div></section>';
+  /* Tarihimiz'in ortak parçaları (Türkçe ve İngilizce sayfa aynı parçaları kullanır; en.js bunları h.tKur ile alır).
+     Tasarım fikri: köprünün altı kemer açıklığı = sayfanın altı bölümü. Çizimde soldan sağa (doğudan batıya) açıklıklar
+     5,90 · 18,60 · 6,28 · 4,13 · 4,00 · 3,75 m'dir ve birbirine göre ölçeklidir (Pehlivanlı); aralar, kayalar ve su düzeyi şematiktir. */
+  var KEMER = [[80, 59, 88, 140], [189, 186, 60, 200], [425, 62.8, 96, 150], [528, 41.3, 104, 148], [609, 40, 108, 148], [689, 37.5, 112, 148]];   // [x, açıklık, tepe, taban], 10 birim = 1 m
+  function kemerYol(k) {
+    var x = k[0], w = k[1], t = k[2], b = k[3], s = t + Math.min(b - t, w * .62), m = x + w / 2, d = s - t;
+    return 'M' + x + ' ' + b + 'V' + s + 'C' + x + ' ' + (s - d * .6) + ' ' + (m - w * .2) + ' ' + (t + d * .1) + ' ' + m + ' ' + t +
+      'C' + (m + w * .2) + ' ' + (t + d * .1) + ' ' + (x + w) + ' ' + (s - d * .6) + ' ' + (x + w) + ' ' + s + 'V' + b + 'Z';
   }
-  // Bölüm menüsü: her düğmede önce tarih, sonra bölümün adı (eskiden yeniye)
-  function tMenu() {
-    if (E) return '';
-    return '<nav class="ic-bolum t-menu container" aria-label="Sayfa bölümleri">' + TB.map(function (t) {
-      return '<a href="#' + t[0] + '" data-git="' + t[0] + '"><b>' + t[2] + '</b>' + t[1] + '</a>';
-    }).join('') + '</nav>';
+  // id: sayfada iki çizim var, desen kimlikleri karışmasın. foto: kemerlerin içinden görünen kareler; olcu: kemerlerin altına açıklık yazılır
+  function kopruCiz(id, TB, foto, olcu) {
+    var yol = KEMER.map(kemerYol), ust = 'M0 66L190 35Q282 20 345 36L807 84';
+    return '<svg class="t-kopru-svg" viewBox="0 0 807 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs>' +
+      '<pattern id="' + id + 'd" width="46" height="22" patternUnits="userSpaceOnUse"><path d="M0 .5H46M0 11.5H46M12 0V11M35 11V22" fill="none" stroke="#8d8266" stroke-opacity=".42" stroke-width="1"/></pattern>' +
+      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f98" stop-opacity="' + (foto ? '.5' : '.75') + '"/><stop offset="' + (foto ? '.17' : '.55') + '" stop-color="#1b7480" stop-opacity="' + (foto ? '1' : '.92') + '"/><stop offset="1" stop-color="#0d3f4b"/></linearGradient>' +
+      (foto ? yol.map(function (y, i) { return '<clipPath id="' + id + 'k' + i + '"><path d="' + y + '"/></clipPath>'; }).join('') : '') + '</defs>' +
+      (foto ? KEMER.map(function (k, i) {
+        var h = Math.min(k[3], 158) - k[2], src = B + 'images/kucuk/' + (i === 1 ? '' : 'mini/') + foto[i];
+        return '<a href="#' + TB[i][0] + '" data-git="' + TB[i][0] + '" tabindex="-1"><image href="' + src + '" x="' + (k[0] - 2) + '" y="' + (k[2] - 2) + '" width="' + (k[1] + 4) + '" height="' + (h + 4) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + 'k' + i + ')"/></a>';
+      }).join('') : '') +
+      '<path fill="#d8cfb9" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/><path fill="url(#' + id + 'd)" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/>' +
+      '<path class="t-orgu" d="' + yol.join('') + '"/><path class="t-orgu-tas" d="' + yol.join('') + '"/>' +
+      '<path d="' + ust + '" fill="none" stroke="#a89b7c" stroke-width="9"/><path d="' + ust + '" fill="none" stroke="#ece5d3" stroke-width="6"/>' +
+      '<path fill="#5d5a5c" d="M0 142L22 134 48 141 70 136 92 143 130 139 152 146 168 158 183 166 189 182 197 192 203 230H0Z"/><path fill="#757073" d="M0 142L22 134 48 141 40 160 14 168 0 163ZM92 143L130 139 152 146 140 163 108 160Z"/>' +
+      '<path fill="#5d5a5c" d="M807 140L780 146 752 141 727 150 688 146 660 152 606 147 580 153 526 147 500 156 460 149 424 153 404 164 390 172 378 186 366 194 360 230H807Z"/><path fill="#757073" d="M424 153L460 149 500 156 486 172 442 170ZM580 153L606 147 660 152 640 170 598 168ZM727 150L752 141 780 146 764 166 738 164Z"/>' +
+      '<g class="t-su-g"><rect x="-10" y="128" width="830" height="180" fill="url(#' + id + 's)"/><path d="M0 129H807" stroke="#c9ecea" stroke-width="1.6"/>' +
+      '<path d="M205 146h70M300 158h54M440 144h46M520 162h90M660 148h60M40 152h64M120 170h50M240 178h90M400 184h70M620 186h80" stroke="#bfe6e4" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></g>' +
+      (olcu ? '<g class="t-olcu">' + KEMER.map(function (k, i) { return '<text x="' + (k[0] + k[1] / 2) + '" y="' + (i === 1 ? 52 : k[2] - 9) + '">' + olcu[i] + '</text>'; }).join('') + '</g>' : '') + '</svg>';
   }
-  function tAlinti(soz, kim) {
-    return '<blockquote class="t-alinti"><p>' + soz + '</p><cite>' + kim + '</cite></blockquote>';
+  /* L: dile göre değişen kısa yazılar. Dönen nesne: kapak, menu, bolum, alinti, sonraki, su, yol, nufus, tarihce */
+  function tKur(TB, L) {
+    var T = {};
+    T.kapak = function (crumb, h1, p) {
+      return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="tKemer" clipPathUnits="objectBoundingBox"><path d="M0 1V.6C0 .28 .27 .07 .5 0C.73 .07 1 .28 1 .6V1Z"/></clipPath></svg>' +
+        '<div class="t-kapak"><div class="container"><div class="crumb-satir"><div class="crumb">' + crumb + '</div>' + dilDugme(L.dil) + '</div><h1>' + h1 + '</h1><p>' + p + '</p></div>' +
+        kopruCiz('tk', TB, ['buklukale.jpg', 'kopru-1972.jpg', 'tas-yapi-okul-ktb-1.jpg', 'ataturk-karsilama-1919.jpg', 'koprukoy-gol.jpg', 'kopru-eski-culpan.jpg']) + '</div>';
+    };
+    // Kaydırınca başlığın altında kalan küçük köprü: her kemer bir bölüm (tSerit, aşağıda)
+    T.menu = function () {
+      if (E) return '';
+      return '<nav class="t-menu" id="tSerit" aria-label="' + L.menu + '">' + TB.map(function (t) {
+        return '<a href="#' + t[0] + '" data-git="' + t[0] + '"><b>' + t[2] + '</b><span>' + t[1] + '</span></a>';
+      }).join('') + '</nav>';
+    };
+    // foto: [dosya, alt, altyazı] ya da boş (o bölüm fotoğrafsız açılır)
+    T.bolum = function (i, baslik, giris, foto, ic, sinif) {
+      return '<section class="t-bolum' + (sinif ? ' ' + sinif : '') + '" id="' + TB[i][0] + '" data-ad="' + esc(TB[i][1]) + '"><div class="t-duvar' + (foto ? ' t-fotolu' : '') + '"><div class="container"><div class="t-duvar-yazi">' +
+        '<h2 class="t-baslik">' + baslik + '</h2><p class="t-donem">' + TB[i][3] + '</p>' + (giris ? '<p class="t-giris">' + giris + '</p>' : '') + '</div>' +
+        (foto ? '<figure class="t-kemer"><div class="t-kemer-cerceve"><img ' + kSet(B + 'images/' + foto[0]) + ' alt="' + foto[1] + '" loading="lazy"></div><figcaption>' + foto[2] + '</figcaption></figure>' : '') +
+        '</div></div><div class="t-okuma">' + ic + '</div></section>';
+    };
+    T.alinti = function (soz, kim) { return '<blockquote class="t-alinti"><p>' + soz + '</p><cite>' + kim + '</cite></blockquote>'; };
+    T.sonraki = function (i) {
+      return i < TB.length ? '<p class="t-sonraki"><a href="#' + TB[i][0] + '" data-git="' + TB[i][0] + '"><span>' + L.sonraki + '</span> <b>' + TB[i][1] + '</b></a></p>' : '';
+    };
+    // Su düzeyi: çubuk sürüldükçe çizimde su yükselir, 1972 fotoğrafı bugünküne döner. s: {alt1, alt2, bilgi, bas, son, etiket, not}
+    T.su = function (s) {
+      return '<figure class="t-su" style="--su:0"><div class="t-su-ust"><div class="t-su-foto"><img ' + kSet(B + 'images/kopru-1972.jpg') + ' alt="' + s.alt1 + '" loading="lazy"><img class="t-su-bugun" ' + kSet(B + 'images/kopru-bugun.jpg') + ' alt="' + s.alt2 + '" loading="lazy"></div>' +
+        '<div class="t-su-cizim">' + kopruCiz('ts', TB, null, L.olcu) + '</div></div>' +
+        '<label class="t-su-cubuk"><span class="t-su-baslik">' + s.etiket + '</span><input type="range" min="0" max="100" value="0" data-su aria-valuetext="' + s.bas + '" data-bas="' + s.bas + '" data-son="' + s.son + '"><span class="t-su-uc"><b>' + s.bas + '</b><b>' + s.son + '</b></span></label>' +
+        '<figcaption>' + s.not + '</figcaption></figure>';
+    };
+    T.yol = function (list, vurgu) {
+      return '<ol class="t-yol">' + list.map(function (r, i) { return '<li' + (i === vurgu ? ' class="t-biz"' : '') + '><b>' + r[0] + '</b><span>' + r[1] + '</span></li>'; }).join('') + '</ol>';
+    };
+    // list: [yıl, sayı, yazı, tahmin mi]
+    T.nufus = function (list) {
+      var en = Math.max.apply(null, list.map(function (r) { return r[1]; }));
+      return '<ul class="t-nufus">' + list.map(function (r) { return '<li style="--p:' + (r[1] / en).toFixed(3) + '"' + (r[3] ? ' class="t-tahmin"' : '') + '><b>' + r[0] + '</b><i></i><span>' + r[2] + '</span></li>'; }).join('') + '</ul>';
+    };
+    T.tarihce = function (list, rivayet, src) {
+      return '<ol class="t-yillar">' + list.map(function (t) {
+        var foto = (t[3] || []).map(function (f) {
+          return '<a class="t-foto" href="' + B + 'images/' + f[0] + '" target="_blank" rel="noopener"><img ' + kMini(B + 'images/' + f[0], '(max-width:640px) 100vw, 260px') + ' alt="' + esc(f[1]) + '" loading="lazy"><span>' + esc(f[1]) + '</span></a>';
+        }).join('');
+        return '<li' + (rivayet.test(t[0] + ' ' + t[1]) ? ' class="t-soylenti"' : '') + '><b>' + t[0] + '</b><div>' + t[1] + (foto ? '<span class="t-fotos">' + foto + '</span>' : '') + src(t[2]) + '</div></li>';
+      }).join('') + '</ol>';
+    };
+    return T;
   }
-  function tSonraki(i) {
-    return i < TB.length ? '<p class="t-sonraki"><a href="#' + TB[i][0] + '" data-git="' + TB[i][0] + '">Sonraki bölüm: ' + TB[i][1] + ' ↓</a></p>' : '';
-  }
+  document.addEventListener('input', function (e) {
+    var c = e.target; if (!c.hasAttribute || !c.hasAttribute('data-su')) return;
+    c.closest('.t-su').style.setProperty('--su', c.value / 100);
+    c.setAttribute('aria-valuetext', c.value < 50 ? c.getAttribute('data-bas') : c.getAttribute('data-son'));
+  });
+  // Şeritte okunan bölümün kemeri yanar
+  var tsTick = false;
+  window.addEventListener('scroll', function () {
+    if (tsTick || !$('tSerit')) return; tsTick = true;
+    requestAnimationFrame(function () {
+      tsTick = false;
+      var s = $('tSerit'); if (!s) return;
+      var y = s.getBoundingClientRect().bottom + 40, ad = '';
+      document.querySelectorAll('.t-bolum').forEach(function (b) { if (b.getBoundingClientRect().top <= y) ad = b.id; });
+      s.querySelectorAll('a').forEach(function (a) {
+        var v = a.getAttribute('data-git') === ad;
+        if (v !== a.hasAttribute('aria-current')) { if (v) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+      });
+    });
+  }, { passive: true });
+  var T = tKur(TB, { dil: 'tr', menu: 'Sayfa bölümleri', sonraki: 'Sonraki bölüm', olcu: ['5,90', '18,60 m', '6,28', '4,13', '4,00', '3,75'] });
+  var tBolum = T.bolum, tAlinti = T.alinti, tSonraki = T.sonraki;
   function pageTarih() {
-    var stats = [['13. yüzyıl', 'köprünün tahmini yapılış dönemi'], ['1777', 'köyümüzün adının geçtiği bilinen en eski kayıt'], ['50 kadar', 'Osmanlı\'da geçit bekçisi'], ['113 m', 'köprünün boyu']];
-    return '<div class="t-kapak"><img ' + kSet(B + 'images/kanyon-kopru.jpg') + ' alt="Tarihi Çeşnigir Köprüsü, Kızılırmak\'ın yeşil suyundaki yansımasıyla (Köprüköy, Keskin, Kırıkkale)." fetchpriority="high">' +
-      '<div class="t-kapak-yazi"><div class="container"><div class="crumb-satir"><div class="crumb"><a href="#/">Ana Sayfa</a> › Tarihimiz</div>' + dilDugme('tr') + '</div>' +
-      '<h1>Tarihimiz</h1><p>Kızılırmak\'ın en dar yerinde yüzyıllardır duran bir köprü ve onun çevresinde büyüyen köy.</p></div></div>' +
-      '<span class="t-kapak-kredi">' + credit(EG, 'Cesnigir_paradise3.jpg') + '</span></div>' +
-      '<div class="container"><div class="stats t-stats">' + stats.map(function (s) { return '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>'; }).join('') + '</div></div>' +
-
-      tMenu() +
+    return T.kapak('<a href="#/">Ana Sayfa</a> › Tarihimiz', 'Tarihimiz', 'Kızılırmak\'ın en dar yerinde yüzyıllardır duran bir köprü ve onun çevresinde büyüyen köy.') +
+      T.menu() +
       /* 2. Köprüden önce */
       tBolum(0, 'Köprüden önce: 5.000 yıllık bir geçit',
-        '<p class="t-giris">Köprümüz eski, ama geçit ondan da eski. Irmağın karşı kıyısındaki kayalık tepede insanlar beş bin yıldır yaşıyor.</p>' +
-        figure('buklukale.jpg', 'Kızılırmak kıyısında Büklükale ören yerinin kayalık tepesi; sağda Çeşnigir Köprüsü.', 'Büklükale tepesi ve sağda Çeşnigir Köprüsü. ' + credit(IS, 'B%C3%BCkl%C3%BCkale_01.jpg')) +
+        'Köprümüz eski, ama geçit ondan da eski. Irmağın karşı kıyısındaki kayalık tepede insanlar beş bin yıldır yaşıyor.',
+        ['buklukale.jpg', 'Kızılırmak kıyısında Büklükale ören yerinin kayalık tepesi; sağda Çeşnigir Köprüsü.', 'Büklükale tepesi ve sağda Çeşnigir Köprüsü. ' + credit(IS, 'B%C3%BCkl%C3%BCkale_01.jpg')],
         para('Köprünün karşı kıyısındaki <b>Büklükale</b>, ırmağın en dar yerinde kurulmuş eski bir şehirdir. Kazı ekibine göre burada MÖ 3000 civarından Osmanlı dönemine kadar yaşanmış; bu dar geçit her çağda önemli bir geçiş noktası olmuştur. Ekip, yakında bir Roma köprüsünün kalıntılarını da kaydetmiştir.') +
         para('Kazılar 2009\'dan beri Japon arkeolog Kimiyoshi Matsumura başkanlığında sürüyor. Hitit\'ten Büyük İskender dönemine kadar pek çok çağın izleri çıktı. Burada 2010\'da bulunan çivi yazılı Hitit tableti parçası, bilinen en batıdaki Hitit tableti buluntusudur.') +
         srcHtml([K.ahiEvran, K.matsu, K.hdn23, K.hdnIsk, K.sabah23]) +
@@ -1765,10 +1845,12 @@
 
       /* 1. Köprü */
       tBolum(1, 'Kızılırmak\'ın en dar yerinde bir köprü',
-        '<p class="t-giris">Ankara ile Kırşehir arasındaki eski yol, Kızılırmak\'ı kayaların ırmağı daralttığı noktada geçerdi. Yüzyıllardır orada duran taş köprü, köyümüze de adını verdi: Çeşnigir Köprüsü.</p>' +
-        '<div class="pair">' +
-        figure('kopru-1972.jpg', 'Çeşnigir Köprüsü 1972\'de: baraj öncesi, kemerlerin altından akan turkuaz Kızılırmak.', '<b>1972:</b> baraj suları yükselmeden önce. ' + credit(VH, 'K%C3%B6pr%C3%BCk%C3%B6y_15_09_1972_historischen_%C3%87e%C5%9Fnigir-Br%C3%BCcke_%C3%BCber_den_K%C4%B1z%C4%B1l%C4%B1rmak.jpg')) +
-        figure('kopru-bugun.jpg', 'Bugün Çeşnigir Köprüsü: kemerlerin yarısı baraj suyunda.', '<b>Bugün:</b> su kemerlerin yarısına ulaşıyor. ' + credit(EG, 'Cesnigir_paradise3_(cropped).jpg')) + '</div>' +
+        'Ankara ile Kırşehir arasındaki eski yol, Kızılırmak\'ı kayaların ırmağı daralttığı noktada geçerdi. Yüzyıllardır orada duran taş köprü, köyümüze de adını verdi: Çeşnigir Köprüsü.',
+        null,
+        T.su({ alt1: 'Çeşnigir Köprüsü 1972\'de: baraj öncesi, kemerlerin altından akan turkuaz Kızılırmak.', alt2: 'Bugün Çeşnigir Köprüsü: kemerlerin yarısı baraj suyunda.',
+          etiket: 'Suyu yükseltin', bas: '1972, baraj öncesi', son: 'Bugün',
+          not: '1972\'de baraj suları henüz yükselmemişti. Bugün su kemerlerin yarısına ulaşıyor. Kemer açıklıkları ölçeklidir (metre); kayalar ve su düzeyi şematiktir. ' +
+            credit(VH, 'K%C3%B6pr%C3%BCk%C3%B6y_15_09_1972_historischen_%C3%87e%C5%9Fnigir-Br%C3%BCcke_%C3%BCber_den_K%C4%B1z%C4%B1l%C4%B1rmak.jpg').replace('Fotoğraf:', '1972 fotoğrafı:') + credit(EG, 'Cesnigir_paradise3_(cropped).jpg').replace('Fotoğraf:', 'Bugünkü fotoğraf:') }) +
         '<div class="pair">' +
           figure('kopru-eski-culpan.jpg', 'Çeşnigir Köprüsü\'nün baraj öncesi eski bir fotoğrafı: ortadaki büyük sivri kemer, yandaki küçük gözler, arkada kayalık tepe ve köprü boyunca telgraf direkleri (Köprüköy, Keskin, Kırıkkale).', '<b>Baraj öncesi:</b> çekiliş yılı ve fotoğrafçısı bilinmeyen eski bir fotoğraf. <span class="kredi">Fotoğraf: C. Çulpan, <i>Türk Taş Köprüleri</i> (2002)\'den aktaran <a href="https://dergipark.org.tr/tr/download/article-file/4744013" target="_blank" rel="noopener">A. Ateş Özkan, Türkiyat Araştırmaları Dergisi 44, 2026</a></span>') +
           '<figure class="fig"><img ' + kSet(B + 'images/yuklenen/2026-12-01-180004-kopru-ifea-1948.jpg') + ' alt="Çeşnigir Köprüsü 1948\'de: köprü yolunda eşekleriyle yürüyen köylüler, ardında kayalık tepe (Köprüköy, Keskin, Kırıkkale)." loading="lazy" style="aspect-ratio:auto"><figcaption><b>1948:</b> köprüden eşekleriyle geçen köylüler. <span class="kredi">Fotoğraf: <a href="https://archives.saltresearch.org/handle/123456789/8212" target="_blank" rel="noopener">Jane Laroche, IFEA koleksiyonu, Salt Araştırma, CC BY-NC-ND 4.0</a></span></figcaption></figure>' + '</div>' +
@@ -1783,7 +1865,7 @@
         tAlinti('"Sultan Murad Han ... Hazretlerinin bina ve inşa buyurmuş oldukları Çaşnigir Köprüsü"', 'Osmanlı arşiv belgesi, 27 Temmuz 1852') +
         para('Belge hangi Sultan Murad olduğunu belirtmez. Pehlivanlı, o yıllarda köprünün üzerinde bugün kayıp bir kitabe bulunmuş olabileceğini düşünür.') +
         srcHtml([K.pehl, K.kure]) +
-        '<h3 class="t-ara" id="t-rivayet">Köprünün rivayetleri</h3>' +
+        '<div class="t-rivayetler"><h3 class="t-ara" id="t-rivayet">Köprünün rivayetleri</h3>' +
         para('Her eski köprü gibi bizimkinin de dilden dile anlatılan hikâyeleri var. Bunlar belgeye değil, kuşaktan kuşağa aktarılan anlatılara dayanır.') +
         '<div class="pair" style="margin-bottom:0"><div class="box box-pad"><h3>Kan Taşı</h3>' +
         '<p>Karakeçili\'den derlenen bir rivayete göre köprü sekiz kez yapılmaya çalışılmış, hiçbirinde başarılamamış. Ustabaşı rüyasında, çocuklarının kanına bulanmış iki taş konursa köprünün ayakta kalacağını görmüş. Bu taşlar büyük kemere konmuş ve bugün "Kan Taşı" diye gösterilir.</p>' +
@@ -1791,13 +1873,13 @@
         srcHtml([K.ozcelik, K.ozkan]) + '</div>' +
         '<div class="box box-pad"><h3>Türküde Köprüköy</h3>' +
         '<p>"Nettin Kızılırmak Allı Gelini" türküsünde anlatılan olayın köyümüzde yaşandığı rivayet edilir. Anlatılana göre karşı köye giden gelin alayı köprüden geçerken köprü yıkılır, gelin ve alaydan pek çok kişi ırmağa kapılır. Ardından Kızılırmak\'a sitem eden ağıtlar yakılır.</p>' +
-        srcHtml(['Z. Umucu, Kırşehir İli Kızılırmak Havzası Ağıtları, Süleyman Demirel Üniversitesi, 2013 (aktaran Vikipedi)', ['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div>' +
+        srcHtml(['Z. Umucu, Kırşehir İli Kızılırmak Havzası Ağıtları, Süleyman Demirel Üniversitesi, 2013 (aktaran Vikipedi)', ['Timeturk, Türkülere ve hikâyelere konu olan Kızılırmak', 'https://www.timeturk.com/kultur/turkulere-hikayelere-konu-olan-kizilirmak/haber-1780026']]) + '</div></div></div>' +
         tSonraki(2)) +
 
       /* 3. Köprüden doğan köy */
       tBolum(2, 'Köprüden doğan köy',
-        '<p class="t-giris">Köprüköy, bir güvenlik noktasının çevresinde büyüdü. Köprüyü korumak için bekçiler görevlendirildi; zamanla köprünün çevresinde nüfus çoğaldı.</p>' +
-        figure('koprukoy-gol.jpg', 'Kapulukaya Baraj Gölü kıyısında Köprüköy: kayalık yamaçta kırmızı çatılı evler, solda Çeşnigir Köprüsü.', 'Göl kıyısından Köprüköy ve Çeşnigir Köprüsü. ' + credit(IS, '%C3%87e%C5%9Fnigir_K%C3%B6pr%C3%BCs%C3%BC_02.jpg')) +
+        'Köprüköy, bir güvenlik noktasının çevresinde büyüdü. Köprüyü korumak için bekçiler görevlendirildi; zamanla köprünün çevresinde nüfus çoğaldı.',
+        ['koprukoy-gol.jpg', 'Kapulukaya Baraj Gölü kıyısında Köprüköy: kayalık yamaçta kırmızı çatılı evler, solda Çeşnigir Köprüsü.', 'Göl kıyısından Köprüköy ve Çeşnigir Köprüsü. ' + credit(IS, '%C3%87e%C5%9Fnigir_K%C3%B6pr%C3%BCs%C3%BC_02.jpg')],
         para('Jandarmanın olmadığı dönemlerde Osmanlı devleti, eşkıyanın sık görüldüğü geçitleri çevre köylerin halkına korutur, karşılığında onları bazı vergilerden muaf tutardı. Bu düzene <b>derbend</b>, başındaki kişiye <b>derbend ağası</b> denirdi. Bekçiler yolcuların can ve malından sorumluydu; bir zarar olursa onu öderlerdi.') +
         para('Çeşnigir Köprüsü\'ne 50 kadar derbendci atandı. Kayıtlarda köyün adı 1777\'de "Çaşnigir Köprüsü", 1815\'te "Çaşnigir Derbendi" olarak geçer. 1840\'larda köyde 182 Müslüman hanesi ile adlarından Rum oldukları anlaşılan 7 gayrimüslim hanesi vardı. Köprünün yakınında bir han ve bir cami de bulunuyordu; ikisi de bugün ayakta değildir.') +
         tAlinti('Halka zulmeden derbend ağası Deli Battal, 1822\'de Sultan II. Mahmud\'un emriyle yakalanıp cezalandırıldı.', 'Osmanlı arşiv belgeleri') +
@@ -1820,30 +1902,28 @@
 
       /* 4. Atatürk */
       tBolum(3, 'Atatürk köyümüzden geçti',
-        '<p class="t-giris">26 Aralık 1919, Cuma. Mustafa Kemal Paşa ve Heyet-i Temsiliye, Ankara\'ya giden yolun son günlerinde köyümüzden geçti.</p>' +
-        '<figure class="fig"><img ' + kSet(B + 'images/ataturk-yol-haritasi.jpg') + ' alt="Harita: Mustafa Kemal Paşa\'nın 18-27 Aralık 1919\'da Sivas\'tan Kayseri, Mucur, Hacıbektaş, Kırşehir, Kaman, Köprüköy ve Beynam üzerinden Ankara\'ya yolculuğu." loading="lazy" style="aspect-ratio:auto;object-fit:contain">' +
-        '<figcaption>Sivas\'tan Ankara\'ya yolculuk, 18–27 Aralık 1919. Konumlar yaklaşıktır. <a href="' + B + 'images/ataturk-yol-haritasi.jpg" target="_blank" rel="noopener">Haritayı büyüt</a></figcaption></figure>' +
+        '26 Aralık 1919, Cuma. Mustafa Kemal Paşa ve Heyet-i Temsiliye, Ankara\'ya giden yolun son günlerinde köyümüzden geçti.',
+        ['ataturk-karsilama-1919.jpg', 'Kalpaklı ve paltolu kalabalık arasında yürüyen Mustafa Kemal Paşa ve heyet, eski bir arşiv fotoğrafı.', 'Millî Mücadele yıllarından bir karşılama. Arşiv fotoğrafı.'],
+        '<div class="t-harita">' + '<figure class="fig"><img ' + kSet(B + 'images/ataturk-yol-haritasi.jpg') + ' alt="Harita: Mustafa Kemal Paşa\'nın 18-27 Aralık 1919\'da Sivas\'tan Kayseri, Mucur, Hacıbektaş, Kırşehir, Kaman, Köprüköy ve Beynam üzerinden Ankara\'ya yolculuğu." loading="lazy" style="aspect-ratio:auto;object-fit:contain">' +
+        '<figcaption>Sivas\'tan Ankara\'ya yolculuk, 18–27 Aralık 1919. Konumlar yaklaşıktır. <a href="' + B + 'images/ataturk-yol-haritasi.jpg" target="_blank" rel="noopener">Haritayı büyüt</a></figcaption></figure><div><h3>Yolculuk gün gün</h3>' + T.yol([['18 Aralık', 'Sivas\'tan hareket'], ['19–21 Aralık', 'Kayseri'], ['21 Aralık', 'Mucur'], ['22 Aralık', 'Hacıbektaş'], ['23 Aralık', 'Yeniden Mucur'], ['24 Aralık', 'Kırşehir'], ['25 Aralık', 'Kaman'],
+          ['26 Aralık', 'Kaman\'dan hareket, <b>Köprüköy\'de</b> mola; gece Beynam köyü'], ['27 Aralık', 'Ankara']], 7) + '</div></div>' +
         para('Heyet 18 Aralık\'ta Sivas\'tan yola çıktı ve Kayseri, Hacıbektaş ve Kırşehir üzerinden 25 Aralık\'ta Kaman\'a ulaştı. Kaman\'da heyeti, Kuvâ-yı Milliye başkanı Keskinli Rıza Bey atlı adamlarıyla karşıladı. Paşa\'yı Kaman\'ın ileri gelenlerinden Ali Çavuş evinde ağırladı. Yeğeni Mehmet Bektaş\'ın anlattığına göre Paşa yolda nerede kalabileceğini sorunca Ali Çavuş şöyle dedi:') +
         tAlinti('"Köprü köyünde Hacı Ali Ağa\'nın odasında kalırsınız."', 'Kaman\'da Ali Çavuş, Aralık 1919') +
         para('26 Aralık sabahı saat 10\'da Kaman\'dan çıkan heyet, Ankara\'ya tam yüz kilometre uzaklıktaki <b>Köprüköy\'de</b> mola verdi ve burada birer kahve içildi. Kaynaklar ırmağın nereden geçildiğini ve köprünün adını yazmaz. Yollar çamurluydu, otomobiller zor ilerledi; heyet geceyi Beynam köyünde, muhtarın odasında geçirdi ve 27 Aralık 1919\'da Ankara\'ya girdi.') +
-        '<div class="pair">' +
-        '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-1919.jpg') + ' alt="Kalpaklı ve paltolu kalabalık arasında yürüyen Mustafa Kemal Paşa ve heyet, eski bir arşiv fotoğrafı." loading="lazy" style="aspect-ratio:auto"><figcaption>Millî Mücadele yıllarından bir karşılama. Arşiv fotoğrafı.</figcaption></figure>' +
-        '<figure class="fig"><img ' + kSet(B + 'images/ataturk-karsilama-tablo.jpg') + ' alt="Davul zurna ve kalabalık bir halkın heyeti karşıladığı renkli bir tablo." loading="lazy" style="aspect-ratio:auto"><figcaption>Heyetin halk tarafından karşılanışını canlandıran bir tablo.</figcaption></figure></div>' +
-        '<details class="box box-pad t-acilir"><summary>Yolculuk gün gün</summary>' +
-        rows([['18 Aralık', 'Sivas\'tan hareket'], ['19–21 Aralık', 'Kayseri'], ['21 Aralık', 'Mucur'], ['22 Aralık', 'Hacıbektaş'], ['23 Aralık', 'Yeniden Mucur'], ['24 Aralık', 'Kırşehir'], ['25 Aralık', 'Kaman'],
-          ['26 Aralık', 'Kaman\'dan hareket, <b>Köprüköy\'de</b> mola; gece Beynam köyü'], ['27 Aralık', 'Ankara']]) + '</details>' +
-        srcHtml([K.satan, K.atam, K.kardes]) +
+        '<figure class="fig t-tablo"><img ' + kSet(B + 'images/ataturk-karsilama-tablo.jpg') + ' alt="Davul zurna ve kalabalık bir halkın heyeti karşıladığı renkli bir tablo." loading="lazy" style="aspect-ratio:auto"><figcaption>Heyetin halk tarafından karşılanışını canlandıran bir tablo.</figcaption></figure>' +
+                srcHtml([K.satan, K.atam, K.kardes]) +
         tSonraki(4), 't-koyu') +
 
       /* 5. Bugüne */
       tBolum(4, 'Belde yıllarından bugüne',
-        '<p class="t-giris">Köprüköy 1972\'de belde oldu; nüfus 2.000\'in altına düşünce 2013\'te yeniden köy oldu. Tarihi köprü bugün yayalara açık, kanyon ise turizme açıldı.</p>' +
+        'Köprüköy 1972\'de belde oldu; nüfus 2.000\'in altına düşünce 2013\'te yeniden köy oldu. Tarihi köprü bugün yayalara açık, kanyon ise turizme açıldı.',
+        ['kanyon-teras.jpg', 'Çeşnigir Kanyonu: Kızılırmak\'ın kayalar arasından aktığı vadi ve seyir terası.', 'Kanyon ve seyir terası. ' + credit(EG, 'Cesnigir_paradise2.jpg')],
         srcHtml([K.vikiKoy, K.kure]) +
         '<div class="box box-pad t-koybilgi"><h3>Bugün Köprüköy</h3>' +
         rows([['Konum', 'Kırıkkale, Keskin; Kapulukaya Baraj Gölü\'nün doğu kıyısı'], ['Uzaklık', 'Keskin 25 km, Kırıkkale 37 km, Ankara yaklaşık 113 km'], ['Rakım', '803 m'], ['Nüfus', '662 (2025, TÜİK)'],
           ['Geçim', 'Tarım (buğday, arpa, nohut, patates), hayvancılık ve balıkçılık']]) + srcHtml([K.vikiKoy, ['TÜİK ADNKS 2025', 'https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu'], K.kure]) + '</div>' +
         '<div class="pair" style="margin-top:22px"><div class="box box-pad"><h3>Nüfusun seyri</h3>' +
-        rows([['1840\'lar', 'yaklaşık 945 (vergi defterlerinden tahmin)'], ['1985', '3.020'], ['1990', '2.914'], ['2000', '3.836'], ['2010', '1.638'], ['2013', '1.023'], ['2020', '604'], ['2024', '720'], ['2025', '662']]) +
+        T.nufus([['1840\'lar', 945, 'yaklaşık 945 (vergi defterlerinden tahmin)', 1], ['1985', 3020, '3.020'], ['1990', 2914, '2.914'], ['2000', 3836, '3.836'], ['2010', 1638, '1.638'], ['2013', 1023, '1.023'], ['2020', 604, '604'], ['2024', 720, '720'], ['2025', 662, '662']]) +
         '<p class="muted small" style="margin:10px 0 0">Kaynak: 1840\'lar için temettuat defterleri (Pehlivanlı); 1985–2010 için <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">Vikipedi, Köprüköy (Keskin)</a>; 2013 sonrası <a href="https://www.nufusune.com/35416-kirikkale-keskin-koprukoy-koy-nufusu" target="_blank" rel="noopener">TÜİK Adrese Dayalı Nüfus Kayıt Sistemi</a> (31 Aralık 2025 sonuçları)</p></div>' +
         '<div class="box box-pad"><h3>Belde dönemi belediye başkanları</h3>' +
         rows([['1972', 'Hacı Erbek (ilk başkan)'], ['1973', 'Mehmet Güven'], ['1977', 'M. Dede Köprülü'], ['1984', 'Şerafettin Güven'], ['1989', 'Şerafettin Güven'], ['1994', 'Muzaffer Büken'], ['1999', 'Selahattin Güven'], ['2004', 'Oğuzhan Köprülü'], ['2009', 'Hasan Taşpınar']]) +
@@ -1853,20 +1933,15 @@
       '<div class="t-ara-kutu">' + biliyorKutu() + '</div>' +
 
       /* 6. Tarihçe */
-      tBolum(5, 'Yıl yıl tarihçe',
+      tBolum(5, 'Yıl yıl tarihçe', '', null,
         (function () {
           var anlatilan = ['2026-11-22-ataturk-koyumuzden-gecti-26-aralik-1919'];
           var t = data.duyurular.filter(function (p) { return isTarih(p) && anlatilan.indexOf(p.eski_id || p.id) < 0; });
-          return t.length ? '<div class="box box-pad" style="margin-bottom:18px;background:#FBF5E8;border-color:#D9C49A"><h3>Tarihten yazılar</h3><ul class="tarih-links">' +
+          return t.length ? '<div class="box box-pad"><h3>Tarihten yazılar</h3><ul class="tarih-links">' +
             t.map(function (p) { return '<li><a href="#/duyuru/' + esc(pid(p)) + '">' + esc(p.baslik) + '</a>' + (p.olay_tarihi ? '<span>' + esc(p.olay_tarihi) + '</span>' : '') + '</li>'; }).join('') +
             '</ul></div>' : '';
         })() +
-        '<ul class="timeline">' + TARIH.map(function (t) {
-          var foto = (t[3] || []).map(function (f) {
-            return '<a class="t-foto" href="' + B + 'images/' + f[0] + '" target="_blank" rel="noopener"><img ' + kMini(B + 'images/' + f[0], '(max-width:640px) 100vw, 260px') + ' alt="' + esc(f[1]) + '" loading="lazy"><span>' + esc(f[1]) + '</span></a>';
-          }).join('');
-          return '<li><b>' + t[0] + '</b>' + t[1] + (foto ? '<span class="t-fotos">' + foto + '</span>' : '') + srcHtml(t[2]) + '</li>';
-        }).join('') + '</ul>' +
+        T.tarihce(TARIH, /rivayet/i, srcHtml) +
         '<p class="muted small" style="margin-top:20px">Başlıca kaynak: Prof. Dr. Hamit Pehlivanlı, <a href="https://pusulagazetesi.net/kose-yazilari/osmanlilarda_yol_emniyeti-1242" target="_blank" rel="noopener">"Osmanlılarda Yol Emniyetinin Sağlanmasında Derbendlerin Yeri ve Çaşnigir Köprüsü Derbendi"</a> (Yedi Kıta, sayı 52, Aralık 2012; Osmanlı arşiv belgeleri, Cevdet Çulpan ve Fügen İlter\'in çalışmalarına dayanır). Diğer kaynaklar her bilginin yanında yazılıdır.</p>', 't-son');
   }
   /* Biliyor muydunuz? kutusu: Tarihçe'den hemen önce, maddeler eskiden yeniye; tek kopya. Kaynaklar aşağıdaki bölümlerde ve Tarihçe'de yazılı. */
@@ -2584,12 +2659,12 @@
     var out = [];
     try {
       var doc = document.implementation.createHTMLDocument(''); doc.body.innerHTML = pageTarih();
-      doc.querySelectorAll('.t-src, .t-sonraki, .kredi, figcaption, script, style').forEach(function (x) { x.remove(); });
+      doc.querySelectorAll('.t-src, .t-sonraki, .t-su, .kredi, figcaption, script, style').forEach(function (x) { x.remove(); });
       doc.querySelectorAll('.t-bolum').forEach(function (s) {
         if (s.id === 't-tarihce') return;
-        var h = s.querySelector('h2'), k = s.querySelector('.t-kicker');
-        var t = metin((k ? k.textContent.replace(/^Bölüm \d+ · /, '') + ': ' : '') + (h ? h.textContent : ''));
-        if (h) h.remove(); if (k) k.remove(); s.querySelectorAll('.t-donem').forEach(function (x) { x.remove(); });
+        var h = s.querySelector('h2'), k = s.getAttribute('data-ad');
+        var t = metin((k ? k + ': ' : '') + (h ? h.textContent : ''));
+        if (h) h.remove(); s.querySelectorAll('.t-donem').forEach(function (x) { x.remove(); });
         out.push({ g: 'tarih', t: t, b: metin(s.textContent), h: '#/tarihimiz', hedef: s.id });
       });
     } catch (e) { /* bölümler aranmaz, Tarihçe aranır */ }
