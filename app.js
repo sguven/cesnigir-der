@@ -37,8 +37,7 @@
     if (document.getElementById('yaziTipi')) return;
     var st = document.createElement('style'); st.id = 'yaziTipi';
     st.textContent = '@font-face{font-family:Merriweather;font-style:normal;font-weight:700 900;font-display:swap;src:url(' + B + 'fonts/merriweather-700-tr.woff2) format("woff2")}' +
-      '@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 700;font-display:swap;src:url(' + B + 'fonts/sourcesans3-tr.woff2) format("woff2")}' +
-      '@font-face{font-family:Rakkas;font-style:normal;font-weight:400;font-display:swap;src:url(' + B + 'fonts/rakkas-tr.woff2) format("woff2")}';   // yalnız Tarihimiz kullanır, orada iner
+      '@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 700;font-display:swap;src:url(' + B + 'fonts/sourcesans3-tr.woff2) format("woff2")}';
     document.head.appendChild(st);
   })();
   var MAP = 'https://maps.app.goo.gl/WZUFDn7iB7aiHGTf8';
@@ -1727,7 +1726,7 @@
     ['t-koy', 'Osmanlı\'da köyümüz', '1777', 'Osmanlı dönemi: 1777 – 1900\'lerin başı'], ['t-ataturk', 'Atatürk', '1919', '26 Aralık 1919'],
     ['t-bugun', 'Bugüne', '1972', '1972\'den bugüne'], ['t-tarihce', 'Tarihçe', 'Özet', 'Bütün olaylar, eskiden yeniye']];
   /* Tarihimiz'in ortak parçaları (Türkçe ve İngilizce sayfa aynı parçaları kullanır; en.js bunları h.tKur ile alır).
-     Tasarım fikri: köprünün altı kemer açıklığı = sayfanın altı bölümü. Çizimde soldan sağa (doğudan batıya) açıklıklar
+     "Suyu yükseltin" çiziminde soldan sağa (doğudan batıya) açıklıklar
      5,90 · 18,60 · 6,28 · 4,13 · 4,00 · 3,75 m'dir ve birbirine göre ölçeklidir (Pehlivanlı); aralar, kayalar ve su düzeyi şematiktir. */
   var KEMER = [[80, 59, 88, 140], [189, 186, 60, 200], [425, 62.8, 96, 150], [528, 41.3, 104, 148], [609, 40, 108, 148], [689, 37.5, 112, 148]];   // [x, açıklık, tepe, taban], 10 birim = 1 m
   function kemerYol(k) {
@@ -1735,17 +1734,13 @@
     return 'M' + x + ' ' + b + 'V' + s + 'C' + x + ' ' + (s - d * .6) + ' ' + (m - w * .2) + ' ' + (t + d * .1) + ' ' + m + ' ' + t +
       'C' + (m + w * .2) + ' ' + (t + d * .1) + ' ' + (x + w) + ' ' + (s - d * .6) + ' ' + (x + w) + ' ' + s + 'V' + b + 'Z';
   }
-  // id: sayfada iki çizim var, desen kimlikleri karışmasın. foto: kemerlerin içinden görünen kareler; olcu: kemerlerin altına açıklık yazılır
-  function kopruCiz(id, TB, foto, olcu) {
+  // olcu: kemerlerin üstüne yazılan açıklıklar
+  function kopruCiz(id, olcu) {
     var yol = KEMER.map(kemerYol), ust = 'M0 66L190 35Q282 20 345 36L807 84';
     return '<svg class="t-kopru-svg" viewBox="0 0 807 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs>' +
       '<pattern id="' + id + 'd" width="46" height="22" patternUnits="userSpaceOnUse"><path d="M0 .5H46M0 11.5H46M12 0V11M35 11V22" fill="none" style="stroke:var(--k2)" stroke-opacity=".42" stroke-width="1"/></pattern>' +
-      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--w1)" stop-opacity="' + (foto ? '.5' : '.75') + '"/><stop offset="' + (foto ? '.17' : '.55') + '" style="stop-color:var(--w2)" stop-opacity="' + (foto ? '1' : '.92') + '"/><stop offset="1" style="stop-color:var(--w3)"/></linearGradient>' +
-      (foto ? yol.map(function (y, i) { return '<clipPath id="' + id + 'k' + i + '"><path d="' + y + '"/></clipPath>'; }).join('') : '') + '</defs>' +
-      (foto ? KEMER.map(function (k, i) {
-        var h = Math.min(k[3], 158) - k[2], src = B + 'images/kucuk/' + (i === 1 ? '' : 'mini/') + foto[i];
-        return '<a href="#' + TB[i][0] + '" data-git="' + TB[i][0] + '" tabindex="-1"><image href="' + src + '" x="' + (k[0] - 2) + '" y="' + (k[2] - 2) + '" width="' + (k[1] + 4) + '" height="' + (h + 4) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + 'k' + i + ')"/></a>';
-      }).join('') : '') +
+      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--w1)" stop-opacity="' + '.75' + '"/><stop offset="' + '.55' + '" style="stop-color:var(--w2)" stop-opacity="' + '.92' + '"/><stop offset="1" style="stop-color:var(--w3)"/></linearGradient>' +
+      '</defs>' +
       '<path style="fill:var(--k1)" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/><path fill="url(#' + id + 'd)" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/>' +
       '<path class="t-orgu" d="' + yol.join('') + '"/><path class="t-orgu-tas" d="' + yol.join('') + '"/>' +
       '<path d="' + ust + '" fill="none" style="stroke:var(--k2)" stroke-width="9"/><path d="' + ust + '" fill="none" style="stroke:var(--k3)" stroke-width="6"/>' +
@@ -1761,7 +1756,7 @@
     T.kapak = function (crumb, h1, p) {
       return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="tKemer" clipPathUnits="objectBoundingBox"><path d="M0 1V.6C0 .28 .27 .07 .5 0C.73 .07 1 .28 1 .6V1Z"/></clipPath></svg>' +
         '<div class="t-kapak"><div class="container"><div class="crumb-satir"><div class="crumb">' + crumb + '</div>' + dilDugme(L.dil) + '</div><h1>' + h1 + '</h1><p>' + p + '</p></div>' +
-        kopruCiz('tk', TB, ['buklukale.jpg', 'kopru-1972.jpg', 'tas-yapi-okul-ktb-1.jpg', 'ataturk-karsilama-1919.jpg', 'koprukoy-gol.jpg', 'kopru-eski-culpan.jpg']) + '</div>';
+        '<img class="t-kapak-foto" ' + kSet(B + 'images/kanyon-kopru.jpg') + ' width="1200" height="541" alt="' + L.kapakAlt + '" fetchpriority="high"><span class="t-kapak-kredi">' + L.kapakKredi + '</span>' + '</div>';
     };
     // Kaydırınca başlığın altında kalan küçük köprü: her kemer bir bölüm (tSerit, aşağıda)
     T.menu = function () {
@@ -1784,7 +1779,7 @@
     // Su düzeyi: çubuk sürüldükçe çizimde su yükselir, 1972 fotoğrafı bugünküne döner. s: {alt1, alt2, bilgi, bas, son, etiket, not}
     T.su = function (s) {
       return '<figure class="t-su" style="--su:0"><div class="t-su-ust"><div class="t-su-foto"><img ' + kSet(B + 'images/kopru-1972.jpg') + ' alt="' + s.alt1 + '" loading="lazy"><img class="t-su-bugun" ' + kSet(B + 'images/kopru-bugun.jpg') + ' alt="' + s.alt2 + '" loading="lazy"></div>' +
-        '<div class="t-su-cizim">' + kopruCiz('ts', TB, null, L.olcu) + '</div></div>' +
+        '<div class="t-su-cizim">' + kopruCiz('ts', L.olcu) + '</div></div>' +
         '<label class="t-su-cubuk"><span class="t-su-baslik">' + s.etiket + '</span><input type="range" min="0" max="100" value="0" data-su aria-valuetext="' + s.bas + '" data-bas="' + s.bas + '" data-son="' + s.son + '"><span class="t-su-uc"><b>' + s.bas + '</b><b>' + s.son + '</b></span></label>' +
         '<figcaption>' + s.not + '</figcaption></figure>';
     };
@@ -1826,7 +1821,7 @@
       });
     });
   }, { passive: true });
-  var T = tKur(TB, { dil: 'tr', menu: 'Sayfa bölümleri', sonraki: 'Sonraki bölüm', olcu: ['5,90', '18,60 m', '6,28', '4,13', '4,00', '3,75'] });
+  var T = tKur(TB, { dil: 'tr', menu: 'Sayfa bölümleri', sonraki: 'Sonraki bölüm', kapakAlt: 'Tarihi Çeşnigir Köprüsü, Kızılırmak\'ın yeşil suyundaki yansımasıyla (Köprüköy, Keskin, Kırıkkale).', kapakKredi: credit(EG, 'Cesnigir_paradise3.jpg'), olcu: ['5,90', '18,60 m', '6,28', '4,13', '4,00', '3,75'] });
   var tBolum = T.bolum, tAlinti = T.alinti, tSonraki = T.sonraki;
   function pageTarih() {
     return T.kapak('<a href="#/">Ana Sayfa</a> › Tarihimiz', 'Tarihimiz', 'Kızılırmak\'ın en dar yerinde yüzyıllardır duran bir köprü ve onun çevresinde büyüyen köy.') +

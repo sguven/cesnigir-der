@@ -82,7 +82,7 @@ window.CD_EN = function (h) {
     ['t-koy', 'In Ottoman Times', '1777', 'Ottoman period: 1777 – early 1900s'], ['t-ataturk', 'Atatürk', '1919', '26 December 1919'],
     ['t-bugun', 'To Today', '1972', 'From 1972 to today'], ['t-tarihce', 'Timeline', 'Summary', 'All events, from oldest to newest']];
   // Parçalar Türkçe sayfayla ortak (app.js: tKur); burada yalnız yazılar
-  var T = h.tKur(TB, { dil: 'en', menu: 'Page sections', sonraki: 'Next part', olcu: ['5.90', '18.60 m', '6.28', '4.13', '4.00', '3.75'] });
+  var T = h.tKur(TB, { dil: 'en', menu: 'Page sections', sonraki: 'Next part', kapakAlt: 'The historic Çeşnigir Bridge reflected in the green water of the Kızılırmak (Köprüköy, Keskin, Kırıkkale).', kapakKredi: credit(h.EG, 'Cesnigir_paradise3.jpg'), olcu: ['5.90', '18.60 m', '6.28', '4.13', '4.00', '3.75'] });
   var tBolum = T.bolum, tAlinti = T.alinti, tSonraki = T.sonraki;
   function biliyor() {
     return '<div class="container"><div class="box box-pad t-biliyor"><h3>Did you know?</h3><ul class="check-list">' +
