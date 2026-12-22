@@ -2830,6 +2830,10 @@
     if (page && !E) main.setAttribute('data-ic', page);
     else main.removeAttribute('data-ic');
     main.innerHTML = html;
+    // Bade yalnız Tarihimiz açıldığında yüklenir. Eski sayfalarda betik etiketi zaten var.
+    if (!E && page === 'tarihimiz' && !document.querySelector('script[src*="bade.js?"]')) {
+      import('./bade.js?v=3').catch(function () { /* Animasyon yüklenemese de yazı okunabilir. */ });
+    }
     if (page === 'kahve') kahveAc();
     if (page === 'okey') okeyAc(+p[1] || 0);
     radyoSync();

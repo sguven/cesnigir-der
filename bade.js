@@ -4,8 +4,9 @@
   const $ = s => document.querySelector(s);
   const html = document.documentElement;
   const header = $('.header');
-  if (!header || !$('#nav') || window.CD_EDIT || $('#bade')) return;
-  const base = new URL('images/', document.currentScript.src);
+  const main = $('#icerik');
+  if (!main || !header || !$('#nav') || window.CD_EDIT || $('#bade')) return;
+  const base = new URL((window.CD_BASE || '')+'images/', document.baseURI);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const rnd = (a,b) => a + Math.random() * (b-a);
   const choose = list => list[Math.floor(Math.random()*list.length)];
@@ -95,7 +96,7 @@
   function measure(fast) {
     const width=html.clientWidth, height=innerHeight;
     const nav=box('#nav'), menu=box('#menuBtn'), search=box('#araBtn'), foot=box('#altCubuk');
-    const compact=menu.width>0, cover=html.classList.contains('sine-ust');
+    const compact=menu.width>0;
     const size=clamp(width/2160,.155,.224);
     const list=[];
     function add(id,left,right,y,s=size) {
@@ -105,10 +106,7 @@
     }
     if (!compact && nav.width) {
       const logo=box('.logo span'), font=box('#ybBtn');
-      add('menu',cover?nav.left:logo.right+6,cover?nav.right:(font?.width?font.left:search.left)-4,nav.top-(cover?8:2));
-    } else if (cover) {
-      add('menu',4,search.left-4,menu.bottom-3);
-      add('buttons',search.left,menu.right,menu.top-2);
+      add('menu',logo.right+6,(font?.width?font.left:search.left)-4,nav.top-2);
     } else {
       add('menu',box('.logo span').right+4,search.left-6,header.getBoundingClientRect().bottom-6);
     }
@@ -120,7 +118,7 @@
     }
     // Kaydırma sırasında yalnız hareketli başlığı izle. Diğer yerleri durunca ölç.
     if(fast && lanes.length) {
-      list.push(...lanes.filter(l=>l.id!=='menu' && l.id!=='buttons'));
+      list.push(...lanes.filter(l=>l.id!=='menu'));
     } else {
       addSurfaces(list,add,width,edge,bottom,size);
     }
@@ -135,7 +133,7 @@
   function addSurfaces(list,add,width,edge,bottom,size) {
     const limit=header.getBoundingClientRect().bottom;
     // Önce alt menünün üstünü dene. Bir düğme o şeridi kaplıyorsa üst kenarına çık.
-    const controls='button,input,select,textarea,video,iframe,.btn,[role=button],.radyo,.live-mini,.filters,.share';
+    const controls='button,input,select,textarea,video,iframe,.btn,[role=button],.radyo,.live-mini,.filters,.share,.t-menu a';
     function free(y,end,selector) {
       let left=4, best=[4,4], above=y;
       const start=y-size*325;
@@ -165,10 +163,10 @@
       y=gap.above;
     }
     // Yazının veya bağlantının önünde dinlenmemesi için boş kalan aralıkları bul.
-    const surfaces=document.querySelectorAll('#icerik > .section,#icerik > .quick,#icerik > .welcome,.page-band,.footer');
+    const surfaces=document.querySelectorAll('#icerik > .section,.t-menu,.footer');
     surfaces.forEach((el,i)=>{
       const r=el.getBoundingClientRect();
-      const y=(el.matches('.page-band,.welcome')?r.bottom:r.top)-2;
+      const y=r.top-2;
       if (!r.height || y<limit+80 || y>bottom-64 || list.some(l=>Math.abs(l.y-y)<58)) return;
       const gap=free(y,width-4,controls+',a,img,h1,h2,h3,p,form,.article,.card,.sec-head,.calendar');
       if(gap.right-gap.left>size*760) add('edge'+i,gap.left,gap.right,y,size*.91);
@@ -299,7 +297,7 @@
   let previous=0,timer=0,raf=0;
   function schedule(ms) {
     clearTimeout(timer);
-    if(!document.hidden)timer=setTimeout(()=>{if(!raf)raf=requestAnimationFrame(tick)},ms);
+    if(root.isConnected && !document.hidden)timer=setTimeout(()=>{if(!raf)raf=requestAnimationFrame(tick)},ms);
   }
   function tick(stamp) {
     raf=0;
@@ -363,27 +361,36 @@
   });
   btn.addEventListener('lostpointercapture',()=>{held=null});
   btn.addEventListener('click',e=>{if(e.detail===0)pet();e.stopPropagation()});
-  first.onload=()=>{
+  const attrs=new MutationObserver(refresh);
+  const ro=window.ResizeObserver ? new ResizeObserver(refresh) : null;
+  const listeners=[[window,'resize'],[window,'scroll'],[document,'visibilitychange'],[document,'fullscreenchange'],[reduce,'change']];
+  function syncPage() {
+    // data-ic, hem doğrudan adresi hem de site içi geçişleri ve İngilizce görünümü kapsar.
+    if(main.dataset.ic!=='tarihimiz'){
+      if(!root.isConnected)return;
+      root.remove();
+      clearTimeout(timer);cancelAnimationFrame(raf);
+      raf=previous=0;held=null;
+      attrs.disconnect();ro?.disconnect();
+      for(const [el,type] of listeners)el.removeEventListener(type,refresh);
+      return;
+    }
+    if(root.isConnected)return;
+    if(!first.src){first.src=new URL('bade.webp',base);return}
+    if(!first.complete || !first.naturalWidth)return;
+    lanes=[];lane=null;dirty=true;
     document.body.appendChild(root);
     root.dataset.pose=pose;
-    addEventListener('resize',refresh);
-    addEventListener('scroll',refresh,{passive:true});
-    addEventListener('hashchange',refresh);
-    document.addEventListener('visibilitychange',refresh);
-    document.addEventListener('fullscreenchange',refresh);
-    reduce.addEventListener('change',refresh);
-    const attrs=new MutationObserver(refresh);
-    for(const el of [html,document.body,$('#icerik'),$('#nav'),$('#viewer'),$('.nav-diger'),$('#ybPop')]){
+    for(const [el,type] of listeners)el.addEventListener(type,refresh,{passive:true});
+    for(const el of [html,document.body,main,$('#nav'),$('#viewer'),$('.nav-diger'),$('#ybPop')]){
       if(el)attrs.observe(el,{attributes:true,attributeFilter:['class','hidden','lang']});
     }
-    if(window.ResizeObserver){
-      const ro=new ResizeObserver(refresh);
-      ro.observe(header);ro.observe($('#icerik'));
-    }
-    followUntil=performance.now()+1400;
+    ro?.observe(header);ro?.observe(main);
     schedule(0);
-    second.onload=()=>{expanded=true;habits=[]};
-    second.src=new URL('bade-hareket.webp',base);
-  };
-  first.src=new URL('bade.webp',base);
+    if(!second.src)second.src=new URL('bade-hareket.webp',base);
+  }
+  first.onload=syncPage;
+  second.onload=()=>{expanded=true;habits=[]};
+  new MutationObserver(syncPage).observe(main,{attributes:true,attributeFilter:['data-ic']});
+  syncPage();
 })();
