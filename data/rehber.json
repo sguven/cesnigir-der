@@ -66,22 +66,6 @@
     "foto": "images/yuklenen/2026-11-30-012000-1kskn.jpg"
   },
   {
-    "tur": "Hizmetler",
-    "tarih": "2026-11-28",
-    "baslik": "Piyanist Müzik Prodüksiyon",
-    "aciklama": "Düğün, nişan, sünnet, asker eğlencesi ve özel günlerinizde profesyonel ekibimizle hizmetinizdeyiz.",
-    "adres": "Kutlu Mah. Mutlu Cad. No: 26/A, Akdere, Ankara",
-    "kisi": "Harun Tolga Güven",
-    "telefon": "05442900687",
-    "link": "https://www.instagram.com/piyanist_kotbank?lqvp=YWVjcXRrcWozcGhx",
-    "foto": "images/yuklenen/2026-11-28-230752-1699g.jpg",
-    "fotolar": [
-      {
-        "foto": "images/yuklenen/2026-11-28-230754-2rq12.jpg"
-      }
-    ]
-  },
-  {
     "tur": "Diğer",
     "tarih": "2026-11-28",
     "baslik": "Piyanist Kotbank",
@@ -100,6 +84,22 @@
       },
       {
         "foto": "images/yuklenen/2026-11-28-224704-4ppk6.jpg"
+      }
+    ]
+  },
+  {
+    "tur": "Hizmetler",
+    "tarih": "2026-11-28",
+    "baslik": "Piyanist Müzik Prodüksiyon",
+    "aciklama": "Düğün, nişan, sünnet, asker eğlencesi ve özel günlerinizde profesyonel ekibimizle hizmetinizdeyiz.",
+    "adres": "Kutlu Mah. Mutlu Cad. No: 26/A, Akdere, Ankara",
+    "kisi": "Harun Tolga Güven",
+    "telefon": "05442900687",
+    "link": "https://www.instagram.com/piyanist_kotbank?lqvp=YWVjcXRrcWozcGhx",
+    "foto": "images/yuklenen/2026-11-28-230752-1699g.jpg",
+    "fotolar": [
+      {
+        "foto": "images/yuklenen/2026-11-28-230754-2rq12.jpg"
       }
     ]
   },
