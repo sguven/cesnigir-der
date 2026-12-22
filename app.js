@@ -1739,20 +1739,20 @@
   function kopruCiz(id, TB, foto, olcu) {
     var yol = KEMER.map(kemerYol), ust = 'M0 66L190 35Q282 20 345 36L807 84';
     return '<svg class="t-kopru-svg" viewBox="0 0 807 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><defs>' +
-      '<pattern id="' + id + 'd" width="46" height="22" patternUnits="userSpaceOnUse"><path d="M0 .5H46M0 11.5H46M12 0V11M35 11V22" fill="none" stroke="#8d8266" stroke-opacity=".42" stroke-width="1"/></pattern>' +
-      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8f98" stop-opacity="' + (foto ? '.5' : '.75') + '"/><stop offset="' + (foto ? '.17' : '.55') + '" stop-color="#1b7480" stop-opacity="' + (foto ? '1' : '.92') + '"/><stop offset="1" stop-color="#0d3f4b"/></linearGradient>' +
+      '<pattern id="' + id + 'd" width="46" height="22" patternUnits="userSpaceOnUse"><path d="M0 .5H46M0 11.5H46M12 0V11M35 11V22" fill="none" style="stroke:var(--k2)" stroke-opacity=".42" stroke-width="1"/></pattern>' +
+      '<linearGradient id="' + id + 's" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--w1)" stop-opacity="' + (foto ? '.5' : '.75') + '"/><stop offset="' + (foto ? '.17' : '.55') + '" style="stop-color:var(--w2)" stop-opacity="' + (foto ? '1' : '.92') + '"/><stop offset="1" style="stop-color:var(--w3)"/></linearGradient>' +
       (foto ? yol.map(function (y, i) { return '<clipPath id="' + id + 'k' + i + '"><path d="' + y + '"/></clipPath>'; }).join('') : '') + '</defs>' +
       (foto ? KEMER.map(function (k, i) {
         var h = Math.min(k[3], 158) - k[2], src = B + 'images/kucuk/' + (i === 1 ? '' : 'mini/') + foto[i];
         return '<a href="#' + TB[i][0] + '" data-git="' + TB[i][0] + '" tabindex="-1"><image href="' + src + '" x="' + (k[0] - 2) + '" y="' + (k[2] - 2) + '" width="' + (k[1] + 4) + '" height="' + (h + 4) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + 'k' + i + ')"/></a>';
       }).join('') : '') +
-      '<path fill="#d8cfb9" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/><path fill="url(#' + id + 'd)" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/>' +
+      '<path style="fill:var(--k1)" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/><path fill="url(#' + id + 'd)" fill-rule="evenodd" d="' + ust + 'V230H0Z' + yol.join('') + '"/>' +
       '<path class="t-orgu" d="' + yol.join('') + '"/><path class="t-orgu-tas" d="' + yol.join('') + '"/>' +
-      '<path d="' + ust + '" fill="none" stroke="#a89b7c" stroke-width="9"/><path d="' + ust + '" fill="none" stroke="#ece5d3" stroke-width="6"/>' +
-      '<path fill="#5d5a5c" d="M0 142L22 134 48 141 70 136 92 143 130 139 152 146 168 158 183 166 189 182 197 192 203 230H0Z"/><path fill="#757073" d="M0 142L22 134 48 141 40 160 14 168 0 163ZM92 143L130 139 152 146 140 163 108 160Z"/>' +
-      '<path fill="#5d5a5c" d="M807 140L780 146 752 141 727 150 688 146 660 152 606 147 580 153 526 147 500 156 460 149 424 153 404 164 390 172 378 186 366 194 360 230H807Z"/><path fill="#757073" d="M424 153L460 149 500 156 486 172 442 170ZM580 153L606 147 660 152 640 170 598 168ZM727 150L752 141 780 146 764 166 738 164Z"/>' +
-      '<g class="t-su-g"><rect x="-10" y="128" width="830" height="180" fill="url(#' + id + 's)"/><path d="M0 129H807" stroke="#c9ecea" stroke-width="1.6"/>' +
-      '<path d="M205 146h70M300 158h54M440 144h46M520 162h90M660 148h60M40 152h64M120 170h50M240 178h90M400 184h70M620 186h80" stroke="#bfe6e4" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></g>' +
+      '<path d="' + ust + '" fill="none" style="stroke:var(--k2)" stroke-width="9"/><path d="' + ust + '" fill="none" style="stroke:var(--k3)" stroke-width="6"/>' +
+      '<path style="fill:var(--r1)" d="M0 142L22 134 48 141 70 136 92 143 130 139 152 146 168 158 183 166 189 182 197 192 203 230H0Z"/><path style="fill:var(--r2)" d="M0 142L22 134 48 141 40 160 14 168 0 163ZM92 143L130 139 152 146 140 163 108 160Z"/>' +
+      '<path style="fill:var(--r1)" d="M807 140L780 146 752 141 727 150 688 146 660 152 606 147 580 153 526 147 500 156 460 149 424 153 404 164 390 172 378 186 366 194 360 230H807Z"/><path style="fill:var(--r2)" d="M424 153L460 149 500 156 486 172 442 170ZM580 153L606 147 660 152 640 170 598 168ZM727 150L752 141 780 146 764 166 738 164Z"/>' +
+      '<g class="t-su-g"><rect x="-10" y="128" width="830" height="180" fill="url(#' + id + 's)"/><path d="M0 129H807" style="stroke:var(--wc)" stroke-width="1.6"/>' +
+      '<path d="M205 146h70M300 158h54M440 144h46M520 162h90M660 148h60M40 152h64M120 170h50M240 178h90M400 184h70M620 186h80" style="stroke:var(--wc)" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></g>' +
       (olcu ? '<g class="t-olcu">' + KEMER.map(function (k, i) { return '<text x="' + (k[0] + k[1] / 2) + '" y="' + (i === 1 ? 52 : k[2] - 9) + '">' + olcu[i] + '</text>'; }).join('') + '</g>' : '') + '</svg>';
   }
   /* L: dile göre değişen kısa yazılar. Dönen nesne: kapak, menu, bolum, alinti, sonraki, su, yol, nufus, tarihce */
