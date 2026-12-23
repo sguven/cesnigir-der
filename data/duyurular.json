@@ -1,5 +1,14 @@
 [
   {
+    "tur": "Haber",
+    "tarih": "2026-12-23",
+    "baslik": "Kırıkkale'de 25 Aralık Cuma kuvvetli yağmur bekleniyor",
+    "metin": "Kırıkkale'de 25 Aralık Cuma günü kuvvetli yağmur bekleniyor, sıcaklığın 4 dereceye ineceği tahmin ediliyor.\n\nKırıkkale Haber'in bildirdiğine göre sürücülerin kayganlaşan yollarda dikkatli olması gerekiyor. İl Gazetesi de önümüzdeki günlerde en yüksek yağış olasılığının yüzde 66 ile cuma günü olduğunu yazdı.",
+    "foto": "images/gorsel-kirikkale-cuma-yagmur.jpg",
+    "kaynak": "Kırıkkale Haber",
+    "link": "https://kirikkalehaber.com.tr/kirikkale-ye-cuma-gunu-kuvvetli-yagmur-geliyor-koski-den-don-uyarisi/1034"
+  },
+  {
     "tur": "Duyuru",
     "tarih": "2026-12-22",
     "baslik": "Kırıkkale'de su sayaçları için don uyarısı",
