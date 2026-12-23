@@ -2140,7 +2140,12 @@
     for (var i = 0; i < (ad || '').length; i++) h = (h * 31 + ad.charCodeAt(i)) % 997;
     return '<span class="m-av" style="background:' + AV_RENK[h % AV_RENK.length] + '" aria-hidden="true">' + esc(ini || '?') + '</span>';
   }
-  function mBy(x) { return '<p class="m-by">' + mAvatar(x.ad) + '<span><b>' + esc(x.ad) + '</b><span class="m-time">' + esc(C.zaman(x.created_at)) + '</span></span></p>'; }
+  /* Yönetim panelinden yazılanlar ("yonetim" sütunu; yalnız panelin giriş koduyla yazılabilir, ziyaretçi bu işareti koyamaz):
+     derneğin amblemi, "Dernek Yönetiminden" etiketi ve renkli kutuyla öteki yazılardan ayrılır. */
+  var YON = 'Dernek Yönetiminden';
+  function yonEtiket(x) { return x.yonetim ? '<span class="badge yon-et">' + YON + '</span>' : ''; }
+  function yonSinif(x) { return x.yonetim ? ' yon' : ''; }
+  function mBy(x) { return '<p class="m-by">' + (x.yonetim ? '<img class="m-av" src="' + esc(img('images/logo-160.png')) + '" alt="" width="42" height="42">' : mAvatar(x.ad)) + '<span><b>' + esc(x.ad) + '</b>' + yonEtiket(x) + '<span class="m-time">' + esc(C.zaman(x.created_at)) + '</span></span></p>'; }
   // Paylaşılan bağlantı …/?m=12 yazının sayfasını açar (openShared)
   function mShare(k) {
     var url = new URL(B || './', location.href.split(/[?#]/)[0]).href + '?m=' + k.id, text = 'SİZDEN GELENLER: ' + k.baslik + '\n' + url;
@@ -2229,34 +2234,39 @@
       '<p>Eski bir fotoğraf varsa ekleyin. Dernek yönetimi yazıyı okur, gerekirse sizinle konuşur, sonra yayınlar.</p></div>';
   }
   function mForm(tur, konuId, yk) {
+    var yonet = E && E.mYaz;   // yönetim paneli: ad sorulmaz, dernek yönetimi adına hemen yayınlanır
     var yeni = tur === 'konu', L = tur === 'yorum' ? YL[yk] || YL.yorum : null;
     return '<form class="m-form" data-m-form="' + tur + '"' + (konuId ? ' data-konu="' + konuId + '"' : '') + ' novalidate>' +
       (yeni ? '' : '<h3 class="m-form-h">' + (L ? L.h : 'Cevap yazın') + '</h3>') +
-      '<label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value="' + esc(mAd()) + '"></label>' +
+      (yonet ? '<p class="yon-not"><span class="badge yon-et">' + YON + '</span> Buradan yazdığınız, dernek yönetimi adına bu etiketle hemen yayınlanır.</p>' :
+        '<label class="m-l">Adınız ve soyadınız<input name="ad" autocomplete="name" maxlength="60" value="' + esc(mAd()) + '"></label>') +
       (yeni ? '<label class="m-l">Ne hakkında?<select name="kategori">' + C.MEYDAN.kategoriler.map(function (k) { return '<option' + (k === mYeniKat ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></label>' +
         mBuyukIpucu(mYeniKat === C.MEYDAN.buyukler) +
         '<label class="m-l">Başlık<input name="baslik" maxlength="120" placeholder="' + (mYeniKat === C.MEYDAN.buyukler ? MB_ORNEK : 'Örnek: Eski düğünlerimizden bir hatıra') + '"></label>' : '') +
       '<label class="m-l">' + (yeni ? 'Yazınız' : L ? L.l : 'Cevabınız') + '<textarea name="metin" rows="' + (yeni ? 6 : 4) + '" maxlength="' + (yeni ? 4000 : 2000) + '"></textarea></label>' +
       (L ? '' : mFotoAlan()) +
-      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' + (L ? '' : onayAlan('yazi')) +
+      '<label class="m-hp" aria-hidden="true">Web sitesi<input name="web" tabindex="-1" autocomplete="off"></label>' + (L || yonet ? '' : onayAlan('yazi')) +
       '<p class="m-err" role="alert" hidden></p>' +
       '<button type="submit" class="btn">' + icon(yeni ? 'pen' : 'chat') + (yeni ? 'Gönder' : L ? L.b : 'Cevabı gönder') + '</button>' +
-      '<p class="muted small m-note">Yazdıklarınız dernek yönetimi onayladıktan sonra sitede görünür.</p></form>';
+      (yonet ? '' : '<p class="muted small m-note">Yazdıklarınız dernek yönetimi onayladıktan sonra sitede görünür.</p>') + '</form>';
   }
   function mFail() {
     return '<div class="box empty"><b>Yazılar şu anda açılamadı</b>İnternet bağlantınızı kontrol edip sayfayı yenileyin.</div>';
   }
 
   function mCard(k) {
-    return '<article class="m-card' + (k.sabit ? ' pin' : '') + '" data-m-konu="' + k.id + '"' + (k.sabit ? ' data-sabit="1"' : '') + '>' +
+    return '<article class="m-card' + (k.sabit ? ' pin' : '') + yonSinif(k) + '" data-m-konu="' + k.id + '"' + (k.sabit ? ' data-sabit="1"' : '') + '>' +
       '<div class="news-meta">' + (k.sabit ? '<span class="badge m-pinned">Sabit</span>' : '') + '<span class="badge">' + esc(k.kategori) + '</span></div>' +
       '<h3><a class="ev-link" href="#/konu/' + k.id + '"><b>' + esc(k.baslik) + '</b></a></h3>' + mBy(k) +
       '<p class="m-ex">' + esc(excerpt(k.metin, 220)) + '</p>' + C.fotolarHtml(k, 3) +
-      '<a class="m-replies" href="#/konu/' + k.id + '">' + icon('chat') + (+k.cevap_sayisi ? (+k.cevap_sayisi) + ' cevap · Oku ve cevap yaz' : 'Devamını oku ve cevap yaz') + '</a></article>';
+      '<a class="m-replies" href="#/konu/' + k.id + '">' + icon('chat') + (+k.cevap_sayisi ? (+k.cevap_sayisi) + ' cevap · Oku ve cevap yaz' : 'Devamını oku ve cevap yaz') + '</a>' + (mYonCevap[k.id] ? '<p class="yon-cvp">' + icon('chat') + 'Dernek yönetimi cevapladı</p>' : '') + '</article>';
   }
+  // Yönetimin yazdığı ya da cevapladığı yazılar: kartta "Dernek yönetimi cevapladı" yazar, "Dernek Yönetiminden" düğmesi bunları süzer
+  var mYonCevap = {};
+  function mYonlu(k) { return k.yonetim || mYonCevap[k.id]; }
   function mListHtml() {
     if (!mCache) return '<p class="loading">Yazılar yükleniyor…</p>';
-    var list = mKat === 'Tümü' ? mCache : mCache.filter(function (k) { return k.kategori === mKat; });
+    var list = mKat === 'Tümü' ? mCache : mKat === YON ? mCache.filter(mYonlu) : mCache.filter(function (k) { return k.kategori === mKat; });
     return list.length ? '<div class="m-list">' + list.map(mCard).join('') + '</div>' :
       '<div class="box empty"><b>' + (mCache.length ? 'Bu başlıkta henüz yazı yok' : 'Henüz yazı yok') + '</b>İlk yazıyı siz paylaşın.</div>';
   }
@@ -2268,10 +2278,10 @@
   var mSon = null;
   function mSonSatir(k) {
     var f = C.fotolar(k)[0];
-    return '<a class="m-son-i" href="#/konu/' + k.id + '">' +
+    return '<a class="m-son-i' + yonSinif(k) + '" href="#/konu/' + k.id + '">' +
       (f ? '<img src="' + esc(C.fotoUrl(f)) + '" alt="" loading="lazy" width="64" height="64">' : '<span class="m-son-ik" aria-hidden="true">' + icon('chat') + '</span>') +
       '<span class="m-son-t"><b>' + esc(k.baslik) + '</b><span class="m-son-ex">' + esc(excerpt(k.metin, 110)) + '</span>' +
-      '<span class="m-son-by">' + esc(k.ad) + ' · ' + esc(C.zaman(k.created_at)) + (+k.cevap_sayisi ? ' · ' + (+k.cevap_sayisi) + ' cevap' : '') + '</span></span></a>';
+      yonEtiket(k) + '<span class="m-son-by">' + esc(k.ad) + ' · ' + esc(C.zaman(k.created_at)) + (+k.cevap_sayisi ? ' · ' + (+k.cevap_sayisi) + ' cevap' : '') + '</span></span></a>';
   }
   function mSonIc() {
     if (mSon === null) return '<p class="m-son-yuk">Yazılar yükleniyor…</p>';
@@ -2283,7 +2293,7 @@
     setTimeout(function () {
       var b = $('mSon'); if (!b || mSon) return;
       var yukle = function () {
-        mSel('/forum_konular?select=id,baslik,metin,ad,cevap_sayisi,created_at,fotolar&order=created_at.desc&limit=3')
+        mSel('/forum_konular?select=id,baslik,metin,ad,yonetim,cevap_sayisi,created_at,fotolar&order=created_at.desc&limit=3')
           .then(function (r) { mSon = C.arr(r); }, function () { mSon = false; })
           .then(function () { var x = $('mSon'); if (x) { x.innerHTML = mSonIc(); realLinks(x); } if (mSon === false) mSon = null; });
       };
@@ -2302,20 +2312,24 @@
     mYeniKat = yaz === 'buyuk' ? C.MEYDAN.buyukler : '';
     if (yaz === 'buyuk') mKat = C.MEYDAN.buyukler;
     setTimeout(function () {
-      mSel('/forum_konular?select=id,kategori,baslik,metin,ad,sabit,cevap_sayisi,son_hareket,created_at,fotolar&order=sabit.desc,son_hareket.desc&limit=300')
-        .then(function (r) { mCache = C.arr(r); }, function () { if (!mCache) mCache = false; })
+      Promise.all([
+        mSel('/forum_konular?select=id,kategori,baslik,metin,ad,yonetim,sabit,cevap_sayisi,son_hareket,created_at,fotolar&order=sabit.desc,son_hareket.desc&limit=300'),
+        C.sb('/forum_cevaplar?yonetim=is.true&select=konu_id&limit=1000').catch(function () { return []; })
+      ]).then(function (r) { mYonCevap = {}; C.arr(r[1]).forEach(function (c) { mYonCevap[c.konu_id] = 1; }); mCache = C.arr(r[0]); }, function () { if (!mCache) mCache = false; })
         .then(function () {
           var b = $('mList'); if (seq !== mSeq || !b) return;
+          var yd = main.querySelector('[data-m-kat="' + YON + '"]');
+          if (yd && mCache) yd.hidden = !mCache.some(mYonlu);
           b.innerHTML = mCache === false ? mFail() : mListHtml();
           mDrawn('meydan');
         });
     }, 0);
-    var kats = ['Tümü'].concat(C.MEYDAN.kategoriler);
+    var kats = ['Tümü'].concat(C.MEYDAN.kategoriler, YON);
     return band('Sizden Gelenler', 'Hatıranızı, sorunuzu, gurbetten selamınızı paylaşın; köylülerimizle sohbet edin.') +
       '<section class="section"><div class="container m-wrap"><div class="m-main">' +
       '<details class="m-new"' + (yaz ? ' open' : '') + '><summary class="btn">' + icon('pen') + 'Yeni yazı paylaş</summary><div class="box box-pad">' + mForm('konu') + '</div></details>' +
       '<div class="filters" role="group" aria-label="Yazıların konusu">' + kats.map(function (t) {
-        return '<button type="button" data-m-kat="' + esc(t) + '" aria-pressed="' + (t === mKat) + '">' + esc(t) + '</button>';
+        return '<button type="button" data-m-kat="' + esc(t) + '" aria-pressed="' + (t === mKat) + '"' + (t === YON && !(mCache && mCache.some(mYonlu)) ? ' hidden' : '') + '>' + esc(t) + '</button>';
       }).join('') + '</div>' +
       '<div id="mList">' + (mCache === false ? '<p class="loading">Yazılar yükleniyor…</p>' : mListHtml()) + '</div></div>' +
       '<aside class="m-side"><div class="box box-pad m-rules"><h3>Paylaşım kuralları</h3><ul>' +
@@ -2325,9 +2339,9 @@
       '</div></section>';
   }
 
-  function mReply(c) { return '<div class="m-rep" data-m-cevap="' + c.id + '">' + mBy(c) + '<div class="m-rep-text">' + mParas(c.metin) + '</div>' + C.fotolarHtml(c) + '</div>'; }
+  function mReply(c) { return '<div class="m-rep' + yonSinif(c) + '" data-m-cevap="' + c.id + '">' + mBy(c) + '<div class="m-rep-text">' + mParas(c.metin) + '</div>' + C.fotolarHtml(c) + '</div>'; }
   function mTopicHtml(k) {
-    return '<article class="m-art" data-m-konu="' + k.id + '"' + (k.sabit ? ' data-sabit="1"' : '') + '>' +
+    return '<article class="m-art' + yonSinif(k) + '" data-m-konu="' + k.id + '"' + (k.sabit ? ' data-sabit="1"' : '') + '>' +
       '<div class="news-meta">' + (k.sabit ? '<span class="badge m-pinned">Sabit</span>' : '') + '<span class="badge">' + esc(k.kategori) + '</span></div>' +
       '<h1>' + esc(k.baslik) + '</h1>' + mBy(k) + '<div class="article-text">' + mParas(k.metin) + '</div>' + C.fotolarHtml(k) + mShare(k) + '</article>' +
       '<section class="m-rep-sec"><h2 class="m-rep-h">Cevaplar</h2><div id="mReps"><p class="muted">Cevaplar yükleniyor…</p></div><div id="mPend"></div>' +
@@ -2340,8 +2354,8 @@
     if (!/^\d+$/.test(id)) return gone;
     setTimeout(function () {
       Promise.all([
-        k ? Promise.resolve([k]) : mSel('/forum_konular?id=eq.' + id + '&select=id,kategori,baslik,metin,ad,sabit,cevap_sayisi,son_hareket,created_at,fotolar'),
-        mSel('/forum_cevaplar?konu_id=eq.' + id + '&select=id,metin,ad,created_at,fotolar&order=created_at.asc&limit=500')
+        k ? Promise.resolve([k]) : mSel('/forum_konular?id=eq.' + id + '&select=id,kategori,baslik,metin,ad,yonetim,sabit,cevap_sayisi,son_hareket,created_at,fotolar'),
+        mSel('/forum_cevaplar?konu_id=eq.' + id + '&select=id,metin,ad,yonetim,created_at,fotolar&order=created_at.asc&limit=500')
       ]).then(function (r) {
         if (seq !== mSeq) return;
         var x = C.arr(r[0])[0], box = $('mTopic');
@@ -2383,12 +2397,13 @@
     var tur = f.getAttribute('data-m-form'), v = {}, err = f.querySelector('.m-err'), btn = f.querySelector('button[type=submit]');
     ['ad', 'kategori', 'baslik', 'metin', 'web'].forEach(function (n) { if (f.elements[n]) v[n] = f.elements[n].value.trim(); });
     function hata(t, n) { err.textContent = t; err.hidden = false; if (n && f.elements[n]) f.elements[n].focus(); }
-    if (v.ad.length < 3) return hata('Lütfen adınızı ve soyadınızı yazın.', 'ad');
+    var yonet = E && E.mYaz;
+    if (!yonet && v.ad.length < 3) return hata('Lütfen adınızı ve soyadınızı yazın.', 'ad');
     if (tur === 'konu' && v.baslik.length < 3) return hata('Lütfen yazınıza bir başlık yazın.', 'baslik');
     if (v.metin.length < 2) return hata(tur === 'konu' ? 'Lütfen yazınızı yazın.' : tur === 'cevap' ? 'Lütfen cevabınızı yazın.' : 'Lütfen mesajınızı yazın.', 'metin');
     if (onayYok(f)) return hata(ONAY_H, 'onay');
     err.hidden = true;
-    mAdKaydet(v.ad);
+    if (!yonet) mAdKaydet(v.ad);
     var label = btn.innerHTML;
     btn.disabled = true; btn.textContent = 'Gönderiliyor…';
     var fotos = (f._fotos || []).slice();
@@ -2402,8 +2417,9 @@
     // Fotoğraflar sırayla yüklenir; hepsi yüklenince yazı, dosya yollarıyla birlikte kaydedilir
     mFotoGonder(fotos, btn).then(function (yollar) {
       if (yollar.length) { body.fotolar = yollar; btn.textContent = 'Gönderiliyor…'; }
+      if (yonet) return E.mYaz(tur, body);
       return C.sb({ konu: '/forum_konular', cevap: '/forum_cevaplar', yorum: '/yorumlar' }[tur], { method: 'POST', headers: { Prefer: 'return=minimal' }, body: body });
-    }).then(done).catch(function (er) {
+    }).then(yonet ? function () { fotos.forEach(function (x) { URL.revokeObjectURL(x.url); }); } : done).catch(function (er) {
         btn.disabled = false; btn.innerHTML = label;
         hata(er && er.status === 'net' ? 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.' :
           er && er.foto ? 'Fotoğraf yüklenemedi. Biraz sonra tekrar deneyin ya da fotoğrafı kaldırıp yazınızı fotoğrafsız gönderin. (Hata F' + er.status + (er.message ? ': ' + er.message : '') + ')' :
@@ -2460,12 +2476,12 @@
       '<h2 class="m-rep-h">' + esc(L.t) + '</h2><div class="y-list"><p class="muted">Yükleniyor…</p></div><div class="y-pend"></div>' +
       '<div class="box box-pad">' + mForm('yorum', null, k) + '</div></section>';
   }
-  function yItem(c) { return '<div class="m-rep" data-y-id="' + c.id + '">' + mBy(c) + '<div class="m-rep-text">' + mParas(c.metin) + '</div></div>'; }
+  function yItem(c) { return '<div class="m-rep' + yonSinif(c) + '" data-y-id="' + c.id + '">' + mBy(c) + '<div class="m-rep-text">' + mParas(c.metin) + '</div></div>'; }
   function yLoad(page) {
     var s = main.querySelector('.y-sec');
     if (!s) return;
     var seq = ++mSeq, L = YL[s.getAttribute('data-yk')] || YL.yorum;
-    C.sb('/yorumlar?hedef_tur=eq.' + s.getAttribute('data-y') + '&hedef=eq.' + encodeURIComponent(s.getAttribute('data-yh')) + '&select=id,ad,metin,created_at&order=created_at.asc&limit=500')
+    C.sb('/yorumlar?hedef_tur=eq.' + s.getAttribute('data-y') + '&hedef=eq.' + encodeURIComponent(s.getAttribute('data-yh')) + '&select=id,ad,yonetim,metin,created_at&order=created_at.asc&limit=500')
       .then(function (r) {
         if (seq !== mSeq || !s.isConnected) return;
         r = C.arr(r);
