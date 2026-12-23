@@ -614,6 +614,14 @@
       '<div class="ed-bar"><button type="button" class="ed-btn green" data-fm="onayla" data-tur="' + tur + '" data-id="' + x.id + '">' + icon('check') + 'Onayla, yayınla</button>' +
       '<button type="button" class="ed-btn red" data-fm="sil" data-tur="' + tur + '" data-id="' + x.id + '">' + icon('trash') + 'Sil</button></div></div>';
   }
+  /* Panelden yazılan yazı, cevap ve yorum: "Çeşnigir-Der Yönetimi" adıyla, onay beklemeden, "Dernek Yönetiminden" etiketiyle yayınlanır
+     (araclar/supabase-yonetim-yazisi.sql; etiketi yalnız panelin giriş kodu koyabilir). app.js: mForm bu işlevi görünce ad sormaz. */
+  function mYaz(tur, body) {
+    return mRpc('forum_yonetim_yaz', { tur: tur, kayit: body }).then(function (id) {
+      toast('Yayınlandı', 'Dernek yönetimi adına sitede görünüyor.');
+      if (tur === 'konu' && id) location.hash = '#/konu/' + id; else rerender();
+    });
+  }
   var mScroll = false;
   function mAdmin(page) {
     if (!getKey()) return;
@@ -2404,7 +2412,7 @@
 
   /* ---------------- başlangıç ---------------- */
   var E = window.CD_EDIT = {
-    keep: false, img: img, load: load, after: after,
+    keep: false, img: img, load: load, after: after, mYaz: mYaz,
     ready: function (s) {
       site = s;
       if (!getKey()) { showLogin(''); return; }

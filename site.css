@@ -743,6 +743,16 @@ button.cal-day:hover{filter:brightness(.93)}
 .m-reps{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
 #mReps>p{margin:0 0 20px}
 .m-rep{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+/* Yönetim panelinden yazılanlar: "Dernek Yönetiminden" */
+.m-card.yon,.m-rep.yon,.m-art.yon,.m-son-i.yon{background:var(--bordo-soft);border:2px solid var(--bordo);border-left-width:7px}
+.m-art.yon{padding:16px 18px;border-radius:10px}
+.badge.yon-et{align-self:flex-start;background:var(--bordo);color:#fff}
+.m-by .yon-et{margin:4px 0 2px}
+.m-by img.m-av{background:#fff;object-fit:contain}
+.yon-not{margin:0;line-height:1.6}
+.yon-cvp{display:flex;align-items:center;gap:8px;margin:6px 0 0;color:var(--bordo);font-weight:700}
+.yon-cvp svg{width:20px;height:20px;flex:none}
+.filters button[hidden]{display:none}
 .m-rep-text p{margin:0 0 8px}
 .m-rep-text p:last-child{margin:0}
 /* Sizden Gelenler: yazı ve cevaplardaki fotoğraflar */

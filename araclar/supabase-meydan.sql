@@ -1,6 +1,7 @@
 -- Köy Meydanı (forum, fotoğraflı yazı ve cevaplar), yorumlar (haber, etkinlik, fotoğraf), Market ilan istekleri, Esnaf Rehberi istekleri fotoğraf ve etkinlik istekleri · Supabase veritabanı kurulumu
 -- Supabase → SQL Editor'de bir kez çalıştırılır. Tekrar çalıştırmak zararsızdır (var olanı bozmaz).
 --
+-- Sonradan eklenenler: supabase-video.sql, supabase-yonetim-yazisi.sql ("yonetim" sütunu, forum_yonetim_yaz)
 -- Kurallar:
 --  * Ziyaretçi yalnız yayındaki yazıları, cevapları ve yorumları okuyabilir.
 --  * Ziyaretçi yazı/cevap/yorum gönderebilir; gönderilen her şey "bekliyor" olarak kaydedilir, siteye çıkmaz.
