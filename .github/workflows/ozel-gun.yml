@@ -9,8 +9,9 @@ on:
     - cron: '0 4 * * *'
   # GitHub'ın zamanlanmış çalıştırmaları bu depoda saatlerce gecikiyor (10 Aralık 2026: 07.00'lik iş 17.40-20.40'ta çalıştı).
   # main'e gelen her push'ta da çalışır (betik aynı günü iki kez eklemez); kayıt akşam 19.40 Instagram paylaşımından önce hazır olur.
+  # Instagram görevi sabah 09.40'ta günün kaydı hâlâ yoksa "ozel-gun-istek" dalına boş commit göndererek bunu başlatır.
   push:
-    branches: [main]
+    branches: [main, ozel-gun-istek]
   workflow_dispatch:
 
 permissions:
@@ -28,6 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Bugün özel gün mü?

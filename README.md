@@ -287,6 +287,9 @@ proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
     `foto-onayla` / `foto-reddet` ile yazıp main'e gönderir. Onay beklemek için paylaşımı geciktirmez.
 - Bir kaydın paylaşılmasını istemiyorsanız kimliğini `isaretle` ile önceden işaretleyin. Başlığı ya da tarihi değişen kayıt yeni sayılır.
 - Paylaşım Windsor.ai bağlantısıyla yapılır (Instagram hesap kimliği `17841441974005717`).
+- **Görsel ve "paylaşıldı" işareti main'e kendiliğinden girer (Serhat, 24 Aralık 2026).** Görev main'e doğrudan yazmaz: `araclar/instagram-gonder.sh "<mesaj>"`
+  değişikliği `instagram-kayit` dalına gönderir; GitHub'daki **Instagram kaydı** iş akışı (`araclar/instagram-kayit.sh`) yalnız `images/instagram/*.jpg`,
+  `data/instagram.json` ve `data/instagram-performans.json` değişmişse main'e ekler, başka dosya ya da silme varsa reddeder.
 
 ## Bölge haberleri ve kapak görselleri
 
