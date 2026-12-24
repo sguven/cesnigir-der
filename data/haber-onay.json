@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "tur": "Haber",
+    "tarih": "2026-12-23",
+    "baslik": "Kırıkkale'de hastaneye yeni kulak burun boğaz doktoru",
+    "metin": "Kırıkkale Yüksek İhtisas Hastanesi'nde yeni kulak burun boğaz doktoru Op. Dr. Vahap Temiz hasta kabulüne başladı.\n\nMuayene olmak isteyenler ALO 182'yi arayarak ya da Merkezi Hekim Randevu Sistemi (MHRS) üzerinden randevu alabilir.\n\nHaberi Gazete Kale 23 Aralık 2026'da duyurdu.",
+    "foto": "images/gorsel-kirikkale-kbb-doktoru.jpg",
+    "kaynak": "Gazete Kale",
+    "link": "https://www.gazetekale.com/kirikkalede-hastaneden-yeni-doktor-mujdesi-144623",
+    "id": "ho-20261224-kirikkale-kbb-doktoru",
+    "onaya_sunuldu": "2026-12-24",
+    "neden": "Yalnız Gazete Kale yazdı, ikinci bir kaynakta bulunamadı."
+  }
+]
