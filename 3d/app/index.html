@@ -770,6 +770,11 @@ let mode = 'orbit', sceneReady = false;
 const TOUCH_PX = 1.2e6;
 const walkLite = document.getElementById('walkLite');
 const lowDetail = () => mode === 'walk' && (avlan ? avLite.checked : walkLite.checked);
+// v1.63: a touch screen that is still under ~26 fps at the lowest resolution switches Walk / Fly to the light materials of
+// "Düşük donanım" (one texture, no shadows) by itself, for this visit. Unlike that switch it leaves the view distance, the
+// birds and every detail of the map as they are.
+let autoLite = false;
+const lightLook = () => lowDetail() || (autoLite && !avlan && (mode === 'walk' || mode === 'fly'));
 const basePixelRatio = () => {
   // The loading screen is HTML. Avoid a full high-DPI orbit buffer before
   // the selected on-foot profile takes over, especially on large monitors.
@@ -804,6 +809,19 @@ const stdFov = () => { const a = VP.w / VP.h; return a >= 1 ? 55 : Math.min(74, 
 renderer.setPixelRatio(basePixelRatio());
 renderer.setSize(VP.w, VP.h);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// v1.63: touch screens: 4 shadow-map reads a pixel, blended (soft over one texel), instead of the ~17 of PCFSoft
+if (isTouch) {
+  const plain = 'shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );', C = THREE.ShaderChunk;
+  if (C.shadowmap_pars_fragment.includes(plain)) {
+    C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.replace(plain, `{
+			vec2 kkS = shadowCoord.xy * shadowMapSize - 0.5, kkF = fract( kkS ), kkT = 1.0 / shadowMapSize, kkB = ( floor( kkS ) + 0.5 ) * kkT;
+			shadow = mix(
+				mix( texture2DCompare( shadowMap, kkB, shadowCoord.z ), texture2DCompare( shadowMap, kkB + vec2( kkT.x, 0.0 ), shadowCoord.z ), kkF.x ),
+				mix( texture2DCompare( shadowMap, kkB + vec2( 0.0, kkT.y ), shadowCoord.z ), texture2DCompare( shadowMap, kkB + kkT, shadowCoord.z ), kkF.x ), kkF.y );
+		}`);
+    renderer.shadowMap.type = THREE.BasicShadowMap;
+  }
+}
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.08;
 host.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.environmentIntensity = 0.1;
@@ -838,16 +856,19 @@ const GAME_PRESETS = {
 let gamePreset = 'auto'; try { const q = localStorage.getItem('kk_quality'); if (q && GAME_PRESETS[q]) gamePreset = q; } catch (_) {}
 /** View distance, haze, detail distance and shadow-map size for the current mode (the Game's preset, or the defaults). */
 function applyGameView() {
-  const onFoot = mode === 'walk', lite = lowDetail();
+  const onFoot = mode === 'walk', lite = lowDetail(), light = lightLook();
   // Keep the entire active wildlife area in view on both settings. Only
   // static scenery is registered with the detail culler.
   const g = onFoot && avlan
     ? { shadow: lite ? 512 : isTouch ? 768 : 1024, far: 960, fog: 0.00195, cull: lite ? 0.32 : 0.55 }
     : lite ? { shadow: 512, far: 310, fog: 0.0068, cull: 0.20 }
     : onFoot ? { shadow: isTouch || LITE ? 768 : 1024, far: 840, fog: 0.00225, cull: 0.55 }
+    // v1.63, Fly: half the shadow map (it covers 280 to 840 m, so its shadows stay soft but whole) and, on a touch
+    // screen, small details up to 70 % of their usual distance
+    : mode === 'fly' && !LITE ? { shadow: SHADOW_SIZE / 2, far: CAMERA_FAR, fog: FOG_DENSITY, cull: isTouch ? 0.7 : 1 }
     : mode === 'game' ? GAME_PRESETS[gamePreset] : null;
-  renderer.shadowMap.enabled = !lite;
-  if (realism) realism.setLightWalk(lite);
+  renderer.shadowMap.enabled = !light;
+  if (realism) realism.setLightWalk(light);
   culler.walking = onFoot;
   culler.walkRange = lite ? (avlan ? 210 : 145) : Infinity;
   sun.shadow.normalBias = onFoot ? 0.072 : 0.16;
@@ -1902,7 +1923,9 @@ for (const ev of ['resize', 'orientationchange', 'pageshow']) addEventListener(e
 if (window.visualViewport) visualViewport.addEventListener('resize', fitSoon);
 fitSoon();
 // v1.0: FPS meter + automatic resolution (src/perf.js); both can be switched off under Settings › More settings
-const perf = createPerfMeter(renderer, document.getElementById('perf'), basePixelRatio, () => [VP.w, VP.h]);
+const perf = createPerfMeter(renderer, document.getElementById('perf'), basePixelRatio, () => [VP.w, VP.h], () => {
+  if (isTouch && !autoLite && !avlan && (mode === 'walk' || mode === 'fly')) { autoLite = true; applyGameView(); console.log('[perf] light materials'); }
+});
 // v1.26: if the browser takes the WebGL context away (iOS does under memory pressure, e.g. on a tablet at full screen),
 // the picture used to freeze for good. three.js rebuilds everything when the context comes back; until then a note is
 // shown, and if it does not come back within 5 s the page reloads
@@ -2067,8 +2090,8 @@ renderer.setAnimationLoop(now => {
   mmT -= dt; const mmDue = mmT <= 0; if (mmDue) mmT = 1 / 30;
   if (waterMat) { waterMat.normalMap.offset.x = now * 0.000006; waterMat.normalMap.offset.y = now * 0.000004; }
   const onFoot = mode === 'walk', touring = onFoot && !avlan;
-  const lightWalk = lowDetail();
-  atmo.update(now, camera, lightWalk); updateAmbience(dt);
+  const lightWalk = lightLook();
+  atmo.update(now, camera, lowDetail()); updateAmbience(dt);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0 && CS.dead <= 0) toast(''); }
   let focus;
   if (!D) { renderer.render(scene, camera); return; }
@@ -2119,7 +2142,7 @@ renderer.setAnimationLoop(now => {
   const phoneCar = driving && isTouch;
   // v1.26, Fly: the map was 140 m around the camera and redrawn every 6 m, i.e. 7 to 20 full shadow redraws a second at
   // flying speed (40 / 120 m/s): the stutter on a phone. Now it grows with the height over the ground (in 40 m steps),
-  // sits ahead of the camera, where the view goes, and is redrawn after a third of its size (phones; desktop a sixth)
+  // sits ahead of the camera, where the view goes, and is redrawn after a part of its size (v1.63: 45 % on phones, 30 % on desktops; was 30 and 16)
   let flyExt = 0;
   if (mode === 'fly') {
     const agl = Math.max(0, camera.position.y - terrH(camera.position.x, camera.position.z));
@@ -2128,8 +2151,8 @@ renderer.setAnimationLoop(now => {
     const ahead = flyExt * 0.45, ax = P.x - Math.sin(P.yaw) * ahead, az = P.z - Math.cos(P.yaw) * ahead;
     focus = carAhead.set(ax, terrH(ax, az), az);
   }
-  const ext = onFoot ? (lightWalk ? 39 : 52) : mode === 'orbit' ? Math.min(900, Math.max(150, camera.position.distanceTo(focus) * 1.2)) : flyExt ? flyExt : phoneCar ? 190 : mover ? 150 : 140;
-  const step = onFoot ? 18 : mode === 'orbit' ? ext * 0.04 : flyExt ? flyExt * (isTouch ? 0.3 : 0.16) : phoneCar ? 40 : mover ? 24 : 6;
+  const ext = onFoot ? (lowDetail() ? 39 : 52) : mode === 'orbit' ? Math.min(900, Math.max(150, camera.position.distanceTo(focus) * 1.2)) : flyExt ? flyExt : phoneCar ? 190 : mover ? 150 : 140;
+  const step = onFoot ? 18 : mode === 'orbit' ? ext * 0.04 : flyExt ? flyExt * (isTouch ? 0.45 : 0.3) : phoneCar ? 40 : mover ? 24 : 6;
   // small village details: shown / hidden by distance (re-checked every 4 m of camera movement);
   // the shadow map only needs a refresh when something inside it appeared or went
   // (v1.26: not when flying on a phone either: small details popping in or out redrew the whole map every few metres)
@@ -2147,7 +2170,7 @@ renderer.setAnimationLoop(now => {
   // v1.28: the parked Toros is ~65 draw calls (body, wheels, chrome, the whole cabin) and was drawn from anywhere in the
   // village, 700 m away in the Game: now only within 150 m (its cabin within 25 m, where the windows show it)
   { const cd2 = driving ? 0 : camera.position.distanceToSquared(car.position); car.visible = cd2 < 150 * 150; cabin.group.visible = cd2 < 25 * 25; }
-  if (realism) realism.update(now, dt, driving || (touring && !lightWalk));
+  if (realism) realism.update(now, dt, driving || (touring && !lowDetail()));
   const shadowRedrawn = !lightWalk && carShadow.plan(driving, walkingTP); if (shadowRedrawn) perf.shadowRedrawn();
   const tRender = performance.now();
   renderer.info.reset();

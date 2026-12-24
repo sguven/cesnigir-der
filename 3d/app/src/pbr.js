@@ -3,6 +3,7 @@
 // space with triplanar projection. Materials stay MeshStandardMaterial (so lights, shadows, fog and the
 // environment map keep working) and are extended through onBeforeCompile.
 import * as THREE from 'three';
+import { PERF } from './perf.js';
 
 // ---------------------------------------------------------------- texture library
 export class TexLib {
@@ -11,7 +12,9 @@ export class TexLib {
   // instead of 7.3 MB) and a quarter of the graphics memory (~60 MB instead of ~250 MB for the 45 of them).
   constructor(renderer, base = './tex/', small = false) {
     this.base = base; this.small = small; this.loader = new THREE.TextureLoader(); this.cache = new Map();
-    this.aniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    // v1.63: 4× anisotropic filtering of ~20 texture reads a pixel was a third of a phone's drawing time. There the colours
+    // get 2× and the normal / roughness maps none; desktops keep 4×.
+    this.aniso = Math.min(PERF.quality < 2 ? 2 : 4, renderer.capabilities.getMaxAnisotropy());
     this.manifest = null;
   }
   async init() {
@@ -22,7 +25,7 @@ export class TexLib {
     const scanned = /^(stone_wall|asphalt|grass_dry|rock|shore|plaster)_[cnr]\.jpg$/.test(file);
     const half = this.small && /_[cnr]\.jpg$/.test(file) && !/^water/.test(file);
     const t = this.loader.load(this.base + ((scanned ? 'scan/' : '') + (half ? 'm/' : '')) + file);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = this.aniso;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = PERF.quality < 2 && /_[nr]\.jpg$/.test(file) ? 1 : this.aniso;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     this.cache.set(file, t); return t;
   }
@@ -33,12 +36,22 @@ export class TexLib {
 }
 
 // ---------------------------------------------------------------- shared GLSL
+/** Distance (m) beyond which the surface shader reads one direction and no normal map (phones / desktop). */
+const FAR = () => (PERF.quality < 2 ? '55.0' : '120.0');
 export const GLSL = {
   // hash / noise helpers
   common: /* glsl */`
     float kk_hash(float n) { return fract(sin(n) * 43758.5453123); }
     float kk_hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
     vec3 kk_triW(vec3 n, float k) { vec3 w = pow(abs(n), vec3(k)); return w / (w.x + w.y + w.z); }
+    // v1.63: weights for walls, roads and rocks. Near the camera a direction that would add only a few per cent is left out
+    // (one or two reads instead of three); beyond a distance only the main direction is read. Not for tree crowns: their
+    // cut-out needs the full blend.
+    vec3 kk_triWs(vec3 n, float k, float far) {
+      vec3 w = kk_triW(n, k);
+      if (far > 0.5) return w.x > w.y ? (w.x > w.z ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)) : (w.y > w.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0));
+      w = max(w - 0.08, 0.0); return w / (w.x + w.y + w.z);
+    }
     vec4 kk_tri(sampler2D t, vec3 p, vec3 w) {
       vec4 c = vec4(0.0);
       if (w.x > 0.002) c += texture2D(t, p.zy) * w.x;
@@ -111,12 +124,14 @@ export function triplanarMaterial(opts) {
         uniform sampler2D tAlb, tNor, tRgh; uniform float uScale, uNormalScale, uAntiTile, uSharp;`)
       .replace('#include <map_fragment>', /* glsl */`
         vec3 kkN = normalize(vWNormal);
-        vec3 kkW = kk_triW(kkN, uSharp);
+        // v1.63: beyond this distance bumps are smaller than a pixel: the normal map fades out and is no longer read
+        float kkDist = length(vWPos - cameraPosition), kkNear = 1.0 - smoothstep(${FAR()} * 0.6, ${FAR()}, kkDist);
+        vec3 kkW = kk_triWs(kkN, uSharp, step(${FAR()}, kkDist));
         vec3 kkP = vWPos * uScale;
         float kkK = uAntiTile * (0.5 + 0.5 * sin(vWPos.x * 0.37 + vWPos.z * 0.23 + vWPos.y * 0.5));
         vec4 kkAlb = kk_tri2(tAlb, kkP, kkW, kkK);
         vec3 albedo = kkAlb.rgb;
-        vec3 wN = kk_triNormal(tNor, kkP, kkW, kkN, uNormalScale);
+        vec3 wN = kkNear > 0.0 ? kk_triNormal(tNor, kkP, kkW, kkN, uNormalScale * kkNear) : kkN;
         float rough = kk_tri(tRgh, kkP, kkW).r;
         ${extraFrag}
         diffuseColor.rgb *= albedo;`)

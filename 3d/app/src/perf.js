@@ -139,7 +139,8 @@ export class DistanceCuller {
  * v1.1: the meter also shows the 95th-percentile frame time of the last second (one frame in twenty was slower:
  * the stutter an average hides) and how many times the shadow map was redrawn in that second (shadowRedrawn()).
  */
-export function createPerfMeter(renderer, el, base, size = () => [innerWidth, innerHeight]) {
+export function createPerfMeter(renderer, el, base, size = () => [innerWidth, innerHeight], onLimit = null) {
+  const quiet = PERF.quality < 2;   // phones and tablets
   let frames = 0, acc = 0, t0 = performance.now(), slow = 0, fast = 0, scale = 1, shown = true, auto = true, lastPR = 0, probe = null, hold = 0, shadows = 0;
   const times = new Float32Array(512);
   const apply = () => {
@@ -160,7 +161,9 @@ export function createPerfMeter(renderer, el, base, size = () => [innerWidth, in
     // v1.38: and no judging for the first 3 s: right after a mode change the frames are slow for a moment (the Game's
     // people are being prepared), and stepping the resolution down then, and back up a few seconds later, was itself
     // two more hitches (each step reallocates the drawing buffer)
-    reset() { scale = 1; slow = fast = 0; probe = null; hold = performance.now() + 3000; lastPR = 0; apply(); },
+    // v1.63: a phone keeps the resolution it has already settled on (it used to start every mode at full size again and
+    // stutter for ~10 s until it had stepped down); with headroom it still steps back up
+    reset() { if (!quiet) scale = 1; slow = fast = 0; probe = null; hold = performance.now() + 3000; lastPR = 0; apply(); },
     /** v1.26: apply the base pixel ratio again (it changed with the window size), keeping the automatic scale. */
     refresh() { apply(); },
     /** Call when the frame about to be drawn redraws the shadow map. */
@@ -175,11 +178,14 @@ export function createPerfMeter(renderer, el, base, size = () => [innerWidth, in
       // auto resolution: 2 s under ~40 fps → step down; 4 s over ~57 fps → step back up. If a step down did not
       // raise the frame rate, the limit is not the pixel count (e.g. a browser capped at 30 fps in power-saving
       // mode): undo it and leave the resolution alone for 30 s.
+      // v1.63: "fewer than 3 more frames" used to mean "did not help", so a slow phone going from 6 to 8 fps was put back to
+      // full resolution for 30 s: now it is judged relative to the frame rate. Far below target the step is doubled.
       if (auto && now >= hold) {
-        if (probe && now - probe.t > 2500) { if (fps < probe.fps + 3) { scale = probe.scale; apply(); hold = now + 30000; } probe = null; slow = fast = 0; }
+        if (probe && now - probe.t > 2500) { if (fps < Math.min(probe.fps + 3, probe.fps * 1.12)) { scale = probe.scale; apply(); hold = now + 30000; } probe = null; slow = fast = 0; }
         else if (!probe) {
           if (fps < 40) { slow++; fast = 0; } else if (fps > 57) { fast++; slow = 0; } else { slow = fast = 0; }
-          if (slow >= 2 && scale > 0.55) { probe = { t: now, fps, scale }; scale = Math.max(0.55, scale - 0.15); slow = 0; apply(); }
+          if (slow >= 3 && scale <= 0.56 && fps < 26 && onLimit) { slow = 0; onLimit(fps); }
+          if (slow >= 2 && scale > 0.55) { probe = { t: now, fps, scale }; scale = Math.max(0.55, scale - (fps < 25 ? 0.3 : 0.15)); slow = 0; apply(); }
           if (fast >= 4 && scale < 1) { scale = Math.min(1, scale + 0.15); fast = 0; apply(); }
         }
       }
