@@ -37,10 +37,10 @@ export function terrainMaterial(lib, macroMap, { quality = 2, waterLevel = 0, vi
         float greenness = macro.g - max(macro.r, macro.b) * 0.92;
         float camDist = length(vWPos - cameraPosition);
         // At this distance the normal detail is subpixel. Keep the surveyed field colours.
-        float detail = 1.0 - smoothstep(70.0, 240.0, camDist);
+        float detail = 1.0 - smoothstep(${quality < 2 ? '40.0, 120.0' : '70.0, 240.0'}, camDist);
         vec3 wN = gN;
         float roughnessK = 1.0;
-        if (camDist > 240.0) {
+        if (camDist > ${quality < 2 ? '120.0' : '240.0'}) {
           diffuseColor.rgb *= macro * vec3(1.02,1.0,0.96);
         } else {
           vec2 pxz = vWPos.xz;
@@ -69,6 +69,14 @@ export function terrainMaterial(lib, macroMap, { quality = 2, waterLevel = 0, vi
           wGrass *= (1.0 - wRock) * (1.0 - wShore); wGravel *= (1.0 - wRock) * (1.0 - wShore) * (1.0 - wGrass);
           wShore *= (1.0 - wRock);
           wSoil = max(0.0, 1.0 - wRock - wShore - wGrass - wGravel);
+          #if KK_QUALITY < 2
+          // v1.63: a layer that would add only a few per cent is left out (each one is 3 to 5 texture reads)
+          {
+            vec4 wl = max(vec4(wSoil, wGrass, wGravel, wShore) - 0.07, 0.0); float wr = max(wRock - 0.07, 0.0);
+            float ws = 1.0 / max(1e-4, dot(wl, vec4(1.0)) + wr);
+            wSoil = wl.x * ws; wGrass = wl.y * ws; wGravel = wl.z * ws; wShore = wl.w * ws; wRock = wr * ws;
+          }
+          #endif
 
           // ---- sample layers (ground layers planar from above, rock triplanar)
           vec3 albedo = vec3(0.0); vec3 tn = vec3(0.0); float rough = 0.0;
