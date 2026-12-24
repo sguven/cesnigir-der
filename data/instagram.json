@@ -107,15 +107,16 @@
     "d-2026-12-21-kirikkale-de-18-temizlik-gorevlisi-alinacak-basvur": "2026-12-21T17:59:21.385Z",
     "d-2026-12-21-tcdd-77-surekli-isci-alacak-basvuru-21-25-aralik": "2026-12-21T18:12:51.749Z",
     "d-2026-12-22-yeni-oyun-cesnigir-strike-koyumuzde-nisan-oyunu": "2026-12-22T21:47:17.163Z",
-    "d-2026-12-22-kirikkale-de-su-sayaclari-icin-don-uyarisi": "2026-12-24T06:42:16.947Z"
+    "d-2026-12-22-kirikkale-de-su-sayaclari-icin-don-uyarisi": "2026-12-24T06:42:16.947Z",
+    "d-2026-12-23-keskin-de-osmanlica-kursu-icin-katilim-listesi-olu": "2026-12-24T17:56:48.132Z"
   },
   "haric": {
     "s-16": "KÖPRÜKÖYÜN GELECEĞİ HAKKINDA (Sizden Gelenler) — Serhat 10 Aralık 2026: Instagram’da paylaşılmasın"
   },
   "gorulen": {
     "d-2026-12-02-kirikkale-de-kar-nedeniyle-kapanan-koy-yollari-aci": "2026-12-03T14:41:17.953Z",
-    "d-2026-12-23-keskin-de-osmanlica-kursu-icin-katilim-listesi-olu": "2026-12-24T06:41:31.252Z",
-    "d-2026-12-23-kirikkale-de-25-aralik-cuma-kuvvetli-yagmur-beklen": "2026-12-24T06:41:31.252Z"
+    "d-2026-12-23-kirikkale-de-25-aralik-cuma-kuvvetli-yagmur-beklen": "2026-12-24T06:41:31.252Z",
+    "d-2026-12-23-kirikkale-de-hastaneye-yeni-kulak-burun-bogaz-dokt": "2026-12-24T16:41:42.630Z"
   },
   "foto_onay": {
     "f-2026-11-25-204644-1xmfm": "2026-11-30T22:19:11.349Z",
@@ -1500,6 +1501,49 @@
       "puan": 61.4,
       "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +45, tazelik +3, yerellik +5, aciliyet +20, denge -7, performans -4.6 (Kırıkkale)",
       "yalniz_hikaye": true
+    },
+    {
+      "zaman": "2026-12-24T16:41:49.264Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 98,
+      "elenen": 3,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 3
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 5
+        },
+        "foto": {
+          "stok": 57,
+          "aralik": 6,
+          "gecen": 3.9
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 14
+        },
+        "sizden": {
+          "stok": 6,
+          "aralik": 30,
+          "gecen": 15.3
+        }
+      },
+      "ilk3": [
+        {
+          "kimlik": "d-2026-12-23-keskin-de-osmanlica-kursu-icin-katilim-listesi-olu",
+          "sinif": "haber",
+          "puan": 3.4,
+          "neden": "taban +20, tazelik +12, yerellik +15, denge -11, ust_uste -20, saat -8, performans -4.6 (Keskin)"
+        }
+      ],
+      "secilen": "d-2026-12-23-keskin-de-osmanlica-kursu-icin-katilim-listesi-olu",
+      "puan": 3.4,
+      "neden": "taban +20, tazelik +12, yerellik +15, denge -11, ust_uste -20, saat -8, performans -4.6 (Keskin)"
     }
   ],
   "yalniz_hikaye": {
