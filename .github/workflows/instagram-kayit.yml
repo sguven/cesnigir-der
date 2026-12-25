@@ -1,0 +1,37 @@
+# Instagram görevinin görsellerini ve "paylaşıldı" işaretini main'e alır (Serhat, 24 Aralık 2026).
+# Görev main'e doğrudan yazmaz: araclar/instagram-gonder.sh tek commit'i "instagram-kayit" dalına gönderir,
+# bu iş akışı commit'in YALNIZ izinli dosyalara dokunduğunu denetleyip (araclar/instagram-kayit.sh) main'e ekler.
+# Başka dosyaya dokunan, dosya silen ya da bozuk içerik taşıyan commit reddedilir; main değişmez.
+# Kapatmak: bu dosyayı silin.
+name: Instagram kaydı
+
+on:
+  push:
+    branches: [instagram-kayit]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-kayit
+  cancel-in-progress: false
+
+jobs:
+  ekle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Denetim betiği her zaman main'deki hâliyle çalışır, gönderilen daldaki hâliyle değil.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 50
+
+      - name: Denetle ve main'e ekle
+        env:
+          KAYIT: ${{ github.sha }}
+        run: |
+          git config user.name "Instagram kaydı (otomatik)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch -q --depth=50 origin "$KAYIT"
+          bash araclar/instagram-kayit.sh "$KAYIT"

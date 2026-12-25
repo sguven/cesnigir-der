@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çeşnigir-Der · Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği</title>
+<meta name="description" content="Çeşnigir-Der: Köprüköy (Keskin, Kırıkkale) köyünün haberleri, ilanları, takvimi ve dernek bilgileri.">
+<meta name="theme-color" content="#2E2118">
+<meta property="og:title" content="Çeşnigir-Der · Köprüköy">
+<meta property="og:description" content="Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği resmî sayfası.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../images/logo-160.png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=20261120c">
+</head>
+<body id="ust">
+<a class="skip" href="#haberler">Ana içeriğe geç</a>
+
+<header>
+<img class="banner" src="../../images/banner.jpg" alt="Çeşnigir-Der: Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği. Gün batımında Çeşnigir Köprüsü ve Türk bayrağı.">
+<nav aria-label="Ana menü">
+<div class="nav-in">
+<a href="#canli" id="nav-canli" hidden>Canlı Yayın</a>
+<a href="#haberler">Haberler</a>
+<a href="#acilis">Fotoğraflar</a>
+<a href="#ilanlar">İlanlar</a>
+<a href="#takvim">Takvim</a>
+<a href="#pazar">Market ve Yardım</a>
+<a href="#hakkimizda">Hakkımızda</a>
+<a href="#tarihce">Tarihçe</a>
+<a href="#gezi">Gezilecek Yerler</a>
+<a href="#konum">Konum</a>
+<a href="#finans">Finansal Durum</a>
+<a href="#iletisim">İletişim</a>
+</div>
+</nav>
+<svg class="kilim" aria-hidden="true" width="100%" height="20"><defs><pattern id="kilim0" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#F4ECDD"/><polygon class="k-accent" points="20,2 38,10 20,18 2,10"/><polygon points="20,7 27,10 20,13 13,10" fill="#F4ECDD"/></pattern></defs><rect width="100%" height="20" fill="url(#kilim0)"/></svg>
+</header>
+
+<main>
+
+<section id="canli" class="sec" hidden>
+<h2>Köyden Canlı Görüntü</h2>
+<div class="rule" aria-hidden="true"></div>
+<div id="canli-icerik" style="position:relative;aspect-ratio:16/9;background:#000;border:1px solid #DDCFB8"></div>
+</section>
+
+<section id="haberler" class="sec">
+<h2>Haberler</h2>
+<div class="rule" aria-hidden="true"></div>
+<div id="haber-icerik"><p class="muted">Yükleniyor…</p></div>
+</section>
+
+<section id="acilis" class="sec">
+<h2>Açılışımızdan Fotoğraflar</h2>
+<div class="rule" aria-hidden="true"></div>
+<div id="galeri-icerik"><p class="muted">Yükleniyor…</p></div>
+</section>
+
+<section id="ilanlar" class="sec">
+<h2>Köyden İlanlar</h2>
+<div class="rule" aria-hidden="true"></div>
+<div id="ilan-icerik" class="grid g250"><p class="muted">Yükleniyor…</p></div>
+</section>
+
+<section id="takvim" class="sec">
+<div class="cal-head">
+<h2>Köy Takvimi</h2>
+<div class="cal-nav">
+<button type="button" id="calPrev" class="sq" aria-label="Önceki ay">‹</button>
+<span id="calTitle" class="cal-title" aria-live="polite"></span>
+<button type="button" id="calNext" class="sq" aria-label="Sonraki ay">›</button>
+</div>
+</div>
+<div class="rule" aria-hidden="true"></div>
+<div class="cal-wrap">
+<div class="cal-main">
+<div class="dow"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+<div id="calGrid" class="cal-grid"></div>
+<div class="legend">
+<span><i class="sw sw-koy"></i>Köy etkinliği</span>
+<span><i class="sw sw-resmi"></i>Resmî bayram</span>
+<span><i class="sw sw-dini"></i>Dinî gün</span>
+<span><i class="sw sw-milli"></i>Millî ve özel gün</span>
+</div>
+<h3 class="cal-sub">Bu ayın günleri</h3>
+<div id="calList"></div>
+<p class="small muted cal-note">Resmî ve dinî günler Ocak 2026 – Aralık 2027 arası için girilmiştir.</p>
+</div>
+<aside class="card up-card">
+<h3>Yaklaşan günler</h3>
+<div id="yaklasan"></div>
+</aside>
+</div>
+</section>
+
+<section id="pazar" class="sec last">
+<div class="pazar-head">
+<h2>Market ve Yardım İlanları</h2>
+<a class="btn" href="#iletisim">İlan ver</a>
+</div>
+<div class="rule tight" aria-hidden="true"></div>
+<p class="muted lead">Köyümüzden satılık ürünler, aranan şeyler ve yardım talepleri. İlanlar dernek onayından sonra yayınlanır.</p>
+<div id="pazar-icerik" class="grid g250"><p class="muted">Yükleniyor…</p></div>
+</section>
+
+<section id="hakkimizda" class="band-light">
+<div class="band-in two-col">
+<div class="col">
+<h2>Hakkımızda</h2>
+<div class="rule" aria-hidden="true"></div>
+<p class="serif big">Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği</p>
+<div id="hk-ek"></div>
+<h3 class="serif hk-h3">Neler yapıyoruz?</h3>
+<ul class="hk-list">
+<li>Köyden haberleri ve duyuruları herkese ulaştırıyoruz.</li>
+<li>Düğün, nişan, mevlit ve cenaze gibi özel günleri takvimde duyuruyoruz.</li>
+<li>Köylülerin alım satım ve yardımlaşma ilanlarına aracılık ediyoruz.</li>
+<li>Çeşnigir Köprüsü'nü ve Köprüköy'ün tarihini tanıtıyoruz.</li>
+<li>Köyde yaşayanla gurbetteki hemşehrilerimiz arasındaki bağı canlı tutuyoruz.</li>
+</ul>
+<dl class="facts closed hk-facts">
+<div><dt>Dernek merkezi</dt><dd>Ankara Caddesi, Çarşı Merkezi, Köprüköy</dd></div>
+<div><dt>Kuruluş</dt><dd>Aralık 2025</dd></div>
+<div><dt>Açılış töreni</dt><dd>6 Eylül 2026</dd></div>
+</dl>
+<div id="baskan-wrap" hidden><div class="small muted">Dernek Başkanı</div>
+<div id="baskan" class="serif baskan"></div></div>
+</div>
+<div class="col top">
+<figure class="hk-fig"><img src="../../images/koprukoy-gol.jpg" alt="Kapulukaya Baraj Gölü kıyısında Köprüköy: kayalık yamaçta kırmızı çatılı evler, solda Çeşnigir Köprüsü." loading="lazy"><figcaption>Göl kıyısından Köprüköy ve Çeşnigir Köprüsü. Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:%C3%87e%C5%9Fnigir_K%C3%B6pr%C3%BCs%C3%BC_02.jpg" target="_blank" rel="noopener">Ingeborg Simon, CC BY-SA 3.0</a></figcaption></figure>
+<h3 class="serif">Köyümüz Köprüköy</h3>
+<p class="soft">Kırıkkale'nin Keskin ilçesine bağlı Köprüköy, adını Kızılırmak üzerindeki tarihi Çeşnigir Köprüsü'nden alır. Kayıtlarda 1777'de "Çaşnigir Köprüsü", 1815'te "Çaşnigir Derbendi" adıyla geçer. 1972-2013 arasında belde olan Köprüköy bugün köydür; muhtar ve ihtiyar heyetiyle yönetilir.</p>
+<dl class="facts">
+<div><dt>Konum</dt><dd>Kapulukaya Baraj Gölü'nün doğu kıyısı, Karakeçili'nin karşısı</dd></div>
+<div><dt>Uzaklık</dt><dd>Keskin 25 km, Kırıkkale 37 km, Ankara yaklaşık 113 km</dd></div>
+<div><dt>Rakım</dt><dd>803 m</dd></div>
+<div><dt>Nüfus</dt><dd>720 (2024)</dd></div>
+<div><dt>Geçim</dt><dd>Buğday, arpa, patates, nohut, fasulye, ayçiçeği, pancar; hayvancılık; tatlı su levreği ve sazan balıkçılığı</dd></div>
+<div><dt>Posta kodu</dt><dd>71860</dd></div>
+</dl>
+</div>
+</div>
+</section>
+
+<section id="tarihce" class="band-dark">
+<div class="band-in">
+<h2>Tarihçe</h2>
+<div class="rule gold" aria-hidden="true"></div>
+<p class="tarih-p">Köprüköy'ün Selçuklu döneminde kurulduğu kabul edilir. Köye adını veren Çeşnigir Köprüsü kesme taştan yapılmıştır; 110 metre uzunluğunda, 6 metre genişliğindedir ve dokuzu ana, üçü boşaltma gözü olmak üzere on iki gözlüdür. Orta açıklığı 18,60 metredir; nehre sağlam oturması için ortası belirgin biçimde yükselir. Uzun yıllar Ankara, Bala, Kaman ve Kırşehir yolunun Kızılırmak geçişi olmuştur.</p>
+<p class="tarih-p">Köyün adı 1777 yılı kayıtlarında <em>Çaşnigir Köprüsü</em>, 1815 yılı kayıtlarında ise <em>Çaşnigir Derbendi</em> olarak geçer. Kızılırmak türkülerinden "Nettin Kızılırmak Allı Gelini"nde anlatılan olayın bu köyde yaşandığı aktarılır.</p>
+<p class="tarih-p mb32">"Çeşnigir" Osmanlı sarayında padişahın yemeklerini tadan görevlinin unvanıdır; köprüye bu adın neden verildiği kesin olarak bilinmiyor. Osmanlı döneminde köprü, yol güvenliği için kurulan derbend (geçit tutma) sisteminin Anadolu'daki önemli merkezlerinden biriydi.</p>
+<div class="tarih-ikili">
+<figure><img src="../../images/kopru-1972.jpg" alt="1972'de Çeşnigir Köprüsü: baraj öncesi, kemerlerin altından akan turkuaz Kızılırmak ve kayalık tepe." loading="lazy"><figcaption>15 Eylül 1972: köprü, Kapulukaya Barajı'nın suları yükselmeden önce. Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:K%C3%B6pr%C3%BCk%C3%B6y_15_09_1972_historischen_%C3%87e%C5%9Fnigir-Br%C3%BCcke_%C3%BCber_den_K%C4%B1z%C4%B1l%C4%B1rmak.jpg" target="_blank" rel="noopener">Volker Höhfeld, CC BY-SA 4.0</a></figcaption></figure>
+<figure><img src="../../images/kopru-bugun.jpg" alt="Bugün Çeşnigir Köprüsü: kemerlerin yarısı baraj suyunda, sudaki yansıması ve arkada kayalık yamaç." loading="lazy"><figcaption>Bugün: barajla yükselen su kemerlerin yarısına ulaşıyor. Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:Cesnigir_paradise3_(cropped).jpg" target="_blank" rel="noopener">Egeasln, CC BY-SA 4.0</a></figcaption></figure>
+</div>
+<div class="timeline">
+<div><div class="yr">13. yüzyıl</div><p>Köprü, Anadolu Selçuklu döneminde yapılır. Kesin yapım tarihi ve yaptıranı bilinmiyor.</p></div>
+<div><div class="yr">1402</div><p>Rivayete göre Timur'un ordusu Ankara Savaşı'na giderken Kızılırmak'ı bu köprüden geçer.</p></div>
+<div><div class="yr">16. yüzyıl</div><p>Kaynaklar köprünün Yavuz Sultan Selim'in Mısır Seferi hazırlıkları sırasında yenilendiğini ve bu işin Mimar Sinan'a atfedildiğini aktarır.</p></div>
+<div><div class="yr">1777</div><p>Köy, kayıtlarda "Çaşnigir Köprüsü" adıyla geçer.</p></div>
+<div><div class="yr">1815</div><p>Kayıtlardaki adı "Çaşnigir Derbendi" olur; köprü, Osmanlı'nın geçit koruma düzeninin bir parçasıdır.</p></div>
+<div><div class="yr">29 Şubat 1972</div><p>Köprüköy belediye kurularak belde olur.</p></div>
+<div><div class="yr">1985–2000</div><p>Belde en kalabalık yıllarını yaşar: 1985'te 3.020, 2000'de 3.836 kişi.</p></div>
+<div><div class="yr">1989</div><p>Kapulukaya Barajı'nın suları yükselir, köprünün bazı ayakları su altında kalır ve köprü araç trafiğine kapanır.</p></div>
+<div><div class="yr">2010</div><p>Cumhuriyet döneminde birkaç kez onarılan köprüyü son olarak Karayolları 4. Bölge Müdürlüğü restore eder. Bugün yalnızca yayalara açıktır.</p></div>
+<div><div class="yr">2013</div><p>Nüfus 2.000'in altına düşünce belediye kapanır, Köprüköy yeniden köy olur.</p></div>
+<div><div class="yr">2019–2020</div><p>Kırıkkale Valiliği'nin çalışmalarıyla Çeşnigir Kanyonu turizme kazandırılır: seyir terası, tekne turu ve yürüyüş parkuru yapılır.</p></div>
+</div>
+<div class="tarih-ek">
+<div><h3>Nüfusun seyri</h3><dl class="tarih-list"><div><dt>1985</dt><dd>3.020</dd></div><div><dt>1990</dt><dd>2.914</dd></div><div><dt>2000</dt><dd>3.836</dd></div><div><dt>2010</dt><dd>1.638</dd></div><div><dt>2013</dt><dd>1.023</dd></div><div><dt>2020</dt><dd>604</dd></div><div><dt>2024</dt><dd>720</dd></div></dl></div>
+<div><h3>Belde dönemi belediye başkanları</h3><dl class="tarih-list"><div><dt>1973</dt><dd>Mehmet Güven</dd></div><div><dt>1977</dt><dd>M. Dede Köprülü</dd></div><div><dt>1984</dt><dd>Şerafettin Güven</dd></div><div><dt>1989</dt><dd>Şerafettin Güven</dd></div><div><dt>1994</dt><dd>Muzaffer Büken</dd></div><div><dt>1999</dt><dd>Selahattin Güven</dd></div><div><dt>2004</dt><dd>Oğuzhan Köprülü</dd></div><div><dt>2009</dt><dd>Hasan Taşpınar</dd></div></dl></div>
+</div>
+<p class="tarih-src">Kaynak: <a href="https://tr.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">Vikipedi, Köprüköy (Keskin)</a> · <a href="https://tr.wikipedia.org/wiki/%C3%87e%C5%9Fnigir_K%C3%B6pr%C3%BCs%C3%BC" target="_blank" rel="noopener">Vikipedi, Çeşnigir Köprüsü</a> · <a href="https://en.wikipedia.org/wiki/%C3%87e%C5%9Fnigir_Bridge" target="_blank" rel="noopener">İngilizce Vikipedi, Çeşnigir Köprüsü</a> · <a href="https://en.wikipedia.org/wiki/K%C3%B6pr%C3%BCk%C3%B6y,_Keskin" target="_blank" rel="noopener">İngilizce Vikipedi, Köprüköy</a> · <a href="https://kureansiklopedi.com/tr/detay/cesnigir-koprusu-7f5c9" target="_blank" rel="noopener">KÜRE Ansiklopedi</a> · <a href="https://www.yeniankara.com.tr/turkiye-haberleri/kirikkale-keskin-tarihi-casnigir-koprusu-keskin-askeri-hastanesi-190184" target="_blank" rel="noopener">Yeni Ankara</a></p>
+</div>
+</section>
+
+<section id="gezi" class="sec">
+<h2>Gezilecek Yerler</h2>
+<div class="rule" aria-hidden="true"></div>
+<img class="gezi-big" src="../../images/mesire.jpg" alt="Kızılırmak kıyısındaki mesire alanının tepeden görünüşü: kayalık üzerinde seyir terası, yürüyüş yolları, tekne iskelesi ve arkada köprü." loading="lazy">
+<div id="gezi-icerik" class="grid g260"><p class="muted">Yükleniyor…</p></div>
+<div class="tarih-ikili gezi-kare">
+<figure><img src="../../images/kanyon-kopru.jpg" alt="Çeşnigir Köprüsü, yeşil sudaki yansımasıyla; sağda kayalık yamaç ve uyarı tabelası." loading="lazy"><figcaption>Köprünün kıyıdan görünüşü. Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:Cesnigir_paradise3.jpg" target="_blank" rel="noopener">Egeasln, CC BY-SA 4.0</a></figcaption></figure>
+<figure><img src="../../images/kanyon-teras.jpg" alt="Kızılırmak'ın kayalar arasından geçtiği kanyon ve sağda kayanın üstündeki seyir terası." loading="lazy"><figcaption>Kanyon ve seyir terası. Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:Cesnigir_paradise2.jpg" target="_blank" rel="noopener">Egeasln, CC BY-SA 4.0</a></figcaption></figure>
+</div>
+<p class="small muted gezi-src">Kaynak: <a href="https://www.turkiyegazetesi.com.tr/gundem/bakan-kurumdan-tarihi-bolgede-tekne-turu-717166" target="_blank" rel="noopener">Türkiye Gazetesi</a> · <a href="https://www.discovercappadocia.com/hiking/cesnigir-bridge-koprukoy-hasandede/85" target="_blank" rel="noopener">Discover Cappadocia</a> · <a href="https://en.wikipedia.org/wiki/B%C3%BCkl%C3%BCkale" target="_blank" rel="noopener">Vikipedi, Büklükale</a> · <a href="https://cnnturk.com/yasam/galeri/dogal-agri-kesici-etkisini-duyan-buraya-kosuyor-turkiyenin-her-yerinden-ziyaretci-akini-var-hem-sifa-dagitiyor-hem-de-tarihi-sulu-magara-2182485" target="_blank" rel="noopener">CNN Türk</a></p>
+</section>
+
+<section id="konum" class="sec">
+<h2>Konum</h2>
+<div class="rule" aria-hidden="true"></div>
+<div class="konum-wrap">
+<div class="map">
+<iframe title="Çeşnigir-Der haritası" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=39.5765122,33.4357454&z=17&output=embed" style="display:block;width:100%;height:420px;border:0"></iframe>
+</div>
+<div class="konum-info">
+<p class="soft">Köprüköy, Kızılırmak üzerindeki Kapulukaya Baraj Gölü'nün doğu kıyısında, D.260 karayolu üzerindedir. Çeşnigir Köprüsü köyün hemen batısında, karşı kıyıdaki Karakeçili ile köy arasındadır.</p>
+<dl class="facts closed">
+<div><dt>Adres</dt><dd>Köprüköy, Keskin / Kırıkkale</dd></div>
+<div><dt>Koordinat</dt><dd>39°35′ K, 33°26′ D</dd></div>
+<div><dt>Keskin'e</dt><dd>25 km</dd></div>
+</dl>
+<a class="btn self-start" href="https://www.google.com/maps?q=39.5765122,33.4357454" target="_blank" rel="noopener">Google Haritalar'da aç</a>
+</div>
+</div>
+</section>
+
+<section id="finans" class="sec last">
+<h2>Finansal Durum</h2>
+<div class="rule tight" aria-hidden="true"></div>
+<div id="finans-icerik"><p class="muted">Yükleniyor…</p></div>
+</section>
+
+</main>
+
+<svg class="kilim" aria-hidden="true" width="100%" height="20"><defs><pattern id="kilim2" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#F4ECDD"/><polygon class="k-accent" points="20,2 38,10 20,18 2,10"/><polygon points="20,7 27,10 20,13 13,10" fill="#F4ECDD"/></pattern></defs><rect width="100%" height="20" fill="url(#kilim2)"/></svg>
+
+<footer id="iletisim">
+<div class="ft-in">
+<div class="ft-a">
+<img src="../../images/logo-160.png" alt="" width="72" height="72" style="margin-bottom:6px">
+<span class="ft-brand">ÇEŞNİGİR-DER</span>
+<span>Köprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği</span>
+<span>Köprüköy, Keskin / Kırıkkale</span>
+</div>
+<div id="ft-iletisim" class="ft-b"></div>
+</div>
+<div class="ft-bottom">© <span id="yil">2026</span> Çeşnigir-Der · <a href="#ust">Başa dön</a> · <a href="../../yonetim/">Yönetici girişi</a></div>
+</footer>
+
+<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="Büyük fotoğraf" hidden>
+<img id="lbImg" alt="">
+<button type="button" id="lbClose" class="lb-close">Kapat</button>
+<button type="button" id="lbPrev" class="lb-arrow lb-l" aria-label="Önceki fotoğraf">‹</button>
+<button type="button" id="lbNext" class="lb-arrow lb-r" aria-label="Sonraki fotoğraf">›</button>
+<span id="lbCount" class="lb-count"></span>
+</div>
+
+<noscript><p style="padding:24px;text-align:center">Bu sayfanın içeriğini görmek için tarayıcınızda JavaScript açık olmalıdır.</p></noscript>
+<script src="../../ortak.js?v=20261203a2"></script>
+<script src="app.js?v=20261202s4"></script>
+</body>
+</html>
