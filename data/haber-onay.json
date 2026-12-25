@@ -1,1 +1,26 @@
-[]
+[
+  {
+    "id": "ho-20261225-keskin-sut-toplama",
+    "onaya_sunuldu": "2026-12-25",
+    "neden": "Yalnız Kırıkkale Haber'de ayrıntılı olarak bulundu, ikinci bir kaynakla doğrulanamadı.",
+    "tur": "Haber",
+    "tarih": "2026-12-24",
+    "baslik": "Keskin ve Balışeyh'e yeni süt toplama merkezi kuruldu",
+    "metin": "Keskin ve Balışeyh ilçelerinde iki yeni süt toplama merkezi kuruldu. Merkezleri Kırıkkale Süt Üreticileri Birliği kullanacak.\n\nMerkezlerin birliğe verilmesine ilişkin protokol, Kırıkkale İl Tarım ve Orman Müdürlüğünde imzalandı. Merkezler, Tarım ve Orman Bakanlığının hibe desteğiyle yürütülen çiğ süt toplama projesi kapsamında kuruldu.\n\nProjeyle üreticilerin desteklenmesi ve çiğ sütün daha sağlıklı koşullarda toplanması hedefleniyor. Haberi Kırıkkale Haber 24 Aralık 2026'da duyurdu.",
+    "foto": "images/gorsel-keskin-sut-toplama.jpg",
+    "kaynak": "Kırıkkale Haber",
+    "link": "https://kirikkalehaber.com.tr/keskin-ve-baliseyh-e-yeni-sut-toplama-merkezi/1055"
+  },
+  {
+    "id": "ho-20261225-himmet-dede-turbesi",
+    "onaya_sunuldu": "2026-12-25",
+    "neden": "İhalenin yapıldığını yalnız Haber 71 yazdı, ikinci bir kaynakta bulunamadı.",
+    "tur": "Haber",
+    "tarih": "2026-12-25",
+    "baslik": "Keskin Cinali köyündeki Himmet Dede Türbesi onarılacak",
+    "metin": "Keskin'in Cinali köyündeki Himmet Dede Türbesi'nin onarımı için ihale yapıldı. Haber 71'in bildirdiğine göre ihaleyi Kırıkkale İl Özel İdaresi gerçekleştirdi.\n\nÇalışmaların önümüzdeki günlerde başlaması bekleniyor.",
+    "foto": "images/gorsel-himmet-dede-turbesi.jpg",
+    "kaynak": "Haber 71",
+    "link": "https://www.haber71.net/haber71in-yillardir-suren-takibi-sonuc-verdi-himmet-dede-turbesi-yapiliyor/"
+  }
+]
