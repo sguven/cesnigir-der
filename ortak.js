@@ -579,7 +579,7 @@
       { key: 'ad', label: 'Kimin ruhuna okunacak? (ad soyad)', type: 'text', required: true, placeholder: 'Örnek: Hasan Kaya' },
       { key: 'cins', label: 'Merhum mu, merhume mi?', type: 'choice', opts: ['Merhum', 'Merhume'], def: 'Merhum', help: 'Erkek için Merhum, kadın için Merhume.' },
       { key: 'tarih', label: 'Mevlit günü', type: 'date' },
-      { key: 'saat', label: 'Saat', type: 'text', placeholder: 'Örnek: 14:00 ya da İkindi namazından sonra' },
+      { key: 'saat', label: 'Saat', type: 'text', placeholder: 'Örnek: 14:00 ya da Öğle namazını müteakip', help: 'Namazdan sonraysa: Öğle namazını müteakip. Küçük yazım hataları kendiliğinden düzeltilir.' },
       { key: 'yer', label: 'Yer (cami / salon)', type: 'text', placeholder: 'Örnek: Köprüköy Camii' }
     ],
     // Özel gün kutlaması / anması (Serhat, 3 Aralık 2026). Takvimdeki özel günlerde GitHub kendiliğinden ekler (araclar/ozel-gun.js);
@@ -611,6 +611,22 @@
   }
   function merhum(c) { return c.cins === 'Kadın' || c.cins === 'Merhume' ? 'Merhume' : 'Merhum'; }
   function vefatDua(c) { return (merhum(c) === 'Merhume' ? 'Merhumeye' : 'Merhuma') + ' Allah’tan rahmet; kederli ailesine, yakınlarına ve tüm sevenlerine başsağlığı ve sabır dileriz.'; }
+  // Mevlit başlığı ve metni için "Merhum Hasan Kaya". Ad kutusuna yakını da yazıldıysa ("Merhum Paşa Büken'in eşi Hüsne Büken")
+  // sözcük asıl adın önüne girer: "Merhum Paşa Büken'in eşi merhume Hüsne Büken" ("Merhume Merhum Paşa…" olmasın).
+  var YAKINI = /^(.+['’]n?[ıiuü]n\s+(?:eşi|oğlu|kızı|annesi|babası|kardeşi|ablası|ağabeyi|gelini|damadı|torunu|dedesi|ninesi))\s+(?:merhume?\s+)?(.+)$/i;
+  // ada ayrıca "Merhum" yazıldıysa atılır (şablon zaten yazar)
+  function mevlitAd(c) { var ad = String(c.ad || '').trim(); return YAKINI.test(ad) ? ad : ad.replace(/^merhume?\s+/i, ''); }
+  function merhumAd(c) {
+    var ad = mevlitAd(c), m = merhum(c);
+    var y = ad.match(YAKINI);
+    if (y) return y[1] + ' ' + m.toLocaleLowerCase('tr') + ' ' + y[2];
+    return m + ' ' + ad;
+  }
+  // "Hüsne Büken" → "Hüsne Büken’in" (ruhuna)
+  function adIn(ad) {
+    var l = ad.toLocaleLowerCase('tr'), u = (l.match(/[aeıioöuüâîû]/g) || ['i']).pop();
+    return ad + '’' + (/[aeıioöuüâîû]$/.test(l) ? 'n' : '') + ({ a: 'ı', 'â': 'ı', 'ı': 'ı', o: 'u', u: 'u', 'û': 'u', 'ö': 'ü', 'ü': 'ü' }[u] || 'i') + 'n';
+  }
   var TOPLANTI_DAVET = 'Derneğimizin düzenleyeceği toplantıya tüm üyelerimizin ve hemşehrilerimizin katılımı önemle rica olunur.';
   var MEVLIT_DAVET = 'ruhuna ithafen okutulacak olan Mevlid-i Şerif programına tüm üyelerimiz, köylülerimiz ve dostlarımız davetlidir.';
   // duyurunun başlığı ve metni (liste, arama sayfaları, Instagram açıklaması için)
@@ -628,8 +644,8 @@
       baslik = 'Toplantı duyurusu: ' + String(c.konu || '').trim();
       m.push(TOPLANTI_DAVET);
     } else {
-      baslik = merhum(c) + ' ' + ad + ' için Mevlid-i Şerif';
-      m.push(merhum(c) + ' ' + ad + ' ' + MEVLIT_DAVET);
+      baslik = merhumAd(c) + ' için Mevlid-i Şerif';
+      m.push(adIn(merhumAd(c)) + ' ' + MEVLIT_DAVET);
     }
     ilanBilgi(tur, c).forEach(function (s, i) { m.push('• ' + (tur === 'Vefat' && i === 0 ? 'Cenaze tarihi' : s[0]) + ': ' + s[1]); });
     return { baslik: baslik, metin: m.join('\n') };
@@ -678,7 +694,7 @@
       h += buyuk(c.konu, '[ TOPLANTI KONUSU / BAŞLIĞI ]');
     } else {
       h += satir(462, c.cins ? merhum(c) : t ? 'Merhum / Merhume' : 'Merhum', 'ik-merhum');
-      h += buyuk(c.ad, '[ AD SOYAD ]');
+      h += buyuk(mevlitAd(c), '[ AD SOYAD ]');
     }
     ilanBilgi(tur, c, t).forEach(function (s, i) { if (Y.bilgi[i]) h += satir(Y.bilgi[i], esc(s[0]) + ': ' + esc(s[1])); });
     return '<div class="ik' + (o.cls ? ' ' + o.cls : '') + '" style="background-image:url(\'' + esc(sablon) + '\')" role="img" aria-label="' +
