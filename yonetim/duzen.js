@@ -24,7 +24,7 @@
 
   /* ---------------- bölümler ---------------- */
   var ORNEK = {
-    'Vefat': ['Örnek: Ahmet YILMAZ Hakk\'ın rahmetine kavuşmuştur', 'Örnek: Cenazesi yarın öğle namazına müteakip köy camiinden kaldırılacaktır. Merhuma Allah\'tan rahmet, ailesine başsağlığı dileriz.'],
+    'Vefat': ['Örnek: Ahmet YILMAZ Hakk\'ın rahmetine kavuşmuştur', 'Örnek: Cenazesi yarın öğle namazını müteakip köy camiinden kaldırılacaktır. Merhuma Allah\'tan rahmet, ailesine başsağlığı dileriz.'],
     'Düğün': ['Örnek: Ali ile Ayşe evleniyor', 'Örnek: Düğünümüz 12 Temmuz Cumartesi günü köy meydanında yapılacaktır. Tüm köylülerimiz davetlidir.'],
     'Nişan': ['Örnek: Mehmet ile Zeynep nişanlanıyor', 'Nişanın yeri, günü ve saati…'],
     'Mevlit': ['Örnek: Merhum Hasan Kaya için mevlit', 'Örnek: Cuma günü ikindi namazından sonra köy camiinde okunacaktır.'],
@@ -914,6 +914,38 @@
     return v;
   }
 
+  /* Duyuru, ilan ve etkinlik yazım düzeni (25 Ara 2026; "Öğle Namazına müteakip" yazılmış mevlit davetinden sonra).
+     Yazının neresinde olursa olsun: "öğle namazına / namazından / namazı müteakip", "öğle müteakip", "mütakip" → "öğle namazını müteakip".
+     Saat kutusunda ayrıca büyük harf ve "öğlen namazı", yer kutularında ilk harf ve "Çarşı camii" → "Çarşı Camii" düzeltilir. */
+  function muteakipDuzelt(s) {
+    return String(s || '').replace(/m[üu]te?[aâ]k[ıi][pb](en)?(?![a-zçğıöşü])/gi, function (w, en) { return (w.charAt(0) === 'M' ? 'M' : 'm') + 'üteak' + (en ? 'iben' : 'ip'); })
+      .replace(/(^|[^a-zçğıöşü])(sabah|öğlen?|[iİ]kindi|akşam|yats[ıi]|cuma|bayram|cenaze|teravih)(?:\s+namaz[a-zçğıöşü]*)?\s+(müteakip|müteakiben)/gi, function (m, on, vakit, son) {
+        return on + vakit.replace(/^(öğle)n$/i, '$1') + ' namazını ' + son.toLocaleLowerCase('tr');
+      })
+      .replace(/(^|[^a-zçğıöşü])(namaz)(?:a|dan)\s+(müteakip|müteakiben)/gi, '$1$2ı $3');
+  }
+  function ilkBuyuk(s) { return s.charAt(0).toLocaleUpperCase('tr') + s.slice(1); }
+  function saatDuzelt(s) {
+    s = String(s || '');
+    if (s === s.toLocaleUpperCase('tr')) s = s.toLocaleLowerCase('tr');   // tamamı BÜYÜK yazılmışsa
+    s = muteakipDuzelt(s).replace(/\s+/g, ' ').trim()
+      .replace(/(^|\s)(sabah|öğlen?|[iİ]kindi|akşam|yats[ıi]|cuma)\s+(namaz[a-zçğıöşü]*)(\s+sonra(?![a-zçğıöşü]))?/gi, function (m, on, vakit, namaz, sonra) {
+        return on + vakit.replace(/^(öğle)n$/i, '$1') + ' ' + namaz.replace(/I/g, 'ı').toLocaleLowerCase('tr') + (sonra ? ' sonra' : '');
+      });
+    return s && ilkBuyuk(s);
+  }
+  function yerDuzelt(s) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    return s && ilkBuyuk(s).replace(/([A-ZÇĞİÖŞÜ]\S*\s+)(cami|mezarl[ıi])(?=[a-zçğıöşü]*(?:\s|,|$))/g, function (m, on, ad) { return /^Köy\s/.test(on) ? m : on + ilkBuyuk(ad); });
+  }
+  // v: duyuru, etkinlik ya da bir ilanın bilgileri (ilan: { saat, yer, defin… })
+  function yaziDuzelt(v) {
+    ['baslik', 'metin', 'ad'].forEach(function (k) { if (v[k]) v[k] = muteakipDuzelt(v[k]); });
+    if (v.saat) v.saat = saatDuzelt(v.saat);
+    ['yer', 'defin'].forEach(function (k) { if (v[k]) v[k] = yerDuzelt(v[k]); });
+    return v;
+  }
+
   function istekYayinla(id, tur) {
     var ilan = tur === 'ilan', etk = tur === 'etkinlik';
     var col = ilan ? 'pazar' : etk ? 'etkinlikler' : 'rehber', liste = ilan ? 'ilanlar' : etk ? 'etkinlikler' : 'rehber', ne = ilan ? 'İlan' : etk ? 'Etkinlik' : 'İşletme';
@@ -934,6 +966,7 @@
         { tur: C.rehberTur(x.tur), tarih: C.todayIso(), baslik: x.baslik, aciklama: x.aciklama, adres: x.adres, kisi: x.ad, telefon: x.telefon, link: C.linkUrl(x.link), foto: paths[0] });
       if (paths.length > 1) item.fotolar = paths.slice(1).map(function (p) { return { foto: p }; });
       if (col === 'rehber') esnafDuzelt(item);
+      if (etk) yaziDuzelt(item);
       return updateJson(COLS[col].file, function (data) { return [item].concat(C.arr(data)); }, 'Panel: ' + COLS[col].one + ' eklendi (ziyaretçinin isteği) – ' + x.baslik);
     }).then(function (list) {
       site.set(col, list);
@@ -1186,7 +1219,7 @@
       if (f.type === 'date') v = C.normIso(v);
       if (v) c[f.key] = v;
     });
-    return c;
+    return yaziDuzelt(c);   // önizleme de düzeltilmiş hâlini gösterir
   }
   function ilanOnizle(root) {
     var b = root.querySelector('#edIlanOn .ed-ilan-kart'); if (!b) return;
@@ -1302,6 +1335,8 @@
         if (form.ilan) {
           // başlık ve metin ilandan yazılır; görseli GitHub Actions çizer (araclar/ilan-gorseli.js), o zamana kadar vefatta şablonun boş hâli görünür
           var cz = ilanOku(root), m = C.ilanMetin(form.ilan, cz), ayni = item.tur === form.ilan && JSON.stringify(cz) === JSON.stringify(item.ilan || null);
+          // kişi değişmediyse mevlit duyurusunun başlığı aynı kalır: sayfa adresi ve Instagram kaydı başlığa bağlı
+          if (form.ilan === 'Mevlit' && item.tur === 'Mevlit' && item.baslik && item.ilan && item.ilan.ad === cz.ad && item.ilan.cins === cz.cins) m.baslik = item.baslik;
           v.baslik = m.baslik; v.metin = m.metin; v.ilan = cz;
           var eskiIlan = /^images\/ilan\//.test(item.foto || '') ? item.foto : '';
           form.photo = { path: eskiIlan || (form.ilan === 'Vefat' ? VEFAT_FOTO : ''), b64: '', preview: '' };
@@ -1309,6 +1344,7 @@
         }
         if (c.autoDate) v.tarih = isNew ? C.todayIso() : (item.tarih || C.todayIso());
         if (col === 'rehber') esnafDuzelt(v);
+        if (col === 'etkinlikler' || (col === 'duyurular' && !form.ilan)) yaziDuzelt(v);
         // Linkten hazırlanan haber: fotoğraf seçilmediyse haberin kendi fotoğrafını GitHub Actions indirsin (araclar/haber-foto-indir.py)
         if (linkKutu && form.hz && v.link && !form.photo.path && !form.photo.b64) { v.foto_indir = true; if (form.hz.foto_url) v.foto_url = form.hz.foto_url; }
         saveItem(col, v, orig);
