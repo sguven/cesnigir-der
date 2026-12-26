@@ -1,5 +1,28 @@
 [
   {
+    "tur": "Tarihten",
+    "tarih": "2026-11-22",
+    "baslik": "Atatürk'ün köyümüzden geçişi (1919)",
+    "metin": "Bundan 107 yıl önce, Millî Mücadele'nin ilk aylarında Mustafa Kemal Paşa köyümüzden geçti. Paşa ve Heyet-i Temsiliye, 18 Aralık 1919'da Sivas'tan Ankara'ya doğru yola çıkmıştı. Kayseri, Mucur, Hacıbektaş ve Kırşehir'den sonra 25 Aralık gecesini Kaman'da geçirdiler.\n\nKaman'da heyeti Kuvâ-yı Milliye başkanı Keskinli Rıza Bey atlı adamlarıyla karşıladı. 26 Aralık Cuma sabahı Kaman'dan çıkan heyet, Ankara'ya tam yüz kilometre uzaklıktaki köyümüzde mola verdi ve burada birer kahve içildi. Geceyi Beynam köyünde geçiren heyet, 27 Aralık 1919'da Ankara'ya girdi.\n\nKaman'da Paşa'yı ağırlayan Ali Çavuş'un yeğeni Mehmet Bektaş'ın anlattığına göre, Paşa yolda nerede kalabileceğini sorunca Ali Çavuş ona \"Köprü köyünde Hacı Ali Ağa'nın odasında kalırsınız\" demiştir.\n\nAyrıntılar Tarihimiz sayfasında. Hacı Ali Ağa'nın odasını ya da bu geçişe dair bir hatırayı bilen büyüklerimiz derneğimize ulaşırsa çok seviniriz.",
+    "foto": "images/ataturk-karsilama-1919.jpg",
+    "olay_tarihi": "26 Aralık 1919",
+    "kaynak": "Prof. Dr. Ali Satan, TÜBA (Hüsrev Gerede ve Mazhar Müfit Kansu'nun anılarına dayanarak); G. Çaykıran, ATAM Dergisi 108, 2023; Mehmet Bektaş'ın anıları (aktaran Adnan Yılmaz)",
+    "link": "https://www.tuba.gov.tr/files/yayinlar/tarih-serisi/TUBA-978-625-8352-74-0_ch03.pdf",
+    "foto_aciklama": "Mustafa Kemal Paşa ve heyetin Millî Mücadele yıllarında karşılanışı, arşiv fotoğrafı",
+    "fotolar": [
+      {
+        "foto": "images/ataturk-yol-haritasi.jpg",
+        "aciklama": "Sivas'tan Ankara'ya yolculuk, 18–27 Aralık 1919. Köprüköy 26 Aralık'ta. Konumlar yaklaşıktır.",
+        "ust": true
+      },
+      {
+        "foto": "images/ataturk-karsilama-tablo.jpg",
+        "aciklama": "Heyetin halk tarafından karşılanışını canlandıran bir tablo."
+      }
+    ],
+    "eski_id": "2026-11-22-ataturk-koyumuzden-gecti-26-aralik-1919"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-24",
     "baslik": "Keskin ve Balışeyh'e yeni süt toplama merkezi kuruldu",
@@ -743,29 +766,6 @@
     "foto": "images/gorsel-don-uyarisi-kirikkale.jpg",
     "kaynak": "İl Gazetesi",
     "link": "https://www.ilgazetesi.com.tr/gunes-aldatmasin-kirikkale-icin-dondurucu-gece-uyarisi-geldi-337173h.htm"
-  },
-  {
-    "tur": "Tarihten",
-    "tarih": "2026-11-22",
-    "baslik": "Atatürk'ün köyümüzden geçişi (1919)",
-    "metin": "Bundan 107 yıl önce, Millî Mücadele'nin ilk aylarında Mustafa Kemal Paşa köyümüzden geçti. Paşa ve Heyet-i Temsiliye, 18 Aralık 1919'da Sivas'tan Ankara'ya doğru yola çıkmıştı. Kayseri, Mucur, Hacıbektaş ve Kırşehir'den sonra 25 Aralık gecesini Kaman'da geçirdiler.\n\nKaman'da heyeti Kuvâ-yı Milliye başkanı Keskinli Rıza Bey atlı adamlarıyla karşıladı. 26 Aralık Cuma sabahı Kaman'dan çıkan heyet, Ankara'ya tam yüz kilometre uzaklıktaki köyümüzde mola verdi ve burada birer kahve içildi. Geceyi Beynam köyünde geçiren heyet, 27 Aralık 1919'da Ankara'ya girdi.\n\nKaman'da Paşa'yı ağırlayan Ali Çavuş'un yeğeni Mehmet Bektaş'ın anlattığına göre, Paşa yolda nerede kalabileceğini sorunca Ali Çavuş ona \"Köprü köyünde Hacı Ali Ağa'nın odasında kalırsınız\" demiştir.\n\nAyrıntılar Tarihimiz sayfasında. Hacı Ali Ağa'nın odasını ya da bu geçişe dair bir hatırayı bilen büyüklerimiz derneğimize ulaşırsa çok seviniriz.",
-    "foto": "images/ataturk-karsilama-1919.jpg",
-    "olay_tarihi": "26 Aralık 1919",
-    "kaynak": "Prof. Dr. Ali Satan, TÜBA (Hüsrev Gerede ve Mazhar Müfit Kansu'nun anılarına dayanarak); G. Çaykıran, ATAM Dergisi 108, 2023; Mehmet Bektaş'ın anıları (aktaran Adnan Yılmaz)",
-    "link": "https://www.tuba.gov.tr/files/yayinlar/tarih-serisi/TUBA-978-625-8352-74-0_ch03.pdf",
-    "foto_aciklama": "Mustafa Kemal Paşa ve heyetin Millî Mücadele yıllarında karşılanışı, arşiv fotoğrafı",
-    "fotolar": [
-      {
-        "foto": "images/ataturk-yol-haritasi.jpg",
-        "aciklama": "Sivas'tan Ankara'ya yolculuk, 18–27 Aralık 1919. Köprüköy 26 Aralık'ta. Konumlar yaklaşıktır.",
-        "ust": true
-      },
-      {
-        "foto": "images/ataturk-karsilama-tablo.jpg",
-        "aciklama": "Heyetin halk tarafından karşılanışını canlandıran bir tablo."
-      }
-    ],
-    "eski_id": "2026-11-22-ataturk-koyumuzden-gecti-26-aralik-1919"
   },
   {
     "tur": "Haber",
