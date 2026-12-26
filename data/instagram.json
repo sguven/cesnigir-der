@@ -1607,6 +1607,23 @@
       "secilen": "d-2026-12-24-keskin-ve-baliseyh-e-yeni-sut-toplama-merkezi-kuru",
       "puan": 26.4,
       "neden": "taban +20, tazelik +15, yerellik +15, denge -11, saat -8, performans -4.6 (Keskin)"
+    },
+    {
+      "zaman": "2026-12-26T06:41:28.210Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 97,
+      "elenen": 97,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 3,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 94
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": "d-2026-12-23-turkiye-de-2027-cevre-cezalari-aniz-yakma-ve-cop-c",
+      "puan": -4.6,
+      "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +11, denge -11, ust_uste -20, performans -4.6",
+      "yalniz_hikaye": true
     }
   ],
   "yalniz_hikaye": {
