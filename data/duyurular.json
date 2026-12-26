@@ -209,10 +209,10 @@
   {
     "tur": "Duyuru",
     "tarih": "2026-12-22",
-    "zamanli": true,
     "baslik": "Yeni oyun: Çeşnigir Strike, köyümüzde nişan oyunu",
     "metin": "Sitemize yeni bir oyun ekledik: Çeşnigir Strike. Köprüköy'ün 3 boyutlu modelinde, aynı sokaklarda, evlerin arasında ve Çeşnigir Köprüsü'nde nişan oyunu oynayabilirsiniz.\n\nOyunda neler var?\n• 🤖 Botlar: Köylü, dede ve gulyabani botlarını vurun.\n• 👥 Birlikte oyna: Arkadaşlarınızla aynı köyde oynayın. Takım'da hep birlikte botlara karşı, Kapışma'da birbirinize karşı.\n• 🛒 Silah marketi: Vurdukça para kazanın, marketten yeni silah alın.\n• ❤️ Can: Camide ve belediyede canınızı doldurun.\n\nNasıl oynanır? Soldaki daireyle yürüyün, ekranı kaydırıp nişan alın, dokununca ateş edin. Telefonu yan çevirirseniz daha rahat oynarsınız.\n\nAçmak için aşağıdaki \"Oyuna başla\" düğmesine dokunun ya da tarayıcıya cesnigirder.org/strike yazın.\n\nBol şans!",
     "foto": "images/haber/cesnigir-strike-duyuru.jpg",
+    "zamanli": true,
     "dugme_link": "strike/",
     "dugme_yazi": "Oyuna başla",
     "yayin_saat": "14:00"
