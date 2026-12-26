@@ -1624,6 +1624,41 @@
       "puan": -4.6,
       "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +11, denge -11, ust_uste -20, performans -4.6",
       "yalniz_hikaye": true
+    },
+    {
+      "zaman": "2026-12-26T16:41:09.942Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 96,
+      "elenen": 2,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 7
+        },
+        "foto": {
+          "stok": 57,
+          "aralik": 6,
+          "gecen": 5.9
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 16
+        },
+        "sizden": {
+          "stok": 6,
+          "aralik": 30,
+          "gecen": 17.3
+        }
+      },
+      "ilk3": [],
+      "secilen": null,
+      "neden": "uygun kayıt yok"
     }
   ],
   "yalniz_hikaye": {
