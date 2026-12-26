@@ -149,11 +149,12 @@
     var d = data.duyurular || [];
     var sabit = function (p) { return p.sabit === 'Evet' || p.sabit === true; };
     var l = d.filter(function (p) { return !sabit(p); });
-    // zamanlı duyuru (önceden girilip ileri tarihe kurulan) kendi tarihinden eski kayıtların üstüne geçer: yayın günü en üstte görünür
+    // zamanlı duyuru (önceden girilip ileri tarihe kurulan) kendisinden yeni tarihli son kaydın hemen altına girer: yayın günü en üsttedir, sonra yeni kayıtlar geldikçe iner.
+    // İlk eski kayıtta durulmaz: elle yukarı taşınan eski tarihli duyuru (ör. Atatürk 1919) zamanlıları hep en üstte tutuyordu.
     l.filter(function (p) { return p.zamanli; }).forEach(function (z) {
       l.splice(l.indexOf(z), 1);
-      var t = C.normIso(z.tarih), i = 0;
-      while (i < l.length && (C.normIso(l[i].tarih) || '') > t) i++;
+      var t = C.normIso(z.tarih), i = l.length;
+      while (i > 0 && (C.normIso(l[i - 1].tarih) || '') <= t) i--;
       l.splice(i, 0, z);
     });
     return d.filter(sabit).concat(l);
