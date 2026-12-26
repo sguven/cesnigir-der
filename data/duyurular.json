@@ -195,17 +195,6 @@
     "yayin_saat": "14:00"
   },
   {
-    "tur": "Duyuru",
-    "tarih": "2026-12-29",
-    "zamanli": true,
-    "baslik": "Yeni oyun: Köprüköy Av Partisi",
-    "metin": "Sitemize yeni bir oyun ekledik: Köprüköy Av Partisi. Köyümüzün 3 boyutlu modelinde elinizde tüfekle ava çıkıyorsunuz.\n\nAv partisinde neler var?\n• 🗺️ Av yerleri: Haritadan seçin: Çeşnigir Köprüsü, Aşağı lokanta, Kuzey sırtları ya da Güney çayırı.\n• 🦌 Hayvanlar: Geyik, tavşan, ördek, yaban kazı ve yaban domuzu. Dikkat, yaban domuzu üstünüze koşabilir!\n• 🎯 Tüfekler: Eski çifteyle başlarsınız. Avladıkça para kazanır, daha iyi tüfek alırsınız. En iyisiyle çok uzaktan vurabilirsiniz.\n• 🔊 Sesler: Her tüfeğin kendi sesi var, vadide yankılanır.\n\nNasıl oynanır? Dürbünle çevreyi inceleyin, nişan alıp ATEŞ'e basın. Başka yere geçmek için \"Av yeri\" düğmesine dokunun.\n\nAçmak için aşağıdaki \"Ava çık\" düğmesine dokunun ya da tarayıcıya cesnigirder.org/av yazın.\n\nRastgele!",
-    "foto": "images/haber/koprukoy-av-partisi-duyuru.jpg",
-    "dugme_link": "av/",
-    "dugme_yazi": "Ava çık",
-    "yayin_saat": "14:00"
-  },
-  {
     "tur": "Haber",
     "tarih": "2026-12-14",
     "baslik": "Kırıkkale'de aralık doğal gaz sınırı 410,64 metreküp",
