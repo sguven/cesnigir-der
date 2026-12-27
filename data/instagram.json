@@ -1674,6 +1674,61 @@
       "ilk3": [],
       "secilen": null,
       "neden": "sabah slotuna uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-27T16:41:11.980Z",
+      "slot": "19:40",
+      "slot_turu": "normal",
+      "aday": 96,
+      "elenen": 2,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2
+      },
+      "araliklar": {
+        "esnaf": {
+          "stok": 29,
+          "aralik": 13,
+          "gecen": 8
+        },
+        "foto": {
+          "stok": 57,
+          "aralik": 6,
+          "gecen": 6.9
+        },
+        "video": {
+          "stok": 2,
+          "aralik": 183,
+          "gecen": 17
+        },
+        "sizden": {
+          "stok": 6,
+          "aralik": 30,
+          "gecen": 18.3
+        }
+      },
+      "ilk3": [
+        {
+          "kimlik": "f-2026-12-18-213336-93b27",
+          "sinif": "foto",
+          "puan": 52.5,
+          "neden": "stok aralığı doldu (foto: 57 kayıt, 6 günde 1; 6 gündür yok); taban +30, denge +11, saat +8, performans +3.5"
+        },
+        {
+          "kimlik": "f-2026-11-30-011545-2v996",
+          "sinif": "foto",
+          "puan": 52.49,
+          "neden": "taban +30, denge +11, saat +8, performans +3.5"
+        },
+        {
+          "kimlik": "f-2026-12-01-180005-kopru-at-arabalari",
+          "sinif": "foto",
+          "puan": 52.48,
+          "neden": "taban +30, denge +11, saat +8, performans +3.5"
+        }
+      ],
+      "secilen": "f-2026-12-18-213336-93b27",
+      "puan": 52.5,
+      "neden": "stok aralığı doldu (foto: 57 kayıt, 6 günde 1; 6 gündür yok); taban +30, denge +11, saat +8, performans +3.5"
     }
   ],
   "yalniz_hikaye": {
