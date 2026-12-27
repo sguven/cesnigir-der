@@ -1659,6 +1659,21 @@
       "ilk3": [],
       "secilen": null,
       "neden": "uygun kayıt yok"
+    },
+    {
+      "zaman": "2026-12-27T06:41:33.948Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 96,
+      "elenen": 96,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 94
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ],
   "yalniz_hikaye": {
