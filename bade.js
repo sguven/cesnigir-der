@@ -56,7 +56,9 @@
     shown=i;
     ctx.clearRect(0,0,W,H);
     ctx.drawImage(sheet, i%COLS*W,Math.floor(i/COLS)*H,W,H,0,0,W,H);
-    hit.setAttribute('d',outline(i));
+    // Ayaktayken yattığı yer de dokunma alır: aynı noktayı okşamaya devam eden parmak boşa düşmesin.
+    const line=outline(i);
+    hit.setAttribute('d',i?line+(outlines[0]||''):line);
   }
 
   // Yeri: üst başlıkta boşluk varsa menünün üstü, telefonda alt sekmelerin üstü ("Yukarı" düğmesinin solu).
