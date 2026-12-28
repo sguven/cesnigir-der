@@ -1,78 +1,77 @@
 {
-  "guncellendi": "2026-12-20T05:26:44.840Z",
-  "gonderi": 24,
-  "ortanca_begeni_orani": 6.1,
+  "guncellendi": "2026-12-28T16:43:04.444Z",
+  "gonderi": 33,
+  "ortanca_begeni_orani": 5.5,
   "puan": {
-    "acil": -4.6,
     "panel": 0,
-    "foto": 3.5,
-    "video": 0.7,
-    "esnaf": -2.5,
+    "foto": 4.4,
+    "video": 1.2,
+    "esnaf": -2.1,
     "sizden": 0,
-    "haber": -4.6
+    "haber": -3.1,
+    "acil": -4.6
   },
   "tur": {
-    "acil": {
-      "n": 1,
-      "erisim": 219,
-      "begeni": 11,
-      "begeni_orani": 5,
-      "ort_erisim": 219
-    },
     "panel": {
-      "n": 8,
-      "erisim": 2640,
-      "begeni": 160,
-      "begeni_orani": 6.1,
-      "ort_erisim": 330
+      "n": 11,
+      "erisim": 3476,
+      "begeni": 190,
+      "begeni_orani": 5.5,
+      "ort_erisim": 316
     },
     "foto": {
-      "n": 6,
-      "erisim": 2982,
-      "begeni": 297,
-      "begeni_orani": 10,
-      "ort_erisim": 497
+      "n": 9,
+      "erisim": 4744,
+      "begeni": 435,
+      "begeni_orani": 9.2,
+      "ort_erisim": 527
     },
     "video": {
       "n": 4,
-      "erisim": 1314,
-      "begeni": 92,
-      "begeni_orani": 7,
-      "ort_erisim": 329
+      "erisim": 1386,
+      "begeni": 96,
+      "begeni_orani": 6.9,
+      "ort_erisim": 347
     },
     "esnaf": {
       "n": 3,
-      "erisim": 575,
-      "begeni": 12,
-      "begeni_orani": 2.1,
-      "ort_erisim": 192
+      "erisim": 727,
+      "begeni": 18,
+      "begeni_orani": 2.5,
+      "ort_erisim": 242
     },
     "sizden": {
       "n": 2,
-      "erisim": 462,
-      "begeni": 16,
-      "begeni_orani": 3.5,
-      "ort_erisim": 231
+      "erisim": 494,
+      "begeni": 18,
+      "begeni_orani": 3.6,
+      "ort_erisim": 247
+    },
+    "haber": {
+      "n": 4,
+      "erisim": 661,
+      "begeni": 11,
+      "begeni_orani": 1.7,
+      "ort_erisim": 165
     }
   },
   "slot": {
-    "09:40": {
-      "n": 8,
-      "erisim": 2006,
-      "begeni": 132,
-      "begeni_orani": 6.6,
-      "ort_erisim": 251
-    },
     "19:40": {
-      "n": 16,
-      "erisim": 6186,
-      "begeni": 456,
-      "begeni_orani": 7.4,
-      "ort_erisim": 387
+      "n": 24,
+      "erisim": 9196,
+      "begeni": 620,
+      "begeni_orani": 6.7,
+      "ort_erisim": 383
+    },
+    "09:40": {
+      "n": 9,
+      "erisim": 2292,
+      "begeni": 148,
+      "begeni_orani": 6.5,
+      "ort_erisim": 255
     }
   },
   "eski_korunan": [
-    "haber",
     "acil",
     "sizden"
   ]
