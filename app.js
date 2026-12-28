@@ -1311,9 +1311,16 @@
   var UYE_K = 'cd-uye', uyeVeri = null, uyeYuk = false;
   function uyeOturum() { try { var j = JSON.parse(localStorage.getItem(UYE_K) || 'null'); return j && j.oturum ? j : null; } catch (e) { return null; } }
   function uyeKaydet(j) { try { if (j) localStorage.setItem(UYE_K, JSON.stringify(j)); else localStorage.removeItem(UYE_K); } catch (e) { /* yok say */ } uyeLink(); }
+  /* Sayfanın en altındaki üye bağlantısı: ziyaretçiye hiç gösterilmez (28 Aralık 2026); üyeler cesnigirder.org/#/uye adresinden girer.
+     Yalnız giriş yapmış üye "Üye sayfam", panel de "Üyeler" bağlantısını görür. */
   function uyeLink() {
-    var a = $('uyeLink'); if (!a) return;
-    var o = uyeOturum(); a.textContent = o ? 'Üye sayfam' : 'Üye girişi';
+    var kutu = $('uyeSayfam'), alt = document.querySelector('.footer-bottom');
+    if (!E && !uyeOturum()) { if (kutu) kutu.remove(); return; }
+    if (kutu || !alt) return;
+    var once = alt.querySelector('a') || $('yil').nextSibling;
+    kutu = document.createElement('span'); kutu.id = 'uyeSayfam';
+    kutu.innerHTML = ' · <a href="#/uye">' + (E ? 'Üyeler' : 'Üye sayfam') + '</a>';
+    alt.insertBefore(kutu, once ? once.nextSibling : null);
   }
   var UYE_TUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
   /* Oyun Odası genel sohbeti (#/oyun/sohbet; eski #/kahve). Kodu ayrı dosyada (kahve.js), yalnız bu sayfa açılınca iner.
@@ -2551,7 +2558,6 @@
     ['Bize Ulaşın', '#/bize-ulasin', 'mesaj gönder iletişim yaz öneri şikayet istek'],
     ['Oyun Odası (okey, tavla, kart oyunları)', '#/oyun', 'oyun odası okey 101 tavla pişti batak king briç kart masa taş zar pul istaka köy kahvesi kahvehane'],
     ['Oyun Odası genel sohbet', '#/oyun/sohbet', 'sohbet kahve kahvehane canlı mesaj yazış'],
-    ['Üye Girişi', '#/uye', 'üye üyelik giriş şifre aidat toplantı kararı'],
     ['Etkinlik takvimi', '#/etkinlikler', 'takvim düğün nişan mevlit toplantı bayram kandil özel gün etkinlik bildir'],
     ['Galeri', '#/fotograflar', 'fotoğraf resim video galeri gönder'],
     ['Esnaf Rehberi', '#/rehber', 'esnaf dükkan işletme usta rehber'],
@@ -3055,14 +3061,7 @@
       (E ? '' : '<li><a href="#/telefona-ekle">' + FI.telefon + 'Telefona ekle, bildirim al</a></li>') + '</ul>';
     $('footContact').innerHTML = f;
     $('yil').textContent = new Date().getFullYear();
-    // "Üye girişi" bağlantısı sayfanın en altında, "Yönetici girişi"nin yanında (panelde "Üyeler")
-    var fb2 = document.querySelector('.footer-bottom');
-    if (fb2 && !$('uyeLink')) {
-      var yl = fb2.querySelector('a'), ua = document.createElement('a');
-      ua.id = 'uyeLink'; ua.href = '#/uye';
-      if (yl) { fb2.insertBefore(ua, yl); fb2.insertBefore(document.createTextNode(' · '), yl); } else fb2.appendChild(ua);
-      if (E) ua.textContent = 'Üyeler'; else uyeLink();
-    }
+    uyeLink();
     ziyaretSayaci();
     simdiSayaci();
     konumSayaci();
