@@ -258,7 +258,7 @@
       '<p class="muted small" style="margin:0">Kapulukaya Baraj Gölü kıyısında, Keskin\'e 25 km, Kırıkkale\'ye 37 km uzaklıktayız.</p>' +
       '<p class="muted small" style="margin:8px 0 0">Gezilecek yerler: Çeşnigir Kanyonu mesire alanı, seyir terasları, tekne turu, 6,5 km yürüyüş yolu, karşı kıyıda Büklükale ören yeri.</p></div></div>';
 
-    h += '<p class="footer-note">© ' + new Date().getFullYear() + ' Çeşnigir-Der · <a href="../../yonetim/">Yönetici girişi</a></p>';
+    h += '<p class="footer-note">© ' + new Date().getFullYear() + ' Çeşnigir-Der</p>';
     $('about').innerHTML = h;
   }
 
