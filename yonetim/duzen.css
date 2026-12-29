@@ -483,6 +483,14 @@ html.ed-arsiv .ed-dock{display:none}
 /* Facebook grubunda paylaş */
 .ed-btn.ed-fb{flex:1 0 100%;border-color:#1463C7;color:#1463C7;min-height:50px}
 .ed-btn.ed-fb:hover{background:#EAF2FC}
+/* Instagram'da paylaş */
+.ed-btn.ed-ig{flex:1 0 100%;border-color:#A8326F;color:#A8326F;min-height:50px}
+.ed-btn.ed-ig:hover{background:#FBEDF4}
+.ed-ig-on{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.ed-ig-on[hidden]{display:none}
+.ed-ig-on input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:#A8326F}
+.ed-ig-on b,.ed-ig-on small{display:block}
+.ed-ig-on small{font-size:16px;line-height:1.4;margin-top:2px}
 .ed-fb-liste{list-style:none;margin:0;padding:0}
 .ed-fb-adim{display:flex;gap:12px;margin:0 0 14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:12px}
 .ed-fb-adim>div{flex:1;min-width:0}

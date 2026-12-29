@@ -174,7 +174,8 @@
     box: '<path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/>',
     left: '<path d="m15 5-7 7 7 7"/>',
     copy: '<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>',
-    fb: '<path fill="currentColor" stroke="none" d="M13.5 22v-8h2.7l.4-3.1h-3.1V8.9c0-.9.3-1.5 1.6-1.5h1.7V4.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.7V14h2.7v8h3.1Z"/>'
+    fb: '<path fill="currentColor" stroke="none" d="M13.5 22v-8h2.7l.4-3.1h-3.1V8.9c0-.9.3-1.5 1.6-1.5h1.7V4.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.7V14h2.7v8h3.1Z"/>',
+    ig: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.2 6.8h.01"/>'
   };
   function icon(n) {
     return '<svg class="ed-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
@@ -315,7 +316,9 @@
       '<button type="button" class="ed-btn" data-act="edit" data-col="' + col + '" data-ix="' + ix + '">' + icon('edit') + (big ? c.big : 'Düzenle') + '</button>' +
       '<button type="button" class="ed-btn red" data-act="del" data-col="' + col + '" data-ix="' + ix + '">' + icon('trash') + 'Sil</button>' +
       (col === 'duyurular' && fbGrup() && !C.ileriTarihli(site.data()[col][ix] || {}) ?
-        '<button type="button" class="ed-btn ed-fb" data-act="fbgrup" data-ix="' + ix + '">' + icon('fb') + 'Facebook grubunda paylaş</button>' : '') + '</div>');
+        '<button type="button" class="ed-btn ed-fb" data-act="fbgrup" data-ix="' + ix + '">' + icon('fb') + 'Facebook grubunda paylaş</button>' : '') +
+      (col === 'duyurular' && igOlur(site.data()[col][ix]) ?
+        '<button type="button" class="ed-btn ed-ig" data-act="ig" data-ix="' + ix + '">' + icon('ig') + 'Instagram\'da paylaş</button>' : '') + '</div>');
   }
   // Etkinlikler için ayrı "ekle" yok (Serhat, 8 Aralık 2026): takvime düğün, nişan, toplantı ve mevlit duyurudan girer;
   // ziyaretçilerin gönderdiği etkinlikler onayla takvime eklenir, mevcut etkinlikler Düzenle/Sil ile değişir.
@@ -1206,6 +1209,7 @@
       if (f && f.ilan) b.hidden = f.ilan !== on; else if (f && f.sadece) b.hidden = f.sadece.indexOf(tur) < 0; else if (ILAN_GIZLI.indexOf(n) >= 0) b.hidden = !!on;
     });
     var det = root.querySelector('details.ed-extra'); if (det) det.hidden = !!on;
+    var ig = root.querySelector('#edIgKutu'); if (ig) ig.hidden = tur === 'Vefat';
     var on2 = root.querySelector('#edIlanOn'); if (on2) on2.hidden = !on;
     if (on) ilanOnizle(root);
   }
@@ -1325,7 +1329,8 @@
         '<span class="ed-help">Yukarıdaki bilgileri doldurdukça ilan kendiliğinden yazılır. Yayınlayınca sitede bu ilan, Instagram ve WhatsApp için de aynı görsel hazırlanır (birkaç dakika sürer).</span>' +
         '<div class="ed-ilan-kart"></div></div>' : '') +
       (extraF.length ? '<details class="ed-extra"' + ((item.kaynak || item.link || item.olay_tarihi) ? ' open' : '') + '><summary>Başka bir siteden haber ya da tarihten bir yazı mı? (isteğe bağlı)</summary>' +
-        extraF.map(function (f) { return fieldHtml(f, val(f)); }).join('') + '</details>' : ''),
+        extraF.map(function (f) { return fieldHtml(f, val(f)); }).join('') + '</details>' : '') +
+      (linkKutu ? '<label class="ed-ig-on" id="edIgKutu"><input type="checkbox" id="edIgOn"><span><b>Instagram\'da da hemen paylaş</b><small>Yayınlayınca birkaç dakika içinde akışa ve hikâyeye gider.</small></span></label>' : ''),
       isNew ? 'Yayınla' : 'Kaydet', function () {
         var turNe = (root.querySelector('input[name="tur"]:checked') || {}).value;
         var fl = c.fields.filter(function (f) { return !f.sadece || f.sadece.indexOf(turNe) >= 0; }).filter(function (f) { return form.ilan ? (f.ilan ? f.ilan === form.ilan : !(f.extra || ILAN_GIZLI.indexOf(f.name) >= 0)) : !f.ilan; });
@@ -1347,6 +1352,7 @@
         if (col === 'etkinlikler' || (col === 'duyurular' && !form.ilan)) yaziDuzelt(v);
         // Linkten hazırlanan haber: fotoğraf seçilmediyse haberin kendi fotoğrafını GitHub Actions indirsin (araclar/haber-foto-indir.py)
         if (linkKutu && form.hz && v.link && !form.photo.path && !form.photo.b64) { v.foto_indir = true; if (form.hz.foto_url) v.foto_url = form.hz.foto_url; }
+        form.ig = !!(linkKutu && $('edIgOn') && $('edIgOn').checked);
         saveItem(col, v, orig);
       });
     bindForm(root, col);
@@ -1539,6 +1545,7 @@
       } else rerender();
       flash(col, at);
       toast(orig ? 'Değişiklik kaydedildi' : 'Yayınlandı', 'Herkes 1-2 dakika içinde görecek.');
+      if (form.ig && col === 'duyurular') igSonra(saved);
     }).catch(function (e) {
       busy(false);
       fail('Kaydedilemedi', e).then(function (r) { if (r === 'gone') { closeSheet(true); refresh(col); } });
@@ -1672,6 +1679,67 @@
         navigator.share({ files: [dosya] }).then(function () { durum('edFbF', 'Fotoğraf hazır', true); }, function (e) { if (!e || e.name !== 'AbortError') indir(); });
       } else indir();
     };
+  }
+
+  /* ---------------- Instagram'da paylaş (Serhat, 30 Aralık 2026) ----------------
+     Panel yalnız data/instagram-panel.json'a istek yazar; GitHub'daki "Instagram (panelden)" iş akışı görseli hazırlar, akışa ve hikâyeye
+     gönderir, sonucu aynı dosyaya yazar (araclar/instagram-panel.js). Vefat duyuruları Instagram'da paylaşılmaz (Serhat, 12 Aralık 2026). */
+  var IG_FILE = 'data/instagram-panel.json', IG_SURE = 15 * 6e4;
+  function igOlur(p) { return !!p && p.tur !== 'Vefat' && !C.ileriTarihli(p) && !C.marketDuyurusu(p); }
+  function igTaze(k, ms) { return Date.now() - Date.parse(k.guncel || k.zaman) < ms; }
+  function igSonra(p) {   // formdaki kutu işaretliydi: ayrıca sorulmaz
+    if (igOlur(p)) igIste(p);
+    else if (p.tur !== 'Vefat') dialog('Instagram\'a gönderilmedi', 'Duyuru ileri tarihli. Yayınlandığı gün altındaki "Instagram\'da paylaş" düğmesine basabilirsiniz.', 'Tamam', { single: true });
+  }
+  function igPaylas(ix) {
+    var p = site.data().duyurular[ix]; if (!p) return;
+    var id = 'd-' + site.pid(p);
+    busy('Bakılıyor…');
+    Promise.all([getJson(IG_FILE), getJson('data/instagram.json')]).then(function (r) {
+      busy(false);
+      var k = ((r[0].data || {}).istekler || {})[id], eski = ((r[1].data || {}).paylasilan || {})[id];
+      if (k && k.durum === 'paylasildi') eski = k.guncel;
+      if (eski) return dialog('Zaten paylaşıldı', 'Bu duyuru Instagram\'da ' + C.longDate(String(eski).slice(0, 10), true) + ' günü paylaşılmış. Aynı duyuru ikinci kez paylaşılmaz.', 'Tamam', { single: true });
+      if (k && (k.durum === 'istendi' || k.durum === 'paylasiliyor') && igTaze(k, 25 * 6e4)) { toast('Zaten gönderiliyor', 'Sonuç burada görünecek.'); igIzle(id); return; }
+      var supheli = k && (k.durum === 'belirsiz' || k.durum === 'paylasiliyor');
+      return dialog(supheli ? 'Önce Instagram\'a bakın' : 'Instagram\'da paylaşılsın mı?',
+        supheli ? 'Bu duyuru daha önce gönderildi ama sonucu öğrenilemedi, paylaşılmış olabilir. Instagram\'da yoksa yeniden gönderin.'
+          : '"' + p.baslik + '" derneğin Instagram hesabında hemen paylaşılacak. Paylaşım buradan geri alınamaz, yalnız Instagram uygulamasından silinir.' +
+            (p.link ? ' Köyümüzle ilgili olmayan bölge haberi yalnız hikâyede paylaşılır.' : ''),
+        supheli ? 'Instagram\'da yok, yeniden gönder' : 'Evet, paylaş').then(function (ok) { if (ok) igIste(p); });
+    }).catch(function (e) { busy(false); fail('Instagram\'a gönderilemedi', e); });
+  }
+  function igIste(p) {
+    var id = 'd-' + site.pid(p);
+    busy('Instagram\'a gönderiliyor…');
+    updateJson(IG_FILE, function (d) {
+      d = d && d.istekler ? d : { istekler: {} };
+      d.istekler[id] = { zaman: new Date().toISOString(), durum: 'istendi' };
+      return d;
+    }, 'Panel: Instagram\'da paylaş – ' + p.baslik).then(function () {
+      busy(false);
+      toast('Instagram\'a gönderiliyor', 'Birkaç dakika sürer. Bu sayfayı kapatabilirsiniz.');
+      igIzle(id);
+    }).catch(function (e) { busy(false); fail('Instagram\'a gönderilemedi', e); });
+  }
+  var igIzlenen = {};
+  function igIzle(id) {
+    if (igIzlenen[id]) return;
+    igIzlenen[id] = true;
+    var bas = Date.now();
+    function bitti(t, m) { delete igIzlenen[id]; dialog(t, m, 'Tamam', { single: true }); }
+    (function bak() {
+      setTimeout(function () {
+        getJson(IG_FILE).then(function (f) {
+          var k = ((f.data || {}).istekler || {})[id] || {};
+          if (k.durum === 'paylasildi') { delete igIzlenen[id]; toast('Instagram\'da paylaşıldı', k.yalniz_hikaye ? 'Yalnız hikâyede.' : k.hikaye === false ? 'Akışta var, hikâyeye eklenemedi.' : 'Akışta ve hikâyede.'); }
+          else if (k.durum === 'hata') bitti('Instagram\'da paylaşılamadı', (k.neden || 'Bir sorun çıktı') + '.');
+          else if (k.durum === 'belirsiz') bitti('Instagram\'a bakın', 'Paylaşımın sonucu öğrenilemedi. Instagram\'da görünmüyorsa düğmeye yeniden basın.');
+          else if (Date.now() - bas < IG_SURE) bak();
+          else bitti('Henüz sonuç gelmedi', 'Paylaşım beklenenden uzun sürdü. Biraz sonra düğmeye yeniden basarsanız durumunu görürsünüz.');
+        }).catch(function () { if (Date.now() - bas < IG_SURE) bak(); else delete igIzlenen[id]; });
+      }, 12000);
+    })();
   }
 
   function removeItem(col, ix) {
@@ -2437,6 +2505,7 @@
       else if (act === 'add') { if (col === 'galeri') openGalleryAdd(); else openForm(col, null); }
       else if (act === 'gdel') removePhoto(+b.getAttribute('data-gi'));
       else if (act === 'fbgrup') fbPaylas(ix);
+      else if (act === 'ig') igPaylas(ix);
       else if (act === 'sira') siraDegis(col, ix, +b.getAttribute('data-to'));
       else if (act === 'gkat') movePhoto(+b.getAttribute('data-gi'), b.getAttribute('data-kat'));
       else if (act === 'dernek') openDernek(b.getAttribute('data-g'));

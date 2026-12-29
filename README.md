@@ -291,6 +291,16 @@ proje dosyaları `instagram-algoritma/tasarim.md`. Her çalışmada:
   değişikliği `instagram-kayit` dalına gönderir; GitHub'daki **Instagram kaydı** iş akışı (`araclar/instagram-kayit.sh`) yalnız `images/instagram/*.jpg`,
   `data/instagram.json` ve `data/instagram-performans.json` değişmişse main'e ekler, başka dosya ya da silme varsa reddeder.
 
+### Panelden hemen paylaşmak (Serhat, 30 Aralık 2026)
+
+Duyurunun altındaki **Instagram'da paylaş** düğmesi (ve yeni duyuru formundaki "Instagram'da da hemen paylaş" kutusu) duyuruyu 09.40/19.40'ı beklemeden,
+birkaç dakika içinde akışa ve hikâyeye gönderir. Panel `data/instagram-panel.json`'a istek yazar; **Instagram (panelden)** iş akışı
+(`araclar/instagram-panel.js`) görseli hazırlar, Windsor'un doğrudan adresinden paylaşır ve sonucu aynı dosyaya yazar. Yapay zekâ çalışmaz.
+
+- Kurulum: GitHub > Settings > Secrets and variables > Actions > `WINDSOR_API_KEY` (Windsor hesabının API anahtarı; Windsor'da Settings > API Access altında yazma izni açık olmalı).
+- Vefat/cenaze duyuruları, `haric` listesindekiler ve daha önce paylaşılmış kayıtlar gitmez; köyle ilgili olmayan bölge haberi yalnız hikâye olur. Araba ilanları Market'tedir, düğme yalnız duyurularda vardır.
+- Panelden paylaşılan kaydı zamanlanmış görev yeniden paylaşmaz. Saat 19.35'ten önceki panel paylaşımı günün normal paylaşımının yerine geçmez.
+
 ## Bölge haberleri ve kapak görselleri
 
 Her gün öğlen 14:00'te (İstanbul; 2 Aralık 2026'ya kadar sabah 07:17'deydi) bir zamanlanmış görev Köprüköy, Keskin, Kırıkkale ve Ankara'dan köylüyü ilgilendiren yeni haber ve duyuruları `data/duyurular.json`'a ekler
