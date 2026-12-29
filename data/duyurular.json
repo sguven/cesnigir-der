@@ -1,5 +1,18 @@
 [
   {
+    "tur": "Toplantı",
+    "tarih": "2026-12-29",
+    "baslik": "Toplantı duyurusu: deneme",
+    "metin": "Derneğimizin düzenleyeceği toplantıya tüm üyelerimizin ve hemşehrilerimizin katılımı önemle rica olunur.\n• Tarih: 1 Ocak 2027, Cuma\n• Saat: 15:00\n• Yer: Deneme test",
+    "ilan": {
+      "konu": "deneme",
+      "tarih": "2027-01-01",
+      "saat": "15:00",
+      "yer": "Deneme test"
+    },
+    "ilan_ciz": true
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-29",
     "baslik": "Kırıkkale'de İUP katılımcılarına iş arama eğitimi",
