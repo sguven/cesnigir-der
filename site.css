@@ -1608,34 +1608,39 @@ html.yazi-c .leaflet-container{zoom:.7692}
 
 /* ---------- Ana sayfa: sinematik açılış (bilgisayar ve geniş ekran, 13 Aralık 2026) ----------
    Sayfa en üstteyken köprü fotoğrafı ekranın en üstünden başlar; başlığın zemini ve amblem satırı gizlenir (fotoğrafta zaten
-   amblem ve derneğin adı var), menü yarı saydam bir şerit olarak fotoğrafın alt kenarına iner. Biraz kaydırınca her şey yumuşakça
-   bilinen hâline döner: üstte amblem, ad ve köprülü zemin, altında menü. Yalnız transform/opacity/renk geçişi: sayfa düzeni hiç
-   değişmez (fotoğraf her iki hâlde de başlığın altından başlar), yeni görsel indirilmez. Telefon ve tablette (1180 px ve altı) değişiklik yok.
-   app.js: html.ana-sayfa (ana sayfa), html.sine-ust (en üstte), --bh (başlık yüksekliği), --sine-y (menünün ineceği mesafe). */
+   amblem ve derneğin adı var), menü yarı saydam bir şerit olarak fotoğrafın alt kenarında durur.
+   29 Aralık: başlık artık gerçekten orada durur (margin-top), fotoğrafla birlikte tarayıcının kendi kaydırmasıyla çıkar ve ekranın
+   üstüne varınca yapışır (position:sticky). Eskiden menü 30 px'ten sonra .75 sn'lik transform geçişiyle yukarı gidiyor, sayfayla aynı
+   hızda kaymıyordu. Menünün yerini kaydırırken JS ya da geçişle DEĞİŞTİRMEYİN. Tepeye varırken amblem, ad ve köprülü zemin belirir.
+   Sayfa düzeni iki hâlde de aynı. Telefon ve tablet (1180 px ve altı) aşağıda ayrı.
+   app.js: html.ana-sayfa (ana sayfa), html.sine-ust (başlık henüz tepeye varmadı), --bh (başlık yüksekliği), --sine-y (başlığın aşağıda durduğu mesafe). */
 @media (min-width:1181px){
-  .ana-sayfa #icerik{margin-top:calc(-1 * var(--bh,112px))}
-  .ana-sayfa .header{--sine-y:calc(min(42.4vw,100vh - 90px) - 124px)}
+  .ana-sayfa{--sine-y:calc(min(42.4vw,100vh - 90px) - 124px)}
+  .ana-sayfa body{display:flow-root}   /* başlığın üst boşluğu body'nin dışına taşmasın */
+  .ana-sayfa .header{margin-top:var(--sine-y)}
+  .ana-sayfa #icerik{margin-top:calc(-1 * (var(--bh,112px) + var(--sine-y)))}
   .ana-sayfa .hero{position:relative}
   .ana-sayfa .hero::after{content:"";position:absolute;inset:auto 0 0;height:42%;pointer-events:none;
     background:linear-gradient(to top,rgba(12,8,5,.62),rgba(12,8,5,.28) 45%,rgba(12,8,5,0));opacity:0;transition:opacity .6s ease}
-  .ana-sayfa .hd-zemin{transition:opacity .55s ease,visibility 0s}
-  .sine-ust .hd-zemin{transition:opacity .55s ease,visibility 0s .55s}
-  /* geçiş yalnız sinematik hâle girerken: kaydırırken --hf her karede değişir, geçiş olsaydı her karede yeniden başlar ve fotoğraf kaydırmanın gerisinden gelirdi */
-  .sine-ust .header::before,.sine-ust .header::after{transition:opacity .55s ease}
-  .ana-sayfa .logo,.ana-sayfa .ara-btn,.ana-sayfa .yb-btn{transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1),visibility 0s,color .4s,background-color .4s,border-color .4s}
-  .ana-sayfa .nav{position:relative;isolation:isolate;transition:transform .75s cubic-bezier(.22,.61,.36,1)}
+  .ana-sayfa .hd-zemin{transition:opacity .3s ease,visibility 0s}
+  .sine-ust .hd-zemin{transition:opacity .3s ease,visibility 0s .3s}
+  .ana-sayfa .header::before,.ana-sayfa .header::after{transition:opacity .3s ease}   /* başlık fotoğrafın dibindeyken --hf hep 1: kaydırırken geçiş yeniden başlamaz */
+  .ana-sayfa .logo{transition:opacity .3s ease,visibility 0s}
+  .ana-sayfa .ara-btn,.ana-sayfa .yb-btn{animation:sineBelir .3s ease}
+  .ana-sayfa .nav{position:relative;isolation:isolate}
   .ana-sayfa .nav::before{content:"";position:absolute;inset:-7px -14px;z-index:-1;border-radius:16px;pointer-events:none;opacity:0;
     background:rgba(20,13,8,.38);border:1px solid rgba(255,255,255,.28);
-    -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);visibility:hidden;transition:opacity .6s ease,visibility 0s .6s}   /* görünmezken gizli: buzlu cam boşuna hesaplanmaz */
-  .ana-sayfa .nav a,.ana-sayfa .nav-diger-btn{transition:color .45s,background-color .2s}   /* text-shadow geçişsiz: geçişi her karede menüyü yeniden dizdiriyordu (18 Ara) */
+    -webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}   /* görünmezken gizli: buzlu cam boşuna hesaplanmaz */
+  .ana-sayfa .nav a,.ana-sayfa .nav-diger-btn{transition:color .3s,background-color .2s}   /* text-shadow geçişsiz: geçişi her karede menüyü yeniden dizdiriyordu (18 Ara) */
 
   /* en üstte: sinematik hâl */
   .sine-ust .hero::after{opacity:1}
   .sine-ust .hd-zemin{opacity:0;visibility:hidden}
   .sine-ust .header::before,.sine-ust .header::after{opacity:0}
-  .sine-ust .logo{opacity:0;transform:translateY(-14px);visibility:hidden;pointer-events:none;transition:opacity .45s ease,transform .5s ease,visibility 0s .5s}
-  .sine-ust .nav{transform:translateY(var(--sine-y))}
-  .sine-ust .nav::before{opacity:1;visibility:visible;transition:opacity .6s ease,visibility 0s}
+  .sine-ust .logo{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+  .sine-ust .ara-btn,.sine-ust .yb-wrap{transform:translateY(calc(-1 * var(--sine-y)))}   /* fotoğrafın üst köşesinde dururlar, onunla birlikte kayarlar */
+  .sine-ust .ara-btn,.sine-ust .yb-btn{animation:none}
+  .sine-ust .nav::before{opacity:1;visibility:visible;transition:opacity .3s ease,visibility 0s}
   .sine-ust .nav a:not([aria-current="page"]),.sine-ust .nav-diger-btn:not(.aktif){color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
   .sine-ust .nav a:not([aria-current="page"]):hover,.sine-ust .nav-diger-btn:not(.aktif):hover,.sine-ust .nav-diger.acik .nav-diger-btn:not(.aktif){background:rgba(255,255,255,.18);color:#fff}
   .sine-ust .nav .nav-diger-liste a{color:var(--ink);text-shadow:none}
@@ -1645,11 +1650,12 @@ html.yazi-c .leaflet-container{zoom:.7692}
   /* ilk açılışta menü şeridi fotoğrafın üstüne yavaşça gelir (yalnız bir kez; sayfa içi gezinmede tekrar etmez) */
   .sine-ust.sine-ilk .nav{animation:sineGel 1.1s .25s cubic-bezier(.22,.61,.36,1) both}
 }
-@keyframes sineGel{from{opacity:0;transform:translateY(calc(var(--sine-y) + 26px))}to{opacity:1;transform:translateY(var(--sine-y))}}
+@keyframes sineGel{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes sineBelir{from{opacity:0}to{opacity:1}}
 @media (min-width:1181px) and (prefers-reduced-motion:reduce){
   .ana-sayfa .hd-zemin,.ana-sayfa .header::before,.ana-sayfa .header::after,.ana-sayfa .hero::after,.ana-sayfa .logo,.ana-sayfa .ara-btn,.ana-sayfa .yb-btn,
-  .ana-sayfa .nav,.ana-sayfa .nav::before,.ana-sayfa .nav a,.ana-sayfa .nav-diger-btn{transition:none}
-  .sine-ust.sine-ilk .nav{animation:none}
+  .ana-sayfa .nav::before,.ana-sayfa .nav a,.ana-sayfa .nav-diger-btn{transition:none}
+  .sine-ust.sine-ilk .nav,.ana-sayfa .ara-btn,.ana-sayfa .yb-btn{animation:none}
 }
 
 /* ---------- Ana sayfa: telefon ve tablette sinematik açılış (13 Aralık 2026) ----------
@@ -1660,7 +1666,7 @@ html.yazi-c .leaflet-container{zoom:.7692}
    app.js: --bh (başlık yüksekliği), --sine-y (düğme satırının ineceği mesafe); aşağıdaki değerler onların yaklaşığı. */
 @media (max-width:1180px){
   .ana-sayfa #icerik{margin-top:calc(-1 * var(--bh,calc(82px + env(safe-area-inset-top,0px))))}
-  .ana-sayfa .header{--sine-y:calc(min(42.42vw,100vh - 90px) - 70px - env(safe-area-inset-top,0px))}
+  .ana-sayfa{--sine-y:calc(min(42.42vw,100vh - 90px) - 70px - env(safe-area-inset-top,0px))}
   .ana-sayfa .hero{position:relative}
   .ana-sayfa .hero::after{content:"";position:absolute;inset:auto 0 0;height:48%;pointer-events:none;
     background:linear-gradient(to top,rgba(12,8,5,.6),rgba(12,8,5,.25) 55%,rgba(12,8,5,0));opacity:0;transition:opacity .5s ease}

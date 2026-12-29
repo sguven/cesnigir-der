@@ -2965,13 +2965,15 @@
 
   // Başlığın arkasındaki köprü fotoğrafı: ana sayfada büyük fotoğraf başlığın altına girdikçe, kaydırmayla aynı hızda belirir
   // (site.css, --hf). Ani bir geçiş yok: fotoğrafın ne kadarı başlığın altına girdiyse o kadar görünür.
-  var hfTick = false, hfLast = -1, anaSayfa = false, sineSon = null;
+  var hfTick = false, hfLast = -1, anaSayfa = false, sineSon = null, sineY = 0;
   function headerPhoto() {
     if (hfTick) return; hfTick = true;
     requestAnimationFrame(function () {
       hfTick = false;
-      // Sinematik açılış (site.css): sayfa en üstteyken menü fotoğrafın altında; biraz kaydırınca başlık yumuşakça eski hâline döner
-      var su = anaSayfa && window.pageYOffset < 30 && !$('nav').classList.contains('open');   // telefonda Menü açılınca başlık normal yerine döner
+      // Sinematik açılış (site.css): sayfa en üstteyken menü fotoğrafın altında. Bilgisayarda başlık fotoğrafla birlikte kendiliğinden kayar;
+      // tepeye 70 px kala bilinen görünümüne döner. Telefon ve tablette biraz kaydırınca döner.
+      var ustte = window.innerWidth < 1181 ? window.pageYOffset < 30 : document.querySelector('.header').getBoundingClientRect().top > Math.min(70, sineY / 2);
+      var su = anaSayfa && ustte && !$('nav').classList.contains('open');   // telefonda Menü açılınca başlık normal yerine döner
       if (su !== sineSon) { sineSon = su; document.documentElement.classList.toggle('sine-ust', su); if (!su) document.documentElement.classList.remove('sine-ilk'); }
       var hero = document.querySelector('.hero'), k = 1;
       if (hero) {
@@ -2993,7 +2995,7 @@
     document.documentElement.style.setProperty('--bh', hd.offsetHeight + 'px');
     if (!hero) return;
     var y = window.innerWidth < 1181 ? hero.offsetHeight - hin.offsetTop - hin.offsetHeight + 8 : hero.offsetHeight - nv.offsetTop - nv.offsetHeight - 22;
-    hd.style.setProperty('--sine-y', Math.max(0, Math.round(y)) + 'px');
+    sineY = Math.max(0, Math.round(y)); document.documentElement.style.setProperty('--sine-y', sineY + 'px');
   }
 
   /* Telefonda ekranın altında sabit beş sekme (Serhat, 11 Aralık 2026): Ana Sayfa, Duyurular, Oyun, Galeri, Hakkımızda.
