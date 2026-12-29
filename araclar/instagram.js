@@ -60,7 +60,18 @@ var STATE = path.join(root, 'data', 'instagram.json'), OUT = path.join(root, 'im
 var AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
 function read(f, d) { try { return JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')); } catch (e) { return d; } }
-function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; s.elle_gun = s.elle_gun || {}; s.foto_onay = s.foto_onay || {}; s.foto_red = s.foto_red || {}; s.haric = s.haric || {}; return s; }
+function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.paylasilan || {}; s.elle_gun = s.elle_gun || {}; s.foto_onay = s.foto_onay || {}; s.foto_red = s.foto_red || {}; s.haric = s.haric || {}; return panelEkle(s); }
+/* Panelden "Instagram'da paylaş" ile gidenler (data/instagram-panel.json, araclar/instagram-panel.js; Serhat, 30 Aralık 2026) paylaşılmış sayılır:
+   görev aynı kaydı bir daha paylaşmaz. Yalnız bellekte eklenir, kaydet() bunları instagram.json'a yazmaz (hata olan istek yeniden denenebilsin). */
+var PANEL = {};
+// istek hâlâ geçerli mi: "istendi" 2 saat içinde işlenmediyse (iş akışı hiç çalışmadıysa) sayılmaz; "hata" paylaşılmamıştır
+function panelTaze(p) { return !!p && p.durum !== 'hata' && (p.durum !== 'istendi' || Date.now() - Date.parse(p.zaman) < 2 * 36e5); }
+function panelEkle(s) {
+  var o = (read('instagram-panel.json', null) || {}).istekler || {};
+  PANEL = {};
+  Object.keys(o).forEach(function (id) { if (!s.paylasilan[id] && panelTaze(o[id])) s.paylasilan[id] = PANEL[id] = o[id].guncel || o[id].zaman; });
+  return s;
+}
 function bugun() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); }
 function tarihYazi(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? (+m[3]) + ' ' + AYLAR[+m[2] - 1] + ' ' + m[1] : ''; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -257,7 +268,11 @@ function bugunHaberSayisi(s, now) {
 var YENI_SAAT = 24;                   // panel duyurusu/acil haber "bugünün" kaydı sayılır (sabah slotu için)
 var HABER_MAX_SAAT = 48;              // bölge haberi en çok 48 saat paylaşılabilir (gece haber kuralıyla aynı; eskiden 72)
 var PANEL_MAX_SAAT = 72;              // panelden girilen duyuru 72 saat
-function kaydet(s) { fs.writeFileSync(STATE, JSON.stringify(s, null, 2) + '\n'); }
+function kaydet(s) {
+  var p = Object.assign({}, s.paylasilan);
+  Object.keys(PANEL).forEach(function (id) { if (p[id] === PANEL[id]) delete p[id]; });
+  fs.writeFileSync(STATE, JSON.stringify(Object.assign({}, s, { paylasilan: p }), null, 2) + '\n');
+}
 
 /* PUANLI SEÇİM (Serhat onayı, 5 Aralık 2026; tasarım: proje dosyaları instagram-algoritma/tasarim.md).
    Eski "yaşa göre basamak" (24 saat, 72 saat, dolgu) yerine her adaya açıklanabilir bir puan verilir. Serhat'ın kuralları sert filtredir, puan onları delmez.
@@ -898,7 +913,7 @@ async function hazirla(kimlik) {
   }, null, 2));
 }
 
-module.exports = { saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, cenazeDuyurusu: cenazeDuyurusu, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, koyHaberiMi: koyHaberiMi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
+module.exports = { kayitlar: kayitlar, panelTaze: panelTaze, saat: saat, sabahFiltre: sabahFiltre, bekleyen: bekleyen, bugunHaberSayisi: bugunHaberSayisi, yedekler: yedekler, turIciSira: turIciSira, esnafKategorileri: esnafKategorileri, aracIlani: aracIlani, cenazeDuyurusu: cenazeDuyurusu, metin: metin, state: state, stokRaporu: stokRaporu, nedenYazi: nedenYazi, baslikTarihi: baslikTarihi, sinifi: sinifi, koyHaberiMi: koyHaberiMi, performansHesapla: performansHesapla, _son: function () { return SON_SECIM; } };
 var cmd = require.main === module ? process.argv[2] : null;
 if (cmd === 'saat') {
   console.log(JSON.stringify(saat(), null, 2));
