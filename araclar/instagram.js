@@ -678,6 +678,8 @@ var DETAY_FOTO = 'Daha fazla fotoğraf profildeki linkte 👉 cesnigirder.org (G
 var DETAY_SIZDEN = 'Sizden Gelenler sayfamızda 👉 cesnigirder.org (profildeki linkte)';
 var DEVAMI_SIZDEN = 'Devamı sayfamızda 👉 cesnigirder.org (Sizden Gelenler, profildeki linkte)';
 var DETAY_HABER = 'Haberin tamamı profildeki linkte 👉 cesnigirder.org';   // duyuru, haber, vefat…
+// Haber/duyuru hikâyesinin alt şeridinde (Serhat, 30 Aralık 2026). Hikâyeye bağlantı konamıyor, profile yönlendirilir.
+var HIKAYE_YON = 'Detaylar sitemizde · Profildeki linke tıklayın';
 // Esnaf paylaşımlarında açıkça yazılır (Serhat, 3 Aralık 2026): dernek esnaftan reklam ücreti almaz.
 var UCR_KART = 'Ücretsiz paylaşımdır · Derneğimiz köylülerimizi desteklemek için reklam ücreti almaz.';
 var UCRETSIZ = 'Bu paylaşım ücretsizdir. Derneğimiz köylülerimizi ve esnafımızı desteklemek amacıyla hiçbir reklam ücreti almaz.';
@@ -799,6 +801,8 @@ function kartHtml(k, hikaye) {
     '.alt{margin-top:24px;font-size:34px;color:#5A4C40;font-weight:500}' +
     '.ucr{margin-top:22px;font-size:28px;line-height:1.3;color:#7A2E1C;font-weight:600}' +
     '.ucr-h{color:#fff;font-size:38px;line-height:1.35;font-weight:600;text-align:center;padding:48px 80px 0}.ucr-h b{display:block;font-size:40px;font-weight:700;color:#F3D9A4;margin-bottom:18px}' +
+    // Instagram'ın alttaki cevap kutusu (~250px) üstüne gelmesin diye şeridin en üstünde, tek satır
+    '.yon{color:#F3D9A4;font-size:42px;line-height:56px;font-weight:700;text-align:center;white-space:nowrap;padding-top:26px}' +
     '.ayak{position:absolute;left:0;right:0;bottom:' + (hikaye ? 350 : 0) + 'px;height:118px;background:#7A2E1C;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 64px;font-size:34px}' +
     '.ayak .ad{display:flex;align-items:center;gap:22px}.ayak img{width:92px;height:92px;display:block}' +
     '.ayak b{font-family:"Lora",Georgia,serif;font-size:42px;letter-spacing:.02em}' +
@@ -807,7 +811,7 @@ function kartHtml(k, hikaye) {
     '<img src="' + foto + '" onload="if(this.naturalWidth/this.naturalHeight>1.25)this.className=\'dol\'"></div>' +
     '<div class="govde"><span class="tur">' + esc(tur) + '</span><h1' + (k.key === 'r' ? ' style="-webkit-line-clamp:3"' : '') + '>' + esc(baslik) + '</h1>' + (alt ? '<div class="alt">' + esc(alt) + '</div>' : '') +
     (k.key === 'r' && !hikaye ? '<div class="ucr">' + UCR_KART + '</div>' : '') + '</div>' +
-    '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip">' + (k.key === 'r' && hikaye ? '<div class="ucr-h"><b>İletişim ve ayrıntılar: cesnigirder.org › Esnaf Rehberi</b>' + UCR_KART + '</div>' : '') + '</div></body></html>';
+    '<div class="ayak"><div class="ad"><img src="' + LOGO + '"><b>ÇEŞNİGİR-DER</b></div><span>cesnigirder.org</span></div><div class="dip">' + (k.key === 'r' && hikaye ? '<div class="ucr-h"><b>İletişim ve ayrıntılar: cesnigirder.org › Esnaf Rehberi</b>' + UCR_KART + '</div>' : hikaye && k.key === 'd' && !/^özel gün$/i.test(x.tur || '') ? '<div class="yon">' + HIKAYE_YON + '</div>' : '') + '</div></body></html>';
 }
 
 // Fotoğraf kayıtları şablonsuz paylaşılır: yalnızca fotoğrafın kendisi (yazı, logo, çerçeve yok) (Serhat, 30 Kasım 2026).
