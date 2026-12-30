@@ -299,7 +299,7 @@ birkaç dakika içinde akışa ve hikâyeye gönderir. Panel `data/instagram-pan
 
 - Kurulum: GitHub > Settings > Secrets and variables > Actions > `WINDSOR_API_KEY` (Windsor hesabının API anahtarı; Windsor'da Settings > API Access altında yazma izni açık olmalı).
 - Vefat/cenaze duyuruları, `haric` listesindekiler ve daha önce paylaşılmış kayıtlar gitmez; köyle ilgili olmayan bölge haberi yalnız hikâye olur. Araba ilanları Market'tedir, düğme yalnız duyurularda vardır.
-- Panelden paylaşılan kaydı zamanlanmış görev yeniden paylaşmaz. Saat 19.35'ten önceki panel paylaşımı günün normal paylaşımının yerine geçmez.
+- Panelden paylaşılan kaydı zamanlanmış görev yeniden paylaşmaz. Panelden akışa paylaşım yapılan gün elle paylaşım günü sayılır: 19.40'ta foto, video, esnaf ve Sizden Gelenler ertesi güne kalır; bekleyen haber/duyuru yine paylaşılır.
 
 ## Bölge haberleri ve kapak görselleri
 

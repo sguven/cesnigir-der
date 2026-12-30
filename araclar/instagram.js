@@ -66,6 +66,12 @@ function state() { var s = read('instagram.json', null) || {}; s.paylasilan = s.
 var PANEL = {};
 // istek hâlâ geçerli mi: "istendi" 2 saat içinde işlenmediyse (iş akışı hiç çalışmadıysa) sayılmaz; "hata" paylaşılmamıştır
 function panelTaze(p) { return !!p && p.durum !== 'hata' && (p.durum !== 'istendi' || Date.now() - Date.parse(p.zaman) < 2 * 36e5); }
+// Panelden o gün akışa gönderilen duyuru varsa gün, elle paylaşım günü sayılır: ekstra (foto, video, esnaf, Sizden) ertesi güne kalır,
+// haber/duyuru yine gider. Yalnız hikâye olarak giden haber bunu başlatmaz.
+function panelGun(gun) {
+  var o = (read('instagram-panel.json', null) || {}).istekler || {};
+  return Object.keys(o).some(function (id) { var p = o[id]; return (p.durum === 'paylasildi' || p.durum === 'belirsiz' || p.durum === 'paylasiliyor') && !p.yalniz_hikaye && p.guncel && istGun(Date.parse(p.guncel)) === gun; }) ? 'panelden paylaşım' : '';
+}
 function panelEkle(s) {
   var o = (read('instagram-panel.json', null) || {}).istekler || {};
   PANEL = {};
@@ -486,7 +492,7 @@ function bekleyen(nowArg, slotArg) {
   var oneGecen = vadesi.map(function (v) { return v.k; });
   sirali = oneGecen.concat(sirali.filter(function (k) { return oneGecen.indexOf(k) < 0; }));
   // ELLE PAYLAŞIM GÜNÜ (Serhat, 14 Aralık 2026): o gün ekstra yok; paylaşılmayan ekstra ertesi güne kalır (aralığı dolmuş olarak öne geçer)
-  var elleGun = s.elle_gun[gun], elleErteledi = null;
+  var elleGun = s.elle_gun[gun] || panelGun(gun), elleErteledi = null;
   if (elleGun && sirali.length) {
     elleErteledi = sirali[0].sinif;
     gunluk.elle_gun = elleGun; gunluk.ertelenen = elleErteledi;
