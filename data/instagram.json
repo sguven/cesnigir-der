@@ -1836,6 +1836,21 @@
       "puan": -1.1,
       "neden": "yalnız hikâye: köyle ilgili olmayan bölge haberi, akışa uygun kayıt yok (uygun kayıt yok); taban +20, tazelik +15, yerellik +5, denge -10, ust_uste -20, saat -8, performans -3.1 (Kırıkkale)",
       "yalniz_hikaye": true
+    },
+    {
+      "zaman": "2026-12-30T06:41:27.727Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 95,
+      "elenen": 95,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 93
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ],
   "yalniz_hikaye": {
