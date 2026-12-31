@@ -11,7 +11,7 @@ html[data-sekme="icerik"] .footer-bottom{padding-bottom:104px}   /* "Ekle" düğ
 .ed-flink{background:none;border:0;padding:0;font:inherit;color:#fff;text-decoration:underline;cursor:pointer;min-height:44px}
 
 /* ---------------- Sekmeler (yonetim/sekmeler.js) ----------------
-   Başlık (köprü fotoğrafı) kayar gider, altın şeritteki 6 ana sekme ekranın üstünde kalır. Alt sekmeler hemen altındaki açık
+   Başlık (köprü fotoğrafı) kayar gider, altın şeritteki 7 ana sekme ekranın üstünde kalır. Alt sekmeler hemen altındaki açık
    şeritte köşeli düğmelerdir; sayfanın içindeki süzgeçler (Tümü, Vefat…) yuvarlak kalır, ikisi karışmasın. Telefonda yana kaydırma yok: alt sekmeler sığmazsa ikinci satıra iner. */
 .header{position:relative;z-index:32}
 .ed-siteyi{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:2px solid var(--bordo);border-radius:8px;background:rgba(255,255,255,.88);color:var(--bordo);font-weight:700;font-size:17px;text-decoration:none}
@@ -19,9 +19,10 @@ html[data-sekme="icerik"] .footer-bottom{padding-bottom:104px}   /* "Ekle" düğ
 .ed-siteyi:hover{background:var(--bordo-soft)}
 .header-in .yb-wrap{display:none}
 .sk-serit{position:sticky;top:0;z-index:31;background:#F3D79A;border-bottom:1px solid #D9B66A;box-shadow:0 2px 6px rgba(35,26,20,.1)}
-.sk-ana{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding-top:7px;padding-bottom:7px}
+.sk-ana{display:grid;grid-template-columns:repeat(7,auto);gap:6px;padding-top:7px;padding-bottom:7px}
 .sk-ana a{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 8px;border-radius:8px;border:1px solid #C9A456;background:rgba(255,255,255,.6);
   color:var(--bordo-dark);font-weight:700;font-size:18px;line-height:1.15;text-decoration:none}
+.sk-ana i{font-style:normal}
 .sk-ana a:hover{background:#fff}
 .sk-ana a[aria-current]{background:var(--bordo);border-color:var(--bordo);color:#fff}
 .sk-ana .ed-count{margin-left:0;box-shadow:0 0 0 2px #fff}
@@ -59,10 +60,11 @@ html:not([data-sekme="icerik"]) .ed-dock{display:none}
 #uyeSayfam{display:none}
 .footer{padding-top:0}
 .footer-bottom{border-top:0;margin-top:0}
+@media (max-width:899px){ .sk-ana i{display:none} }   /* dar ekranda "Oyun" */
 @media (max-width:640px){
   .ed-siteyi{min-height:46px;padding:0 12px;font-size:16px}
-  .sk-ana{gap:4px;padding:5px 6px}
-  .sk-ana a{flex-direction:column;gap:2px;min-height:56px;padding:4px 0;font-size:15px}
+  .sk-ana{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:5px 4px}
+  .sk-ana a{flex-direction:column;gap:2px;min-height:56px;padding:4px 0;font-size:clamp(12px,3.65vw,15px)}
   .sk-ana .ed-count{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 5px}
   .sk-alt .container{gap:4px;padding:6px}
   .sk-alt a{flex:1 1 auto;padding:0 10px;font-size:17px}
@@ -431,6 +433,7 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-tr{background:#fff;border:2px solid var(--line);border-radius:12px;padding:16px;margin:0 0 6px}
 .ed-tr-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .ed-tr-bas h2{font-size:24px;margin:0}
+.ed-tr-bas .ed-btn,#edKahve .sec-head .ed-btn{flex:none}
 .ed-tr-canli{font-size:20px;margin:10px 0 0;display:flex;align-items:center;gap:10px}
 .ed-tr-nokta{width:12px;height:12px;border-radius:50%;background:#1E9E5A;box-shadow:0 0 0 4px rgba(30,158,90,.18);flex:none}
 .ed-tr-nokta.gri{background:#A89A8A;box-shadow:none}

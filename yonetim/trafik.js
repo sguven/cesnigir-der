@@ -1,4 +1,4 @@
-/* Yönetim paneli · "Ziyaretçi trafiği" kutusu (Masa > Ziyaretçiler).
+/* Yönetim paneli · "Ziyaretçi trafiği" kutusu (Masa > Ziyaretçi) ve Oyun Odası sekmesinin "Açık masalar" ile "Oynayanlar" sayfaları.
    Yalnız gerçekten elde edilebilen sayıları gösterir; alınamayan bilginin yerine nedenini yazar, tahmin ya da uydurma sayı koymaz.
    Kaynaklar:
    - Şu an sitede / Oyun Odası sohbetinde: Supabase Realtime "presence" (sitenin altındaki "Şu an sitede X kişi" ile aynı oda).
@@ -155,6 +155,35 @@
       .then(function (j) { oyun = j && Array.isArray(j.gunler) ? j : { hata: 'baglanti' }; },
         function (e) { oyun = { hata: e && e.status === 404 ? 'kurulmadi' : 'baglanti' }; });
   }
+  function bas(ad) { return '<div class="ed-tr-bas"><h2>' + ad + '</h2><button type="button" class="ed-btn" data-oyun-yenile>Yenile</button></div>'; }
+  function oyunCiz() { var k = $('edOyun'); if (k) k.innerHTML = oyunHtml(); }
+
+  /* ---------- Açık masalar (okey_lobi: sitedeki lobi ile aynı liste; son 10 dakikada hareket olan ve gerçek kişi oturan masalar) ----------
+     Yalnız gösterir: masayı kapatan bir işlem yok, boş kalan masa kendiliğinden silinir (okey_ac). Eller burada da görünmez. */
+  var masalar = null;   // [...] | 'hata'
+  function masaYukle() {
+    return C.sb('/rpc/okey_lobi', { method: 'POST', body: {} })
+      .then(function (l) { masalar = Array.isArray(l) ? l : 'hata'; }, function () { masalar = 'hata'; }).then(masaCiz);
+  }
+  function masaCiz() {
+    var k = $('edMasalar'); if (!k) return;
+    var h = bas('Açık masalar' + (masalar && masalar !== 'hata' && masalar.length ? ' (' + masalar.length + ')' : ''));
+    if (!masalar) h += '<p class="muted">Masalar yükleniyor…</p>';
+    else if (masalar === 'hata') h += '<p class="ed-tr-uyari">Masalar şu an alınamadı. "Yenile"ye dokunun.</p>';
+    else if (!masalar.length) h += '<p>Şu an oynanan masa yok.</p>';
+    else h += '<ul class="ed-oy-liste">' + masalar.map(function (m) {
+      var kisi = C.arr(m.koltuk).filter(Boolean), insan = kisi.filter(function (x) { return !x.bot; }), bot = kisi.length - insan.length;
+      return '<li><span>' + esc(OYUN_AD[m.tur] || m.tur) + ', masa ' + (+m.no) + '<small>' + insan.map(function (x) { return esc(x.ad); }).join(', ') +
+        (bot ? ' ve ' + bot + ' bilgisayar oyuncusu' : '') + '</small></span><b>' + (m.oyunda ? 'Oynanıyor' : 'Bekliyor') + '</b></li>';
+    }).join('') + '</ul>';
+    k.innerHTML = h + '<p class="small muted ed-tr-not">Son 10 dakikada oynanan masalar görünür; boş kalan masa kendiliğinden kapanır. Masada kötü yazan olursa mesajı <a href="#/oyun/sohbet">Sohbet</a> sayfasında masa numarasıyla çıkar; oradan silin, susturun ya da engelleyin.</p>';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-oyun-yenile]')) return;
+    if (acikSayfa === 'masalar') { masalar = null; masaCiz(); masaYukle(); }
+    else { oyun = null; oyunCiz(); oyunYukle().then(oyunCiz); }
+  });
+
   function gunAd(iso, i) {
     if (i === 0) return 'Bugün';
     if (i === 1) return 'Dün';
@@ -167,7 +196,7 @@
       .map(function (k) { return esc(OYUN_AD[k] || k) + ' ' + sayi(t[k]); }).join(' · ');
   }
   function oyunHtml() {
-    var h = '<h3 class="ed-tr-h3">Oyun Odası: kaç kişi oynadı</h3>';
+    var h = bas('Kaç kişi oynadı');
     if (!oyun) return h + '<p class="small muted">Yükleniyor…</p>';
     if (oyun.hata === 'kurulmadi') return h + '<p class="small muted">Oyun sayacı henüz kurulmadı.</p>';
     if (oyun.hata) return h + '<p class="small muted">Oyun sayıları şu an alınamadı. "Yenile"ye dokunun.</p>';
@@ -342,7 +371,7 @@
         'Daha ayrıntılı istatistik (hangi ülkeden, hangi telefondan, nereden gelmiş): <a href="' + GC_PANO + '" target="_blank" rel="noopener">GoatCounter</a> (giriş ister).' +
         (v.t ? ' · Son güncelleme ' + new Date(v.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '') + '</p>';
     }
-    return h + '<div id="edKonum">' + konumHtml() + '</div><div id="edOyun">' + oyunHtml() + '</div></div>';
+    return h + '<div id="edKonum">' + konumHtml() + '</div></div>';
   }
   function ciz() {
     if (acikSayfa !== 'ziyaretci') return;
@@ -354,7 +383,7 @@
     var sl = window.CD_PANEL && window.CD_PANEL.slot && window.CD_PANEL.slot('trafik');   // onay bekleyenlerin altında
     if (sl) sl.appendChild(t); else main.insertBefore(t, main.firstChild);
     var b = $('edTrYenile');
-    if (b) b.onclick = function () { oyun = null; konum = null; oyunYukle().then(ciz); konumYukle().then(ciz); yukle(true).then(ciz); ciz(); };
+    if (b) b.onclick = function () { konum = null; konumYukle().then(ciz); yukle(true).then(ciz); ciz(); };
     var kn = $('edKonum');
     if (kn) kn.onclick = function (e) {
       var d = e.target.closest && e.target.closest('[data-kn]');
@@ -370,11 +399,12 @@
       var P = window.CD_PANEL;
       // bu cihaz yönetici cihazı: sitedeki şehir sayacı onu saymasın (çıkış yapılsa da)
       if (P && P.getKey()) try { localStorage.setItem('cd_sayma', '1'); } catch (e) { /* yok say */ }
+      if (page === 'masalar' && P && P.getKey()) { masaCiz(); masaYukle(); }
+      if (page === 'oynayanlar' && P && P.getKey()) { oyunCiz(); oyunYukle().then(oyunCiz); }   // anlık sayı: her açılışta sorulur (tek küçük istek)
       if (page !== 'ziyaretci' || !P || !P.getKey()) { kapat(); return; }   // giriş yapılmadıysa gösterme
       ciz();
       bagla();
       if (!veri || Date.now() - veri.t >= SURE) yukle(false).then(ciz);
-      oyunYukle().then(ciz);   // anlık sayı: her açılışta sorulur (tek küçük istek)
       konumYukle().then(ciz);
     }
   };

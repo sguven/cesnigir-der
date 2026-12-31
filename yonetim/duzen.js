@@ -2413,7 +2413,7 @@
      3 kişi bildiren mesaj sitede kendiliğinden gizlenir; burada "Gizlendi" yazar, "Geri aç" ile yeniden yayınlanır.
      Veritabanı: araclar/supabase-kahve.sql (kahve_yonetim, kahve_islem). */
   function kahveAdmin(page) {
-    if (page !== 'sohbet') return;   // Gelen > Sohbet
+    if (page !== 'sohbet') return;   // Oyun Odası > Sohbet
     var kutu = $('kahveKutu'); if (!kutu) return;
     var host = $('edKahve');
     if (!host) { kutu.parentNode.insertBefore(el('<div id="edKahve" class="ed-m-pend" style="margin-bottom:22px"><p class="muted">Sohbet yönetimi yükleniyor…</p></div>'), kutu); host = $('edKahve'); }
