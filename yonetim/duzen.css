@@ -193,6 +193,9 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-m-item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px}
 .ed-m-item h3{font-size:20px;margin:2px 0 6px}
 .ed-m-by{margin:0 0 4px}
+.ed-m-not{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px;padding:12px 14px;border:2px solid #D93025;border-radius:8px;background:#FDECEA;color:#8C1D13;line-height:1.5}
+.ed-m-not>b{display:block;margin-bottom:4px;font-size:18px}
+.ed-m-not strong{text-decoration:underline;text-underline-offset:3px}
 .ed-m-text{white-space:pre-wrap;color:var(--ink);margin-bottom:4px}
 .ed-btn.green{background:var(--green);border-color:var(--green);color:#fff}
 .ed-btn.green:hover{background:#085E40}
