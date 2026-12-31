@@ -661,7 +661,7 @@
   // değişen yazıların yerleri (satırın dikey ortası, 1200 piksellik görselde) ve büyük ad satırının yazı boyu (em)
   var ILAN_YER = {
     // yakin/giris2: yakınlık satırı varsa onun yeri ve üstteki "Köyümüz sakinlerinden" satırının yeni yeri
-    'Vefat': { ad: [544, 3.3], giris: 447, giris2: 424, yakin: 486, bilgi: [894, 934.5, 975, 1016] },
+    'Vefat': { ad: [544, 3.3], giris: 447, giris2: 424, yakin: 486, bilgi: [894] },
     'Toplantı': { ad: [545, 3.3], bilgi: [896, 937, 978] },
     'Mevlit': { ad: [567, 4.4], bilgi: [894, 935, 977] },
     // özel gün: tarih (üstte), günün adı (büyük), mesaj (köprünün altında, birkaç satır), kapanış (kalın)
@@ -707,7 +707,10 @@
       h += satir(462, c.cins ? merhum(c) : t ? 'Merhum / Merhume' : 'Merhum', 'ik-merhum');
       h += buyuk(mevlitAd(c), '[ AD SOYAD ]');
     }
-    ilanBilgi(tur, c, t).forEach(function (s, i) { if (Y.bilgi[i]) h += satir(Y.bilgi[i], esc(s[0]) + ': ' + esc(s[1])); });
+    var bilgi = ilanBilgi(tur, c, t);
+    // vefatta cenaze bilgileri sola yaslıdır (Serhat, 1 Ocak 2027); blok, en uzun satırı kadar geniş ve kartta ortalıdır
+    if (tur === 'Vefat') { if (bilgi.length) h += '<div class="ik-bilgi" style="top:' + ((Y.bilgi[0] - 20.3) / 12).toFixed(2) + '%">' + bilgi.map(function (s) { return '<div>' + esc(s[0]) + ': ' + esc(s[1]) + '</div>'; }).join('') + '</div>'; }
+    else bilgi.forEach(function (s, i) { if (Y.bilgi[i]) h += satir(Y.bilgi[i], esc(s[0]) + ': ' + esc(s[1])); });
     return '<div class="ik' + (o.cls ? ' ' + o.cls : '') + '" style="background-image:url(\'' + esc(sablon) + '\')" role="img" aria-label="' +
       esc(ilanMetin(tur, c).baslik) + '"><div class="ik-ic">' + h + '</div></div>';
   }
@@ -733,6 +736,7 @@
     // 1em = genişliğin 1/56'sı (eski tarayıcıda yaklaşık değer)
     '.ik-ic{position:absolute;inset:0;font-size:min(10.7px,calc((100vw - 32px) * .01786));font-size:1.786cqw;color:#141110;font-family:"PT Serif",Georgia,"Times New Roman",serif}' +
     '.ik-s{position:absolute;left:7%;right:7%;text-align:center;transform:translateY(-50%);font-size:2.12em;line-height:1.15;white-space:nowrap}' +
+    '.ik-bilgi{position:absolute;left:50%;width:max-content;transform:translateX(-50%);text-align:left;font-size:2.12em;line-height:1.2;white-space:nowrap}' +
     '.ik .ik-ad{font-weight:700;letter-spacing:-.01em;white-space:normal;text-wrap:balance;line-height:1.08}' +
     '.ik .ik-yakin{font-size:2.5em;font-weight:700}' +
     '.ik .ik-merhum{font-size:2.8em}' +

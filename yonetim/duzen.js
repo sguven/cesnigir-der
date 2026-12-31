@@ -1591,8 +1591,6 @@
     var gun = p.gun && !p.ilan ? [C.longDate(p.gun, true), p.saat, p.yer].filter(Boolean).join(' · ') : '';
     // bağlantı WhatsApp düğmesindekiyle aynı kısa adres; görsel beklerken fotoğrafa bağlı olmayan uzun adres (kod görselle değişir)
     var id = site.pid(p), link = fbBekliyor(p) ? kok + '?d=' + encodeURIComponent(id) : kok + 'd/' + C.shortCode('d', id, p.foto);
-    // vefat ilanı: yalnız kimin vefat ettiği (metnin ilk cümlesi); cenaze bilgileri bağlantının fotoğrafında yazıyor (Serhat, 1 Ocak 2027)
-    if (p.tur === 'Vefat' && p.ilan) return metin.split('\n')[0].trim() + '\n\nSitemizde: ' + link;
     return [baslik, kisa, gun, (kisa !== metin ? 'Devamı: ' : 'Sitemizde: ') + link].filter(Boolean).join('\n\n');
   }
   function panoyaYaz(t) {
@@ -1631,32 +1629,37 @@
       i.src = u;
     });
   }
+  // Vefat ilanında yazı ve bağlantı yok, gruba yalnız ilanın fotoğrafı gider (Serhat, 1 Ocak 2027). Şablondan önce elle yazılmış
+  // vefat duyurusunun fotoğrafında bilgi olmadığı için o eskisi gibi yazıyla paylaşılır.
+  function fbYalnizFoto(p) { return p.tur === 'Vefat' && !!p.ilan; }
   function fbPaylas(ix) {
     var p = site.data().duyurular[ix]; if (!p) return;
     if (!fbBekliyor(p)) { fbHazirla(p, !!p.foto); return; }
     refresh('duyurular');   // görsel bu arada hazırlandıysa bir sonraki basışta kullanılsın
+    if (fbYalnizFoto(p)) { dialog('Görsel hazırlanıyor', 'İlanın fotoğrafı birkaç dakika içinde hazır olur. Biraz sonra yeniden basın.', 'Tamam', { single: true }); return; }
     dialog('Görsel hazırlanıyor', 'Bu duyurunun görseli birkaç dakika içinde hazır olur. Biraz sonra yeniden basarsanız görselle paylaşırsınız.', 'Şimdi görselsiz paylaş').then(function (ok) { if (ok) fbHazirla(p, false); });
   }
   function fbHazirla(p, fotoVar) {
-    var metin = fbMetin(p), ua = navigator.userAgent, dokun = matchMedia('(pointer: coarse)').matches;
+    var yalniz = fbYalnizFoto(p), metin = yalniz ? '' : fbMetin(p), ua = navigator.userAgent, dokun = matchMedia('(pointer: coarse)').matches;
     var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var tel = ios ? 'ios' : dokun ? 'android' : 'pc';
     var yap = /Mac/.test(navigator.platform) ? '⌘ V' : 'Ctrl+V';
     var yapistir = tel === 'pc' ? 'yazı alanına tıklayıp <b>' + yap + '</b> yapın' : 'yazı alanına <b>basılı tutup “Yapıştır”</b> deyin';
-    var kopya = panoyaYaz(metin), dosya = null, no = 0;   // kopyalama dokunuşla aynı anda başlamalı, yoksa tarayıcı izin vermez
+    var kopya = yalniz ? null : panoyaYaz(metin), dosya = null, no = 0;   // kopyalama dokunuşla aynı anda başlamalı, yoksa tarayıcı izin vermez
     function adim(id, bas, ic) { no++; return '<li class="ed-fb-adim" id="' + id + '" data-no="' + no + '"><span class="ed-fb-no">' + no + '</span><div><b data-bas>' + bas + '</b>' + ic + '</div></li>'; }
-    var yaziA = adim('edFbM', 'Yazı kopyalanıyor…', '<div class="ed-fb-metin" tabindex="0">' + esc(metin) + '</div>' +
+    var yaziA = yalniz ? '' : adim('edFbM', 'Yazı kopyalanıyor…', '<div class="ed-fb-metin" tabindex="0">' + esc(metin) + '</div>' +
       '<button type="button" class="ed-btn" data-fb="metin">' + icon('copy') + 'Yazıyı tekrar kopyala</button>');
     function fotoA() {
       return !fotoVar ? '' : adim('edFbF', 'Fotoğraf hazırlanıyor…', '<div class="ed-fb-satir"><img class="ed-fb-foto" src="' + esc(img(p.foto)) + '" alt="Paylaşılacak fotoğraf"><p class="ed-help" data-not></p></div>' +
         '<button type="button" class="ed-btn" data-fb="foto" disabled></button>');
     }
     function grupA() {
-      return adim('edFbG', 'Grubu açın ve paylaşın', '<p class="ed-help">Grupta ' + yapistir + '.' + (fotoVar && tel !== 'pc' ? ' Sonra <b>Fotoğraf</b> düğmesinden en baştaki fotoğrafı seçin.' : '') + '</p>' +
+      return adim('edFbG', 'Grubu açın ve paylaşın', '<p class="ed-help">' + (yalniz ? (tel === 'pc' ? 'Grupta ' + yapistir + '. Fotoğraf eklenir, yazı yazmanız gerekmez.' : 'Grupta <b>Fotoğraf</b> düğmesinden en baştaki fotoğrafı seçin. Yazı yazmanız gerekmez.') :
+        'Grupta ' + yapistir + '.' + (fotoVar && tel !== 'pc' ? ' Sonra <b>Fotoğraf</b> düğmesinden en baştaki fotoğrafı seçin.' : '')) + '</p>' +
         '<a class="btn btn-fb btn-wide" href="' + esc(fbGrup()) + '"' + (tel === 'pc' ? ' target="_blank"' : '') + ' rel="noopener noreferrer">' + icon('fb') + 'Facebook grubunu aç</a>');
     }
     // bilgisayarda fotoğraf en sonda: kopyalanınca panodaki yazının yerine geçer, önce yazı yapıştırılmış olmalı
-    var root = openSheet('Facebook grubunda paylaş', '<ol class="ed-fb-liste">' + yaziA + (tel === 'pc' ? grupA() + fotoA() : fotoA() + grupA()) + '</ol>', '', null);
+    var root = openSheet('Facebook grubunda paylaş', '<ol class="ed-fb-liste">' + yaziA + (tel === 'pc' && !yalniz ? grupA() + fotoA() : fotoA() + grupA()) + '</ol>', '', null);
     function durum(id, bas, tamam) {
       var li = root.querySelector('#' + id); if (!li) return;
       li.querySelector('[data-bas]').textContent = bas;
@@ -1667,8 +1670,10 @@
       return s.then(function () { durum('edFbM', 'Yazı ve bağlantı kopyalandı', true); },
         function () { durum('edFbM', 'Yazı kopyalanamadı. Aşağıdaki yazıya basılı tutup kopyalayın.', false); });
     }
-    yaziSonuc(kopya);
-    root.querySelector('[data-fb="metin"]').onclick = function () { yaziSonuc(panoyaYaz(metin)).then(function () { if (root.querySelector('#edFbM.tamam')) toast('Yazı kopyalandı', 'Gruba yapıştırabilirsiniz.'); }); };
+    if (!yalniz) {
+      yaziSonuc(kopya);
+      root.querySelector('[data-fb="metin"]').onclick = function () { yaziSonuc(panoyaYaz(metin)).then(function () { if (root.querySelector('#edFbM.tamam')) toast('Yazı kopyalandı', 'Gruba yapıştırabilirsiniz.'); }); };
+    }
     if (!fotoVar) return;
     var fb = root.querySelector('[data-fb="foto"]'), not = root.querySelector('[data-not]');
     function notYaz(t) { not.textContent = t; }
@@ -1681,17 +1686,17 @@
       if (!root.contains(fb)) return;             // pencere bu arada kapatıldı
       if (tel === 'android') { indir(); notYaz('Fotoğraf galeride görünmezse aşağıdaki düğmeye basın.'); dugme('photo', 'Fotoğrafı yeniden kaydet'); }
       else if (tel === 'ios' && paylasir()) { durum('edFbF', 'Fotoğrafı kaydedin', false); notYaz('Açılan ekranda “Görüntüyü Kaydet” seçeneğine dokunun.'); dugme('photo', 'Fotoğrafı kaydet'); }
-      else if (kopyalar) { durum('edFbF', 'Fotoğrafı kopyalayın', false); notYaz('Yazıyı gruba yapıştırdıktan sonra bu düğmeye basın, aynı gönderiye fotoğrafı da yapıştırın.'); dugme('copy', 'Fotoğrafı kopyala'); }
+      else if (kopyalar) { durum('edFbF', 'Fotoğrafı kopyalayın', false); notYaz(yalniz ? 'Bu düğmeye basın, sonra grubu açıp yapıştırın.' : 'Yazıyı gruba yapıştırdıktan sonra bu düğmeye basın, aynı gönderiye fotoğrafı da yapıştırın.'); dugme('copy', 'Fotoğrafı kopyala'); }
       else { durum('edFbF', 'Fotoğrafı indirin', false); dugme('photo', 'Fotoğrafı indir'); }
     }).catch(function () {
       if (!root.contains(fb)) return;
       durum('edFbF', 'Fotoğraf alınamadı', false); fb.hidden = true;
-      notYaz('İnternet bağlantınızı kontrol edip yeniden deneyin. Fotoğrafsız da paylaşabilirsiniz: bağlantı fotoğrafı kendisi gösterir.');
+      notYaz('İnternet bağlantınızı kontrol edip yeniden deneyin.' + (yalniz ? '' : ' Fotoğrafsız da paylaşabilirsiniz: bağlantı fotoğrafı kendisi gösterir.'));
     });
     fb.onclick = function () {
       if (kopyalar) {
         navigator.clipboard.write([new ClipboardItem({ 'image/png': pngYap(dosya) })]).then(function () {
-          durum('edFbF', 'Fotoğraf kopyalandı', true); notYaz('Şimdi gruptaki gönderiye ' + yap + ' ile yapıştırın.');
+          durum('edFbF', 'Fotoğraf kopyalandı', true); notYaz((yalniz ? 'Şimdi grubu açıp yazı alanına ' : 'Şimdi gruptaki gönderiye ') + yap + ' ile yapıştırın.');
         }, function () { indir(); notYaz('Fotoğraf kopyalanamadı, indirildi. Gruba “Fotoğraf” düğmesinden ekleyin.'); });
       } else if (tel !== 'pc' && paylasir()) {
         navigator.share({ files: [dosya] }).then(function () { durum('edFbF', 'Fotoğraf hazır', true); }, function (e) { if (!e || e.name !== 'AbortError') indir(); });
