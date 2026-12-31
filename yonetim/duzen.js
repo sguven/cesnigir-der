@@ -561,6 +561,10 @@
   }
   var Y_TUR = { duyuru: ['Haber yorumu', 'duyuru'], etkinlik: ['Etkinlik yorumu', 'etkinlik'], foto: ['Fotoğraf yorumu', 'foto'] };
   var F_KAT = { koy: 'Köyümüzden Fotoğraflar', dernek: 'Derneğimizden Fotoğraflar' };
+  // Yönetim notu (ozel.yonetim_notu): bekleyen kaydın en üstünde kırmızı uyarı; **böyle** yazılan yer kalın ve altı çizili çıkar
+  function mNot(n) {
+    return n ? '<div class="ed-m-not" role="note"><b>Yönetim notu</b>' + esc(n).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>') + '</div>' : '';
+  }
   function mPendItem(x, tur, link) {
     if (tur === 'foto') {   // ziyaretçinin gönderdiği fotoğraflar: yönetici bölümü onaylamadan önce değiştirebilir
       var n = C.fotolar(x).length;
@@ -612,7 +616,7 @@
     var yt = tur === 'yorum' ? Y_TUR[x.hedef_tur] || ['Yorum', ''] : null;
     var where = tur === 'konu' ? '' : tur === 'cevap' ? (x.konu_baslik ? 'Sizden Gelenler: "' + x.konu_baslik + '" yazısına cevap' : '') : (x.hedef_baslik ? '"' + x.hedef_baslik + '"' : '');
     var href = tur === 'cevap' ? '#/konu/' + x.konu_id : yt && yt[1] ? '#/' + yt[1] + '/' + encodeURIComponent(x.hedef) : '';
-    return '<div class="ed-m-item">' +
+    return '<div class="ed-m-item">' + mNot(x.notu) +
       '<div class="news-meta"><span class="badge">' + esc(tur === 'konu' ? 'Sizden Gelenler · ' + x.kategori : tur === 'cevap' ? 'Sizden Gelenler · Cevap' : yt[0]) + '</span><span>' + esc(C.zaman(x.created_at)) + '</span></div>' +
       (tur === 'konu' ? '<h3>' + esc(x.baslik) + '</h3>' : where ? '<p class="small muted" style="margin:0 0 6px">' + esc(where) +
         (link && href ? ' · <a href="' + href + '">Sayfasını aç</a>' : '') + '</p>' : '') +
