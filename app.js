@@ -1311,16 +1311,18 @@
   var UYE_K = 'cd-uye', uyeVeri = null, uyeYuk = null;
   function uyeOturum() { try { var j = JSON.parse(localStorage.getItem(UYE_K) || 'null'); return j && j.oturum ? j : null; } catch (e) { return null; } }
   function uyeKaydet(j) { try { if (j) localStorage.setItem(UYE_K, JSON.stringify(j)); else localStorage.removeItem(UYE_K); } catch (e) { /* yok say */ } uyeLink(); }
-  /* Sayfanın en altındaki üye bağlantısı: ziyaretçiye hiç gösterilmez (28 Aralık 2026); üyeler cesnigirder.org/#/uye adresinden girer.
-     Yalnız giriş yapmış üye "Üye sayfam", panel de "Üyeler" bağlantısını görür. */
+  /* Sayfanın en altındaki üye bağlantısı: ziyaretçi "Üye girişi", giriş yapmış üye "Üye sayfam", panel "Üyeler" görür
+     (28 Aralık'ta gizlenmişti, 31 Aralık 2026'da Serhat geri istedi). "Yönetici girişi" bağlantısı yok. */
   function uyeLink() {
-    var kutu = $('uyeSayfam'), alt = document.querySelector('.footer-bottom');
-    if (!E && !uyeOturum()) { if (kutu) kutu.remove(); return; }
-    if (kutu || !alt) return;
-    var once = alt.querySelector('a') || $('yil').nextSibling;
-    kutu = document.createElement('span'); kutu.id = 'uyeSayfam';
-    kutu.innerHTML = ' · <a href="#/uye">' + (E ? 'Üyeler' : 'Üye sayfam') + '</a>';
-    alt.insertBefore(kutu, once ? once.nextSibling : null);
+    var kutu = $('uyeSayfam'), alt = document.querySelector('.footer-bottom'), once;
+    if (!alt) return;
+    if (!kutu) {
+      once = alt.querySelector('a') || $('yil').nextSibling;
+      kutu = document.createElement('span'); kutu.id = 'uyeSayfam';
+      kutu.innerHTML = ' · <a href="#/uye"></a>';
+      alt.insertBefore(kutu, once ? once.nextSibling : null);
+    }
+    kutu.querySelector('a').textContent = E ? 'Üyeler' : uyeOturum() ? 'Üye sayfam' : 'Üye girişi';
   }
   var UYE_TUR = { duyuru: 'Duyuru', karar: 'Toplantı kararı', aidat: 'Aidat' };
   /* Oyun Odası genel sohbeti (#/oyun/sohbet; eski #/kahve). Kodu ayrı dosyada (kahve.js), yalnız bu sayfa açılınca iner.
