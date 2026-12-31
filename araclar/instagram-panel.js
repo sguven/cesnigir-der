@@ -9,7 +9,7 @@
      paylasildi     tamam (hikaye: false ise yalnız akış; yalniz_hikaye: true ise yalnız hikâye)
      hata           paylaşılmadı, nedeni "neden"de; panelden yeniden denenebilir
      belirsiz       yanıt alınamadı; paylaşılmış olabilir, Instagram'dan bakılmalı
-   Vefat/cenaze duyurusu yalnız hikâyeye gider, akışa gitmez (Serhat, 31 Aralık 2026).
+   Vefat/cenaze duyurusu ve türü Haber olan duyuru yalnız hikâyeye gider, akışa gitmez (Serhat, 31 Aralık 2026).
    araclar/instagram.js bu dosyayı da okur; panelden paylaşılan kaydı zamanlanmış görev bir daha paylaşmaz. */
 var fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 var root = path.join(__dirname, '..');
@@ -74,7 +74,7 @@ async function gorselHazir(url) {
 function kayit(id) { return IG.kayitlar(true).filter(function (k) { return k.kimlik === id; })[0]; }
 
 // Akışa girmeyen, yalnız hikâyeye giden kayıtlar (paneldeki karşılığı: yonetim/duzen.js igYalnizHikaye)
-function yalnizHikaye(x) { return IG.cenazeDuyurusu(x); }
+function yalnizHikaye(x) { return IG.cenazeDuyurusu(x) || /^haber$/i.test(x.tur || ''); }
 
 async function paylas(id) {
   var k = kayit(id);

@@ -1692,9 +1692,9 @@
   /* ---------------- Instagram'da paylaş (Serhat, 30 Aralık 2026) ----------------
      Panel yalnız data/instagram-panel.json'a istek yazar; GitHub'daki "Instagram (panelden)" iş akışı görseli hazırlar, akışa ve hikâyeye
      gönderir, sonucu aynı dosyaya yazar (araclar/instagram-panel.js). Vefat duyurusu kendiliğinden hiç paylaşılmaz;
-     buradan istenirse yalnız hikâyeye gider, akışa gitmez (Serhat, 31 Aralık 2026). */
+     buradan istenirse yalnız hikâyeye gider, akışa gitmez. Haber de buradan yalnız hikâyeye gider (Serhat, 31 Aralık 2026). */
   var IG_FILE = 'data/instagram-panel.json', IG_SURE = 15 * 6e4;
-  function igYalnizHikaye(p) { return !!p && p.tur === 'Vefat'; }   // araclar/instagram-panel.js yalnizHikaye ile aynı kural
+  function igYalnizHikaye(p) { return !!p && (p.tur === 'Vefat' || /^haber$/i.test(p.tur || '')); }   // araclar/instagram-panel.js yalnizHikaye ile aynı kural
   function igOlur(p) { return !!p && !C.ileriTarihli(p) && !C.marketDuyurusu(p); }
   function igTaze(k, ms) { return Date.now() - Date.parse(k.guncel || k.zaman) < ms; }
   function igSonra(p) {   // formdaki kutu işaretliydi: ayrıca sorulmaz
@@ -1716,7 +1716,7 @@
         supheli ? 'Bu duyuru daha önce gönderildi ama sonucu öğrenilemedi, paylaşılmış olabilir. Instagram\'da yoksa yeniden gönderin.'
           : vefat ? '"' + (C.vefatAd(p) || p.baslik) + '" vefat ilanı derneğin Instagram hikâyesinde hemen paylaşılacak ve 24 saat görünecek. Akışa gönderi olarak girmez. Paylaşmadan önce ismi ve cenaze bilgilerini kontrol edin; buradan geri alınamaz, yalnız Instagram uygulamasından silinir.'
           : '"' + p.baslik + '" derneğin Instagram hesabında hemen paylaşılacak. Paylaşım buradan geri alınamaz, yalnız Instagram uygulamasından silinir.' +
-            (p.link ? ' Köyümüzle ilgili olmayan bölge haberi yalnız hikâyede paylaşılır.' : ''),
+            (hikaye ? ' Haberler yalnız hikâyede paylaşılır, akışa gitmez.' : p.link ? ' Köyümüzle ilgili olmayan bölge haberi yalnız hikâyede paylaşılır.' : ''),
         supheli ? 'Instagram\'da yok, yeniden gönder' : 'Evet, paylaş').then(function (ok) { if (ok) igIste(p); });
     }).catch(function (e) { busy(false); fail('Instagram\'a gönderilemedi', e); });
   }
