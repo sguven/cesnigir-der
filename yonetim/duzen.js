@@ -339,7 +339,7 @@
   }
   function pendSay() {
     if (!mPend) return null;
-    return mPend.konular.length + mPend.cevaplar.length + mPend.yorumlar.length + mPend.ilanlar.length + mPend.rehber.length + mPend.fotolar.length + mPend.etkinlikler.length + mPend.videolar.length;
+    return mPend.konular.length + mPend.cevaplar.length + mPend.yorumlar.length + mPend.ilanlar.length + mPend.rehber.length + mPend.fotolar.length + mPend.etkinlikler.length + mPend.videolar.length + mPend.duzeltmeler.length;
   }
   function ozetCiz() {
     if (curPage() !== '' || !getKey() || !site) return;
@@ -351,6 +351,9 @@
     var hn = ho ? ho.length : 0;
     var haber = hn ? '<a href="#/" class="ed-oz-durum kirmizi" data-oz="haber">' + icon('news') + '<span><b>' + hn + '</b> bölge haberi onayınızı bekliyor</span><em>Göster ›</em></a>' : '';
     var mesaj = m ? '<a href="#/bize-ulasin" class="ed-oz-durum kirmizi">' + icon('mail') + '<span><b>' + m + '</b> yeni mesaj var</span><em>Oku ›</em></a>' : '';
+    var um = mPend ? mPend.uyeMesaj : 0, us = mPend ? mPend.uyeSikayet : 0;   // üyelerden gelen mesajlar ve şikâyetler: Üyeler sayfasında
+    if (um) mesaj += '<a href="#/uye" class="ed-oz-durum kirmizi">' + icon('mail') + '<span>Üyelerden <b>' + um + '</b> yeni mesaj var</span><em>Oku ›</em></a>';
+    if (us) mesaj += '<a href="#/uye" class="ed-oz-durum kirmizi">' + icon('warn') + '<span>Üyelerden <b>' + us + '</b> şikâyet var</span><em>Bak ›</em></a>';
     s.className = 'container'; s.style.paddingTop = '18px';
     s.innerHTML = '<div class="ed-oz"><h2>' + (ad ? 'Hoş geldiniz, ' + esc(ad) : 'Yönetim masası') + '</h2>' + haber + onay + mesaj +
       '<div class="ed-oz-hizli">' +
@@ -534,13 +537,13 @@
     if (!force && mPend && Date.now() - mPendT < 15000) return Promise.resolve(mPend);
     if (mPendP) return mPendP;
     mPendP = mRpc('forum_bekleyenler', {}).then(function (r) {
-      mPend = { konular: C.arr(r && r.konular), cevaplar: C.arr(r && r.cevaplar), yorumlar: C.arr(r && r.yorumlar), ilanlar: C.arr(r && r.ilanlar), rehber: C.arr(r && r.rehber), fotolar: C.arr(r && r.fotolar), etkinlikler: C.arr(r && r.etkinlikler), videolar: C.arr(r && r.videolar) }; mPendT = Date.now(); mBadge(); return mPend;
+      mPend = { konular: C.arr(r && r.konular), cevaplar: C.arr(r && r.cevaplar), yorumlar: C.arr(r && r.yorumlar), ilanlar: C.arr(r && r.ilanlar), rehber: C.arr(r && r.rehber), fotolar: C.arr(r && r.fotolar), etkinlikler: C.arr(r && r.etkinlikler), videolar: C.arr(r && r.videolar), duzeltmeler: C.arr(r && r.duzeltmeler), uyeMesaj: +(r && r.uye_mesaj) || 0, uyeSikayet: +(r && r.uye_sikayet) || 0 }; mPendT = Date.now(); mBadge(); return mPend;
     }).then(function (x) { mPendP = null; return x; }, function (e) { mPendP = null; throw e; });
     return mPendP;
   }
   function mBadge() {
     var a = document.querySelector('.nav [data-nav="meydan"]'), n = mPend ? mPend.konular.length + mPend.cevaplar.length : 0;
-    var ni = mPend ? mPend.ilanlar.length : 0, nr = mPend ? mPend.rehber.length : 0, nf = mPend ? mPend.fotolar.length : 0, ne = mPend ? mPend.etkinlikler.length : 0, nv = mPend ? mPend.videolar.length : 0, all = mPend ? n + mPend.yorumlar.length + ni + nr + nf + ne + nv : 0, pill = $('edPendPill');
+    var ni = mPend ? mPend.ilanlar.length : 0, nr = mPend ? mPend.rehber.length : 0, nf = mPend ? mPend.fotolar.length : 0, ne = mPend ? mPend.etkinlikler.length : 0, nv = mPend ? mPend.videolar.length : 0, all = mPend ? n + mPend.yorumlar.length + ni + nr + nf + ne + nv + mPend.duzeltmeler.length : 0, pill = $('edPendPill');
     if (pill) { pill.hidden = !all; pill.querySelector('b').textContent = all; }
     ozetCiz();
     say(a, n, ' yazı onay bekliyor');
@@ -613,10 +616,33 @@
       '<div class="news-meta"><span class="badge">' + esc(tur === 'konu' ? 'Sizden Gelenler · ' + x.kategori : tur === 'cevap' ? 'Sizden Gelenler · Cevap' : yt[0]) + '</span><span>' + esc(C.zaman(x.created_at)) + '</span></div>' +
       (tur === 'konu' ? '<h3>' + esc(x.baslik) + '</h3>' : where ? '<p class="small muted" style="margin:0 0 6px">' + esc(where) +
         (link && href ? ' · <a href="' + href + '">Sayfasını aç</a>' : '') + '</p>' : '') +
-      '<p class="ed-m-by"><b>' + esc(x.ad) + '</b></p><div class="ed-m-text">' + esc(x.metin) + '</div>' + C.fotolarHtml(x) +
+      '<p class="ed-m-by"><b>' + esc(x.ad) + '</b>' + (x.uye ? '<span class="ed-uye-et">Üye</span>' : '') + '</p><div class="ed-m-text">' + esc(x.metin) + '</div>' + C.fotolarHtml(x) +
       '<div class="ed-bar"><button type="button" class="ed-btn green" data-fm="onayla" data-tur="' + tur + '" data-id="' + x.id + '">' + icon('check') + 'Onayla, yayınla</button>' +
       '<button type="button" class="ed-btn red" data-fm="sil" data-tur="' + tur + '" data-id="' + x.id + '">' + icon('trash') + 'Sil</button></div></div>';
   }
+  /* Üyenin yayındaki yazısında yaptığı düzeltme: onaylanana kadar sitede eski hâli durur. "surum" ekrandaki sürümdür; üye arada yeniden
+     düzelttiyse veritabanı onayı geçirmez (araclar/supabase-uye-paylasim.sql: uye_duzeltme_islem). */
+  function mDuzeltItem(x) {
+    var hal = function (b, m) { return (b ? '<h3>' + esc(b) + '</h3>' : '') + '<div class="ed-m-text">' + esc(m) + '</div>'; };
+    var dg = ' data-tur="' + esc(x.tur) + '" data-id="' + (+x.id) + '" data-surum="' + (+x.surum) + '"';
+    return '<div class="ed-m-item"><div class="news-meta"><span class="badge">Düzeltme · ' + ({ konu: 'Yazı', cevap: 'Cevap', yorum: 'Yorum' }[x.tur] || '') + '</span><span>' + esc(C.zaman(x.created_at)) + '</span></div>' +
+      '<p class="ed-m-by"><b>' + esc(x.ad) + '</b><span class="ed-uye-et">Üye</span></p>' + (x.nereye ? '<p class="small muted" style="margin:0 0 6px">"' + esc(x.nereye) + '"</p>' : '') +
+      '<p class="ed-label">Yeni hâli</p>' + hal(x.yeni_baslik, x.yeni_metin) +
+      '<details class="ed-duz-eski"><summary>Sitedeki eski hâlini göster</summary>' + hal(x.eski_baslik, x.eski_metin) + '</details>' +
+      '<div class="ed-bar"><button type="button" class="ed-btn green" data-ud="onayla"' + dg + '>' + icon('check') + 'Düzeltmeyi onayla</button>' +
+      '<button type="button" class="ed-btn red" data-ud="red"' + dg + '>' + icon('x') + 'Kabul etme, eskisi kalsın</button></div></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ud]'); if (!b || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    var islem = b.getAttribute('data-ud');
+    busy('Kaydediliyor…');
+    mRpc('uye_duzeltme_islem', { tur: b.getAttribute('data-tur'), kayit: +b.getAttribute('data-id'), surum: +b.getAttribute('data-surum'), islem: islem }).then(function (r) {
+      busy(false); mPendT = 0; rerender();
+      if (r && r.hata) dialog('Yazı az önce değişti', 'Üye bu düzeltmeyi yeniden değiştirmiş. Yeni hâlini okuyup tekrar karar verin.', 'Tamam', { single: true });
+      else toast(islem === 'onayla' ? 'Düzeltme yayınlandı' : 'Eski hâli kaldı', '');
+    }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
+  }, true);
   /* Panelden yazılan yazı, cevap ve yorum: "Çeşnigir-Der Yönetimi" adıyla, onay beklemeden, "Dernek Yönetiminden" etiketiyle yayınlanır
      (araclar/supabase-yonetim-yazisi.sql; etiketi yalnız panelin giriş kodu koyabilir). app.js: mForm bu işlevi görünce ad sormaz. */
   function mYaz(tur, body) {
@@ -647,19 +673,19 @@
     if (page !== '' && page !== 'meydan' && page !== 'konu' && page !== 'pazar' && page !== 'rehber' && page !== 'fotograflar' && page !== 'etkinlikler' && !ys) return;
     mPendLoad().then(function (p) {
       var konu = main.querySelector('[data-m-konu]'), kid = konu ? +konu.getAttribute('data-m-konu') : 0;
-      var host = null, konular = [], cevaplar = [], yorumlar = [], ilanlar = [], rehber = [], fotolar = [], etkinlikler = [], videolar = [];
-      if (page === '') { konular = p.konular; cevaplar = p.cevaplar; yorumlar = p.yorumlar; ilanlar = p.ilanlar; rehber = p.rehber; fotolar = p.fotolar; etkinlikler = p.etkinlikler; videolar = p.videolar; }
+      var host = null, konular = [], cevaplar = [], yorumlar = [], ilanlar = [], rehber = [], fotolar = [], etkinlikler = [], videolar = [], duz = [];
+      if (page === '') { konular = p.konular; cevaplar = p.cevaplar; yorumlar = p.yorumlar; ilanlar = p.ilanlar; rehber = p.rehber; fotolar = p.fotolar; etkinlikler = p.etkinlikler; videolar = p.videolar; duz = p.duzeltmeler; }
       else if (page === 'etkinlikler') { host = main.querySelector('.section > .container'); etkinlikler = p.etkinlikler; }
       else if (page === 'fotograflar') { host = main.querySelector('.section > .container'); fotolar = p.fotolar; videolar = p.videolar; }
       else if (page === 'rehber') { host = main.querySelector('.section > .container'); rehber = p.rehber; }
       else if (page === 'pazar') { host = main.querySelector('.section > .container'); ilanlar = p.ilanlar; }
-      else if (page === 'meydan') { host = main.querySelector('.m-main'); konular = p.konular; cevaplar = p.cevaplar; }
+      else if (page === 'meydan') { host = main.querySelector('.m-main'); konular = p.konular; cevaplar = p.cevaplar; duz = p.duzeltmeler.filter(function (d) { return d.tur !== 'yorum'; }); }
       else if (page === 'konu') { host = $('mPend'); cevaplar = p.cevaplar.filter(function (c) { return c.konu_id === kid; }); }
       else if (ys) {
         host = ys.querySelector('.y-pend');
         yorumlar = p.yorumlar.filter(function (y) { return y.hedef_tur === ys.getAttribute('data-y') && y.hedef === ys.getAttribute('data-yh'); });
       }
-      var n = konular.length + cevaplar.length + yorumlar.length + ilanlar.length + rehber.length + fotolar.length + etkinlikler.length + videolar.length, old = $('edMPend'), oldW = $('edMPendWrap');
+      var n = konular.length + cevaplar.length + yorumlar.length + ilanlar.length + rehber.length + fotolar.length + etkinlikler.length + videolar.length + duz.length, old = $('edMPend'), oldW = $('edMPendWrap');
       if (old) old.remove();
       if (oldW) oldW.remove();
       if (page === '') {
@@ -672,6 +698,7 @@
       var home = page === '';
       host.insertBefore(el('<div id="edMPend" class="ed-m-pend"><h2>' + (n ? 'Onay bekleyenler (' + n + ')' : 'Onay bekleyen yazı yok') + '</h2>' +
         (n ? '<p class="small muted">Bunları yalnız siz görüyorsunuz. Onaylarsanız sitede görünür; uygun değilse silin.</p>' : '<p class="small muted">Yeni yazı ve cevaplar gelince burada görünecek.</p>') +
+        duz.map(mDuzeltItem).join('') +
         etkinlikler.map(function (i) { return mPendItem(i, 'etkinlik', home); }).join('') +
         ilanlar.map(function (i) { return mPendItem(i, 'ilan', home); }).join('') + rehber.map(function (i) { return mPendItem(i, 'rehber', home); }).join('') +
         fotolar.map(function (i) { return mPendItem(i, 'foto', home); }).join('') + videolar.map(function (i) { return mPendItem(i, 'video', home); }).join('') +
@@ -1971,13 +1998,68 @@
       return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + (kurulsuz ? (k === 'uye' ? 'Bütün üyeler' : 'Yalnız Yönetim Kurulu') : UROL[k]) + '</option>';
     }).join('') + '</select>';
   }
+  /* Üyelerle yazışma: yalnız yönetime yazılanlar. Üyelerin kendi aralarındaki yazışma buraya gelmez; ancak şikâyet edilen
+     yazışmanın son 20 mesajı "Şikâyetler" kutusunda görünür (araclar/supabase-uye-paylasim.sql). */
+  function umBalon(benden, metin, t, kim) { return '<div class="uye-balon' + (benden ? ' ben' : '') + '"><p>' + esc(metin).replace(/\n/g, '<br>') + '</p><span>' + (kim ? esc(kim) + ' · ' : '') + esc(C.zaman(t)) + '</span></div>'; }
+  function umYeni(x) { return C.arr(x.mesajlar).filter(function (m) { return m.yon === 'uye' && !m.okundu; }).length; }
+  function umHtml(v) {
+    var l = v.uyeler.filter(function (x) { return C.arr(x.mesajlar).length; }).sort(function (a, b) {
+      return umYeni(b) - umYeni(a) || b.mesajlar[b.mesajlar.length - 1].id - a.mesajlar[a.mesajlar.length - 1].id;
+    });
+    var sik = C.arr(v.sikayetler).map(function (s) {
+      return '<div class="ed-m-item"><div class="news-meta"><span class="badge" style="background:#D93025;color:#fff">Şikâyet</span><span>' + esc(C.zaman(s.created_at)) + '</span></div>' +
+        '<p class="ed-m-by"><b>' + esc(s.eden) + '</b>, <b>' + esc(s.edilen) + '</b> adlı üyeyi şikâyet etti.</p><div class="uye-sohbet">' +
+        C.arr(s.mesajlar).map(function (m) { return umBalon(m.eden, m.metin, m.created_at, m.eden ? s.eden : s.edilen); }).join('') + '</div>' +
+        '<p class="small muted">Gerekirse aşağıdaki listeden üyenin hesabını kapatabilirsiniz.</p>' +
+        '<div class="ed-bar"><button type="button" class="ed-btn green" data-um="sikayet" data-id="' + (+s.id) + '">' + icon('check') + 'İnceledim, listeden kaldır</button></div></div>';
+    }).join('');
+    return (sik ? '<div class="ed-m-pend" style="margin-bottom:22px"><h2>Şikâyetler (' + v.sikayetler.length + ')</h2>' + sik + '</div>' : '') +
+      (l.length ? '<div class="ed-m-pend" style="margin-bottom:22px"><h2>Üyelerden gelen mesajlar</h2><p class="small muted">Yalnız dernek yönetimine yazılanlar. Üyelerin kendi aralarındaki yazışmalar burada görünmez.</p>' + l.map(function (x) {
+        var n = umYeni(x), son = x.mesajlar[x.mesajlar.length - 1].id;
+        return '<details class="ed-m-item"' + (n ? ' open' : '') + '><summary><b>' + esc(x.ad_soyad) + '</b>' + (n ? '<span class="ed-uye-et red">' + n + ' yeni</span>' : '') + '</summary>' +
+          '<div class="uye-sohbet">' + x.mesajlar.map(function (m) { return umBalon(m.yon === 'yonetim', m.metin, m.created_at); }).join('') + '</div>' + umForm(x, son) +
+          '<div class="ed-bar">' + (n ? '<button type="button" class="ed-btn green" data-um="okundu" data-id="' + x.id + '" data-son="' + son + '">' + icon('check') + 'Okudum</button>' : '') +
+          '<button type="button" class="ed-btn red" data-um="sil" data-id="' + x.id + '">' + icon('trash') + 'Yazışmayı sil</button></div></details>';
+      }).join('') + '</div>' : '');
+  }
+  function umForm(x, son) {
+    return '<form class="m-form" data-um-form="' + x.id + '" data-son="' + (son || 0) + '" novalidate><label class="m-l">' + esc(x.ad_soyad) + ' için mesaj<textarea name="metin" rows="3" maxlength="3000"></textarea></label>' +
+      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('mail') + 'Gönder</button></form>';
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest && e.target.closest('form[data-um-form]'); if (!f || !site) return;
+    e.preventDefault();
+    var err = f.querySelector('.m-err'), m = f.elements.metin.value.trim();
+    if (!m) { err.textContent = 'Lütfen mesajınızı yazın.'; err.hidden = false; f.elements.metin.focus(); return; }
+    busy('Gönderiliyor…');
+    mRpc('uye_mesaj_cevap', { uye: f.getAttribute('data-um-form'), metin: m, son: +f.getAttribute('data-son') }).then(function () {
+      busy(false); mPendT = 0; toast('Mesaj gönderildi', 'Üye, sayfasına girince görecek.'); uyeYenile();
+    }).catch(function (er) { busy(false); err.textContent = errText(er); err.hidden = false; });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-um]'); if (!b || !site) return;
+    e.preventDefault(); e.stopPropagation();
+    var islem = b.getAttribute('data-um'), id = b.getAttribute('data-id');
+    if (islem === 'yaz') {   // üye listesinden yeni yazışma
+      var x = uyeV.uyeler.filter(function (u) { return u.id === id; })[0], k = b.closest('.uye-sat');
+      if (x && !k.querySelector('form')) { k.appendChild(el(umForm(x, 0))); k.querySelector('textarea').focus(); }
+      return;
+    }
+    (islem !== 'sil' ? Promise.resolve(true) : dialog('Yazışma silinsin mi?', 'Bu üyeyle yönetimin bütün yazışması iki tarafta da silinecek. Geri alınamaz.', 'Evet, sil', { danger: true })).then(function (ok) {
+      if (!ok) return;
+      busy('Kaydediliyor…');
+      (islem === 'sikayet' ? mRpc('uye_sikayet_sil', { kayit: +id }) : mRpc('uye_mesaj_islem', { uye: id, islem: islem, son: +b.getAttribute('data-son') || 0 })).then(function () {
+        busy(false); mPendT = 0; uyeYenile();
+      }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
+    });
+  }, true);
   function uyeHtml(v) {
     var u = v.uyeler.map(function (x) {
       return '<div class="ed-m-item uye-sat' + (x.aktif ? '' : ' kapali') + '"><div class="ed-m-head"><b>' + esc(x.ad_soyad) + '</b>' +
         (x.kilitli ? '<span class="ed-uye-et red">Kilitli</span>' : '') + (x.aktif ? '' : '<span class="ed-uye-et">Kapalı</span>') + '</div>' +
         '<p class="small" style="margin:4px 0 8px">Kullanıcı adı: <b>' + esc(x.kullanici_adi) + '</b> · Son giriş: ' + (x.son_giris ? esc(C.zaman(x.son_giris)) : 'hiç girmedi') + '</p>' +
         '<label class="small">Rolü: ' + uRolSec('rol', x.rol).replace('<select ', '<select data-uye-rol="' + x.id + '" ') + '</label>' +
-        '<div class="ed-bar"><button type="button" class="ed-btn" data-uye="sifre" data-id="' + x.id + '">' + icon('key') + 'Yeni şifre ver</button>' +
+        '<div class="ed-bar">' + (x.aktif ? '<button type="button" class="ed-btn" data-um="yaz" data-id="' + x.id + '">' + icon('mail') + 'Mesaj yaz</button>' : '') + '<button type="button" class="ed-btn" data-uye="sifre" data-id="' + x.id + '">' + icon('key') + 'Yeni şifre ver</button>' +
         (x.kilitli ? '<button type="button" class="ed-btn green" data-uye="kilit_ac" data-id="' + x.id + '">' + icon('check') + 'Kilidi aç</button>' : '') +
         (x.aktif ? '<button type="button" class="ed-btn" data-uye="kapat" data-id="' + x.id + '">' + icon('x') + 'Hesabı kapat</button>' :
           '<button type="button" class="ed-btn green" data-uye="ac" data-id="' + x.id + '">' + icon('check') + 'Hesabı aç</button>') +
@@ -1990,7 +2072,7 @@
         '<div class="ed-bar">' + ((i.ekler || []).length < UEK_EN_COK ? '<label class="ed-btn uek-sec">' + icon('plus') + 'Belge / fotoğraf ekle<input type="file" multiple accept="' + UEK_ACCEPT + '" data-uek-ekle="' + i.id + '" hidden></label>' : '') +
         '<button type="button" class="ed-btn red" data-uye="icsil" data-id="' + i.id + '">' + icon('trash') + 'Duyuruyu sil</button></div></div>';
     }).join('');
-    return '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
+    return umHtml(v) + '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
       '<p class="small muted">"Üye ol" düğmesi yok: hesapları yalnız siz açarsınız. Kullanıcı adını ve şifreyi üyeye kendiniz iletin.</p>' +
       '<form class="m-form" id="uyeEkle" novalidate>' +
       '<label class="m-l">Adı soyadı<input name="ad" maxlength="80" autocomplete="off"></label>' +
