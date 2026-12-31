@@ -225,6 +225,16 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-uye-et.red{background:#FDECEA;color:#B42318}
 .uye-sat.kapali{opacity:.7}
 .uye-sat select{font:inherit;font-size:17px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;margin-left:6px}
+/* Aidat, oylama, köy rehberi (yonetim/uye-dernek.js) */
+.ed-uye-et.yesil{background:#EAF6EC;color:#1E6B34}
+#uyeDernekP summary{min-height:44px;line-height:1.5;padding:8px 0;cursor:pointer;font-size:19px}
+.ud-liste{margin-top:10px;border-top:1px solid var(--line)}
+.ud-sat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ud-sat>span{flex:1 1 110px;min-width:0;overflow-wrap:anywhere}
+.ud-sat .ed-btn{flex:0 0 auto;padding:0 12px}
+#udpUyeler,#uyeDernekP .ed-m-pend{scroll-margin-top:150px}
+.ud-sat small{display:block;font-size:16px;color:var(--ink2)}
+.ud-secler{display:flex;flex-direction:column;gap:8px}
 
 /* ---------------- Dernek Arşivi (yonetim/arsiv.js) ---------------- */
 .ed-ribbon-btns a.on{background:var(--bordo);color:#fff;border-color:var(--bordo)}
