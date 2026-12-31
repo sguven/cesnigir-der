@@ -47,7 +47,8 @@
    Fotoğraflardan görüntü kalitesi en yüksek olan seçilir: kısa kenarı 800 pikselden küçükler atlanır, kalanlar çözünürlüğe göre sıralanır.
    Market sitede kapalıyken (ortak.js MARKET_GOSTER = false, 8 Aralık 2026) market ilanları ve Market duyurusu aday olmaz, stok uyarısı yazılmaz.
    Market'teki araba/araç ilanları otomatik paylaşılmaz (Serhat, 5 Aralık 2026; aracIlani). Elle "hazirla <kimlik>" yine çalışır.
-   Vefat/cenaze/taziye duyuruları hiç paylaşılmaz, elle de (Serhat, 12 Aralık 2026; cenazeDuyurusu).
+   Vefat/cenaze/taziye duyuruları kendiliğinden hiç paylaşılmaz (Serhat, 12 Aralık 2026; cenazeDuyurusu). Yalnız panelden istenirse,
+   yalnız hikâye olarak gider (Serhat, 31 Aralık 2026; "hazirla <kimlik> yalniz-hikaye", araclar/instagram-panel.js).
    Instagram görseli raw.githubusercontent.com adresinden çeker: dosyalar main'e gönderildikten sonra paylaşılır. */
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..');
@@ -86,7 +87,8 @@ function kisalt(s, n) {
 }
 
 function ad(k) { return k.key === 'e' ? k.x.ad : k.key === 'f' ? (k.x.aciklama || 'Köprüköy\'den bir fotoğraf') : k.x.baslik; }
-/* Vefat/cenaze/taziye duyuruları Instagram'da hiç paylaşılmaz (Serhat, 12 Aralık 2026): ne otomatik görev ne elle "hazirla <kimlik>".
+/* Vefat/cenaze/taziye duyuruları Instagram'da kendiliğinden paylaşılmaz (Serhat, 12 Aralık 2026): ne otomatik görev ne elle "hazirla <kimlik>".
+   Tek yol paneldeki "Instagram hikâyesinde paylaş" düğmesidir: yalnız hikâye, akış gönderisi yok (Serhat, 31 Aralık 2026).
    Sitede aynen durur. Panelin Vefat türü ve başlığında bu kelimeler geçen duyuru/etkinlik sayılır (yalnız başlık: metinde
    "vefat ilanları" gibi geçen başka duyurular elenmesin). Bölge haberindeki kaza/ölüm haberi bu kurala girmez. */
 var CENAZE_KELIME = /(^| )(vefat\S*|cenaze\S*|taziye\S*|başsağlığı\S*|baş sağlığı\S*|başımız sağ olsun|rahmetine kavuş\S*|rahmete kavuş\S*|rahmetli\S*|defnedil\S*|toprağa veril\S*|ahirete irtihal\S*|mevla\S* kavuş\S*)( |$)/;
@@ -258,10 +260,11 @@ function tarihNotuKimlikleri() {
   return o;
 }
 function bugunHaberSayisi(s, now) {
+  var vefat = {}; kayitlar(true).forEach(function (k) { if (cenazeDuyurusu(k.x)) vefat[k.kimlik] = true; });   // panelden yalnız hikâyeye giden vefat ilanı sınıra sayılmaz
   var gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(now)), notlar = tarihNotuKimlikleri();
   return Object.keys(s.paylasilan).filter(function (id) {
     var t = Date.parse(s.paylasilan[id]);
-    return (onek(id) === 'd' || onek(id) === 'e') && !notlar[id] && t && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)) === gun
+    return (onek(id) === 'd' || onek(id) === 'e') && !notlar[id] && !vefat[id] && t && new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date(t)) === gun
       && !sabahPaylasimi(t);   // sabah slotu paylaşımları sınıra sayılmaz (Serhat, 4 Aralık 2026)
   }).length;
 }
@@ -879,11 +882,12 @@ function kisaltTam(t, n) {
 }
 
 // kimlik verilirse sıradan bağımsız o kaydı hazırlar (elle yeniden paylaşım için, ör. Atatürk 1919 yazısı)
-// yalniz: akış görseli üretilmez, yalnız hikâye (panelden paylaşılan haberler)
-async function hazirla(kimlik, yalniz) {
-  var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} }, true)).filter(function (k) { return k.kimlik === kimlik; }) : sec();
+// yalnizHikaye: akış görseli hiç üretilmez (panel isteği). Vefat duyurusu yalnız bu yolla hazırlanır.
+async function hazirla(kimlik, yalnizHikaye) {
+  var list = kimlik ? kayitlar(yalnizHikaye).concat(yedekler({ paylasilan: {} }, true)).filter(function (k) { return k.kimlik === kimlik; }) : sec();
   if (!list.length) { console.log(JSON.stringify({ kayitlar: [] })); return; }
-  list.forEach(function (k) { if (k.key === 'd' && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) k.yalnizHikaye = true; if (yalniz) k.yalnizHikaye = true; });   // elle seçilende de
+  list.forEach(function (k) { if (k.key === 'd' && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) k.yalnizHikaye = true; });   // elle seçilende de
+  if (yalnizHikaye) list.forEach(function (k) { k.yalnizHikaye = true; });
   fs.mkdirSync(OUT, { recursive: true });
   var { chromium } = require('playwright'), br = await chromium.launch();
   for (var k of list) {

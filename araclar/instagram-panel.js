@@ -4,11 +4,12 @@
      node araclar/instagram-panel.js paylas       bekleyen istekleri sırayla paylaşır (WINDSOR_API_KEY gerekir)
 
    Panel data/instagram-panel.json'a istek yazar: istekler[kimlik] = { zaman, durum: 'istendi' }. Bu betik görseli araclar/instagram.js
-   ile hazırlar, main'e koyar, Windsor'un doğrudan adresinden akışa ve hikâyeye (haberleri yalnız hikâyeye) gönderir, sonucu aynı dosyaya yazar:
+   ile hazırlar, main'e koyar, Windsor'un doğrudan adresinden akışa ve hikâyeye gönderir, sonucu aynı dosyaya yazar:
      paylasiliyor   Instagram'a gönderilmek üzere (gönderimden ÖNCE main'e yazılır: iş yarıda kesilirse aynı kayıt kendiliğinden ikinci kez paylaşılmaz)
      paylasildi     tamam (hikaye: false ise yalnız akış; yalniz_hikaye: true ise yalnız hikâye)
      hata           paylaşılmadı, nedeni "neden"de; panelden yeniden denenebilir
      belirsiz       yanıt alınamadı; paylaşılmış olabilir, Instagram'dan bakılmalı
+   Vefat/cenaze duyurusu ve türü Haber olan duyuru yalnız hikâyeye gider, akışa gitmez (Serhat, 31 Aralık 2026).
    araclar/instagram.js bu dosyayı da okur; panelden paylaşılan kaydı zamanlanmış görev bir daha paylaşmaz. */
 var fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 var root = path.join(__dirname, '..');
@@ -70,17 +71,16 @@ async function gorselHazir(url) {
   }
   throw hata('Hazırlanan görsel internette açılmadı');
 }
-// Panelden paylaşılan haber yalnız hikâyeye gider, akışa gitmez (Serhat, 31 Aralık 2026). Köy dışı bölge haberini instagram.js zaten yalnız
-// hikâye yapar. Panelde aynı kural: yonetim/duzen.js igYalnizHikaye.
-function yalnizHikaye(x) { return /^haber$/i.test(x.tur || ''); }
 function kayit(id) { return IG.kayitlar(true).filter(function (k) { return k.kimlik === id; })[0]; }
+
+// Akışa girmeyen, yalnız hikâyeye giden kayıtlar (paneldeki karşılığı: yonetim/duzen.js igYalnizHikaye)
+function yalnizHikaye(x) { return IG.cenazeDuyurusu(x) || /^haber$/i.test(x.tur || ''); }
 
 async function paylas(id) {
   var k = kayit(id);
   // haberin fotoğrafı "Haber fotoğrafları" iş akışında iniyorsa en çok 5 dakika beklenir
   for (var i = 0; k && k.x.foto_indir && !k.x.foto && i < 15; i++) { await bekle(20); guncelle(); k = kayit(id); }
   if (!/^d-[A-Za-z0-9-]+$/.test(id) || !k) throw hata('Duyuru bulunamadı (başlığı ya da tarihi değişmiş, silinmiş ya da ileri tarihli olabilir)');
-  if (IG.cenazeDuyurusu(k.x)) throw hata('Vefat ve cenaze duyuruları Instagram\'da paylaşılmaz');
   var s = oku('data/instagram.json');
   if ((s.haric || {})[id]) throw hata('Bu kayıt Instagram\'da paylaşılmayacaklar listesinde');
   if ((s.paylasilan || {})[id]) throw hata('Bu duyuru Instagram\'da zaten paylaşılmış');
@@ -90,6 +90,7 @@ async function paylas(id) {
 
   var out = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, 'instagram.js'), 'hazirla', id].concat(yalnizHikaye(k.x) ? ['yalniz-hikaye'] : []), { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }));
   var h = out.kayitlar[0]; if (!h) throw hata('Görsel hazırlanamadı');
+  if (yalnizHikaye(k.x) && !h.yalniz_hikaye) throw hata('Bu duyuru yalnız hikâyede paylaşılır');   // akışa asla gitmesin
   var sha = await yaz(id, { durum: 'paylasiliyor' }, h.dosyalar);
   // commit'e bağlı adres: önbellekte eski görsel kalmasın
   function adres(ek) { return HAM + sha + '/images/instagram/' + id + ek + '.jpg'; }

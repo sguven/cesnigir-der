@@ -298,7 +298,7 @@ birkaç dakika içinde akışa ve hikâyeye gönderir. Panel `data/instagram-pan
 (`araclar/instagram-panel.js`) görseli hazırlar, Windsor'un doğrudan adresinden paylaşır ve sonucu aynı dosyaya yazar. Yapay zekâ çalışmaz.
 
 - Kurulum: GitHub > Settings > Secrets and variables > Actions > `WINDSOR_API_KEY` (Windsor hesabının API anahtarı; Windsor'da Settings > API Access altında yazma izni açık olmalı).
-- Vefat/cenaze duyuruları, `haric` listesindekiler ve daha önce paylaşılmış kayıtlar gitmez; türü **Haber** olan duyurular ve köyle ilgili olmayan bölge haberleri yalnız hikâye olur, akışa gitmez (Serhat, 31 Aralık 2026). Araba ilanları Market'tedir, düğme yalnız duyurularda vardır.
+- `haric` listesindekiler ve daha önce paylaşılmış kayıtlar gitmez; vefat/cenaze duyuruları, türü **Haber** olan duyurular ve köyle ilgili olmayan bölge haberleri yalnız hikâye olur, akışa gitmez (Serhat, 31 Aralık 2026). Araba ilanları Market'tedir, düğme yalnız duyurularda vardır.
 - Panelden paylaşılan kaydı zamanlanmış görev yeniden paylaşmaz. Saat 19.35'ten önceki panel paylaşımı günün normal paylaşımının yerine geçmez.
 
 ## Bölge haberleri ve kapak görselleri
