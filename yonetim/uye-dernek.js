@@ -1,4 +1,4 @@
-/* Çeşnigir-Der · yönetim paneli: Aidat, Oylama ve Köy Rehberi (Üyeler sayfasının içinde, #/uye)
+/* Çeşnigir-Der · yönetim paneli: Aidat, Oylama ve Köy Rehberi (Üyeler sekmesinin alt sekmeleri: #/uye/aidat, /oylama, /rehber)
    - Aidat: dönem açılınca açık hesapların hepsi "ödenmedi" listesine girer; ödeyene dokunulur. Üye yalnız kendi durumunu görür.
    - Oylama: oylar gizlidir, veritabanında yalnız toplam sayı durur; panel de kimin neyi seçtiğini göremez.
    - Köy rehberi: üye kendisi katılır (açık rıza); panel yalnız görür ve isteyeni çıkarır.
@@ -76,8 +76,15 @@
         return '<div class="ud-sat"><span><b>' + esc(k.ad) + '</b><small>' + esc([k.ev, k.telefon].filter(Boolean).join(' · ') || 'Yalnız adı') + '</small></span>' + dug('rehber', 0, '', 'x', 'Çıkar', k.id) + '</div>';
       }).join('') + '</div>' : '<p>Henüz kimse katılmadı.</p>') + '</div>';
   }
-  function ciz() { var h = $('uyeDernekP'); if (h && V) h.innerHTML = html(); }
+  function ciz() {
+    var h = $('uyeDernekP'); if (!h || !V) return;
+    h.innerHTML = html();
+    // her alt sekmede yalnız kendi kutusu kalır (data-bolum: aidat, oylama, rehber)
+    var b = h.getAttribute('data-bolum');
+    [].slice.call(h.children).forEach(function (k) { if (k.id.toLowerCase() !== 'udp' + b) k.remove(); });
+  }
   function ac() {
+    ciz();   // son bilgi hemen görünür, yenisi gelince üstüne çizilir
     P.mRpc('dernek_yonetim', {}).then(function (v) { V = v; ciz(); }).catch(function (er) {
       var h = $('uyeDernekP'); if (!h) return;
       h.innerHTML = '<div class="ed-m-pend"><h2>Aidat, oylama ve köy rehberi</h2><p class="m-err">' + esc(er && er.status === 404 ? 'Bu bölümün veritabanı henüz kurulmadı (araclar/supabase-uye-dernek.sql).' : P.errText(er)) + '</p></div>';
@@ -102,7 +109,7 @@
       if (ad.length < 2) return hata('Lütfen aidatın adını yazın. Örnek: 2027 yılı aidatı', 'ad');
       if (t !== t) return hata('Tutar anlaşılmadı. Yalnız sayı yazın. Örnek: 500', 'tutar');
       if (V.donemler.some(function (d) { return d.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr'); })) return hata('Bu adla bir aidat zaten açık.', 'ad');
-      if (!V.uye_sayisi) return hata('Önce yukarıdan üye ekleyin. Henüz açık üyelik yok.');
+      if (!V.uye_sayisi) return hata('Önce Üyeler sekmesinden üye ekleyin. Henüz açık üyelik yok.');
       gonder('aidat_donem_ekle', { ad: ad, tutar: t, son_gun: f.elements.son.value || null }, 'Aidat açıldı', hata);
       return;
     }
@@ -116,8 +123,6 @@
     });
   });
   document.addEventListener('click', function (e) {
-    var g = e.target.closest('[data-ud-git]'), h = g && $(g.getAttribute('data-ud-git'));   // sayfanın başındaki bölüm düğmeleri
-    if (h) { h.scrollIntoView(); return; }
     var b = e.target.closest('[data-ud-is]'); if (!b || !V) return;
     e.preventDefault(); e.stopPropagation();
     var is = b.getAttribute('data-ud-is'), id = +b.getAttribute('data-id'), uye = b.getAttribute('data-uye-id');

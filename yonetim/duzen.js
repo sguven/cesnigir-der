@@ -1,5 +1,5 @@
-/* Çeşnigir-Der · yönetim: sitenin kendisi, düzenleme modunda.
-   Yönetici siteyi ziyaretçi gibi gezer; her duyurunun, etkinliğin, ilanın ve fotoğrafın yanında "Düzenle" ve "Sil" düğmeleri,
+/* Çeşnigir-Der · yönetim paneli. Sayfalar sekmelere bölünmüştür (yonetim/sekmeler.js); listeleri app.js, ziyaretçi sitesindeki gibi çizer.
+   Her duyurunun, etkinliğin, ilanın ve fotoğrafın yanında "Düzenle" ve "Sil" düğmeleri,
    her bölümün başında "Yeni ekle" düğmesi vardır. Değişiklikler doğrudan GitHub'daki site dosyalarına (data/*.json) kaydedilir
    ve sayfada hemen görünür; ziyaretçilere 1-2 dakika içinde yansır.
 
@@ -316,44 +316,40 @@
       '<button type="button" class="ed-btn" data-act="edit" data-col="' + col + '" data-ix="' + ix + '">' + icon('edit') + (big ? c.big : 'Düzenle') + '</button>' +
       '<button type="button" class="ed-btn red" data-act="del" data-col="' + col + '" data-ix="' + ix + '">' + icon('trash') + 'Sil</button>' +
       (col === 'duyurular' && fbGrup() && !C.ileriTarihli(site.data()[col][ix] || {}) ?
-        '<button type="button" class="ed-btn ed-fb" data-act="fbgrup" data-ix="' + ix + '">' + icon('fb') + 'Facebook grubunda paylaş</button>' : '') +
+        '<button type="button" class="ed-btn ed-fb" data-act="fbgrup" data-ix="' + ix + '">' + icon('fb') + 'Facebook grubu</button>' : '') +
       (col === 'duyurular' && igOlur(site.data()[col][ix]) ?
-        '<button type="button" class="ed-btn ed-ig" data-act="ig" data-ix="' + ix + '">' + icon('ig') + (igYalnizHikaye(site.data()[col][ix]) ? 'Instagram hikâyesinde paylaş' : 'Instagram\'da paylaş') + '</button>' : '') + '</div>');
+        '<button type="button" class="ed-btn ed-ig" data-act="ig" data-ix="' + ix + '">' + icon('ig') + (igYalnizHikaye(site.data()[col][ix]) ? 'Instagram hikâye' : 'Instagram') + '</button>' : '') + '</div>');
   }
   // Etkinlikler için ayrı "ekle" yok (Serhat, 8 Aralık 2026): takvime düğün, nişan, toplantı ve mevlit duyurudan girer;
   // ziyaretçilerin gönderdiği etkinlikler onayla takvime eklenir, mevcut etkinlikler Düzenle/Sil ile değişir.
   var ADD = { duyurular: 'Yeni duyuru ekle', pazar: 'Yeni market ilanı ekle', rehber: 'Yeni işletme ekle', galeri: 'Fotoğraf ekle', videolar: 'Video ekle' };
   var DERNEK_ADD = { kasa: 'Kasa durumu ekle', kurullar: 'Yönetim ve denetim kurulu ekle', canli: 'Canlı görüntü ekle' };
 
-  /* Ana sayfanın üstü (yalnız yönetici görür): sırası sabit kutular. Önce "Yönetim masası" (yapılacaklar ve hızlı ekle),
-     sonra onay bekleyenler, en sonda ziyaretçi trafiği. Kutular farklı zamanlarda yüklendiği için yerleri baştan ayrılır. */
-  var SLOTS = ['ozet', 'haber', 'pend', 'trafik'];
-  function slot(name) {
-    var main = $('icerik'); if (!main) return null;
-    var w = $('edUst');
-    if (!w || w.parentNode !== main) {
-      w = el('<div id="edUst">' + SLOTS.map(function (n) { return '<div data-slot="' + n + '"></div>'; }).join('') + '</div>');
-      main.insertBefore(w, main.firstChild);
-    }
-    return w.querySelector('[data-slot="' + name + '"]');
-  }
+  /* Sekmelerin (yonetim/sekmeler.js) kendi sayfalarındaki kutu yerleri: Masa'da "ozet", Gelen > Onay'da "haber" ve "pend",
+     Masa > Ziyaretçiler'de "trafik". Kutular farklı zamanlarda yüklendiği için yerleri baştan ayrılır; o sayfa açık değilse null döner. */
+  function slot(name) { return document.querySelector('#icerik [data-slot="' + name + '"]'); }
   function pendSay() {
     if (!mPend) return null;
     return mPend.konular.length + mPend.cevaplar.length + mPend.yorumlar.length + mPend.ilanlar.length + mPend.rehber.length + mPend.fotolar.length + mPend.etkinlikler.length + mPend.videolar.length + mPend.duzeltmeler.length;
   }
   function ozetCiz() {
+    if (window.CD_SEKME) window.CD_SEKME.sayi({
+      onay: (pendSay() || 0) + (ho ? ho.length : 0),
+      mesajlar: (msj ? msjYeni() : 0) + (mPend ? mPend.uyeMesaj + mPend.uyeSikayet : 0)
+    });
+    var bos = $('edOnayBos'); if (bos) bos.hidden = !(mPend && ho && !pendSay() && !ho.length);
     if (curPage() !== '' || !getKey() || !site) return;
     var s = slot('ozet'); if (!s) return;
     var n = pendSay(), m = msj ? msjYeni() : 0, ad = who();
     var onay = n == null ? '<div class="ed-oz-durum">' + icon('check') + '<span>Onay bekleyenler yükleniyor…</span></div>' :
-      n ? '<a href="#/" class="ed-oz-durum kirmizi" data-oz="pend">' + icon('warn') + '<span><b>' + n + '</b> kayıt onayınızı bekliyor</span><em>Göster ›</em></a>' :
+      n ? '<a href="#/onay" class="ed-oz-durum kirmizi">' + icon('warn') + '<span><b>' + n + '</b> kayıt onayınızı bekliyor</span><em>Göster ›</em></a>' :
       '<div class="ed-oz-durum yesil">' + icon('check') + '<span>Onay bekleyen yok</span></div>';
     var hn = ho ? ho.length : 0;
-    var haber = hn ? '<a href="#/" class="ed-oz-durum kirmizi" data-oz="haber">' + icon('news') + '<span><b>' + hn + '</b> bölge haberi onayınızı bekliyor</span><em>Göster ›</em></a>' : '';
-    var mesaj = m ? '<a href="#/bize-ulasin" class="ed-oz-durum kirmizi">' + icon('mail') + '<span><b>' + m + '</b> yeni mesaj var</span><em>Oku ›</em></a>' : '';
-    var um = mPend ? mPend.uyeMesaj : 0, us = mPend ? mPend.uyeSikayet : 0;   // üyelerden gelen mesajlar ve şikâyetler: Üyeler sayfasında
-    if (um) mesaj += '<a href="#/uye" class="ed-oz-durum kirmizi">' + icon('mail') + '<span>Üyelerden <b>' + um + '</b> yeni mesaj var</span><em>Oku ›</em></a>';
-    if (us) mesaj += '<a href="#/uye" class="ed-oz-durum kirmizi">' + icon('warn') + '<span>Üyelerden <b>' + us + '</b> şikâyet var</span><em>Bak ›</em></a>';
+    var haber = hn ? '<a href="#/onay" class="ed-oz-durum kirmizi">' + icon('news') + '<span><b>' + hn + '</b> bölge haberi onayınızı bekliyor</span><em>Göster ›</em></a>' : '';
+    var mesaj = m ? '<a href="#/mesajlar" class="ed-oz-durum kirmizi">' + icon('mail') + '<span><b>' + m + '</b> yeni mesaj var</span><em>Oku ›</em></a>' : '';
+    var um = mPend ? mPend.uyeMesaj : 0, us = mPend ? mPend.uyeSikayet : 0;   // üyelerden gelen mesajlar ve şikâyetler: Gelen > Mesajlar
+    if (um) mesaj += '<a href="#/mesajlar" class="ed-oz-durum kirmizi">' + icon('mail') + '<span>Üyelerden <b>' + um + '</b> yeni mesaj var</span><em>Oku ›</em></a>';
+    if (us) mesaj += '<a href="#/mesajlar" class="ed-oz-durum kirmizi">' + icon('warn') + '<span>Üyelerden <b>' + us + '</b> şikâyet var</span><em>Bak ›</em></a>';
     s.className = 'container'; s.style.paddingTop = '18px';
     s.innerHTML = '<div class="ed-oz"><h2>' + (ad ? 'Hoş geldiniz, ' + esc(ad) : 'Yönetim masası') + '</h2>' + haber + onay + mesaj +
       '<div class="ed-oz-hizli">' +
@@ -361,16 +357,11 @@
       '<button type="button" data-act="add" data-col="galeri">' + icon('photo') + '<span>Fotoğraf ekle</span></button>' +
       '<button type="button" data-act="add" data-col="videolar">' + icon('video') + '<span>Video ekle</span></button>' +
       '<button type="button" data-act="add" data-col="rehber">' + icon('shop') + '<span>Esnaf ekle</span></button>' +
-      '<a href="#/uye">' + icon('bell') + '<span>Bildirim gönder</span></a></div></div>';
+      '<a href="#/bildirim">' + icon('bell') + '<span>Bildirim gönder</span></a></div></div>';
   }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-oz="pend"],[data-oz="haber"]'); if (!b) return;
-    e.preventDefault();
-    var t = $(b.getAttribute('data-oz') === 'haber' ? 'edHaberOnay' : 'edMPend'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  });
-
   function after(page) {
     var main = $('icerik');
+    if (window.CD_SEKME) window.CD_SEKME.ac(page);
     if (page === '') ozetCiz();
     main.querySelectorAll('[data-ek]').forEach(function (t) {
       var col = t.getAttribute('data-ek'), ix = +t.getAttribute('data-ix');
@@ -402,7 +393,7 @@
     });
     main.querySelectorAll('[data-ed^="ekle:"]').forEach(function (t) {
       var col = t.getAttribute('data-ed').slice(5);
-      if (col === 'etkinlikler') {   // takvime duyurudan eklenir: düğme duyuru formunu açar (ana sayfadaki başlıkta düğme yok)
+      if (col === 'etkinlikler') {   // takvime duyurudan eklenir: düğme duyuru formunu açar 
         if (t.classList.contains('sec-head')) return;
         t.insertBefore(el('<p class="ed-takvim-not">' + icon('cal') + '<span>Takvime eklemek için <b>duyuru</b> girin: düğün, nişan, toplantı ve mevlit duyuruları günüyle birlikte takvimde de görünür. ' +
           '<button type="button" class="ed-add sm" data-act="add" data-col="duyurular">' + icon('plus') + 'Duyuru ekle</button></span></p>'), t.firstChild);
@@ -428,11 +419,10 @@
     hoAdmin(page);
     msjAdmin(page);
     uyeAdmin(page);
+    if (page === 'bildirim') bilYukle();
     kahveAdmin(page);
     if (window.CD_ARSIV) window.CD_ARSIV.after(page);   // Dernek Arşivi: yonetim/arsiv.js
-    if (window.CD_TRAFIK) window.CD_TRAFIK.after(page);   // Ziyaretçi trafiği kutusu (ana sayfada en üstte): yonetim/trafik.js
-    var ab = $('edArsivBtn'); if (ab) ab.classList.toggle('on', page === 'arsiv');
-    document.documentElement.classList.toggle('ed-arsiv', page === 'arsiv');   // arşivde sitenin "Ekle" düğmesi görünmesin
+    if (window.CD_TRAFIK) window.CD_TRAFIK.after(page);   // Ziyaretçi trafiği kutusu (Masa > Ziyaretçiler): yonetim/trafik.js
   }
 
   /* Sıra değiştirme (Serhat, 8 Aralık 2026): Fotoğraflar, Videolar, Market ilanları ve Esnaf Rehberi'nde her kaydın yanında
@@ -526,9 +516,9 @@
   }
 
   /* ---------------- Sizden Gelenler ve yorumlar: onay ----------------
-     Ziyaretçilerin yazıları, cevapları ve haber/etkinlik/fotoğraf yorumları onaya düşer. Hepsi ana sayfanın en üstünde
-     "Onay bekleyenler" kutusunda "Onayla" / "Sil" düğmeleriyle görünür; üst şeritte sayısı yazar ("Onay bekleyen: 3").
-     Ayrıca Sizden Gelenler sayfasında forum yazıları, her kaydın kendi sayfasında da o kayda gelenler görünür.
+     Ziyaretçilerin yazıları, cevapları ve haber/etkinlik/fotoğraf yorumları onaya düşer. Hepsi Gelen > Onay sekmesinde
+     "Onay bekleyenler" kutusunda "Onayla" / "Sil" düğmeleriyle görünür; "Gelen" sekmesinde sayısı yazar.
+     Bölüm sayfalarında yalnız "… kayıt onayınızı bekliyor" satırı çıkar; her kaydın kendi sayfasında da o kayda gelenler görünür.
      Yayındaki yazılarda "En üste sabitle" ve "Sil", cevaplarda ve yorumlarda "Sil" vardır.
      Yetki: giriş anahtarı veritabanına gönderilir, veritabanı GitHub'a sorar (araclar/supabase-meydan.sql: forum_yetki). */
   var mPend = null, mPendT = 0, mPendP = null;
@@ -542,22 +532,7 @@
     return mPendP;
   }
   function mBadge() {
-    var a = document.querySelector('.nav [data-nav="meydan"]'), n = mPend ? mPend.konular.length + mPend.cevaplar.length : 0;
-    var ni = mPend ? mPend.ilanlar.length : 0, nr = mPend ? mPend.rehber.length : 0, nf = mPend ? mPend.fotolar.length : 0, ne = mPend ? mPend.etkinlikler.length : 0, nv = mPend ? mPend.videolar.length : 0, all = mPend ? n + mPend.yorumlar.length + ni + nr + nf + ne + nv + mPend.duzeltmeler.length : 0, pill = $('edPendPill');
-    if (pill) { pill.hidden = !all; pill.querySelector('b').textContent = all; }
-    ozetCiz();
-    say(a, n, ' yazı onay bekliyor');
-    say(document.querySelector('.nav [data-nav="pazar"]'), ni, ' ilan onay bekliyor');
-    say(document.querySelector('.nav [data-nav="rehber"]'), nr, ' işletme onay bekliyor');
-    say(document.querySelector('.nav [data-nav="fotograflar"]'), nf + nv, ' fotoğraf ya da video isteği onay bekliyor');
-    say(document.querySelector('.nav [data-nav="etkinlikler"]'), ne, ' etkinlik onay bekliyor');
-    function say(a, n, ne) {
-      if (!a) return;
-      var b = a.querySelector('.ed-count');
-      if (!n) { if (b) b.remove(); return; }
-      if (!b) { b = el('<span class="ed-count"></span>'); a.appendChild(b); }
-      b.textContent = n; b.title = n + ne;
-    }
+    ozetCiz();   // sekmelerdeki sayılar da oradan güncellenir
   }
   var Y_TUR = { duyuru: ['Haber yorumu', 'duyuru'], etkinlik: ['Etkinlik yorumu', 'etkinlik'], foto: ['Fotoğraf yorumu', 'foto'] };
   var F_KAT = { koy: 'Köyümüzden Fotoğraflar', dernek: 'Derneğimizden Fotoğraflar' };
@@ -655,7 +630,6 @@
       if (tur === 'konu' && id) location.hash = '#/konu/' + id; else rerender();
     });
   }
-  var mScroll = false;
   function mAdmin(page) {
     if (!getKey()) return;
     var main = $('icerik');
@@ -674,11 +648,11 @@
       t.appendChild(el('<div class="ed-bar"><button type="button" class="ed-btn red" data-fm="sil" data-tur="yorum" data-id="' + t.getAttribute('data-y-id') + '">' + icon('trash') + 'Yorumu sil</button></div>'));
     });
     var ys = main.querySelector('.y-sec');
-    if (page !== '' && page !== 'meydan' && page !== 'konu' && page !== 'pazar' && page !== 'rehber' && page !== 'fotograflar' && page !== 'etkinlikler' && !ys) return;
+    if (page !== 'onay' && page !== 'meydan' && page !== 'konu' && page !== 'pazar' && page !== 'rehber' && page !== 'fotograflar' && page !== 'etkinlikler' && !ys) return;
     mPendLoad().then(function (p) {
       var konu = main.querySelector('[data-m-konu]'), kid = konu ? +konu.getAttribute('data-m-konu') : 0;
       var host = null, konular = [], cevaplar = [], yorumlar = [], ilanlar = [], rehber = [], fotolar = [], etkinlikler = [], videolar = [], duz = [];
-      if (page === '') { konular = p.konular; cevaplar = p.cevaplar; yorumlar = p.yorumlar; ilanlar = p.ilanlar; rehber = p.rehber; fotolar = p.fotolar; etkinlikler = p.etkinlikler; videolar = p.videolar; duz = p.duzeltmeler; }
+      if (page === 'onay') { konular = p.konular; cevaplar = p.cevaplar; yorumlar = p.yorumlar; ilanlar = p.ilanlar; rehber = p.rehber; fotolar = p.fotolar; etkinlikler = p.etkinlikler; videolar = p.videolar; duz = p.duzeltmeler; }
       else if (page === 'etkinlikler') { host = main.querySelector('.section > .container'); etkinlikler = p.etkinlikler; }
       else if (page === 'fotograflar') { host = main.querySelector('.section > .container'); fotolar = p.fotolar; videolar = p.videolar; }
       else if (page === 'rehber') { host = main.querySelector('.section > .container'); rehber = p.rehber; }
@@ -692,14 +666,18 @@
       var n = konular.length + cevaplar.length + yorumlar.length + ilanlar.length + rehber.length + fotolar.length + etkinlikler.length + videolar.length + duz.length, old = $('edMPend'), oldW = $('edMPendWrap');
       if (old) old.remove();
       if (oldW) oldW.remove();
-      if (page === '') {
+      if (page === 'onay') {
         if (!n) return;
         var sl = slot('pend'); if (!sl) return;
         host = el('<div class="container" id="edMPendWrap" style="padding-top:18px"></div>');
         sl.appendChild(host);
       }
-      if (!host || (!n && page !== 'meydan')) return;
-      var home = page === '';
+      if (!host || !n) return;
+      var home = page === 'onay';
+      if (!home && page !== 'konu' && !ys) {   // bölüm sayfasında yalnız haber verilir; onaylanacaklar hep tek yerde: Gelen > Onay
+        host.insertBefore(el('<a href="#/onay" id="edMPend" class="ed-oz-durum kirmizi">' + icon('warn') + '<span>Bu bölümde <b>' + n + '</b> kayıt onayınızı bekliyor</span><em>Göster ›</em></a>'), host.firstChild);
+        return;
+      }
       host.insertBefore(el('<div id="edMPend" class="ed-m-pend"><h2>' + (n ? 'Onay bekleyenler (' + n + ')' : 'Onay bekleyen yazı yok') + '</h2>' +
         (n ? '<p class="small muted">Bunları yalnız siz görüyorsunuz. Onaylarsanız sitede görünür; uygun değilse silin.</p>' : '<p class="small muted">Yeni yazı ve cevaplar gelince burada görünecek.</p>') +
         duz.map(mDuzeltItem).join('') +
@@ -708,9 +686,8 @@
         fotolar.map(function (i) { return mPendItem(i, 'foto', home); }).join('') + videolar.map(function (i) { return mPendItem(i, 'video', home); }).join('') +
         konular.map(function (k) { return mPendItem(k, 'konu', home); }).join('') + cevaplar.map(function (c) { return mPendItem(c, 'cevap', home); }).join('') +
         yorumlar.map(function (y) { return mPendItem(y, 'yorum', home); }).join('') + '</div>'), host.firstChild);
-      if (home && mScroll) { mScroll = false; $('edMPend').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     }).catch(function () {
-      var host = page === 'meydan' ? main.querySelector('.m-main') : null;
+      var host = page === 'onay' ? slot('pend') : page === 'meydan' ? main.querySelector('.m-main') : null;
       if (host && !$('edMPend')) host.insertBefore(el('<div id="edMPend" class="ed-m-pend"><h2>Onay bekleyenler açılamadı</h2><p class="small muted">İnternet bağlantınızı kontrol edip sayfayı yenileyin. Sorun sürerse site yöneticisine haber verin.</p></div>'), host.firstChild);
     });
   }
@@ -744,7 +721,7 @@
   /* ---------------- Onay bekleyen bölge haberleri ----------------
      Öğlen haber görevi kesin karar veremediği (muallak) haberleri siteye koymaz, data/haber-onay.json'a yazar (Serhat, 8 Aralık 2026:
      "muallakta kaldığın haberleri yönetim panelinde onaya sun, babam onaylarsa yayınlansın"). Bu dosyayı site okumaz; ziyaretçi görmez.
-     Ana sayfada "Yönetim masası"nın altında listelenir: kaynak linki, yayın tarihi ve neden onaya sunulduğu yazar.
+     Gelen > Onay sekmesinde listelenir: kaynak linki, yayın tarihi ve neden onaya sunulduğu yazar.
      "Onayla, yayınla" kaydı data/duyurular.json'un başına ekler (paylaşım sayfasıyla; foto_indir varsa haberin fotoğrafını GitHub Actions indirir),
      "Yayınlama" yalnız listeden siler. Görev 4 günden eski bekleyenleri kendisi temizler. */
   var HO_FILE = 'data/haber-onay.json', HO_IC = ['id', 'neden', 'onaya_sunuldu'];   // yalnız onay listesinde duran alanlar
@@ -774,7 +751,7 @@
       '<button type="button" class="ed-btn red" data-ho-act="sil" data-id="' + esc(x.id) + '">' + icon('trash') + 'Yayınlama</button></div></div>';
   }
   function hoCiz() {
-    if (curPage() !== '') return;
+    if (curPage() !== 'onay') return;
     var sl = slot('haber'); if (!sl) return;
     var l = ho || [];
     if (!l.length) { sl.innerHTML = ''; return; }
@@ -785,7 +762,7 @@
       l.map(hoItem).join('') + '</div></div>';
   }
   function hoAdmin(page) {
-    if (page !== '' || !getKey()) return;
+    if ((page !== '' && page !== 'onay') || !getKey()) return;
     hoLoad().then(function () { hoCiz(); ozetCiz(); }).catch(function () { /* dosya okunamazsa kutu çıkmaz */ });
   }
   function hoBitir(id) {
@@ -835,8 +812,8 @@
 
   /* ---------------- Bize Ulaşın: gelen mesajlar ----------------
      Ziyaretçinin Hakkımızda > Bize Ulaşın formuyla gönderdiği mesajlar sitede yayınlanmaz; yalnız burada görünür.
-     Hakkımızda sayfasında formun üstünde liste (en yeni üstte), okunmamışlar "Yeni" işaretli; "Okudum" / "Okunmadı yap" / "Sil".
-     Menüdeki "Hakkımızda" yanında ve ana sayfanın başında okunmamış mesaj sayısı yazar.
+     Gelen > Mesajlar'da liste (en yeni üstte), okunmamışlar "Yeni" işaretli; "Okudum" / "Okunmadı yap" / "Sil".
+     "Gelen" sekmesinde ve Masa'da okunmamış mesaj sayısı yazar. Üyelerden gelen mesajlar da aynı sayfada (uyeAdmin).
      Kurulum: araclar/supabase-mesajlar.sql (mesaj_listesi, mesaj_islem). Kurulmamışsa bu bölüm hiç görünmez. */
   var msj = null, msjT = 0, msjP = null, msjYok = false;
   function msjLoad(force) {
@@ -849,15 +826,7 @@
     return msjP;
   }
   function msjYeni() { return msj ? msj.filter(function (m) { return !m.okundu; }).length : 0; }
-  function msjBadge() {
-    var a = document.querySelector('.nav [data-nav="hakkimizda"]'), n = msjYeni();
-    if (!a) return;
-    var b = a.querySelector('.ed-count');
-    if (!n) { if (b) b.remove(); return; }
-    if (!b) { b = el('<span class="ed-count"></span>'); a.appendChild(b); }
-    b.textContent = n; b.title = n + ' okunmamış mesaj';
-  }
-  function msjBadgeOzet() { msjBadge(); ozetCiz(); }
+  function msjBadgeOzet() { ozetCiz(); }
   function msjItem(m) {
     var c = String(m.iletisim || ''), tel = /@/.test(c) ? '' : C.telHref(c);
     var kim = !c ? '<span class="muted">İletişim bilgisi yazmamış</span>' : /@/.test(c) ? '<a href="mailto:' + esc(c) + '">' + esc(c) + '</a>' :
@@ -873,15 +842,14 @@
   function msjAdmin(page) {
     msjLoad().then(function (list) {
       if (!list || curPage() !== page) return;
-      var main = $('icerik'), old = $('edMsj'); if (old) old.remove();
+      var old = $('edMsj'); if (old) old.remove();
       var n = msjYeni();
-      if (page === '') { ozetCiz(); return; }   // ana sayfada yeni mesaj sayısı "Yönetim masası" kutusunda
-      if (page !== 'hakkimizda' && page !== 'bize-ulasin') return;
-      var host = main.querySelector('#bize-ulasin .container'); if (!host) return;
-      var head = host.querySelector('.sec-head');
-      host.insertBefore(el('<div id="edMsj" class="ed-m-pend"><h2>Gelen mesajlar' + (list.length ? ' (' + list.length + (n ? ', ' + n + ' yeni' : '') + ')' : '') + '</h2>' +
+      if (page === '') { ozetCiz(); return; }   // Masa'da yalnız sayı
+      var host = slot('mesaj'); if (page !== 'mesajlar' || !host) return;
+      host.innerHTML = '';
+      host.appendChild(el('<div id="edMsj" class="ed-m-pend"><h2>Siteden yazanlar' + (list.length ? ' (' + list.length + (n ? ', ' + n + ' yeni' : '') + ')' : '') + '</h2>' +
         '<p class="small muted">Bunları yalnız siz görüyorsunuz; sitede yayınlanmaz. Okuduğunuz mesajı "Okudum" ile işaretleyin, gerekmeyeni silin.</p>' +
-        (list.length ? list.map(msjItem).join('') : '<p style="margin:8px 0 0">Henüz mesaj gelmedi.</p>') + '</div>'), head ? head.nextSibling : host.firstChild);
+        (list.length ? list.map(msjItem).join('') : '<p style="margin:8px 0 0">Henüz mesaj gelmedi.</p>') + '</div>'));
     });
   }
   document.addEventListener('click', function (e) {
@@ -1589,7 +1557,8 @@
         var id = col === 'duyurular' ? site.pid(saved) : col === 'etkinlikler' ? site.eid(saved) : col === 'rehber' ? site.rid(saved) : site.iid(saved);
         var to = '#/' + c.page + '/' + encodeURIComponent(id);
         if (location.hash !== to) location.hash = to; else rerender();
-      } else rerender();
+      } else if (!orig && location.hash.indexOf('#/' + c.list) !== 0) location.hash = '#/' + c.list;   // başka sekmeden eklendi: eklenen kayıt kendi listesinde görünsün
+      else rerender();
       flash(col, at);
       toast(orig ? 'Değişiklik kaydedildi' : 'Yayınlandı', 'Herkes 1-2 dakika içinde görecek.');
       if (form.ig && col === 'duyurular') igSonra(saved);
@@ -1842,7 +1811,8 @@
             return paths.map(function (pth) { return cap ? { foto: pth, kategori: kat, aciklama: cap } : { foto: pth, kategori: kat }; }).concat(C.arr(data));
           }, 'Panel: galeriye ' + paths.length + ' fotoğraf eklendi');
         }).then(function (list) {
-          busy(false); site.set('galeri', list); closeSheet(true); rerender();
+          busy(false); site.set('galeri', list); closeSheet(true);
+          if (curPage() === 'fotograflar') rerender(); else location.hash = '#/fotograflar/' + kat;
           toast(paths.length + ' fotoğraf eklendi', 'Herkes 1-2 dakika içinde görecek.');
         }).catch(function (e) { busy(false); fail('Yüklenemedi', e); });
       });
@@ -1921,8 +1891,9 @@
   /* ---------------- "Ekle" seçimi (alttaki çubuk) ---------------- */
   function openChooser() {
     var opts = [['duyurular', 'news', 'Duyuru', 'Vefat, düğün, nişan, mevlit, toplantı, haber (takvime de girer)'],
-      ['galeri', 'photo', 'Fotoğraf', 'Fotoğraflar bölümüne'], ['pazar', 'bag', 'Market ilanı', 'Satılık, aranıyor, yardım'], ['rehber', 'shop', 'İşletme', 'Esnaf Rehberine dükkân, usta, lokanta'],
+      ['galeri', 'photo', 'Fotoğraf', 'Fotoğraflar bölümüne'], ['rehber', 'shop', 'İşletme', 'Esnaf Rehberine dükkân, usta, lokanta'],
       ['videolar', 'video', 'Video', 'YouTube ya da Instagram bağlantısı']];
+    if (C.MARKET_GOSTER) opts.push(['pazar', 'bag', 'Market ilanı', 'Satılık, aranıyor, yardım']);
     var root = openSheet('Ne eklemek istersiniz?', '<div class="ed-choose">' + opts.map(function (o) {
       return '<button type="button" data-pick="' + o[0] + '">' + icon(o[1]) + '<b>' + o[2] + '</b><small>' + o[3] + '</small></button>';
     }).join('') + '</div>', '', null);
@@ -2014,7 +1985,7 @@
       return '<div class="ed-m-item"><div class="news-meta"><span class="badge" style="background:#D93025;color:#fff">Şikâyet</span><span>' + esc(C.zaman(s.created_at)) + '</span></div>' +
         '<p class="ed-m-by"><b>' + esc(s.eden) + '</b>, <b>' + esc(s.edilen) + '</b> adlı üyeyi şikâyet etti.</p><div class="uye-sohbet">' +
         C.arr(s.mesajlar).map(function (m) { return umBalon(m.eden, m.metin, m.created_at, m.eden ? s.eden : s.edilen); }).join('') + '</div>' +
-        '<p class="small muted">Gerekirse aşağıdaki listeden üyenin hesabını kapatabilirsiniz.</p>' +
+        '<p class="small muted">Gerekirse <a href="#/uye">Üyeler</a> listesinden üyenin hesabını kapatabilirsiniz.</p>' +
         '<div class="ed-bar"><button type="button" class="ed-btn green" data-um="sikayet" data-id="' + (+s.id) + '">' + icon('check') + 'İnceledim, listeden kaldır</button></div></div>';
     }).join('');
     return (sik ? '<div class="ed-m-pend" style="margin-bottom:22px"><h2>Şikâyetler (' + v.sikayetler.length + ')</h2>' + sik + '</div>' : '') +
@@ -2057,7 +2028,7 @@
       }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
     });
   }, true);
-  function uyeHtml(v) {
+  function uyeHtml(v, alt) {
     var u = v.uyeler.map(function (x) {
       return '<div class="ed-m-item uye-sat' + (x.aktif ? '' : ' kapali') + '"><div class="ed-m-head"><b>' + esc(x.ad_soyad) + '</b>' +
         (x.kilitli ? '<span class="ed-uye-et red">Kilitli</span>' : '') + (x.aktif ? '' : '<span class="ed-uye-et">Kapalı</span>') + '</div>' +
@@ -2076,10 +2047,9 @@
         '<div class="ed-bar">' + ((i.ekler || []).length < UEK_EN_COK ? '<label class="ed-btn uek-sec">' + icon('plus') + 'Belge / fotoğraf ekle<input type="file" multiple accept="' + UEK_ACCEPT + '" data-uek-ekle="' + i.id + '" hidden></label>' : '') +
         '<button type="button" class="ed-btn red" data-uye="icsil" data-id="' + i.id + '">' + icon('trash') + 'Duyuruyu sil</button></div></div>';
     }).join('');
-    return '<div class="ed-bar big" aria-label="Sayfadaki bölümler">' + [['udpUyeler', 'Üyeler'], ['udpAidat', 'Aidat'], ['udpOylama', 'Oylama'], ['udpRehber', 'Köy rehberi']].map(function (x) {
-        return '<button type="button" class="ed-btn" data-ud-git="' + x[0] + '">' + x[1] + '</button>';
-      }).join('') + '</div>' +
-      umHtml(v) + '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
+    // Üyeler sekmesinin alt sekmeleri: her birinde yalnız kendi bölümü çizilir
+    if (alt === 'aidat' || alt === 'oylama' || alt === 'rehber') return '<div id="uyeDernekP" data-bolum="' + alt + '"><p class="muted">Yükleniyor…</p></div>';   // yonetim/uye-dernek.js
+    if (alt !== 'duyuru') return '<details class="ed-m-pend ed-ac"' + (v.uyeler.length ? '' : ' open') + '><summary>' + icon('plus') + 'Yeni üye ekle</summary>' +
       '<p class="small muted">"Üye ol" düğmesi yok: hesapları yalnız siz açarsınız. Kullanıcı adını ve şifreyi üyeye kendiniz iletin.</p>' +
       '<form class="m-form" id="uyeEkle" novalidate>' +
       '<label class="m-l">Adı soyadı<input name="ad" maxlength="80" autocomplete="off"></label>' +
@@ -2088,10 +2058,9 @@
       '<label class="m-l">Rolü' + uRolSec('rol', 'uye') + '</label>' +
       '<label class="m-l">Şifre<input name="sifre" maxlength="72" autocomplete="off" value="' + uSifre() + '">' +
       '<span class="i-yardim">Hazır bir şifre yazıldı; isterseniz değiştirin (en az 6 karakter).</span></label>' +
-      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Üyeyi ekle</button></form></div>' +
-      '<div class="ed-m-pend" id="udpUyeler" style="margin-top:22px"><h2>Üyeler (' + v.uyeler.length + ')</h2>' + (u || '<p>Henüz üye yok.</p>') + '</div>' +
-      '<div id="uyeDernekP" style="margin-top:22px"></div>' +   // Aidat, Oylama, Köy rehberi: yonetim/uye-dernek.js
-      '<div class="ed-m-pend" style="margin-top:22px"><h2>Üyelere özel duyurular</h2>' +
+      '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Üyeyi ekle</button></form></details>' +
+      '<div class="ed-m-pend" id="udpUyeler"><h2>Üyeler (' + v.uyeler.length + ')</h2>' + (u || '<p>Henüz üye yok.</p>') + '</div>';
+    return '<div class="ed-m-pend"><h2>Üyelere özel duyurular</h2>' +
       '<p class="small muted">Bunlar sitede yalnız giriş yapan üyelere görünür.</p>' +
       '<form class="m-form" id="uyeIcerik" novalidate>' +
       '<label class="m-l">Türü<select name="tur"><option value="duyuru">Duyuru</option><option value="karar">Toplantı kararı</option><option value="aidat">Aidat</option></select></label>' +
@@ -2234,20 +2203,38 @@
     });
   }, true);
 
-  function uyeAdmin(page) {
-    if (page !== 'uye') return;
-    var host = $('uyeYonetim'); if (!host) return;
-    bilYukle();
+  // Üyeler sekmesi (#/uye, #/uye/duyuru, /aidat, /oylama, /rehber) ile Gelen > Mesajlar'daki üye yazışmaları. Sekmeler arasında
+  // geçerken son bilgi hemen çizilir; 15 saniyeden eskiyse arkadan yenilenir (yazılmakta olan form varsa üstüne çizilmez).
+  var uyeT = 0;
+  function uyeAlt() { var p = location.hash.split('/'); return p[1] === 'mesajlar' ? 'mesaj' : p[2] || ''; }
+  function uyeCiz() {
+    var h = $('uyeYonetim'), alt = uyeAlt(); if (!h || !uyeV) return;
+    if (alt === 'mesaj') {
+      h.innerHTML = umHtml(uyeV) || '<div class="ed-m-pend"><h2>Üyelerden gelen mesajlar</h2><p style="margin:8px 0 0">Üyelerden mesaj yok. Bir üyeye yazmak için <a href="#/uye">Üyeler</a> listesindeki "Mesaj yaz" düğmesine dokunun.</p></div>';
+      return;
+    }
+    h.innerHTML = uyeHtml(uyeV, alt);
+    if (alt === 'duyuru') { uekSecCiz($('uyeIcerik')); uekPanelDoldur(); }
+    if ($('uyeDernekP') && window.CD_UYE_PANEL) window.CD_UYE_PANEL.ac();
+  }
+  function uyeAdmin(page, zorla) {
+    if (page !== 'uye' && page !== 'mesajlar') return;
+    if (!$('uyeYonetim')) return;
+    if (!zorla && uyeV) { uyeCiz(); if (Date.now() - uyeT < 15000) return; }
+    var bas = location.hash;
     mRpc('uye_yonetim', {}).then(function (v) {
-      uyeV = v; var h = $('uyeYonetim'); if (h) { h.innerHTML = uyeHtml(v); uekSecCiz($('uyeIcerik')); uekPanelDoldur(); if (window.CD_UYE_PANEL) window.CD_UYE_PANEL.ac(); }
+      uyeV = v; uyeT = Date.now();
+      var h = $('uyeYonetim'), a = document.activeElement;
+      if (!zorla && (location.hash !== bas || (h && h.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))) return;
+      uyeCiz();
     }).catch(function (er) {
       var h = $('uyeYonetim'); if (!h) return;
       h.innerHTML = '<p class="m-err">' + esc(er && er.status === 404 ? 'Üyelik veritabanı henüz kurulmadı (araclar/supabase-uyeler.sql).' : errText(er)) + '</p>';
     });
   }
-  function uyeYenile() { uyeAdmin('uye'); }
+  function uyeYenile() { uyeAdmin(curPage(), true); }
 
-  /* ---------------- Telefon bildirimleri (Üyeler sayfasının üstünde) ----------------
+  /* ---------------- Telefon bildirimleri (Masa > Bildirim) ----------------
      Kaç cihaz bildirim alıyor (iPhone/iPad, Android/Chrome), son gönderilenler ve panelden özel bildirim gönderme.
      Sayılar kişi değil cihazdır. Abone adresleri hiç gösterilmez; sayıları "bildirim" Edge Function'ı panelin giriş koduyla verir.
      Özel bildirim: 08.00-22.30 arası, günde en çok 2 ve günlük 5 sınırına sayılır; link yalnız site içi. Önce "Bu cihaza dene",
@@ -2406,7 +2393,7 @@
      3 kişi bildiren mesaj sitede kendiliğinden gizlenir; burada "Gizlendi" yazar, "Geri aç" ile yeniden yayınlanır.
      Veritabanı: araclar/supabase-kahve.sql (kahve_yonetim, kahve_islem). */
   function kahveAdmin(page) {
-    if (page !== 'kahve') return;
+    if (page !== 'sohbet') return;   // Gelen > Sohbet
     var kutu = $('kahveKutu'); if (!kutu) return;
     var host = $('edKahve');
     if (!host) { kutu.parentNode.insertBefore(el('<div id="edKahve" class="ed-m-pend" style="margin-bottom:22px"><p class="muted">Sohbet yönetimi yükleniyor…</p></div>'), kutu); host = $('edKahve'); }
@@ -2448,7 +2435,7 @@
     var b = e.target.closest('[data-kahve], [data-kahve-yenile]');
     if (!b || !site) return;
     e.preventDefault(); e.stopPropagation();
-    if (b.hasAttribute('data-kahve-yenile')) { kahveAdmin('kahve'); if (window.CD_KAHVE) window.CD_KAHVE.yenile(); return; }
+    if (b.hasAttribute('data-kahve-yenile')) { kahveAdmin('sohbet'); return; }
     var islem = b.getAttribute('data-kahve'), sor = KAHVE_SOR[islem];
     (sor ? dialog(sor[0], sor[1], sor[2], { danger: true }) : Promise.resolve(true)).then(function (ok) {
       if (!ok) return;
@@ -2457,7 +2444,7 @@
       if (b.getAttribute('data-id')) body.mesaj = +b.getAttribute('data-id'); else body.kisi = b.getAttribute('data-k');
       mRpc('kahve_islem', body).then(function () {
         busy(false); toast(islem === 'sil' ? 'Mesaj silindi' : islem === 'geri' ? 'Mesaj yeniden yayında' : islem === 'ac' ? 'Susturma kaldırıldı' : islem === 'sustur' ? '1 gün susturuldu' : 'Engellendi', '');
-        kahveAdmin('kahve'); if (window.CD_KAHVE) window.CD_KAHVE.yenile();
+        kahveAdmin('sohbet');
       }).catch(function (er) { busy(false); dialog('Yapılamadı', errText(er), 'Tamam', { single: true }); });
     });
   }, true);
@@ -2540,12 +2527,7 @@
 
   /* ---------------- iskelet ---------------- */
   function chrome() {
-    document.body.insertAdjacentHTML('afterbegin',
-      '<div class="ed-ribbon"><div class="container ed-ribbon-in">' +
-      '<span class="ed-mode">' + icon('edit') + '<b>Düzenleme modu' + (who() ? ' · ' + esc(who()) : '') + '</b><span class="ed-hint">Değiştirmek istediğiniz şeyin yanındaki düğmeye dokunun.</span></span>' +
-      '<span class="ed-ribbon-btns"><a href="#/uye">' + icon('key') + 'Üyeler</a><a href="#/arsiv" id="edArsivBtn">' + icon('box') + 'Arşiv</a><a href="#/" id="edPendPill" class="ed-pill" hidden><span class="ed-long">Onay bekleyen:</span><span class="ed-short">Onay</span><b>0</b></a><a href="../" target="_blank" rel="noopener">' + icon('eye') + '<span class="ed-long">Ziyaretçi gibi gör</span><span class="ed-short">Siteyi gör</span></a>' +
-      '</span></div></div>');
-    // giriş bağlantısı ve çıkış: üst şeritte değil, sayfanın en altında (az kullanılır)
+    // giriş bağlantısı ve çıkış: sekmelerde değil, sayfanın en altında (az kullanılır)
     var fb = document.querySelector('.footer-bottom');
     if (fb) fb.insertAdjacentHTML('beforeend', ' · <button type="button" class="ed-flink" id="edCopy">Başka bir yöneticiye giriş bağlantısı ver</button>' +
       ' · <button type="button" class="ed-flink" id="edLogout">Bu telefondan çıkış yap</button>');
@@ -2562,10 +2544,6 @@
       '<button type="button" id="edAskYes" class="btn btn-wide"></button><button type="button" id="edAskNo" class="btn btn-light btn-wide">Vazgeç</button></div></div></div>');
 
     $('edAdd').onclick = openChooser;
-    $('edPendPill').onclick = function (e) {
-      if (curPage() === '' && $('edMPend')) { e.preventDefault(); $('edMPend').scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
-      mScroll = true;
-    };
     $('edCopy').onclick = function () {
       var root = openSheet('Yöneticiye giriş bağlantısı', '<p class="ed-help" style="margin-top:0">Bağlantıya dokunan kişi kod sormadan yönetim paneline girer. ' +
         '<b>Yalnız güvendiğiniz, yönetici olacak kişiye gönderin:</b> bağlantıya sahip olan herkes siteyi değiştirebilir.</p>' +
@@ -2622,10 +2600,11 @@
   }
 
   // yonetim/arsiv.js (Dernek Arşivi) ve yonetim/uye-dernek.js bu yardımcıları kullanır
-  window.CD_PANEL = { slot: slot, busy: busy, dialog: dialog, toast: toast, icon: icon, mRpc: mRpc, getKey: getKey, errText: errText };
+  window.CD_PANEL = { slot: slot, busy: busy, dialog: dialog, toast: toast, icon: icon, mRpc: mRpc, dernek: DERNEK, veri: function () { return site.data(); }, getKey: getKey, errText: errText };
 
   /* ---------------- başlangıç ---------------- */
   var E = window.CD_EDIT = {
+    sayfa: function (page, p) { return window.CD_SEKME ? window.CD_SEKME.sayfa(page, p) : null; },
     keep: false, img: img, load: load, after: after, mYaz: mYaz,
     ready: function (s) {
       site = s;
@@ -2634,7 +2613,10 @@
       // anahtar geçerli: belleğe de yaz; adres çubuğunda yoksa ekle (ana ekrana eklenen sayfa anahtarı taşısın)
       storeKey(getKey());
       if (!urlKey()) keyInUrl(getKey());
-      mPendLoad(true).catch(function () { /* menüde sayı görünmez, o kadar */ });
+      // sekmelerdeki sayılar: hangi sayfadan girilirse girilsin yüklenir
+      mPendLoad(true).catch(function () { /* sekmede sayı görünmez, o kadar */ });
+      hoLoad().then(ozetCiz, function () { /* aynı */ });
+      msjLoad();
     }
   };
   chrome();
