@@ -2072,7 +2072,10 @@
         '<div class="ed-bar">' + ((i.ekler || []).length < UEK_EN_COK ? '<label class="ed-btn uek-sec">' + icon('plus') + 'Belge / fotoğraf ekle<input type="file" multiple accept="' + UEK_ACCEPT + '" data-uek-ekle="' + i.id + '" hidden></label>' : '') +
         '<button type="button" class="ed-btn red" data-uye="icsil" data-id="' + i.id + '">' + icon('trash') + 'Duyuruyu sil</button></div></div>';
     }).join('');
-    return umHtml(v) + '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
+    return '<div class="ed-bar big" aria-label="Sayfadaki bölümler">' + [['udpUyeler', 'Üyeler'], ['udpAidat', 'Aidat'], ['udpOylama', 'Oylama'], ['udpRehber', 'Köy rehberi']].map(function (x) {
+        return '<button type="button" class="ed-btn" data-ud-git="' + x[0] + '">' + x[1] + '</button>';
+      }).join('') + '</div>' +
+      umHtml(v) + '<div class="ed-m-pend"><h2>Yeni üye ekle</h2>' +
       '<p class="small muted">"Üye ol" düğmesi yok: hesapları yalnız siz açarsınız. Kullanıcı adını ve şifreyi üyeye kendiniz iletin.</p>' +
       '<form class="m-form" id="uyeEkle" novalidate>' +
       '<label class="m-l">Adı soyadı<input name="ad" maxlength="80" autocomplete="off"></label>' +
@@ -2082,7 +2085,8 @@
       '<label class="m-l">Şifre<input name="sifre" maxlength="72" autocomplete="off" value="' + uSifre() + '">' +
       '<span class="i-yardim">Hazır bir şifre yazıldı; isterseniz değiştirin (en az 6 karakter).</span></label>' +
       '<p class="m-err" role="alert" hidden></p><button type="submit" class="btn">' + icon('plus') + 'Üyeyi ekle</button></form></div>' +
-      '<div class="ed-m-pend" style="margin-top:22px"><h2>Üyeler (' + v.uyeler.length + ')</h2>' + (u || '<p>Henüz üye yok.</p>') + '</div>' +
+      '<div class="ed-m-pend" id="udpUyeler" style="margin-top:22px"><h2>Üyeler (' + v.uyeler.length + ')</h2>' + (u || '<p>Henüz üye yok.</p>') + '</div>' +
+      '<div id="uyeDernekP" style="margin-top:22px"></div>' +   // Aidat, Oylama, Köy rehberi: yonetim/uye-dernek.js
       '<div class="ed-m-pend" style="margin-top:22px"><h2>Üyelere özel duyurular</h2>' +
       '<p class="small muted">Bunlar sitede yalnız giriş yapan üyelere görünür.</p>' +
       '<form class="m-form" id="uyeIcerik" novalidate>' +
@@ -2231,7 +2235,7 @@
     var host = $('uyeYonetim'); if (!host) return;
     bilYukle();
     mRpc('uye_yonetim', {}).then(function (v) {
-      uyeV = v; var h = $('uyeYonetim'); if (h) { h.innerHTML = uyeHtml(v); uekSecCiz($('uyeIcerik')); uekPanelDoldur(); }
+      uyeV = v; var h = $('uyeYonetim'); if (h) { h.innerHTML = uyeHtml(v); uekSecCiz($('uyeIcerik')); uekPanelDoldur(); if (window.CD_UYE_PANEL) window.CD_UYE_PANEL.ac(); }
     }).catch(function (er) {
       var h = $('uyeYonetim'); if (!h) return;
       h.innerHTML = '<p class="m-err">' + esc(er && er.status === 404 ? 'Üyelik veritabanı henüz kurulmadı (araclar/supabase-uyeler.sql).' : errText(er)) + '</p>';
@@ -2509,7 +2513,7 @@
     var islem = b.getAttribute('data-uye'), id = b.getAttribute('data-id');
     var x = uyeV ? uyeV.uyeler.filter(function (u) { return u.id === id; })[0] : null, ad = x ? x.ad_soyad : '';
     var yeni = islem === 'sifre' ? uSifre() : '';
-    var soru = islem === 'sil' ? dialog('Üye silinsin mi?', ad + ' adlı üyenin hesabı silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
+    var soru = islem === 'sil' ? dialog('Üye silinsin mi?', ad + ' adlı üyenin hesabı, aidat kayıtlarıyla birlikte silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
       islem === 'icsil' ? dialog('Duyuru silinsin mi?', 'Bu üye duyurusu ve ekli dosyaları silinecek. Geri alınamaz.', 'Evet, sil', { danger: true }) :
       islem === 'kapat' ? dialog('Hesap kapatılsın mı?', ad + ' giriş yapamaz. Sonra "Hesabı aç" ile tekrar açabilirsiniz.', 'Evet, kapat', { danger: true }) :
       islem === 'sifre' ? dialog('Yeni şifre verilsin mi?', ad + ' için yeni şifre: ' + yeni + '\nEski şifre çalışmaz olur, açık oturumları kapanır.', 'Evet, yeni şifreyi ver') :
@@ -2613,7 +2617,7 @@
     }, true);
   }
 
-  // yonetim/arsiv.js (Dernek Arşivi) bu yardımcıları kullanır
+  // yonetim/arsiv.js (Dernek Arşivi) ve yonetim/uye-dernek.js bu yardımcıları kullanır
   window.CD_PANEL = { slot: slot, busy: busy, dialog: dialog, toast: toast, icon: icon, mRpc: mRpc, getKey: getKey, errText: errText };
 
   /* ---------------- başlangıç ---------------- */
