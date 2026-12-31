@@ -1,5 +1,21 @@
 [
   {
+    "id": 19,
+    "kategori": "Genel Sohbet",
+    "baslik": "TAVSIYE/ÖNERİ",
+    "metin": "Sayın yönetim; burada yazılanları düzenleme/düzeltme ve silme  girişi olursa daha iyi llur düşüncesindeyim. Sehven yanlış yazılanlar icin.\nMutlu huzurlu sağlıklı yıllar dilerim.",
+    "ad": "Ramazan Kargılı",
+    "created_at": "2026-12-31T15:04:41.541628+00:00",
+    "cevap_sayisi": 1,
+    "cevaplar": [
+      {
+        "ad": "Çeşnigir-Der Yönetimi",
+        "metin": "Sayın Ramazan Kargılı,\n\nÖneriniz ve güzel dilekleriniz için teşekkür ederiz. Sitemizde üyelik açma ve paylaşım yapma ile ilgili çalışmalarımız devam etmektedir; kısa zamanda bunun duyurusunu yapacağız. O zaman paylaşımlarınızı düzeltme, yönetimle özelden mesajlaşma ve üyeliğe özel diğer özelliklerden faydalanabileceksiniz.\n\nSize de sağlıklı, huzurlu ve mutlu yıllar dileriz.\n\nSaygılarımızla,\nKöprüköy Çeşnigir Kültür Sosyal Yardımlaşma ve Dayanışma Derneği Yönetimi",
+        "created_at": "2026-12-31T20:10:56.579703+00:00"
+      }
+    ]
+  },
+  {
     "id": 17,
     "kategori": "Soru-Cevap",
     "baslik": "Köyümüzün eski taş binası hakkında",
