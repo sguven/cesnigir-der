@@ -23,8 +23,9 @@
     },
     "d-2026-12-31-kirikkale-valisi-sariibrahim-den-2027-yeni-yil-mes": {
       "zaman": "2026-12-31T21:53:10.493Z",
-      "durum": "paylasiliyor",
-      "guncel": "2026-12-31T21:54:07.264Z"
+      "durum": "paylasildi",
+      "guncel": "2026-12-31T21:54:21.777Z",
+      "yalniz_hikaye": true
     }
   }
 }
