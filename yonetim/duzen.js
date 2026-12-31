@@ -318,7 +318,7 @@
       (col === 'duyurular' && fbGrup() && !C.ileriTarihli(site.data()[col][ix] || {}) ?
         '<button type="button" class="ed-btn ed-fb" data-act="fbgrup" data-ix="' + ix + '">' + icon('fb') + 'Facebook grubunda paylaş</button>' : '') +
       (col === 'duyurular' && igOlur(site.data()[col][ix]) ?
-        '<button type="button" class="ed-btn ed-ig" data-act="ig" data-ix="' + ix + '">' + icon('ig') + 'Instagram\'da paylaş</button>' : '') + '</div>');
+        '<button type="button" class="ed-btn ed-ig" data-act="ig" data-ix="' + ix + '">' + icon('ig') + (igYalnizHikaye(site.data()[col][ix]) ? 'Instagram hikâyesinde paylaş' : 'Instagram\'da paylaş') + '</button>' : '') + '</div>');
   }
   // Etkinlikler için ayrı "ekle" yok (Serhat, 8 Aralık 2026): takvime düğün, nişan, toplantı ve mevlit duyurudan girer;
   // ziyaretçilerin gönderdiği etkinlikler onayla takvime eklenir, mevcut etkinlikler Düzenle/Sil ile değişir.
@@ -942,8 +942,14 @@
     return s && ilkBuyuk(s).replace(/([A-ZÇĞİÖŞÜ]\S*\s+)(cami|mezarl[ıi])(?=[a-zçğıöşü]*(?:\s|,|$))/g, function (m, on, ad) { return /^Köy\s/.test(on) ? m : on + ilkBuyuk(ad); });
   }
   // v: duyuru, etkinlik ya da bir ilanın bilgileri (ilan: { saat, yer, defin… })
+  // vefat ilanında yakınlık: "Ahmet Akkerman'ın  Eşi." → "Ahmet Akkerman’ın eşi"
+  function yakinDuzelt(s) {
+    return s.replace(/\s+/g, ' ').replace(/'/g, '’').replace(/[\s.,;:]+$/, '')
+      .replace(/ (Eşi|Oğlu|Kızı|Annesi|Babası|Kardeşi|Ablası|Ağabeyi|Gelini|Damadı|Torunu|Dedesi|Ninesi)$/, function (m) { return m.toLocaleLowerCase('tr'); });
+  }
   function yaziDuzelt(v) {
     ['baslik', 'metin', 'ad'].forEach(function (k) { if (v[k]) v[k] = muteakipDuzelt(v[k]); });
+    if (v.yakin) v.yakin = yakinDuzelt(v.yakin);
     if (v.saat) v.saat = saatDuzelt(v.saat);
     ['yer', 'defin'].forEach(function (k) { if (v[k]) v[k] = yerDuzelt(v[k]); });
     return v;
@@ -1198,6 +1204,14 @@
     else return;
     redrawPhoto(root);
   }
+  // Yalnız hikâyeye giden türde (igYalnizHikaye) kutunun yazısı değişir. Başka tür için konmuş işaret taşınmaz.
+  function igKutu(root, hikaye) {
+    var k = root.querySelector('#edIgKutu'); if (!k || k.hasAttribute('data-hikaye') === hikaye) return;
+    k.toggleAttribute('data-hikaye', hikaye);
+    k.querySelector('input').checked = false;
+    k.querySelector('b').textContent = hikaye ? 'Instagram hikâyesinde de hemen paylaş' : 'Instagram\'da da hemen paylaş';
+    k.querySelector('small').textContent = hikaye ? 'Yayınlayınca birkaç dakika içinde yalnız hikâyeye gider, akışa gitmez.' : 'Yayınlayınca birkaç dakika içinde akışa ve hikâyeye gider.';
+  }
   // Hazır ilan formu: yeni duyuruda ya da hazır ilanla girilmiş duyuruda açılır.
   // (Eskiden elle yazılmış vefat/toplantı/mevlit duyuruları eski düzende, başlık ve açıklamayla düzenlenir.)
   var ILAN_GIZLI = ['baslik', 'metin', 'foto'];
@@ -1209,7 +1223,7 @@
       if (f && f.ilan) b.hidden = f.ilan !== on; else if (f && f.sadece) b.hidden = f.sadece.indexOf(tur) < 0; else if (ILAN_GIZLI.indexOf(n) >= 0) b.hidden = !!on;
     });
     var det = root.querySelector('details.ed-extra'); if (det) det.hidden = !!on;
-    var ig = root.querySelector('#edIgKutu'); if (ig) ig.hidden = tur === 'Vefat';
+    igKutu(root, igYalnizHikaye({ tur: tur }));
     var on2 = root.querySelector('#edIlanOn'); if (on2) on2.hidden = !on;
     if (on) ilanOnizle(root);
   }
@@ -1318,8 +1332,10 @@
     if (ix != null && !item) return;
     var isNew = !item, orig = item ? JSON.stringify(item) : null;
     item = item || {};
+    // yakınlığı ad kutusuna yazılmış vefat ilanı düzenlenirken iki kutuya ayrılmış gelir
+    var ilanV = Object.assign({}, item.ilan, item.tur === 'Vefat' && item.ilan ? C.vefatParca(item.ilan) : null);
     form = { photo: { path: item.foto || '', b64: '', preview: '' }, ilanForm: col === 'duyurular' && (isNew || !!item.ilan) };
-    var val = function (f) { var v = f.ilan ? (f.ilan === item.tur ? (item.ilan || {})[f.key] : '') : item[f.name]; if (v == null || v === '') v = (isNew || (f.ilan && f.ilan !== item.tur)) ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
+    var val = function (f) { var v = f.ilan ? (f.ilan === item.tur ? ilanV[f.key] : '') : item[f.name]; if (v == null || v === '') v = (isNew || (f.ilan && f.ilan !== item.tur)) ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
     var mainF = c.fields.filter(function (f) { return !f.extra; }), extraF = c.fields.filter(function (f) { return f.extra; });
     var linkKutu = isNew && col === 'duyurular', fotoKutu = isNew && !!FD_FORM[col];
     var root = openSheet(isNew ? c.addLabel : c.edit,
@@ -1683,17 +1699,19 @@
 
   /* ---------------- Instagram'da paylaş (Serhat, 30 Aralık 2026) ----------------
      Panel yalnız data/instagram-panel.json'a istek yazar; GitHub'daki "Instagram (panelden)" iş akışı görseli hazırlar, akışa ve hikâyeye
-     gönderir, sonucu aynı dosyaya yazar (araclar/instagram-panel.js). Vefat duyuruları Instagram'da paylaşılmaz (Serhat, 12 Aralık 2026). */
+     gönderir, sonucu aynı dosyaya yazar (araclar/instagram-panel.js). Vefat duyurusu kendiliğinden hiç paylaşılmaz;
+     buradan istenirse yalnız hikâyeye gider, akışa gitmez. Haber de buradan yalnız hikâyeye gider (Serhat, 31 Aralık 2026). */
   var IG_FILE = 'data/instagram-panel.json', IG_SURE = 15 * 6e4;
-  function igOlur(p) { return !!p && p.tur !== 'Vefat' && !C.ileriTarihli(p) && !C.marketDuyurusu(p); }
+  function igYalnizHikaye(p) { return !!p && (p.tur === 'Vefat' || /^haber$/i.test(p.tur || '')); }   // araclar/instagram-panel.js yalnizHikaye ile aynı kural
+  function igOlur(p) { return !!p && !C.ileriTarihli(p) && !C.marketDuyurusu(p); }
   function igTaze(k, ms) { return Date.now() - Date.parse(k.guncel || k.zaman) < ms; }
   function igSonra(p) {   // formdaki kutu işaretliydi: ayrıca sorulmaz
     if (igOlur(p)) igIste(p);
-    else if (p.tur !== 'Vefat') dialog('Instagram\'a gönderilmedi', 'Duyuru ileri tarihli. Yayınlandığı gün altındaki "Instagram\'da paylaş" düğmesine basabilirsiniz.', 'Tamam', { single: true });
+    else dialog('Instagram\'a gönderilmedi', 'Duyuru ileri tarihli. Yayınlandığı gün altındaki Instagram düğmesine basabilirsiniz.', 'Tamam', { single: true });
   }
   function igPaylas(ix) {
     var p = site.data().duyurular[ix]; if (!p) return;
-    var id = 'd-' + site.pid(p);
+    var id = 'd-' + site.pid(p), vefat = p.tur === 'Vefat', hikaye = igYalnizHikaye(p);
     busy('Bakılıyor…');
     Promise.all([getJson(IG_FILE), getJson('data/instagram.json')]).then(function (r) {
       busy(false);
@@ -1702,10 +1720,11 @@
       if (eski) return dialog('Zaten paylaşıldı', 'Bu duyuru Instagram\'da ' + C.longDate(String(eski).slice(0, 10), true) + ' günü paylaşılmış. Aynı duyuru ikinci kez paylaşılmaz.', 'Tamam', { single: true });
       if (k && (k.durum === 'istendi' || k.durum === 'paylasiliyor') && igTaze(k, 25 * 6e4)) { toast('Zaten gönderiliyor', 'Sonuç burada görünecek.'); igIzle(id); return; }
       var supheli = k && (k.durum === 'belirsiz' || k.durum === 'paylasiliyor');
-      return dialog(supheli ? 'Önce Instagram\'a bakın' : 'Instagram\'da paylaşılsın mı?',
+      return dialog(supheli ? 'Önce Instagram\'a bakın' : hikaye ? 'Hikâyede paylaşılsın mı?' : 'Instagram\'da paylaşılsın mı?',
         supheli ? 'Bu duyuru daha önce gönderildi ama sonucu öğrenilemedi, paylaşılmış olabilir. Instagram\'da yoksa yeniden gönderin.'
+          : vefat ? '"' + (C.vefatAd(p) || p.baslik) + '" vefat ilanı derneğin Instagram hikâyesinde hemen paylaşılacak ve 24 saat görünecek. Akışa gönderi olarak girmez. Paylaşmadan önce ismi ve cenaze bilgilerini kontrol edin; buradan geri alınamaz, yalnız Instagram uygulamasından silinir.'
           : '"' + p.baslik + '" derneğin Instagram hesabında hemen paylaşılacak. Paylaşım buradan geri alınamaz, yalnız Instagram uygulamasından silinir.' +
-            (p.link ? ' Köyümüzle ilgili olmayan bölge haberi yalnız hikâyede paylaşılır.' : ''),
+            (hikaye ? ' Haberler yalnız hikâyede paylaşılır, akışa gitmez.' : p.link ? ' Köyümüzle ilgili olmayan bölge haberi yalnız hikâyede paylaşılır.' : ''),
         supheli ? 'Instagram\'da yok, yeniden gönder' : 'Evet, paylaş').then(function (ok) { if (ok) igIste(p); });
     }).catch(function (e) { busy(false); fail('Instagram\'a gönderilemedi', e); });
   }

@@ -338,7 +338,9 @@
   // Vefat başlığı herkeste aynı ("Başımız sağ olsun"); adres ve kimlik merhumun adından üretilir
   // (eski başlıkla aynı biçim: eski vefat duyurularının adresi değişmez, aynı gün iki vefat çakışmaz)
   var VEFAT_BASLIK = 'Başımız sağ olsun';
-  function vefatAd(x) { return x && x.tur === 'Vefat' && x.ilan && String(x.ilan.ad || '').trim() || ''; }
+  // yakını ayrı kutuya yazıldıysa öne eklenir: "Ahmet Akkerman’ın eşi Zeynep Akkerman" (tek kutuya yazılmış hâliyle aynı adres çıkar)
+  function vefatTamAd(c) { return [c.yakin, c.ad].map(function (s) { return String(s || '').trim(); }).filter(Boolean).join(' '); }
+  function vefatAd(x) { return x && x.tur === 'Vefat' && x.ilan && String(x.ilan.ad || '').trim() && vefatTamAd(x.ilan) || ''; }
   function shareId(key, x) {
     var t = key === 'e' ? x.ad : vefatAd(x) ? vefatAd(x) + ' Hakk’ın rahmetine kavuşmuştur' : x.baslik;
     return (normIso(x.tarih) || 'x') + '-' + (slug(t).slice(0, 50) || { d: 'duyuru', e: 'etkinlik', i: 'ilan', r: 'isletme' }[key]);
@@ -561,7 +563,8 @@
   // her şablonun panel formundaki alanları (sırasıyla)
   var ILAN_ALANLARI = {
     'Vefat': [
-      { key: 'ad', label: 'Vefat edenin adı soyadı', type: 'text', required: true, placeholder: 'Örnek: Ahmet Yılmaz' },
+      { key: 'ad', label: 'Vefat edenin adı soyadı', type: 'text', required: true, placeholder: 'Örnek: Zeynep Yılmaz' },
+      { key: 'yakin', label: 'Kimin yakını? (isteğe bağlı)', type: 'text', placeholder: 'Örnek: Ahmet Yılmaz’ın eşi', help: 'Yazarsanız adın üstünde, biraz küçük görünür: Ahmet Yılmaz’ın eşi, Mehmet Kaya’nın oğlu… Gerekmiyorsa boş bırakın.' },
       { key: 'cins', label: 'Vefat eden', type: 'choice', opts: ['Erkek', 'Kadın'], def: 'Erkek', help: 'Dua cümlesi buna göre yazılır: Merhuma ya da Merhumeye.' },
       { key: 'giris', label: 'Kimdir?', type: 'choice', opts: VEFAT_GIRIS, def: VEFAT_GIRIS[0] },
       { key: 'tarih', label: 'Cenaze günü', type: 'date' },
@@ -614,6 +617,11 @@
   // Mevlit başlığı ve metni için "Merhum Hasan Kaya". Ad kutusuna yakını da yazıldıysa ("Merhum Paşa Büken'in eşi Hüsne Büken")
   // sözcük asıl adın önüne girer: "Merhum Paşa Büken'in eşi merhume Hüsne Büken" ("Merhume Merhum Paşa…" olmasın).
   var YAKINI = /^(.+['’]n?[ıiuü]n\s+(?:eşi|oğlu|kızı|annesi|babası|kardeşi|ablası|ağabeyi|gelini|damadı|torunu|dedesi|ninesi))\s+(?:merhume?\s+)?(.+)$/i;
+  // Vefat ilanında yakınlık ve asıl ad ayrı satırdır; hepsi ad kutusuna yazıldıysa ("Paşa Büken’in eşi Hüsne Büken") burada ayrılır
+  function vefatParca(c) {
+    var ad = String(c.ad || '').trim(), yakin = String(c.yakin || '').trim(), y = yakin ? null : ad.match(YAKINI);
+    return y ? { yakin: y[1], ad: y[2] } : { yakin: yakin, ad: ad };
+  }
   // ada ayrıca "Merhum" yazıldıysa atılır (şablon zaten yazar)
   function mevlitAd(c) { var ad = String(c.ad || '').trim(); return YAKINI.test(ad) ? ad : ad.replace(/^merhume?\s+/i, ''); }
   function merhumAd(c) {
@@ -639,7 +647,7 @@
     }
     if (tur === 'Vefat') {
       baslik = VEFAT_BASLIK;   // Serhat 12 Aralık 2026: vefat duyurularının başlığı standart; ad şablon kartında ve metinde
-      m.push((c.giris || VEFAT_GIRIS[0]) + ' ' + ad + ' Hakk’ın rahmetine kavuşmuştur.', vefatDua(c));
+      m.push((c.giris || VEFAT_GIRIS[0]) + ' ' + vefatTamAd(c) + ' Hakk’ın rahmetine kavuşmuştur.', vefatDua(c));
     } else if (tur === 'Toplantı') {
       baslik = 'Toplantı duyurusu: ' + String(c.konu || '').trim();
       m.push(TOPLANTI_DAVET);
@@ -652,7 +660,8 @@
   }
   // değişen yazıların yerleri (satırın dikey ortası, 1200 piksellik görselde) ve büyük ad satırının yazı boyu (em)
   var ILAN_YER = {
-    'Vefat': { ad: [544, 3.3], bilgi: [894, 934.5, 975, 1016] },
+    // yakin/giris2: yakınlık satırı varsa onun yeri ve üstteki "Köyümüz sakinlerinden" satırının yeni yeri
+    'Vefat': { ad: [544, 3.3], giris: 447, giris2: 424, yakin: 486, bilgi: [894, 934.5, 975, 1016] },
     'Toplantı': { ad: [545, 3.3], bilgi: [896, 937, 978] },
     'Mevlit': { ad: [567, 4.4], bilgi: [894, 935, 977] },
     // özel gün: tarih (üstte), günün adı (büyük), mesaj (köprünün altında, birkaç satır), kapanış (kalın)
@@ -687,8 +696,10 @@
         esc(ilanMetin(tur, c).baslik) + '"><div class="ik-ic">' + h + '</div></div>';
     }
     if (tur === 'Vefat') {
-      h += satir(447, esc(c.giris || (t ? 'Derneğimiz üyelerinden / köyümüz sakinlerinden' : VEFAT_GIRIS[0])));
-      h += buyuk(c.ad, '[ VEFAT EDENİN ADI SOYADI ]');
+      var vp = vefatParca(c), yn = vp.yakin.length;
+      h += satir(vp.yakin ? Y.giris2 : Y.giris, esc(c.giris || (t ? 'Derneğimiz üyelerinden / köyümüz sakinlerinden' : VEFAT_GIRIS[0])));
+      if (vp.yakin) h += satir(Y.yakin, esc(vp.yakin), 'ik-yakin', yn > 30 ? ';font-size:' + (2.5 * 30 / yn).toFixed(2) + 'em' : '');
+      h += buyuk(vp.ad, '[ VEFAT EDENİN ADI SOYADI ]');
       h += satir(691, (merhum(c) === 'Merhume' ? 'Merhumeye' : c.cins || !t ? 'Merhuma' : 'Merhuma/Merhumeye') + ' Allah’tan rahmet;');
     } else if (tur === 'Toplantı') {
       h += buyuk(c.konu, '[ TOPLANTI KONUSU / BAŞLIĞI ]');
@@ -723,6 +734,7 @@
     '.ik-ic{position:absolute;inset:0;font-size:min(10.7px,calc((100vw - 32px) * .01786));font-size:1.786cqw;color:#141110;font-family:"PT Serif",Georgia,"Times New Roman",serif}' +
     '.ik-s{position:absolute;left:7%;right:7%;text-align:center;transform:translateY(-50%);font-size:2.12em;line-height:1.15;white-space:nowrap}' +
     '.ik .ik-ad{font-weight:700;letter-spacing:-.01em;white-space:normal;text-wrap:balance;line-height:1.08}' +
+    '.ik .ik-yakin{font-size:2.5em;font-weight:700}' +
     '.ik .ik-merhum{font-size:2.8em}' +
     '.ik .ik-oz-tarih{font-size:2.2em;font-style:italic;color:#4A3A2E}' +
     '.ik .ik-oz-ad{color:#2A2420;line-height:1.05;letter-spacing:0}' +
@@ -732,7 +744,7 @@
   (typeof window !== 'undefined' ? window : globalThis).CD = {
     AY: AY, AY_KISA: AY_KISA, GUN: GUN,
     DUYURU_TURLERI: DUYURU_TURLERI, ETKINLIK_TURLERI: ETKINLIK_TURLERI, PAZAR_TURLERI: PAZAR_TURLERI, MARKET_GOSTER: MARKET_GOSTER, marketDuyurusu: marketDuyurusu, trBugun: trBugun, ileriTarihli: ileriTarihli, REHBER_TURLERI: REHBER_TURLERI, rehberTur: rehberTur, ESNAF_SOZLUK: ESNAF_SOZLUK, esnafKelimeler: esnafKelimeler, esnafGecer: esnafGecer, sadeYaz: sadeYaz,
-    slug: slug, VEFAT_BASLIK: VEFAT_BASLIK, vefatAd: vefatAd, badgeClass: badgeClass, esc: esc, pad: pad, normIso: normIso, parts: parts,
+    slug: slug, VEFAT_BASLIK: VEFAT_BASLIK, vefatAd: vefatAd, vefatParca: vefatParca, badgeClass: badgeClass, esc: esc, pad: pad, normIso: normIso, parts: parts,
     todayIso: todayIso, addDays: addDays, daysBetween: daysBetween, longDate: longDate, relDate: relDate,
     SHARE_COLS: SHARE_COLS, shareId: shareId, sharePath: sharePath, shareVer: shareVer, sharePage: sharePage,
     shortCode: shortCode, shortPath: shortPath, shortPage: shortPage,
