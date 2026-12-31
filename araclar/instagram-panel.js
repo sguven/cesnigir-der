@@ -4,7 +4,7 @@
      node araclar/instagram-panel.js paylas       bekleyen istekleri sırayla paylaşır (WINDSOR_API_KEY gerekir)
 
    Panel data/instagram-panel.json'a istek yazar: istekler[kimlik] = { zaman, durum: 'istendi' }. Bu betik görseli araclar/instagram.js
-   ile hazırlar, main'e koyar, Windsor'un doğrudan adresinden akışa ve hikâyeye gönderir, sonucu aynı dosyaya yazar:
+   ile hazırlar, main'e koyar, Windsor'un doğrudan adresinden akışa ve hikâyeye (haberleri yalnız hikâyeye) gönderir, sonucu aynı dosyaya yazar:
      paylasiliyor   Instagram'a gönderilmek üzere (gönderimden ÖNCE main'e yazılır: iş yarıda kesilirse aynı kayıt kendiliğinden ikinci kez paylaşılmaz)
      paylasildi     tamam (hikaye: false ise yalnız akış; yalniz_hikaye: true ise yalnız hikâye)
      hata           paylaşılmadı, nedeni "neden"de; panelden yeniden denenebilir
@@ -70,6 +70,9 @@ async function gorselHazir(url) {
   }
   throw hata('Hazırlanan görsel internette açılmadı');
 }
+// Panelden paylaşılan haber yalnız hikâyeye gider, akışa gitmez (Serhat, 31 Aralık 2026). Köy dışı bölge haberini instagram.js zaten yalnız
+// hikâye yapar. Panelde aynı kural: yonetim/duzen.js igYalnizHikaye.
+function yalnizHikaye(x) { return /^haber$/i.test(x.tur || ''); }
 function kayit(id) { return IG.kayitlar(true).filter(function (k) { return k.kimlik === id; })[0]; }
 
 async function paylas(id) {
@@ -85,7 +88,7 @@ async function paylas(id) {
   if (son && son.secilen === id && Date.now() - Date.parse(son.zaman) < 30 * 6e4) throw hata('Günlük paylaşım görevi bu duyuruyu şu anda paylaşıyor');
   if (!ANAHTAR) throw hata('Windsor anahtarı GitHub\'a henüz eklenmemiş');
 
-  var out = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, 'instagram.js'), 'hazirla', id], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }));
+  var out = JSON.parse(cp.execFileSync(process.execPath, [path.join(__dirname, 'instagram.js'), 'hazirla', id].concat(yalnizHikaye(k.x) ? ['yalniz-hikaye'] : []), { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }));
   var h = out.kayitlar[0]; if (!h) throw hata('Görsel hazırlanamadı');
   var sha = await yaz(id, { durum: 'paylasiliyor' }, h.dosyalar);
   // commit'e bağlı adres: önbellekte eski görsel kalmasın

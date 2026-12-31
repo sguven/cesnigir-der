@@ -879,10 +879,11 @@ function kisaltTam(t, n) {
 }
 
 // kimlik verilirse sıradan bağımsız o kaydı hazırlar (elle yeniden paylaşım için, ör. Atatürk 1919 yazısı)
-async function hazirla(kimlik) {
+// yalniz: akış görseli üretilmez, yalnız hikâye (panelden paylaşılan haberler)
+async function hazirla(kimlik, yalniz) {
   var list = kimlik ? kayitlar().concat(yedekler({ paylasilan: {} }, true)).filter(function (k) { return k.kimlik === kimlik; }) : sec();
   if (!list.length) { console.log(JSON.stringify({ kayitlar: [] })); return; }
-  list.forEach(function (k) { if (k.key === 'd' && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) k.yalnizHikaye = true; });   // elle seçilende de
+  list.forEach(function (k) { if (k.key === 'd' && /^(haber|acil)$/.test(sinifi(k)) && !koyHaberiMi(k.x)) k.yalnizHikaye = true; if (yalniz) k.yalnizHikaye = true; });   // elle seçilende de
   fs.mkdirSync(OUT, { recursive: true });
   var { chromium } = require('playwright'), br = await chromium.launch();
   for (var k of list) {
@@ -939,7 +940,7 @@ if (cmd === 'saat') {
   fs.writeFileSync(path.join(root, 'data', 'instagram-performans.json'), JSON.stringify(pf, null, 2) + '\n');
   console.log(JSON.stringify(pf.puan));
 } else if (cmd === 'hazirla') {
-  hazirla(process.argv[3]).catch(function (e) { console.error(e); process.exit(1); });
+  hazirla(process.argv[3], process.argv[4] === 'yalniz-hikaye').catch(function (e) { console.error(e); process.exit(1); });
 } else if (cmd === 'isaretle') {
   var s = state(), now = new Date().toISOString();
   process.argv.slice(3).forEach(function (id) { s.paylasilan[id] = s.paylasilan[id] || now; });
