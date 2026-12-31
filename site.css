@@ -1009,12 +1009,12 @@ button.cal-day:hover{filter:brightness(.93)}
 .uye-sd summary::-webkit-details-marker{display:none}
 .uye-alt>.btn{width:100%}
 .uye-not{display:flex;align-items:center;gap:10px;margin:0;font-size:18px;line-height:1.35}
-.uye-sek{display:flex;gap:6px;margin:0 0 18px}
-.uye-sek a{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:6px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:17px;font-weight:700;text-align:center;text-decoration:none}
+.uye-sek{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;margin:0 0 18px}
+.uye-sek a{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;padding:6px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-size:17px;font-weight:700;text-align:center;text-decoration:none}
 .uye-sek a[aria-current]{background:var(--bordo);border-color:var(--bordo);color:#fff}
-.uye-sek a{position:relative}
 .uye-sek .uye-say{position:absolute;top:-10px;right:-4px}
-@media (max-width:400px){ .uye-sek{gap:4px;margin:0 -10px 18px} .uye-sek a{font-size:15px;padding:6px 2px} }
+.uye-sek .uye-say[hidden]{display:none}
+@media (max-width:400px){ .uye-sek{gap:10px 4px;margin:0 -10px 18px} .uye-sek a{font-size:15px;padding:6px 2px} }
 .uye-say{flex:none;min-width:26px;height:26px;padding:0 7px;border-radius:13px;background:#D93025;color:#fff;font-size:15px;line-height:26px;text-align:center}
 .uye-ic p.uye-nereye{font-size:17px;margin:6px 0}
 .uye-p-metin{overflow-wrap:anywhere}
@@ -1043,6 +1043,34 @@ button.cal-day:hover{filter:brightness(.93)}
 .uye-kisi-alt{margin:18px 0 0;padding-top:16px;border-top:2px solid var(--line)}
 .uye-sor{margin-top:12px;padding:14px;border-radius:10px;background:#FFF4DC;display:flex;flex-direction:column;gap:10px}
 .uye-sor p{margin:0;font-size:18px}
+/* Aidatım, Oylama, Köy Rehberi (uye.js) */
+.ud-p{font-size:19px;line-height:1.5;margin:0 0 14px}
+.ud-tam{width:100%}
+.ud-not{font-size:16px;margin:10px 0 14px}
+.ud-kart{border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px;background:#fff}
+.ud-kart h3{font-size:21px;margin:0 0 8px;overflow-wrap:anywhere}
+.ud-kart p{font-size:18px;line-height:1.5}
+.ud-kart>p:last-child,.ud-kart p.ud-son{margin-bottom:0}
+.ud-kart .ud-tutar{font-size:24px;font-weight:700;margin:0 0 8px}
+.uye-durum.d-bitti{background:#EFEBE4;color:var(--ink)}
+.ud-kart fieldset{border:0;margin:0 0 14px;padding:0}
+.ud-kart legend{font-size:17px;padding:0;margin:10px 0 8px}
+.ud-sec{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;margin:0 0 8px;border:2px solid var(--line);border-radius:8px;font-size:19px;cursor:pointer}
+.ud-sec:has(:checked){border-color:var(--bordo);background:var(--bordo-soft)}
+.ud-sec input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--bordo)}
+.ud-sec span,.ud-sonuc span,.ud-kisi-t{min-width:0;overflow-wrap:anywhere}
+.ud-sonuc{list-style:none;margin:0;padding:0}
+.ud-sonuc li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:18px;margin:0 0 12px;padding-bottom:12px;position:relative}
+.ud-sonuc i{position:absolute;left:0;bottom:0;height:8px;min-width:3px;border-radius:4px;background:var(--bordo)}
+.ud-ben{padding-bottom:18px;border-bottom:2px solid var(--line)}
+.ud-kisi{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.ud-kisi[hidden]{display:none}
+.ud-kisi-t{flex:1;display:flex;flex-direction:column;font-size:18px;line-height:1.4}
+.ud-kisi-t b{font-size:19px}
+.ud-kisi-d{flex:1 1 100%;display:flex;gap:8px}
+.ud-kisi-d .btn{flex:1;padding:8px;font-size:18px}
+.ud-bilgi{padding:12px 14px;border-radius:8px;background:#FBF8F3;border:1px solid var(--line);font-size:16px;line-height:1.5}
+.ud-bilgi p{margin:6px 0 0}
 /* Üye duyurularının ekleri: fotoğraf önizlemeleri ve büyük belge düğmeleri */
 .uek-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0 12px}
 .uek-foto{padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--line);aspect-ratio:1/1;cursor:zoom-in;display:block}

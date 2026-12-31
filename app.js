@@ -1372,7 +1372,7 @@
     var ic; uyeYol = E ? [] : (p || []).slice(1);
     if (E) ic = '<div id="bilYonetim"></div><div id="uyeYonetim"><p class="muted">Üyeler yükleniyor…</p></div>';
     else if (!uyeOturum()) ic = uyeGirisForm('');
-    else if (uyeVeri) { ic = uyeSayfaHtml(uyeVeri); setTimeout(uyeEkYukle, 0); setTimeout(uyeAcildi, 0); if (Date.now() - uyeZaman > 15000) uyeYukle(); }
+    else if (uyeVeri) { ic = uyeSayfaHtml(uyeVeri); setTimeout(uyeEkYukle, 0); setTimeout(uyeAcildi, 0); setTimeout(uyeDernek, 0); if (Date.now() - uyeZaman > 15000) uyeYukle(); }
     else { ic = '<p class="muted" style="font-size:19px">Yükleniyor…</p>'; uyeYukle(); }
     return band(E ? 'Üyeler' : uyeOturum() ? 'Üye Sayfam' : 'Üye Girişi', E ? 'Üye hesapları, telefon bildirimleri ve üyelere özel duyurular' : 'Derneğimizin üyelerine özel bölüm') +
       '<section class="section"><div class="container uye-in"><div class="box box-pad" id="uyeKutu">' + ic + '</div></div></section>';
@@ -1387,19 +1387,33 @@
       '<button type="submit" class="btn">Giriş Yap</button>' +
       '<p class="muted small m-note">Şifrenizi unuttuysanız dernek yönetimine söyleyin, yenisini verirler.</p></form>';
   }
-  /* Üye sayfası üç bölüm: Duyurular (#/uye), Paylaşımlarım (#/uye/paylasimlar), Mesajlar (#/uye/mesajlar; bir yazışma: #/uye/mesaj/<kişi>).
+  /* Üye sayfasının bölümleri: Duyurular (#/uye), Paylaşımlarım (#/uye/paylasimlar), Mesajlar (#/uye/mesajlar; bir yazışma: #/uye/mesaj/<kişi>),
+     Aidatım, Oylama ve Köy Rehberi (#/uye/aidat, /oylama, /rehber; kodu uye.js'te, yalnız giriş yapmış üyeye iner).
      Hepsi adresle açılır ki telefonun geri tuşu çalışsın. Kurallar ve sahiplik denetimi veritabanında: araclar/supabase-uye-paylasim.sql */
   var uyeYol = [], uyeZaman = 0;
   function uyeYeniler(v, kisi) {   // okunmamış mesaj sayısı (kisi verilirse yalnız ondan; null: yönetim)
     return C.arr(v.mesajlar).filter(function (m) { return m.yeni && (kisi === undefined || m.kisi === kisi); }).length;
   }
+  var UYE_SEK = [['', 'Duyurular'], ['aidat', 'Aidatım'], ['oylama', 'Oylama'], ['rehber', 'Köy Rehberi'], ['paylasimlar', 'Paylaşımlarım'], ['mesajlar', 'Mesajlar']];
   function uyeSayfaHtml(v) {
-    var s = uyeYol[0] === 'paylasimlar' ? 1 : uyeYol[0] === 'mesajlar' || uyeYol[0] === 'mesaj' ? 2 : 0, n = uyeYeniler(v);
     if (uyeYol[0] === 'mesaj') return uyeSohbetHtml(v, uyeYol[1] || 'yonetim');
+    var s = UYE_SEK.some(function (x) { return x[0] && x[0] === uyeYol[0]; }) ? uyeYol[0] : '', n = uyeYeniler(v);
     return '<h2 class="uye-hos">Hoş geldiniz, ' + esc(v.ad) + '</h2>' +
-      '<nav class="uye-sek" aria-label="Üye sayfası">' + [['', 'Duyurular'], ['/paylasimlar', 'Paylaşımlarım'], ['/mesajlar', 'Mesajlar']].map(function (x, i) {
-        return '<a href="#/uye' + x[0] + '"' + (i === s ? ' aria-current="page"' : '') + '>' + x[1] + (i === 2 && n ? '<b class="uye-say" aria-label="' + n + ' yeni mesaj">' + n + '</b>' : '') + '</a>';
-      }).join('') + '</nav>' + (s === 1 ? uyePaylasHtml(v) : s === 2 ? uyeMesajlarHtml(v) : uyeDuyuruHtml(v));
+      '<nav class="uye-sek" aria-label="Üye sayfası">' + UYE_SEK.map(function (x) {
+        return '<a href="#/uye' + (x[0] ? '/' + x[0] : '') + '"' + (x[0] === s ? ' aria-current="page"' : '') + '>' + x[1] + (x[0] === 'mesajlar' && n ? '<b class="uye-say" aria-label="' + n + ' yeni mesaj">' + n + '</b>' : '') +
+          (x[0] === 'oylama' ? '<b class="uye-say" data-ud-say hidden></b>' : '') + '</a>';
+      }).join('') + '</nav>' + (s === 'paylasimlar' ? uyePaylasHtml(v) : s === 'mesajlar' ? uyeMesajlarHtml(v) : s ? '<div id="uyeDernek" data-b="' + s + '"><p class="ud-p muted">Yükleniyor…</p></div>' : uyeDuyuruHtml(v));
+  }
+  var UYE_JS = 'uye.js?v=20261231d1', uyeIndi = null;
+  function uyeDernek() {
+    if (E || !uyeOturum() || !document.querySelector('.uye-sek')) return;
+    if (!uyeIndi) uyeIndi = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = B + UYE_JS; s.onload = ok; s.onerror = function () { uyeIndi = null; no(); };
+      document.head.appendChild(s);
+    });
+    uyeIndi.then(function () {
+      window.CD_UYE.ac({ oturum: function () { return (uyeOturum() || {}).oturum || ''; }, ad: function () { return uyeVeri ? uyeVeri.ad : ''; }, kapandi: uyeKapandi, hata: uyeHata, avatar: mAvatar, icon: icon, realLinks: realLinks });
+    }, function () { var k = $('uyeDernek'); if (k) k.innerHTML = '<p class="m-err">Bu bölüm açılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p>'; });
   }
   function uyeDuyuruHtml(v) {
     var l = C.arr(v.icerik).map(function (i) {
@@ -1629,7 +1643,7 @@
       uyeEkYukle(true).then(function () { var u = uekUrl[id]; if (u) location.href = indir ? (u.indir || u.url) : u.url; });
     }
   });
-  function uyeKutu(html) { var k = $('uyeKutu'); if (k) { k.innerHTML = html; realLinks(k); uyeEkYukle(); } }
+  function uyeKutu(html) { var k = $('uyeKutu'); if (k) { k.innerHTML = html; realLinks(k); uyeEkYukle(); uyeDernek(); } }
   function uyeHata(er) {
     if (er && er.status === 'net') return 'İnternet bağlantısı yok gibi görünüyor. Bağlantınızı kontrol edip tekrar deneyin.';
     if (er && er.status === 404) return 'Üye girişi çok yakında açılacak.';
@@ -1647,7 +1661,7 @@
       if (v.ad && v.ad !== simdi.ad) uyeKaydet({ oturum: o.oturum, ad: v.ad });
       var k = $('uyeKutu'); if (!k || E) return;
       if (!tam && uyeSohbetGuncelle()) return;
-      if (!tam && k.querySelector('form[data-uye-duzelt-form],.uye-sd[open]') || document.activeElement && document.activeElement.matches('[data-uye-ara]')) return;   // yazılan silinmesin
+      if (!tam && k.querySelector('form[data-uye-duzelt-form],.uye-sd[open],#uyeDernek') || document.activeElement && document.activeElement.matches('[data-uye-ara]')) return;   // yazılan silinmesin
       uyeKutu(uyeSayfaHtml(v)); uyeAcildi();
     }).catch(function (er) { uyeYuk = null; if (!uyeVeri) uyeKutu('<p class="m-err">' + esc(uyeHata(er)) + '</p>'); });
     return uyeYuk;
