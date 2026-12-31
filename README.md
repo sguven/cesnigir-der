@@ -19,7 +19,7 @@ Eski `site3/` adresi ana adrese yönlendirir, daha önce paylaşılan bağlantı
 
 - Panel 7 sekmedir (31 Aralık 2026) ve yalnız yöneticinin değiştirebildiği şeyleri gösterir. Tarihimiz, Gezilecek Yerler ve ana sayfa panelde yoktur:
   **Masa** (Özet, Bildirim, Ziyaretçi) · **Gelen** (Onay, Mesajlar) · **İçerik** (Duyurular, Takvim, Fotoğraflar, Videolar, Esnaf, Sizden Gelenler) ·
-  **Üyeler** (Üye listesi, Duyurular, Aidat, Oylama, Köy rehberi) · **Oyun Odası** (Sohbet, Açık masalar, Oynayanlar) · **Dernek** (Bilgiler, Kurullar, Kasa) · **Arşiv**.
+  **Üyeler** (Üye listesi, Duyurular, Aidat, Oylama, Köy rehberi) · **Oyun Odası** (Oyna, Sohbet, Masalar, Oynayanlar) · **Dernek** (Bilgiler, Kurullar, Kasa) · **Arşiv**.
 - İçerik'te her kaydın yanında **Düzenle** / **Sil**, bölümün başında **Yeni … ekle** düğmesi vardır. Onay bekleyen her şey Gelen > Onay'da toplanır.
 - Geçmiş etkinlikler sitede görünmez; panelde İçerik > Takvim'in sonunda listelenir.
 - Değişiklikler doğrudan bu depodaki `data/` dosyalarına kaydedilir ve sayfada hemen görünür; ziyaretçilere 1-2 dakika içinde yansır.

@@ -1,4 +1,4 @@
-/* Yönetim paneli · "Ziyaretçi trafiği" kutusu (Masa > Ziyaretçi) ve Oyun Odası sekmesinin "Açık masalar" ile "Oynayanlar" sayfaları.
+/* Yönetim paneli · "Ziyaretçi trafiği" kutusu (Masa > Ziyaretçi) ve Oyun Odası sekmesinin "Masalar" ile "Oynayanlar" sayfaları.
    Yalnız gerçekten elde edilebilen sayıları gösterir; alınamayan bilginin yerine nedenini yazar, tahmin ya da uydurma sayı koymaz.
    Kaynaklar:
    - Şu an sitede / Oyun Odası sohbetinde: Supabase Realtime "presence" (sitenin altındaki "Şu an sitede X kişi" ile aynı oda).
@@ -171,12 +171,12 @@
     if (!masalar) h += '<p class="muted">Masalar yükleniyor…</p>';
     else if (masalar === 'hata') h += '<p class="ed-tr-uyari">Masalar şu an alınamadı. "Yenile"ye dokunun.</p>';
     else if (!masalar.length) h += '<p>Şu an oynanan masa yok.</p>';
-    else h += '<ul class="ed-oy-liste">' + masalar.map(function (m) {
+    else h += '<ul class="ed-oy-liste ed-masa">' + masalar.map(function (m) {
       var kisi = C.arr(m.koltuk).filter(Boolean), insan = kisi.filter(function (x) { return !x.bot; }), bot = kisi.length - insan.length;
       return '<li><span>' + esc(OYUN_AD[m.tur] || m.tur) + ', masa ' + (+m.no) + '<small>' + insan.map(function (x) { return esc(x.ad); }).join(', ') +
-        (bot ? ' ve ' + bot + ' bilgisayar oyuncusu' : '') + '</small></span><b>' + (m.oyunda ? 'Oynanıyor' : 'Bekliyor') + '</b></li>';
+        (bot ? ' ve ' + bot + ' bilgisayar oyuncusu' : '') + '</small></span><b>' + (m.oyunda ? 'Oynanıyor' : 'Bekliyor') + '</b><a class="ed-btn" href="../oyun/?masa=' + (+m.no) + '" target="_blank" rel="noopener">Masaya git</a></li>';
     }).join('') + '</ul>';
-    k.innerHTML = h + '<p class="small muted ed-tr-not">Son 10 dakikada oynanan masalar görünür; boş kalan masa kendiliğinden kapanır. Masada kötü yazan olursa mesajı <a href="#/oyun/sohbet">Sohbet</a> sayfasında masa numarasıyla çıkar; oradan silin, susturun ya da engelleyin.</p>';
+    k.innerHTML = h + '<p class="small muted ed-tr-not">Son 10 dakikada oynanan masalar görünür; boş kalan masa kendiliğinden kapanır. Oyun başlamadıysa ve boş yer varsa "Masaya git" sizi oraya oturtur. Masada kötü yazan olursa mesajı <a href="#/oyun/sohbet">Sohbet</a> sayfasında masa numarasıyla çıkar; oradan silin, susturun ya da engelleyin.</p>';
   }
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !e.target.closest('[data-oyun-yenile]')) return;

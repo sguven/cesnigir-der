@@ -42,6 +42,12 @@ html[data-sekme="icerik"] .footer-bottom{padding-bottom:104px}   /* "Ekle" düğ
 .sk-kart-bas .ed-btn{flex:none}
 .sk-kart li{overflow-wrap:anywhere}
 .sk-iki{display:grid;gap:22px}
+.sk-oyna h2{font-size:24px;margin-bottom:4px}
+.sk-oyna .btn{width:100%;max-width:420px}
+.sk-oyna-3d{display:grid;grid-template-columns:repeat(3,minmax(0,180px));gap:10px;margin:18px 0 14px}
+.sk-oyna-3d a{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#161a1e;color:#fff;font-weight:700;font-size:17px;line-height:1.2;text-align:center;text-decoration:none}
+.sk-oyna-3d img{display:block;width:100%;height:auto}
+.sk-oyna-3d span{flex:1;display:flex;align-items:center;justify-content:center;padding:8px 4px;min-height:52px}
 .sk-iki h3{margin-bottom:8px;font-size:19px}
 @media (min-width:760px){ .sk-iki{grid-template-columns:1fr 1fr} }
 /* "Yeni üye ekle": üye listesinin üstünde kapalı durur */
@@ -458,6 +464,9 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-oy-liste li span{min-width:0}
 .ed-oy-liste li small{display:block;color:var(--ink2);font-size:15px}
 .ed-oy-liste li b{flex:none}
+.ed-masa li{flex-wrap:wrap;align-items:center}
+.ed-masa li span{flex:1 1 200px}
+.ed-masa .ed-btn{flex:none;text-decoration:none}
 .ed-kn-sec{display:flex;gap:8px;margin:6px 0 2px}
 .ed-kn-sec .ed-btn.secili{background:var(--ink);color:#fff;border-color:var(--ink)}
 .ed-kn-liste{margin:6px 0 0;padding:0;list-style:none;counter-reset:kn}

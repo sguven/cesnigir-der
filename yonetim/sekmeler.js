@@ -27,7 +27,7 @@
     ['icerik', 'İçerik', [['duyurular', 'Duyurular'], ['etkinlikler', 'Takvim'], ['fotograflar', 'Fotoğraflar'], ['fotograflar/video', 'Videolar'], ['rehber', 'Esnaf'], ['meydan', 'Sizden Gelenler']]
       .concat(C.MARKET_GOSTER ? [['pazar', 'Market']] : [])],
     ['uyeler', 'Üyeler', [['uye', 'Üye listesi'], ['uye/duyuru', 'Duyurular'], ['uye/aidat', 'Aidat'], ['uye/oylama', 'Oylama'], ['uye/rehber', 'Köy rehberi']]],
-    ['oyun', 'Oyun<i> Odası</i>', [['oyun/sohbet', 'Sohbet'], ['oyun/masalar', 'Açık masalar'], ['oyun/oynayanlar', 'Oynayanlar']]],   // telefonda yalnız "Oyun" yazar
+    ['oyun', 'Oyun<i> Odası</i>', [['oyun', 'Oyna'], ['oyun/sohbet', 'Sohbet'], ['oyun/masalar', 'Masalar'], ['oyun/oynayanlar', 'Oynayanlar']]],   // telefonda yalnız "Oyun" yazar
     ['dernek', 'Dernek', [['dernek', 'Bilgiler'], ['dernek/kurullar', 'Kurullar'], ['dernek/kasa', 'Kasa']]],
     ['arsiv', 'Arşiv', [['arsiv', '']]]
   ];
@@ -38,9 +38,9 @@
   var SITEDE = { tarihimiz: 'Tarihimiz', tarihce: 'Tarihimiz', koyumuz: 'Tarihimiz', 'gezilecek-yerler': 'Gezilecek Yerler', gezi: 'Gezilecek Yerler', ara: 'Sitede Ara', 'telefona-ekle': 'Telefona Ekle' };
   var sayilar = { onay: 0, mesajlar: 0 };
 
-  // Oyun Odası: eski #/kahve, #/okey, #/sohbet ve masa bağlantıları da bu sekmeye gelir
+  // Oyun Odası: eski #/kahve ve #/sohbet Sohbet'e, #/okey ve masa bağlantıları Oyna'ya gelir
   var OYUN = { oyun: 1, okey: 1, kahve: 1, sohbet: 1 };
-  function oyunAlt(a, alt) { return 'oyun/' + (a === 'oyun' && (alt === 'masalar' || alt === 'oynayanlar') ? alt : 'sohbet'); }
+  function oyunAlt(a, alt) { return a === 'kahve' || a === 'sohbet' ? 'oyun/sohbet' : a === 'oyun' && /^(sohbet|masalar|oynayanlar)$/.test(alt) ? 'oyun/' + alt : 'oyun'; }
   function yolBu() {   // açık adresin alt sekme karşılığı
     var p = (location.hash.indexOf('#/') === 0 ? location.hash.slice(2) : '').split('/'), a = p[0] || '';
     if (OYUN[a]) return oyunAlt(a, p[1]);
@@ -110,8 +110,19 @@
       kart('canli', 'Köyden canlı görüntü', satirlar([['Yayın adresi', d.canli_yayin], ['Yanındaki not', d.canli_not]]));
   }
 
+  // Oyunlara giriş (Serhat, 1 Ocak 2027: "yönetici panelinden oyuna da girilebilsin"). Oyunlar sitede, yeni sayfada açılır; panel açık kalır.
+  function oyna() {
+    function logo(yer, ad, resim) {
+      return '<a href="../' + yer + '/" target="_blank" rel="noopener"><img src="../images/' + resim + '-360.webp" width="180" height="180" alt="" decoding="async"><span>' + ad + '</span></a>';
+    }
+    return '<div class="box box-pad sk-oyna"><h2>Oyun Odası</h2><p>Okey, 101, tavla, batak, king, pişti, briç ve sohbet.</p>' +
+      '<a class="btn" href="../oyun/" target="_blank" rel="noopener">Oyun Odası\'na gir</a>' +
+      '<div class="sk-oyna-3d">' + logo('strike', 'Çeşnigir Strike', 'cesnigir-strike') + logo('toros', 'Toros Sürüşü', 'toros-surusu') + logo('av', 'Av Partisi', 'koprukoy-av-partisi') + '</div>' +
+      '<p class="small muted">Oyun yeni sayfada açılır, panel açık kalır. Masaya ilk oturuşta herkes gibi bir oyuncu adı seçersiniz.</p></div>';
+  }
+
   function sayfa(page, p) {
-    if (OYUN[page]) page = oyunAlt(page, p[1]).slice(5);   // sohbet | masalar | oynayanlar
+    if (OYUN[page]) page = oyunAlt(page, p[1]).replace('oyun/', '');   // oyun | sohbet | masalar | oynayanlar
     page = YENI[page] || page;
     if (page === '') return kutu('', '<section class="sk-sayfa"><div data-slot="ozet"></div></section>');
     if (page === 'bildirim') return kutu('bildirim', bolum('<div id="bilYonetim"></div>'));
@@ -119,6 +130,7 @@
     if (page === 'onay') return kutu('onay', '<section class="sk-sayfa"><div data-slot="haber"></div><div data-slot="pend"></div>' +
       '<div class="container" id="edOnayBos" hidden><div class="box empty"><b>Onay bekleyen yok</b>Köylülerin gönderdiği yazı, fotoğraf, etkinlik ve işletmeler ile kararsız kalınan bölge haberleri burada çıkar.</div></div></section>');
     if (page === 'mesajlar') return kutu('mesajlar', bolum('<div data-slot="mesaj"></div><div id="uyeYonetim"><p class="muted">Üye mesajları yükleniyor…</p></div>'));
+    if (page === 'oyun') return kutu('oyun', bolum(oyna()));
     if (page === 'sohbet') return kutu('sohbet', bolum('<div id="kahveKutu" hidden></div>'));
     if (page === 'masalar') return kutu('masalar', bolum('<div id="edMasalar" class="ed-tr"></div>'));
     if (page === 'oynayanlar') return kutu('oynayanlar', bolum('<div id="edOyun" class="ed-tr"></div>'));   // ikisini de trafik.js doldurur
