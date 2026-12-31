@@ -17,13 +17,14 @@ Eski `site3/` adresi ana adrese yönlendirir, daha önce paylaşılan bağlantı
 
 **Yönetim paneli:** https://cesnigirder.org/yonetim/
 
-- Panel sitenin kendisidir, düzenleme modunda: yönetici siteyi ziyaretçi gibi gezer. Her duyurunun, etkinliğin, market ilanının ve
-  fotoğrafın yanında **Düzenle** / **Sil**, her bölümün başında **Yeni … ekle** düğmesi vardır; sağ alttaki **Ekle** düğmesi de her yerden açılır.
-  Hakkımızda ve ana sayfadaki kutuların (dernek bilgileri, kurullar, kasa, canlı görüntü) köşesindeki **Düzenle** yalnız o kutunun bilgilerini açar.
-- Geçmiş etkinlikler sitede görünmez; düzenleme modunda Etkinlikler sayfasının sonunda listelenir.
+- Panel 6 sekmedir (31 Aralık 2026) ve yalnız yöneticinin değiştirebildiği şeyleri gösterir. Tarihimiz, Gezilecek Yerler, oyunlar ve ana sayfa panelde yoktur:
+  **Masa** (Özet, Bildirim, Ziyaretçi) · **Gelen** (Onay, Mesajlar, Sohbet) · **İçerik** (Duyurular, Takvim, Fotoğraflar, Videolar, Esnaf, Sizden Gelenler) ·
+  **Üyeler** (Üye listesi, Duyurular, Aidat, Oylama, Köy rehberi) · **Dernek** (Bilgiler, Kurullar, Kasa) · **Arşiv**.
+- İçerik'te her kaydın yanında **Düzenle** / **Sil**, bölümün başında **Yeni … ekle** düğmesi vardır. Onay bekleyen her şey Gelen > Onay'da toplanır.
+- Geçmiş etkinlikler sitede görünmez; panelde İçerik > Takvim'in sonunda listelenir.
 - Değişiklikler doğrudan bu depodaki `data/` dosyalarına kaydedilir ve sayfada hemen görünür; ziyaretçilere 1-2 dakika içinde yansır.
 - Telefondan yüklenen fotoğraflar otomatik küçültülür (en fazla 1600 piksel, 250 KB altı) ve `images/yuklenen/` klasörüne gider.
-- Kod: `yonetim/index.html` (sitenin iskeleti), `yonetim/duzen.js`, `yonetim/duzen.css`. `app.js`, `window.CD_EDIT` varsa düzenleme düğmelerinin
+- Kod: `yonetim/index.html` (iskelet), `yonetim/sekmeler.js` (sekme listesi ve panelin kendi sayfaları; `app.js` `route()` önce buraya sorar), `yonetim/duzen.js`, `yonetim/duzen.css`. `app.js`, `window.CD_EDIT` varsa düzenleme düğmelerinin
   yerlerini işaretler (`data-ek`, `data-ed`); ziyaretçi sitesinde bu işaretler hiç yazılmaz.
 
 **Yedek:** Pages CMS (https://app.pagescms.org) aynı dosyaları düzenleyebilir. Ayarı `.pages.yml` içinde.
@@ -37,7 +38,7 @@ Panel bir GitHub erişim anahtarıyla çalışır. Anahtar yöneticiye **giriş 
 Bağlantıya dokunan doğrudan girer. Anahtar adres çubuğunda durduğu için bu sayfa ana ekrana ya da yer imlerine eklenince anahtar da onunla gider;
 tarayıcı belleği silinse bile bir daha sorulmaz. (Eskiden anahtar yalnız tarayıcı belleğinde duruyordu. iPhone Safari bu belleği bir hafta
 girilmeyen sitelerde, gizli sekmede ve WhatsApp/Facebook içinden açılan tarayıcıda kapanınca siliyordu: anahtarın her girişte yeniden
-istenmesinin sebebi buydu.) Panelde üstteki **Giriş** düğmesinden bağlantı kopyalanabilir ya da çıkış yapılabilir.
+istenmesinin sebebi buydu.) Panelin en altından başka yöneticiye bağlantı verilebilir ya da çıkış yapılabilir.
 
 Birden fazla yönetici için her kişiye ayrı bağlantı verin; sonuna adını ekleyin: `…/yonetim/?k=ANAHTAR&ad=Sedat`.
 Ad, GitHub'daki değişiklik kaydına yazılır ("Panel (Sedat): duyuru eklendi"). En iyisi her kişiye ayrı anahtar oluşturmaktır
@@ -88,8 +89,8 @@ birbirlerinin yazısına cevap yazar. Konular: Genel Sohbet, Hatıralar, Köyüm
 "Köyümüzün Büyükleri" köyün yaşayan ve rahmetli büyüklerini, köye emeği geçenleri, bilinmesi gereken kişi ve olayları toplar (arşiv);
 `#/meydan/buyuklerimiz` yazı formunu bu konu seçili ve ne yazılacağını anlatan kısa bilgiyle açar.
 
-- **Her yazı ve cevap önce onaya düşer.** Yönetim panelinde Sizden Gelenler sayfasının en üstünde "Onay bekleyenler" kutusu çıkar
-  (cevaplar ayrıca kendi yazısının sayfasında); menüde Sizden Gelenler'in yanında kırmızı sayı görünür. **Onayla, yayınla** ya da **Sil**.
+- **Her yazı ve cevap önce onaya düşer.** Yönetim panelinde Gelen > Onay sekmesinde çıkar
+  (cevaplar ayrıca kendi yazısının sayfasında); "Gelen" sekmesinde kırmızı sayı görünür. **Onayla, yayınla** ya da **Sil**.
   Yayındaki yazılarda **En üste sabitle** ve **Yazıyı sil**, cevaplarda **Cevabı sil** düğmesi vardır.
 - Yazılar Supabase'de durur: proje `cesnigir-der` (https://supabase.com/dashboard/project/hdztvyindbhhpveukvox), ücretsiz plan.
   Ücretsiz planda proje 7 gün hiç kullanılmazsa duraklatılır; panelden tek tıkla açılır, yazılar silinmez.
@@ -111,7 +112,7 @@ Vefat ilanlarında bölümün adı **Başsağlığı dilekleri**, düğün ve ni
 
 - Fotoğrafların kendi sayfası var: `#/foto/<dosya adı>` (örnek `#/foto/galeri-01`). Galeride fotoğrafı büyütünce üstteki **Yorumlar** düğmesi oraya götürür.
 - Yorumu olan haber kartlarında, etkinliklerde ve galeri fotoğraflarında küçük bir yorum sayısı görünür.
-- Yorumlar da önce onaya düşer. Panelde üst şeritte kırmızı **Onay bekleyen** sayısı çıkar; ana sayfanın en üstündeki "Onay bekleyenler"
+- Yorumlar da önce onaya düşer. Panelde "Gelen" sekmesinde kırmızı sayı çıkar; Gelen > Onay'daki "Onay bekleyenler"
   kutusunda Sizden Gelenler yazıları, cevaplar ve bütün yorumlar birlikte listelenir (her kaydın kendi sayfasında da o kayda gelenler görünür).
 - Yorumlar `yorumlar` tablosunda; kaydın kimliğiyle (duyuru ve etkinlikte adresindeki kimlik, fotoğrafta dosya adı) bağlanır.
   Bir duyurunun başlığı ya da tarihi değişirse adresi de değişir; eski yorumları o kayıtta görünmez olur (silinmez).
@@ -121,7 +122,7 @@ Vefat ilanlarında bölümün adı **Başsağlığı dilekleri**, düğün ve ni
 Market sayfasındaki **İlan ver** düğmesiyle ziyaretçi kendi ilanını gönderir: tür, başlık, fiyat, açıklama, en çok 4 fotoğraf, adı ve telefonu.
 
 - İstek önce onaya düşer (Supabase, `pazar_istekleri` tablosu). Ziyaretçiler bu tabloyu okuyamaz; telefonlar onaydan önce yalnız yöneticiye görünür.
-- Panelde üst şeritteki **Onay bekleyen** sayısına ve menüde Market'in yanındaki kırmızı sayıya eklenir; ana sayfadaki ve Market sayfasındaki
+- Panelde "Gelen" sekmesindeki sayıya eklenir; Gelen > Onay'daki
   "Onay bekleyenler" kutusunda **Onayla, yayınla** / **Sil** ile görünür.
 - Onaylanınca panel fotoğrafları `images/yuklenen/` klasörüne aktarır, ilanı öteki ilanlar gibi `data/pazar.json`'a yazar (ilk fotoğraf kapak,
   kalanı `fotolar`; ilanın sayfasında küçük kareler olarak çıkar), paylaşım sayfasını üretir ve isteği veritabanından siler.
@@ -172,7 +173,7 @@ yeni adresle değiştirmek yeter. Düğmeyi kaldırmak için `pageHome` içindek
 8 Aralık 2026'dan beri Market ziyaretçiye görünmez: `ortak.js` içinde `MARKET_GOSTER = false`. Menü, ana sayfa kısayolu
 (yerine Fotoğraflar + Videolar), `#/pazar` ve `#/ilan/…` (ana sayfaya döner), aramadaki ilanlar, Market duyurusu, ilan formu,
 arama motoru sayfaları ve Instagram'daki market ilanları kapalıdır. Kod, `data/pazar.json`, Supabase kayıtları ve paneldeki
-Market yönetimi duruyor. Geri açmak için `true` yapın, `ortak.js?v=` ve `app.js?v=` eklerini artırın, `node araclar/site-sayfalari.js` çalıştırın.
+Market yönetimi (`yonetim/#/pazar`; sekmesi yalnız Market açıkken görünür) duruyor. Geri açmak için `true` yapın, `ortak.js?v=` ve `app.js?v=` eklerini artırın, `node araclar/site-sayfalari.js` çalıştırın.
 
 ## Facebook grubunda paylaş (panel)
 
@@ -347,7 +348,7 @@ değişir mi, bir şey yapması gerekir mi?" Hayırsa eklenmez. Tarama bunları 
 
 **Muallak haberler yöneticinin onayına sunulur (Serhat, 8 Aralık 2026: "muallakta kaldığın haberleri yönetim panelinde onaya sun, babam onaylarsa yayınlansın") — bu kural görev talimatındaki "data/ altındaki diğer dosyalara dokunma" ve değişebilecek dosyalar listesinin yerine geçer, yalnız `data/haber-onay.json` için:**
 Görev, kesin karar veremediği haberi atlamak yerine **`data/haber-onay.json`** dosyasına yazar. Bu dosyayı site okumaz, ziyaretçi görmez;
-yönetim panelinin ana sayfasında "Onay bekleyen bölge haberleri" olarak çıkar. Yönetici **Onayla, yayınla** derse haber `data/duyurular.json`'un başına girer
+yönetim panelinde Gelen > Onay'da "Onay bekleyen bölge haberleri" olarak çıkar. Yönetici **Onayla, yayınla** derse haber `data/duyurular.json`'un başına girer
 (Instagram görevi onu normal bölge haberi gibi 48 saat kuralıyla değerlendirir), **Yayınlama** derse listeden silinir.
 
 - **Onaya sunulur** (yalnız bunlar): (a) **tek kaynak**: haber değeri yüksek, tarihi açık, ama ikinci bir site bulunamadı ve kaynak resmî kurum değil;

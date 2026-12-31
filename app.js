@@ -654,7 +654,7 @@
     } else {
       etkinlikAyi = e.target.value; main.innerHTML = pageEvents();
     }
-    realLinks(main); yBadges();
+    realLinks(main); if (E) E.after(id === 'haberAyi' ? 'duyurular' : 'etkinlikler'); yBadges();
     $(id).focus({ preventScroll: true });
   });
   function bolumler(items) {
@@ -670,8 +670,8 @@
     var list = filter === 'Tümü' ? all : all.filter(function (p) { return p.tur === filter; });
     var aylar = aySecimi('haberAyi', all.map(function (p) { return C.normIso(p.tarih); }), haberAyi);
     if (haberAyi) list = list.filter(function (p) { return (C.normIso(p.tarih) || '').slice(0, 7) === haberAyi; });
-    // uzun liste telefonda bitmeyen bir sayfa olmasın: önce son 8 kayıt, gerisi düğmeyle açılır (düzenleme modunda hepsi görünür)
-    var total = list.length, rest = (E || navigator.webdriver) ? 0 : Math.max(0, total - newsShown);   // navigator.webdriver: arama motoru sayfalarını üreten araç (site-sayfalari.js) bütün listeyi yazar
+    // uzun liste telefonda bitmeyen bir sayfa olmasın: önce son 8 kayıt, gerisi düğmeyle açılır
+    var total = list.length, rest = navigator.webdriver ? 0 : Math.max(0, total - newsShown);   // navigator.webdriver: arama motoru sayfalarını üreten araç (site-sayfalari.js) bütün listeyi yazar
     if (rest) list = list.slice(0, newsShown);
     return band('Duyurular', 'Vefat, düğün ve toplantı ilanları, köyümüzden haberler ve köyümüzün tarihinden yazılar.') +
       '<section class="section"><div class="container"' + ed('ekle:duyurular') + '>' +
@@ -3095,7 +3095,10 @@
     if (B && !E && /^(oyun|okey|kahve|sohbet)$/.test(page)) { location.replace(B + location.hash); return; }
     // Market kapalıyken eski bir bağlantıyla gelen ana sayfaya döner (adres çubuğu da sadeleşir)
     if (!MARKET && (page === 'pazar' || page === 'ilan')) { history.replaceState(null, '', location.pathname + location.search + '#/'); page = ''; }
-    if (page === 'duyuru') html = pageArticle(decodeURIComponent(p.slice(1).join('/')));
+    // Yönetim paneli: sekmelerin kendi sayfaları (yonetim/sekmeler.js); ziyaretçi sayfaları panelde de aşağıdaki gibi çizilir
+    var pnl = E && E.sayfa ? E.sayfa(page, p) : null;
+    if (pnl) { page = pnl.page; html = pnl.html; }
+    else if (page === 'duyuru') html = pageArticle(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'duyurular') html = pageNews();
     else if (page === 'etkinlikler') html = pageEvents();
     else if (page === 'etkinlik') html = pageEvent(decodeURIComponent(p.slice(1).join('/')));
@@ -3804,7 +3807,7 @@
         return;
       }
       var f = e.target.closest('[data-filter]');
-      if (e.target.closest('[data-more]')) { var seen = newsShown; newsShown += NEWS_STEP; main.innerHTML = pageNews(); realLinks(main); yBadges();
+      if (e.target.closest('[data-more]')) { var seen = newsShown; newsShown += NEWS_STEP; main.innerHTML = pageNews(); realLinks(main); if (E) E.after('duyurular'); yBadges();
         var nx = main.querySelectorAll('.news')[seen]; if (nx) nx.focus({ preventScroll: true }); return; }
       if (e.target.closest('[data-evmore]')) { var ne = main.querySelectorAll('.ev').length; evHepsi = true; main.innerHTML = pageEvents(); realLinks(main); yBadges();
         var nev = main.querySelectorAll('.ev')[ne]; if (nev) { nev.setAttribute('tabindex', '-1'); nev.focus({ preventScroll: true }); } return; }
@@ -3812,7 +3815,7 @@
       if (ef) { evFilter = ef.getAttribute('data-evf'); main.innerHTML = pageEvents(); realLinks(main); if (E) E.after('etkinlikler'); yBadges();
         var eb = main.querySelector('[data-evf="' + evFilter + '"]'); if (eb) eb.focus(); return; }
       if (e.target.closest('#toTop')) { window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); main.focus({ preventScroll: true }); return; }
-      if (f) { filter = f.getAttribute('data-filter'); newsShown = NEWS_STEP; main.innerHTML = pageNews(); realLinks(main); yBadges(); var b = main.querySelector('[data-filter="' + filter + '"]'); if (b) b.focus(); return; }
+      if (f) { filter = f.getAttribute('data-filter'); newsShown = NEWS_STEP; main.innerHTML = pageNews(); realLinks(main); if (E) E.after('duyurular'); yBadges(); var b = main.querySelector('[data-filter="' + filter + '"]'); if (b) b.focus(); return; }
       var cn = e.target.closest('[data-cal-nav]');
       if (cn) { var dir = +cn.getAttribute('data-cal-nav'), dt = new Date(calY, calM + dir, 1); calY = dt.getFullYear(); calM = dt.getMonth();
         redrawCal('[data-cal-nav="' + dir + '"]'); return; }

@@ -1,32 +1,78 @@
 /* Çeşnigir-Der · yönetim: sitenin düzenleme modu (site.css'in üstüne) */
 .ed-i{width:22px;height:22px;flex:none}
 html.ed-lock,html.ed-lock body{overflow:hidden}
-body{padding-bottom:96px}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main{flex:1 0 auto;width:100%}
+html[data-sekme="icerik"] .footer-bottom{padding-bottom:104px}   /* "Ekle" düğmesi son satırların üstüne binmesin */
 .btn-wide{width:100%}
 .small{font-size:16px}
 .req{color:#B42318}
 
-/* üstteki altın şerit */
-.ed-ribbon{background:#F3D79A;color:var(--bordo-dark);border-bottom:1px solid #D9B66A;font-size:16px;position:relative;z-index:31}
-.ed-ribbon-in{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;min-height:48px;padding-top:6px;padding-bottom:6px}
-.ed-mode{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
-.ed-mode b{white-space:nowrap}
-.ed-hint{color:var(--ink2)}
-.ed-ribbon-btns{display:flex;gap:6px;flex-wrap:wrap}
-.ed-ribbon-btns a,.ed-ribbon-btns button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid #C9A456;
-  background:rgba(255,255,255,.6);color:var(--bordo-dark);font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
-.ed-ribbon-btns .ed-i{width:18px;height:18px}
 .ed-flink{background:none;border:0;padding:0;font:inherit;color:#fff;text-decoration:underline;cursor:pointer;min-height:44px}
-.ed-short{display:none}
+
+/* ---------------- Sekmeler (yonetim/sekmeler.js) ----------------
+   Başlık (köprü fotoğrafı) kayar gider, altın şeritteki 6 ana sekme ekranın üstünde kalır. Alt sekmeler hemen altındaki açık
+   şeritte köşeli düğmelerdir; sayfanın içindeki süzgeçler (Tümü, Vefat…) yuvarlak kalır, ikisi karışmasın. Telefonda yana kaydırma yok: alt sekmeler sığmazsa ikinci satıra iner. */
+.header{position:relative;z-index:32}
+.ed-siteyi{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:2px solid var(--bordo);border-radius:8px;background:rgba(255,255,255,.88);color:var(--bordo);font-weight:700;font-size:17px;text-decoration:none}
+.ed-siteyi svg{width:20px;height:20px}
+.ed-siteyi:hover{background:var(--bordo-soft)}
+.header-in .yb-wrap{display:none}
+.sk-serit{position:sticky;top:0;z-index:31;background:#F3D79A;border-bottom:1px solid #D9B66A;box-shadow:0 2px 6px rgba(35,26,20,.1)}
+.sk-ana{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding-top:7px;padding-bottom:7px}
+.sk-ana a{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 8px;border-radius:8px;border:1px solid #C9A456;background:rgba(255,255,255,.6);
+  color:var(--bordo-dark);font-weight:700;font-size:18px;line-height:1.15;text-decoration:none}
+.sk-ana a:hover{background:#fff}
+.sk-ana a[aria-current]{background:var(--bordo);border-color:var(--bordo);color:#fff}
+.sk-ana .ed-count{margin-left:0;box-shadow:0 0 0 2px #fff}
+.sk-alt{background:#FBF3E3;border-bottom:1px solid var(--line)}
+.sk-alt .container{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;padding-bottom:8px}
+.sk-alt a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-weight:700;font-size:18px;line-height:1.15;text-decoration:none;white-space:nowrap}
+.sk-alt a:hover{border-color:var(--bordo)}
+.sk-alt a[aria-current]{background:var(--bordo);border-color:var(--bordo);color:#fff}
+.sk-alt .ed-count{margin-left:0}
+.sk-sayfa{padding:18px 0 30px}
+.sk-sayfa .container>.ed-m-pend:last-child{margin-bottom:0}
+.sk-sayfa [data-slot]:first-child>.container,.sk-sayfa [data-slot].container{padding-top:0!important}
+.sk-gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sk-kart{margin-bottom:18px}
+.sk-kart-bas{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sk-kart-bas h2{font-size:22px}
+.sk-kart-bas .ed-btn{flex:none}
+.sk-kart li{overflow-wrap:anywhere}
+.sk-iki{display:grid;gap:22px}
+.sk-iki h3{margin-bottom:8px;font-size:19px}
+@media (min-width:760px){ .sk-iki{grid-template-columns:1fr 1fr} }
+/* "Yeni üye ekle": üye listesinin üstünde kapalı durur */
+.ed-ac>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none;font-weight:700;font-size:20px;color:var(--bordo)}
+.ed-ac>summary::-webkit-details-marker{display:none}
+.ed-ac[open]>summary{margin-bottom:8px}
+/* liste sayfalarında sitenin bordo başlık bandı tekrar olurdu: adı sekmede yazıyor. Ayrıntı sayfalarında geri yolu kalır. */
+.page-band{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+main>.section:first-of-type,main>.page-band+.section{padding-top:18px}
+/* Fotoğraflar ile Videolar alt sekmede ayrı: sayfanın içindeki "Videolar" düğmesi tekrar etmesin */
+.f-tabs .f-tab[href$="/video"],html[data-alt="fotograflar-video"] .f-tabs{display:none}
+.f-tabs.uc{grid-template-columns:repeat(2,minmax(0,1fr))}
+.m-side,.sorumluluk{display:none}   /* ziyaretçiye yazılmış açıklamalar */
+/* "Ekle" düğmesi yalnız İçerik sekmesinde; Masa'da hızlı ekleme düğmeleri var */
+html:not([data-sekme="icerik"]) .ed-dock{display:none}
+#uyeSayfam{display:none}
+.footer{padding-top:0}
+.footer-bottom{border-top:0;margin-top:0}
 @media (max-width:640px){
-  .ed-hint,.ed-long{display:none}
-  .ed-short{display:inline}
-  .ed-ribbon-in{flex-wrap:nowrap;gap:8px}
-  .ed-mode{font-size:15px;gap:6px}
-  .ed-ribbon-btns{flex-wrap:nowrap}
-  .ed-ribbon-btns a,.ed-ribbon-btns button{padding:0 10px;font-size:15px;gap:4px}
+  .ed-siteyi{min-height:46px;padding:0 12px;font-size:16px}
+  .sk-ana{gap:4px;padding:5px 6px}
+  .sk-ana a{flex-direction:column;gap:2px;min-height:56px;padding:4px 0;font-size:15px}
+  .sk-ana .ed-count{position:absolute;top:-3px;right:-3px;min-width:22px;height:22px;padding:0 5px}
+  .sk-alt .container{gap:4px;padding:6px}
+  .sk-alt a{flex:1 1 auto;padding:0 10px;font-size:17px}
+  .sk-sayfa{padding-top:14px}
+  /* duyuru düğmeleri dört satır yerine ikişer ikişer */
+  .ed-wrap .ed-bar .ed-fb,.ed-wrap .ed-bar .ed-ig{flex:1 1 40%;padding:0 8px}
+  .ed-wrap .ed-bar .ed-btn[data-act="edit"],.ed-wrap .ed-bar .ed-btn[data-act="del"]{flex:1 1 40%}
 }
-html.ed-out .ed-ribbon,html.ed-out .ed-dock{display:none}
+@media (min-width:641px){ .ed-wrap .ed-bar .ed-btn{flex:0 1 auto;min-height:46px} .ed-wrap .ed-bar .ed-btn[data-act="edit"]{flex:1 1 200px} }
+html.ed-out .sk-serit,html.ed-out .sk-alt,html.ed-out .ed-dock{display:none}
 
 /* düzenle / sil düğmeleri */
 .ed-bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -199,13 +245,6 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-m-text{white-space:pre-wrap;color:var(--ink);margin-bottom:4px}
 .ed-btn.green{background:var(--green);border-color:var(--green);color:#fff}
 .ed-btn.green:hover{background:#085E40}
-.ed-pill{background:#D93025!important;color:#fff!important;border-radius:99px;padding:0 14px!important;font-weight:700;text-decoration:none}
-.ed-pill b{margin-left:4px}
-@media (max-width:640px){
-  .ed-ribbon-btns a,.ed-ribbon-btns button{white-space:nowrap}
-  .ed-mode b{overflow:hidden;text-overflow:ellipsis}
-  .ed-ribbon-in:has(.ed-pill:not([hidden])) .ed-ribbon-btns a,.ed-ribbon-in:has(.ed-pill:not([hidden])) .ed-ribbon-btns button{padding:0 8px}
-}
 /* Linkten haber hazırla (Claude) */
 .ed-hz{background:var(--bordo-soft);border:2px solid var(--bordo);border-radius:14px;padding:16px;margin:0 0 24px}
 .ed-hz .ed-label{display:flex;align-items:center;gap:8px;font-size:20px}
@@ -232,20 +271,10 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ud-sat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ud-sat>span{flex:1 1 110px;min-width:0;overflow-wrap:anywhere}
 .ud-sat .ed-btn{flex:0 0 auto;padding:0 12px}
-#udpUyeler,#uyeDernekP .ed-m-pend{scroll-margin-top:150px}
 .ud-sat small{display:block;font-size:16px;color:var(--ink2)}
 .ud-secler{display:flex;flex-direction:column;gap:8px}
 
 /* ---------------- Dernek Arşivi (yonetim/arsiv.js) ---------------- */
-.ed-ribbon-btns a.on{background:var(--bordo);color:#fff;border-color:var(--bordo)}
-@media (max-width:640px){
-  .ed-mode b{display:none}                                  /* telefonda yer açılsın: yalnız anahtar simgesi */
-  .ed-mode{flex:0 0 auto}
-  .ed-ribbon-btns{overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0}
-  .ed-ribbon-btns>:first-child{margin-left:auto}
-  .ed-ribbon-btns::-webkit-scrollbar{display:none}
-  .ed-ribbon-btns a,.ed-ribbon-btns button{padding:0 9px;flex:0 0 auto}
-}
 .ar-sec{padding-top:6px}
 .ar-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;margin:0 0 6px;scrollbar-width:none}
 .ar-tabs::-webkit-scrollbar{display:none}
@@ -253,7 +282,6 @@ details.ed-extra[open] summary{margin-bottom:12px}
   color:var(--ink);font-weight:700;font-size:18px;text-decoration:none}
 .ar-tabs a.on{background:var(--bordo);border-color:var(--bordo);color:#fff}
 @media (max-width:520px){ .ar-tabs{display:grid;grid-template-columns:1fr 1fr;overflow:visible} .ar-tabs a{justify-content:center;padding:0 8px} }
-html.ed-arsiv .ed-dock{display:none}
 .ar-h2{font-size:22px;margin:26px 0 12px;color:var(--bordo-dark)}
 .ar-h2.ilk{margin-top:10px}
 .ar-mt{margin-top:12px}
@@ -441,21 +469,7 @@ html.ed-arsiv .ed-dock{display:none}
   .ed-tr-kart b{font-size:28px}
 }
 
-/* ---------------- Telefonda üst şerit: bütün düğmeler görünsün (kaydırma yok), simge üstte yazı altta ---------------- */
-@media (max-width:640px){
-  .ed-ribbon .ed-mode{display:none}
-  .ed-ribbon-in{padding-left:8px;padding-right:8px}
-  .ed-ribbon-btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;overflow:visible;width:100%;flex:1 1 auto}
-  .ed-ribbon-btns>:first-child{margin-left:0}
-  .ed-ribbon-btns a,.ed-ribbon-btns button,
-  .ed-ribbon-in:has(.ed-pill:not([hidden])) .ed-ribbon-btns a{flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:4px 2px;font-size:14px;line-height:1.15;text-align:center;white-space:normal}
-  .ed-ribbon-btns .ed-i{width:20px;height:20px}
-  .ed-ribbon-btns .ed-pill[hidden]{display:none}
-  .ed-pill{border-radius:8px!important;padding:4px 2px!important}
-  .ed-pill b{margin-left:0;font-size:18px;line-height:1}
-}
-
-/* ---------------- Yönetim masası (ana sayfanın en üstü) ---------------- */
+/* ---------------- Yönetim masası (Masa > Özet) ---------------- */
 .ed-oz{background:#fff;border:2px solid var(--bordo);border-radius:14px;padding:16px}
 .ed-oz h2{margin:0 0 12px;font-size:22px;color:var(--bordo-dark)}
 .ed-oz-durum{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;margin:0 0 10px;border-radius:10px;background:#F4F1EC;

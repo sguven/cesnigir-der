@@ -1,4 +1,4 @@
-/* Yönetim paneli · "Ziyaretçi trafiği" kutusu (panelin ana sayfasında, en üstte).
+/* Yönetim paneli · "Ziyaretçi trafiği" kutusu (Masa > Ziyaretçiler).
    Yalnız gerçekten elde edilebilen sayıları gösterir; alınamayan bilginin yerine nedenini yazar, tahmin ya da uydurma sayı koymaz.
    Kaynaklar:
    - Şu an sitede / Oyun Odası sohbetinde: Supabase Realtime "presence" (sitenin altındaki "Şu an sitede X kişi" ile aynı oda).
@@ -261,7 +261,7 @@
     if (w) { w.onclose = w.onmessage = w.onerror = null; try { w.close(); } catch (e) {} }
   }
   function bagla() {
-    if (ws || document.hidden || acikSayfa !== '' || !window.WebSocket) return;
+    if (ws || document.hidden || acikSayfa !== 'ziyaretci' || !window.WebSocket) return;
     var w, adres = C.MEYDAN.url.replace(/^http/, 'ws').replace('/rest/v1', '/realtime/v1/websocket') + '?apikey=' + C.MEYDAN.key + '&vsn=1.0.0';
     try { w = new WebSocket(adres); } catch (e) { canli.durum = 'hata'; canliGuncelle(); return; }
     ws = w; odalar = {};
@@ -295,7 +295,7 @@
     };
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) kapat(); else if (acikSayfa === '') { deneme = 0; clearTimeout(tekrar); tekrar = setTimeout(bagla, 500); }
+    if (document.hidden) kapat(); else if (acikSayfa === 'ziyaretci') { deneme = 0; clearTimeout(tekrar); tekrar = setTimeout(bagla, 500); }
   });
   window.addEventListener('pagehide', kapat);
 
@@ -345,7 +345,7 @@
     return h + '<div id="edKonum">' + konumHtml() + '</div><div id="edOyun">' + oyunHtml() + '</div></div>';
   }
   function ciz() {
-    if (acikSayfa !== '') return;
+    if (acikSayfa !== 'ziyaretci') return;
     var main = $('icerik'); if (!main) return;
     var eski = $('edTrafikWrap'); if (eski) eski.remove();
     var t = document.createElement('div');
@@ -368,14 +368,14 @@
     after: function (page) {
       acikSayfa = page;
       var P = window.CD_PANEL;
-      if (page !== '' || !P || !P.getKey()) { kapat(); return; }   // giriş yapılmadıysa gösterme
+      // bu cihaz yönetici cihazı: sitedeki şehir sayacı onu saymasın (çıkış yapılsa da)
+      if (P && P.getKey()) try { localStorage.setItem('cd_sayma', '1'); } catch (e) { /* yok say */ }
+      if (page !== 'ziyaretci' || !P || !P.getKey()) { kapat(); return; }   // giriş yapılmadıysa gösterme
       ciz();
       bagla();
       if (!veri || Date.now() - veri.t >= SURE) yukle(false).then(ciz);
       oyunYukle().then(ciz);   // anlık sayı: her açılışta sorulur (tek küçük istek)
       konumYukle().then(ciz);
-      // bu cihaz yönetici cihazı: sitedeki şehir sayacı onu saymasın (çıkış yapılsa da)
-      try { localStorage.setItem('cd_sayma', '1'); } catch (e) { /* yok say */ }
     }
   };
 })();
