@@ -233,7 +233,8 @@
     var url = shareUrl(o), text = (o.tur ? upper(o.tur) + ': ' : '') + (o.title || '') + (o.det ? '\n' + o.det : '') + '\n' + url;
     var wa = '<a class="' + (big ? 'btn btn-green' : 's-wa') + '" href="https://wa.me/?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener"' +
       (o.photo ? ' data-share-photo="' + esc(o.photo) + '" data-share-text="' + esc(text) + '"' : '') + '>' + icon('wa') + (big ? 'WhatsApp\'ta paylaş' : 'WhatsApp') + '</a>';
-    var fb = '<a class="' + (big ? 'btn btn-fb' : 's-fb') + '" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' +
+    // Yönetim panelinde genel Facebook düğmesi yok, orada yalnız "Facebook grubu" düğmesi var (Serhat, 31 Aralık 2026)
+    var fb = E ? '' : '<a class="' + (big ? 'btn btn-fb' : 's-fb') + '" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' +
       icon('fb') + (big ? 'Facebook\'ta paylaş' : 'Facebook') + '</a>';
     return big ? wa + fb : '<div class="share"><span>Paylaş:</span>' + wa + fb + '</div>';
   }
@@ -2348,7 +2349,7 @@
   function mShare(k) {
     var url = new URL(B || './', location.href.split(/[?#]/)[0]).href + '?m=' + k.id, text = 'SİZDEN GELENLER: ' + k.baslik + '\n' + url;
     return '<div class="share"><span>Paylaş:</span><a class="s-wa" href="https://wa.me/?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">' + icon('wa') + 'WhatsApp</a>' +
-      '<a class="s-fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' + icon('fb') + 'Facebook</a></div>';
+      (E ? '' : '<a class="s-fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' + icon('fb') + 'Facebook</a>') + '</div>';
   }
   // Okuma: "fotolar" sütunu henüz yoksa aynı istek sütunsuz yinelenir ve fotoğraf ekleme düğmesi gizlenir
   function mSel(path) {
