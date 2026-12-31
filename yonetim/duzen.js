@@ -1591,6 +1591,8 @@
     var gun = p.gun && !p.ilan ? [C.longDate(p.gun, true), p.saat, p.yer].filter(Boolean).join(' · ') : '';
     // bağlantı WhatsApp düğmesindekiyle aynı kısa adres; görsel beklerken fotoğrafa bağlı olmayan uzun adres (kod görselle değişir)
     var id = site.pid(p), link = fbBekliyor(p) ? kok + '?d=' + encodeURIComponent(id) : kok + 'd/' + C.shortCode('d', id, p.foto);
+    // vefat ilanı: yalnız kimin vefat ettiği (metnin ilk cümlesi); cenaze bilgileri bağlantının fotoğrafında yazıyor (Serhat, 1 Ocak 2027)
+    if (p.tur === 'Vefat' && p.ilan) return metin.split('\n')[0].trim() + '\n\nSitemizde: ' + link;
     return [baslik, kisa, gun, (kisa !== metin ? 'Devamı: ' : 'Sitemizde: ') + link].filter(Boolean).join('\n\n');
   }
   function panoyaYaz(t) {
