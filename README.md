@@ -180,6 +180,7 @@ Market yönetimi (`yonetim/#/pazar`; sekmesi yalnız Market açıkken görünür
 Paneldeki her duyurunun altındaki düğme yazı + kısa bağlantıyı panoya kopyalar, fotoğrafı telefona kaydeder (iPhone'da paylaşım ekranı, bilgisayarda
 "Fotoğrafı kopyala") ve `data/dernek.json` içindeki `facebook` adresini (grubu) açan düğmeyi gösterir. Yazı ve fotoğraf panoya birlikte konmaz: Android'de
 ikisinden yalnız biri kalır. Kod: `yonetim/duzen.js` (`fbPaylas`).
+Genel "Facebook'ta paylaş" düğmesi kaldırıldı; duyuru, etkinlik, ilan, esnaf ve yazıların altında yalnız WhatsApp düğmesi vardır.
 
 ## Sürüm eki
 
