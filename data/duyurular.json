@@ -1,5 +1,24 @@
 [
   {
+    "tur": "Özel Gün",
+    "tarih": "2027-01-01",
+    "yayin_saat": "07:00",
+    "zamanli": true,
+    "baslik": "Yeni yılınız kutlu olsun",
+    "metin": "Yeni yılın köyümüze, ülkemize ve yakındaki ve uzaktaki tüm hemşehrilerimize sağlık, huzur ve bereket getirmesini dileriz.\nMutlu yıllar!\nÇeşnigir-Der Yönetimi",
+    "ilan": {
+      "ad": "Hoş Geldin 2027",
+      "baslik": "Yeni yılınız kutlu olsun",
+      "tarih": "2027-01-01",
+      "ton": "Kutlama",
+      "mesaj": "Yeni yılın köyümüze, ülkemize ve yakındaki ve uzaktaki tüm hemşehrilerimize sağlık, huzur ve bereket getirmesini dileriz.",
+      "alt": "Mutlu yıllar!"
+    },
+    "ozel_gun": "2027-01-01-yilbasi",
+    "foto": "images/ilan/ozel-gun-2027-01-01-hos-geldin-2027-2520e0-gonderi.jpg",
+    "ilan_hikaye": "images/ilan/ozel-gun-2027-01-01-hos-geldin-2027-2520e0-hikaye.jpg"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-30",
     "baslik": "Keskin'de su kesintisi: 30 Aralık'ta tüm ilçe etkileniyor",
