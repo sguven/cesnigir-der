@@ -516,3 +516,6 @@ html.ed-arsiv .ed-dock{display:none}
 .ed-spin{animation:edSpin 1s linear infinite!important}
 .btn:active,.menu-btn:active,.filters button:active,.news:active,.gal button:active img{transform:none!important}
 .header::before,.header::after{opacity:1!important}
+/* Üyelerin düzeltmeleri ve mesajları */
+.ed-duz-eski{margin:8px 0}
+.ed-duz-eski summary,details.ed-m-item>summary{cursor:pointer;font-weight:700;padding:8px 0}
