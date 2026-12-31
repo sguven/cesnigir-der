@@ -221,8 +221,8 @@
   function rid(x) { return C.shareId('r', x); }
   function upper(t) { return String(t || '').toLocaleUpperCase('tr'); }
 
-  /* Paylaşım: WhatsApp ve Facebook düğmeleri. Bağlantı doğrudan o etkinliğe, ilana ya da duyuruya gider (…/?e=…, ?i=…, ?d=…:
-     Facebook # işaretinden sonrasını attığı için soru işaretli adres kullanılır; sayfa açılınca openShared() ilgili sayfaya geçer).
+  /* Paylaşım: WhatsApp düğmesi (Facebook düğmesi Serhat'ın isteğiyle kaldırıldı, 1 Ocak 2027; panelde "Facebook grubu" düğmesi durur).
+     Bağlantı doğrudan o etkinliğe, ilana ya da duyuruya gider; eski ?e=, ?i=, ?d= adreslerini openShared() açar.
      o: { key: 'e'|'i'|'d', id, tur, title, det, photo }  ·  big: ayrıntı sayfasındaki büyük düğmeler */
   // Kısa bağlantı (…/d/k3f9xa): kodu kaydın adresinden ve fotoğrafından hesaplanır (bkz. ortak.js shortCode)
   function shareUrl(o) {
@@ -233,10 +233,7 @@
     var url = shareUrl(o), text = (o.tur ? upper(o.tur) + ': ' : '') + (o.title || '') + (o.det ? '\n' + o.det : '') + '\n' + url;
     var wa = '<a class="' + (big ? 'btn btn-green' : 's-wa') + '" href="https://wa.me/?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener"' +
       (o.photo ? ' data-share-photo="' + esc(o.photo) + '" data-share-text="' + esc(text) + '"' : '') + '>' + icon('wa') + (big ? 'WhatsApp\'ta paylaş' : 'WhatsApp') + '</a>';
-    // Yönetim panelinde genel Facebook düğmesi yok, orada yalnız "Facebook grubu" düğmesi var (Serhat, 31 Aralık 2026)
-    var fb = E ? '' : '<a class="' + (big ? 'btn btn-fb' : 's-fb') + '" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' +
-      icon('fb') + (big ? 'Facebook\'ta paylaş' : 'Facebook') + '</a>';
-    return big ? wa + fb : '<div class="share"><span>Paylaş:</span>' + wa + fb + '</div>';
+    return big ? wa : '<div class="share"><span>Paylaş:</span>' + wa + '</div>';
   }
   function evShare(e, det) { return { key: e.duyuru ? 'd' : 'e', id: e.id, tur: e.tur, title: e.ad, det: C.longDate(e.iso, true) + (det ? ' · ' + det : ''), photo: img(e.foto) }; }
   // Köy etkinliğinin fotoğrafı ve paylaş düğmeleri (resmî günlerde yok)
@@ -2348,8 +2345,7 @@
   // Paylaşılan bağlantı …/?m=12 yazının sayfasını açar (openShared)
   function mShare(k) {
     var url = new URL(B || './', location.href.split(/[?#]/)[0]).href + '?m=' + k.id, text = 'SİZDEN GELENLER: ' + k.baslik + '\n' + url;
-    return '<div class="share"><span>Paylaş:</span><a class="s-wa" href="https://wa.me/?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">' + icon('wa') + 'WhatsApp</a>' +
-      (E ? '' : '<a class="s-fb" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' + icon('fb') + 'Facebook</a>') + '</div>';
+    return '<div class="share"><span>Paylaş:</span><a class="s-wa" href="https://wa.me/?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">' + icon('wa') + 'WhatsApp</a></div>';
   }
   // Okuma: "fotolar" sütunu henüz yoksa aynı istek sütunsuz yinelenir ve fotoğraf ekleme düğmesi gizlenir
   function mSel(path) {

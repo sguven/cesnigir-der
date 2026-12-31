@@ -636,8 +636,6 @@ a,button{touch-action:manipulation}
 .share svg{width:20px;height:20px;flex:none}
 .share .s-wa{color:var(--green);border-color:var(--green)}
 .share .s-wa:hover,.share .s-wa:active{background:var(--green);color:#fff}
-.share .s-fb{color:#1463C7;border-color:#1463C7}
-.share .s-fb:hover,.share .s-fb:active{background:#1463C7;color:#fff}
 .btn-fb{background:#1463C7}
 .btn-fb:hover{background:#0F4E9E}
 .mk h3 .ev-link b{font-weight:700}
