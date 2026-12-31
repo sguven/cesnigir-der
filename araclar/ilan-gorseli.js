@@ -39,9 +39,11 @@ async function ciz(br, tur, c, dosya, hikaye, taslak) {
   await pg.close();
 }
 
+// bir türün çizimi değişince numarası artırılır: yeniden çizilen görsel yeni adla kaydedilir, önbellekte eskisi kalmaz
+var CIZIM = { 'Vefat': '2' };
 function dosyaAdi(x) {
   var c = x.ilan || {};
-  var h = crypto.createHash('sha1').update(x.tur + JSON.stringify(c)).digest('hex').slice(0, 6);
+  var h = crypto.createHash('sha1').update(x.tur + (CIZIM[x.tur] || '') + JSON.stringify(c)).digest('hex').slice(0, 6);
   return C.slug(x.tur) + '-' + (C.normIso(x.tarih) || C.todayIso()) + '-' + (C.slug(c.ad || c.konu) || 'ilan').slice(0, 40) + '-' + h;
 }
 
