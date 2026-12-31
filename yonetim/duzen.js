@@ -942,8 +942,14 @@
     return s && ilkBuyuk(s).replace(/([A-ZÇĞİÖŞÜ]\S*\s+)(cami|mezarl[ıi])(?=[a-zçğıöşü]*(?:\s|,|$))/g, function (m, on, ad) { return /^Köy\s/.test(on) ? m : on + ilkBuyuk(ad); });
   }
   // v: duyuru, etkinlik ya da bir ilanın bilgileri (ilan: { saat, yer, defin… })
+  // vefat ilanında yakınlık: "Ahmet Akkerman'ın  Eşi." → "Ahmet Akkerman’ın eşi"
+  function yakinDuzelt(s) {
+    return s.replace(/\s+/g, ' ').replace(/'/g, '’').replace(/[\s.,;:]+$/, '')
+      .replace(/ (Eşi|Oğlu|Kızı|Annesi|Babası|Kardeşi|Ablası|Ağabeyi|Gelini|Damadı|Torunu|Dedesi|Ninesi)$/, function (m) { return m.toLocaleLowerCase('tr'); });
+  }
   function yaziDuzelt(v) {
     ['baslik', 'metin', 'ad'].forEach(function (k) { if (v[k]) v[k] = muteakipDuzelt(v[k]); });
+    if (v.yakin) v.yakin = yakinDuzelt(v.yakin);
     if (v.saat) v.saat = saatDuzelt(v.saat);
     ['yer', 'defin'].forEach(function (k) { if (v[k]) v[k] = yerDuzelt(v[k]); });
     return v;
@@ -1326,8 +1332,10 @@
     if (ix != null && !item) return;
     var isNew = !item, orig = item ? JSON.stringify(item) : null;
     item = item || {};
+    // yakınlığı ad kutusuna yazılmış vefat ilanı düzenlenirken iki kutuya ayrılmış gelir
+    var ilanV = Object.assign({}, item.ilan, item.tur === 'Vefat' && item.ilan ? C.vefatParca(item.ilan) : null);
     form = { photo: { path: item.foto || '', b64: '', preview: '' }, ilanForm: col === 'duyurular' && (isNew || !!item.ilan) };
-    var val = function (f) { var v = f.ilan ? (f.ilan === item.tur ? (item.ilan || {})[f.key] : '') : item[f.name]; if (v == null || v === '') v = (isNew || (f.ilan && f.ilan !== item.tur)) ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
+    var val = function (f) { var v = f.ilan ? (f.ilan === item.tur ? ilanV[f.key] : '') : item[f.name]; if (v == null || v === '') v = (isNew || (f.ilan && f.ilan !== item.tur)) ? (f.def === 'today' ? C.todayIso() : (f.def || '')) : ''; return f.type === 'date' ? C.normIso(v) : v; };
     var mainF = c.fields.filter(function (f) { return !f.extra; }), extraF = c.fields.filter(function (f) { return f.extra; });
     var linkKutu = isNew && col === 'duyurular', fotoKutu = isNew && !!FD_FORM[col];
     var root = openSheet(isNew ? c.addLabel : c.edit,
