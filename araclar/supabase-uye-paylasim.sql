@@ -278,18 +278,33 @@ end $$;
 
 /* ------------------------------------------------------------------ yönetim paneli (forum_yetki: GitHub giriş kodu) */
 
+-- Yönetim notu: bekleyen bir yazının (cevabın, yorumun) panelde en üstünde kırmızı uyarı olarak görünür (ör. neden yayından
+-- geri alındığı). Yalnız panelde okunur. Metinde **böyle** yazılan yer kalın ve altı çizili çıkar.
+create table if not exists ozel.yonetim_notu (
+  tur text not null check (tur in ('konu', 'cevap', 'yorum')),
+  kayit bigint not null,
+  metin text not null check (char_length(btrim(metin)) between 3 and 1500),
+  created_at timestamptz not null default now(),
+  primary key (tur, kayit)
+);
+alter table ozel.yonetim_notu enable row level security;
+revoke all on ozel.yonetim_notu from public, anon, authenticated;
+
 -- Onay bekleyenler: üyeden gelenler "uye" işaretli; ayrıca üyelerin düzeltmeleri, okunmamış üye mesajı ve şikâyet sayısı
 create or replace function public.forum_bekleyenler(anahtar text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 begin
   if not public.forum_yetki(anahtar) then raise exception 'yetki yok' using errcode = '42501'; end if;
   return jsonb_build_object(
-    'konular', coalesce((select jsonb_agg(to_jsonb(k) || jsonb_build_object('uye', exists (select 1 from ozel.uye_gonderi g where g.tur = 'konu' and g.kayit = k.id)) order by k.created_at)
+    'konular', coalesce((select jsonb_agg(to_jsonb(k) || jsonb_build_object('uye', exists (select 1 from ozel.uye_gonderi g where g.tur = 'konu' and g.kayit = k.id),
+                             'notu', (select n.metin from ozel.yonetim_notu n where n.tur = 'konu' and n.kayit = k.id)) order by k.created_at)
                            from public.forum_konular k where k.durum = 'bekliyor'), '[]'::jsonb),
-    'cevaplar', coalesce((select jsonb_agg(to_jsonb(c) || jsonb_build_object('konu_baslik', k.baslik, 'uye', exists (select 1 from ozel.uye_gonderi g where g.tur = 'cevap' and g.kayit = c.id)) order by c.created_at)
+    'cevaplar', coalesce((select jsonb_agg(to_jsonb(c) || jsonb_build_object('konu_baslik', k.baslik, 'uye', exists (select 1 from ozel.uye_gonderi g where g.tur = 'cevap' and g.kayit = c.id),
+                             'notu', (select n.metin from ozel.yonetim_notu n where n.tur = 'cevap' and n.kayit = c.id)) order by c.created_at)
                            from public.forum_cevaplar c join public.forum_konular k on k.id = c.konu_id
                            where c.durum = 'bekliyor'), '[]'::jsonb),
-    'yorumlar', coalesce((select jsonb_agg(to_jsonb(y) || jsonb_build_object('uye', exists (select 1 from ozel.uye_gonderi g where g.tur = 'yorum' and g.kayit = y.id)) order by y.created_at)
+    'yorumlar', coalesce((select jsonb_agg(to_jsonb(y) || jsonb_build_object('uye', exists (select 1 from ozel.uye_gonderi g where g.tur = 'yorum' and g.kayit = y.id),
+                             'notu', (select n.metin from ozel.yonetim_notu n where n.tur = 'yorum' and n.kayit = y.id)) order by y.created_at)
                            from public.yorumlar y where y.durum = 'bekliyor'), '[]'::jsonb),
     'ilanlar', coalesce((select jsonb_agg(to_jsonb(i) order by i.created_at) from public.pazar_istekleri i), '[]'::jsonb),
     'rehber', coalesce((select jsonb_agg(to_jsonb(r) order by r.created_at) from public.rehber_istekleri r), '[]'::jsonb),
