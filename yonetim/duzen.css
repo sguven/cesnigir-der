@@ -532,6 +532,8 @@ details.ed-extra[open] summary{margin-bottom:12px}
 .ed-fb-satir{display:flex;gap:12px;align-items:center;margin:0 0 10px}
 .ed-fb-satir .ed-fb-foto{flex:0 1 auto;max-width:45%}
 .ed-fb-satir .ed-help{flex:1;margin:0}
+.ed-fb-adim a.ed-fb{text-decoration:none}
+.ed-fb-adim .ed-btn+.ed-fb{margin-top:10px}
 /* tamamlanan adımın düğmesi geri plana çekilir: asıl düğme "Facebook grubunu aç" */
 .ed-fb-adim.tamam .ed-btn{border-color:transparent;background:none;min-height:44px;text-decoration:underline;font-size:16px}
 .ed-fb-adim.tamam{padding-bottom:4px}
