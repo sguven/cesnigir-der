@@ -35,8 +35,9 @@
     },
     "d-2027-01-01-kirikkale-de-2-ocak-tan-itibaren-uc-gun-sis-uyaris": {
       "zaman": "2027-01-01T19:17:21.346Z",
-      "durum": "paylasiliyor",
-      "guncel": "2027-01-01T19:19:27.931Z"
+      "durum": "paylasildi",
+      "guncel": "2027-01-01T19:19:44.504Z",
+      "yalniz_hikaye": true
     }
   }
 }
