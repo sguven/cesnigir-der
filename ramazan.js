@@ -58,7 +58,7 @@
     else if (t < an(i, v[0])) { d.et = 'Sahurun bitmesine'; d.k = kalan(an(i, v[0]) - t); }
     else if (t < an(i, v[4])) { d.et = 'İftara kalan süre'; d.k = kalan(an(i, v[4]) - t); d.iftar = true; }
     else if (i === n - 1) { d.et = 'Hayırlı iftarlar'; d.k = 'Yarın bayram'; d.son = true; }
-    else { d.et = 'Yarınki sahurun bitmesine'; d.k = kalan(an(i + 1, L[i + 1][0]) - t); }
+    else { d.v = L[i + 1]; d.yarin = true; d.et = 'Yarınki sahurun bitmesine'; d.k = kalan(an(i + 1, L[i + 1][0]) - t); }
     return d;
   }
   function gunAdi(d) { return d.i < 0 ? 'İlk oruç: ' + tarih(0) : 'Ramazan\'ın ' + (Math.min(d.i, V.gunler.length - 1) + 1) + '. günü'; }
@@ -66,14 +66,14 @@
   function seritHtml() {
     var d = durum();
     return '<div class="container"><a class="rmz-serit" href="#/ramazan"><svg viewBox="11 31 36 38" aria-hidden="true">' + HILAL + 'fill="#F0C76B"/></svg><span><small>' + esc(d.i < 0 ? gunAdi(d) : gunAdi(d) + ' · ' + sehir()) + '</small><b>' +
-      esc(d.i < -1 ? 'Ramazan\'a ' + d.k + ' kaldı' : d.son ? d.et + (d.k === 'Yarın bayram' ? '' : ' ' + d.k) : d.iftar ? 'İftara ' + d.k : d.et + ' ' + d.k) + '</b><small>' + (d.i < 0 ? 'İmsakiyeye bakın' : 'İmsak ' + d.v[0] + ' · İftar ' + d.v[4]) + '</small></span><i aria-hidden="true">›</i></a></div>';
+      esc(d.i < -1 ? 'Ramazan\'a ' + d.k + ' kaldı' : d.son ? d.et + (d.k === 'Yarın bayram' ? '' : ' ' + d.k) : (d.iftar ? 'İftara ' : 'İmsaka ') + d.k.replace('dakika', 'dk')) + '</b><small>' + (d.i < 0 ? 'İmsakiyeye bakın' : (d.yarin ? 'Yarın imsak ' : 'İmsak ') + d.v[0] + ' · İftar ' + d.v[4]) + '</small></span><i aria-hidden="true">›</i></a></div>';
   }
   function sayfaHtml(on) {
     var d = durum(), s = sehir(), n = V.gunler.length, b = Math.min(Math.max(d.i, 0), n - 1), g = V.gunler[b];
     var h = '<div class="rmz">' + (on ? '<p class="rmz-on">Önizleme: sayfa ' + esc(new Date(simdi() + 3 * 36e5).toISOString().slice(0, 16).replace('T', ' ')) + ' anındaymış gibi görünüyor.</p>' : '') +
       '<div class="rmz-sec" role="group" aria-label="Şehir seçin">' + Object.keys(V.sehirler).map(function (x) { return '<button type="button" data-rmz="' + x + '" aria-pressed="' + (x === s) + '">' + x + '</button>'; }).join('') + '</div>' +
       '<div class="rmz-ana"><div class="gun">' + (d.i < 0 ? esc(gunAdi(d)) : esc(gunAdi(d)) + '<br>' + tarih(b)) + ' · ' + s + '</div><div class="et" id="rmzEt">' + esc(d.et) + '</div><div class="kal" id="rmzKal">' + esc(d.k) + '</div>' +
-      '<div class="rmz-iki"><div>İmsak (sahur sonu)<b>' + d.v[0] + '</b></div><div>İftar (akşam)<b>' + d.v[4] + '</b></div></div></div>';
+      '<div class="rmz-iki"><div>' + (d.yarin ? 'Yarın imsak' : 'İmsak (sahur sonu)') + '<b>' + d.v[0] + '</b></div><div>' + (d.yarin ? 'Yarın iftar' : 'İftar (akşam)') + '<b>' + d.v[4] + '</b></div></div></div>';
     if (d.i >= 0) h += '<div class="rmz-k s"><h2>Günün Sözü</h2><p>“' + esc(g.soz) + '”</p><small>' + esc(g.tur + ' · ' + g.kaynak) + '</small></div>' +
       '<div class="rmz-k y"><h2>Günün Tavsiyesi</h2><p>' + esc(g.tavsiye) + '</p><small>Kaynak: T.C. Sağlık Bakanlığı beslenme önerileri</small></div>';
     h += '<h2 class="b">' + s + ' İmsakiyesi</h2><div class="rmz-tablo"><table><thead><tr><th>Gün</th><th>Tarih</th><th>İmsak</th><th>Güneş</th><th>Öğle</th><th>İkindi</th><th>İftar</th><th>Yatsı</th></tr></thead><tbody>' +
