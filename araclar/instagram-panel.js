@@ -2,6 +2,8 @@
 
      node araclar/instagram-panel.js bekleyen     paylaşılmayı bekleyen istek sayısı
      node araclar/instagram-panel.js paylas       bekleyen istekleri sırayla paylaşır (WINDSOR_API_KEY gerekir)
+     node araclar/instagram-panel.js saatinde     bugün "yayin_saat"inde paylaşılacak duyurunun kimliği (yoksa boş)
+     node araclar/instagram-panel.js saatinde-paylas   o saati bekler, sonra paylaşır (.github/workflows/instagram-saatinde.yml)
 
    Panel data/instagram-panel.json'a istek yazar: istekler[kimlik] = { zaman, durum: 'istendi' }. Bu betik görseli araclar/instagram.js
    ile hazırlar, main'e koyar, Windsor'un doğrudan adresinden akışa ve hikâyeye gönderir, sonucu aynı dosyaya yazar:
@@ -124,9 +126,34 @@ async function calis() {
   if (kotu) process.exit(1);
 }
 
+/* "ig_saatinde": true olan zamanlı duyuru, yayın günü tam "yayin_saat"inde Instagram'a gider (haftalık "Bir kelimenin izinde" yazıları;
+   Serhat, 1 Ocak 2027). Daha önce denenmiş (hata dahil) kayıt yeniden denenmez; hata alanı 19.40 görevi sıraya alabilir. */
+function saatinde() {
+  var o = istekler(), s = oku('data/instagram.json');
+  return oku('data/duyurular.json').filter(function (x) {
+    if (!x || x.ig_saatinde !== true || C.normIso(x.tarih) !== C.trBugun() || !/^\d{2}:\d{2}$/.test(x.yayin_saat || '')) return false;
+    var id = 'd-' + C.shareId('d', x);
+    return !o[id] && !(s.paylasilan || {})[id];
+  })[0];
+}
+async function saatindePaylas() {
+  var x = saatinde(); if (!x) return;
+  var kalan = Date.parse(x.tarih + 'T' + x.yayin_saat + ':05+03:00') - Date.now();
+  if (kalan > 0) { console.log(Math.round(kalan / 6e4) + ' dakika bekleniyor'); await bekle(kalan / 1000); }
+  guncelle(); x = saatinde();   // beklerken silinmiş, değişmiş ya da panelden paylaşılmış olabilir
+  if (!x) { console.log('Paylaşılacak kayıt kalmadı'); return; }
+  var id = 'd-' + C.shareId('d', x), sonuc;
+  try { sonuc = await paylas(id); }
+  catch (e) { sonuc = { durum: e.durum || 'hata', neden: e.durum ? e.message : 'Görsel hazırlanırken sorun çıktı' }; console.error(e.durum ? e.message : e); process.exitCode = 1; }
+  await yaz(id, sonuc);
+  console.log(id + ': ' + JSON.stringify(sonuc));
+}
+
 // Günlük Ramazan paylaşımı (araclar/ramazan-ig.js) aynı gönderme ve kayıt yolunu kullanır
 module.exports = { istekler: istekler, guncelle: guncelle, yaz: yaz, windsor: windsor, gorselHazir: gorselHazir, hata: hata, HAM: HAM, anahtarVar: !!ANAHTAR };
 if (require.main !== module) { /* başka betik yükledi: komut çalışmaz */ }
 else if (process.argv[2] === 'bekleyen') console.log(bekleyenler().length);
 else if (process.argv[2] === 'paylas') calis().catch(function (e) { console.error(e); process.exit(1); });
-else console.log('Kullanım: node araclar/instagram-panel.js bekleyen | paylas');
+else if (process.argv[2] === 'saatinde') { var sx = saatinde(); console.log(sx ? 'd-' + C.shareId('d', sx) : ''); }
+else if (process.argv[2] === 'saatinde-paylas') saatindePaylas().catch(function (e) { console.error(e); process.exit(1); });
+else console.log('Kullanım: node araclar/instagram-panel.js bekleyen | paylas | saatinde | saatinde-paylas');
