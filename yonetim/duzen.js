@@ -2357,7 +2357,7 @@
     var h = $('bilYonetim'); if (!h) return;
     if (!bilV) h.innerHTML = '<div class="ed-m-pend"><p class="muted" style="margin:0">Bildirim bilgileri yükleniyor…</p></div>';
     var duy = fetch('../' + 'data/duyurular.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (l) { bilDuy = C.arr(l).filter(function (x) { return x && x.baslik; }).slice(0, 8); }).catch(function () { bilDuy = []; });
+      .then(function (l) { bilDuy = C.arr(l).filter(function (x) { return x && x.baslik && !(C.normIso(x.panel_tarih) > C.trBugun()); }).slice(0, 8); }).catch(function () { bilDuy = []; });
     Promise.all([bilIstek({ islem: 'panel' }), bilBenim(), duy]).then(function (r) {
       bilV = r[0]; bilEp = r[1];
       var h2 = $('bilYonetim'); if (!h2) return;
