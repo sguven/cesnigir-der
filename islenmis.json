@@ -1,0 +1,1398 @@
+{
+ "aciklama": "Haber görevinin incelediği haberler (araclar/haber-islenmis.py). 10 günden eskiler silinir.",
+ "kayitlar": [
+  {
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5PRzZYanFwRzViZkx2UWtGQnFBUmZUOEZRcTJKVklTSUJidV9fYjZaQzRlZnVaOEcxNHI1d0FxRDBtSGlCUHlDMkN5ZzFFVFZjUzVkMHRWbjV1MkpZOWpuU2t1VDQ5NDh5bXdkU1ZfVEVBLW1x?oc=5",
+   "baslik": "Keskin’den Milli Mücadele’ye Tarihi Destek",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQcWt1VUtWdjB3aG1SMEZPejlQSUdVU0tlWmYwSF83dDktWjJxWFZDRzYySTRZeGNVZUlmaWc2al93QTJKOTRtczlJS0xSYXpmbnV3a190VEJNQjNOQmxJU19DTVFoRXRfam1OaTVUOERDYUQ1THhjSWFMOTdJd1pfSVpWVGwxZDBENzNrTFpISnVjWlVrZDFYZktEcUVDT0hZT1E?oc=5",
+   "baslik": "Keskin'den Meclis'e uzanan hayat: Alpaslan Pehlivanlı kimdi?",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/keskinde-asayis-ve-guvenlik-masaya-yatirildi/",
+   "baslik": "Keskin’de Asayiş ve Güvenlik Masaya Yatırıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE54bERKdVFMa255RWJySUdiY0xfRENscTU2QWEzRVlkMU10YTBfVFdzVW84M2JmeWk4dUs3ZVVYSkx3S2ZYbGRfWldQV1N4RGFFVEpwNG43ZzF5cENHT2prZmxadTBfdElBS2wyWjFoVk5SNGlZVU1zetIBfkFVX3lxTE9ha0wyeEZYOENoTWJ2d0FyMmR3LW41VXlrbnhqcHdraW5rVlV1M2JfSDhTR3VDQWRub1RkWmp2VVJwd1IyOUlQN203RzZ3dDYzVmgyQnRQQ2JxUWlmOUhTTFk0cXJPMDZscjZaZEZkWDRIN2VMeUw2YU1iZzlyZw?oc=5",
+   "baslik": "Keskin’de kritik güvenlik toplantısı!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-turkiye-kupasi-satranc-il-birinciligi-9-10-ocak-2027/",
+   "baslik": "Kırıkkale’de Türkiye Kupası satranç il birinciliği: Son başvuru 8 Ocak",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQVi1YZWlEQnBHYktWVUVuRmJsbmk3YVhZbkxjMnN3RXhXQzNsMGN1dzVTUEVkZUw0RlJvUVNfRWdhNEh5MDBSZ3dsUVVvUVY0azFic0dEX0EwdG5hWElxNXhRLXpKajlsbDV0TkNGLVY1bE96amIxUmNvSVhFVVA0eg?oc=5",
+   "baslik": "Akşemsettin Mahallesi Elektrik Kesintisi – Merkez, Kırıkkale",
+   "sonuc": "elendi",
+   "neden": "konu dışı (Keskin/Köprüköy dışı kesinti)",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBlQktzLVpyaDlWb1dZb2EtOUZ0cmMzWWNGa3JnUGdDQXk2bTlPd2lqWlJLTWdaZEZRd0Q3S1lQUGtSSHNRUGhEOWdOUUh6ajJ3aUl3SWNFZXVKYnZVR2hMOGE0VEdEM1Q4ZTY5S2twS3UyVkE?oc=5",
+   "baslik": "Yahşihan Elektrik Kesintisi – Bugün ve Yarın (Kırıkkale)",
+   "sonuc": "elendi",
+   "neden": "konu dışı (Keskin/Köprüköy dışı kesinti)",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNZm9XOUFEejlvay1NdnVZQTkzZXJhV2xKQ2F1aVNMTExYRkRIeW1lUnpGRl9tRXZSdjZDSFBMNDRhU2psUXU0RlE1dFNuTjNBSXJZbTZZc0JGLVM5bkxxOW9Hb2ZSdFRFRldwa3RUbjR5NVFLNHBqZmlMTDEya2NCZ2dYTi1henF2azJLSzlNQQ?oc=5",
+   "baslik": "Yavuz Sultan Selim Mahallesi Elektrik Kesintisi – Karakeçili, Kırıkkale",
+   "sonuc": "elendi",
+   "neden": "konu dışı (Keskin/Köprüköy dışı kesinti)",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOSHJHWHFXTWdjNU1aZUJjc1hYeHQ4YzN1V1pXZmllS1d6QTNnNmFITTRjelBRUkxZaml1RnVGTmVpTVY2eE13bU1tQTVSRXdsa0UzcGRGVVZpYVpzMUNlZ3pmVkJhS2xHNVlvMXRPVmVuWHgzbV84NUdBa0xGX2tXZEJGcVhuWkNiTVkzRlppYXBFX2hQWHVv?oc=5",
+   "baslik": "Köyün Kendisi Mh. (Çevrimli) Elektrik Kesintisi – Sulakyurt, Kırıkkale",
+   "sonuc": "elendi",
+   "neden": "konu dışı (Keskin/Köprüköy dışı kesinti)",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkalede-sis-yeniden-etkili-olacak",
+   "baslik": "Kırıkkale'de sis yeniden etkili olacak!",
+   "sonuc": "elendi",
+   "neden": "sitede var (31 Aralık hava durumu haberi)",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-1-5-ocak-2027-sis-pus-guncel-mgm-tahmini/",
+   "baslik": "Kırıkkale’de sis tahmini uzadı: MGM 4 Ocak’a kadar sis ve pus öngörüyor",
+   "sonuc": "elendi",
+   "neden": "sitede var (31 Aralık hava durumu haberi)",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxQR2dWczBBcXhxYm9HdC13WVhSMVQxT3RnTU0tUC1RVzRMb0Z5dk1KNGJmdVBTb0lJQXdyUzZsekRvczRkV0JOMWRZdmlGX05vNlZyODZSYW5ZVzFzWEpkaEdzV3NuSXY2U2xhSTJfNHhydXBaRXA0WGlfUDRHcTh3N3BBTlJscnc?oc=5",
+   "baslik": "Kırıkkale’nin Asırlık Mirası: Hasandede Camii ve Türbesi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNblNRWDVYRENtYWN3ZmpwdV9tRGVGb1ZTSHFOMzFWTmdBX3BMc3BVWGlnamtwdzh4Yk9vUUNNRDhjclhMeVlqYW1MMlMxQW04ZEZuSS1OaldDV2kwSzZ5UmNuTVluR2hBS2pXRGk0cnNSZjF1V201TDAtZmVGbC1UYUw1bnNlbnJnN3hOYThzTklMNzJCQkhjMmVqN3FXWTFQeC13UlBpQjXSAbgBQVVfeXFMT3JlQXpzY2FCOG82Sk84STVDVWJpRFV4SkpyOUJTWnlvWmp4dnpSaThrZlVDV1duWFFrSzZLXzMtbjA5Mm9uRjRMRTB3Rk9rdlAtdW16R3RjNzFVMm1EODQ5VW5MV0Nyc3FkeEhZOWlMX0lLVERYa1NwT2R3Rl9Jc0xxNHcyLTZvM0dmYjI4TVBYTUxFTWZRTmczY01MS1BBUkV2dkpCV1FBLU9MU3o5MzhMWUZXa0VOWg?oc=5",
+   "baslik": "Kırıkkale’de yeni yılın ilk gününde 5 acı haber!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1HbUZHWEJJWW1oT0Q4bzFKLVhtQzUxRHpBeFI3NTBGbnFRTFlTVDdkYTNHaHlDV0p6SHJvRE1naGluR1JQeWg1NmtweU5YY3JqUjQ0eTh2VUNUNm5ma1JrSjc2VnVQU1Z2T1FkaDgzWGRUV1k?oc=5",
+   "baslik": "Kırıkkale’nin Unutulmayan Yâren Geceleri",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkalede-siki-denetim-2027ye-yollarda-giren-soforlerden-emniyet-kemeri-cagrisi",
+   "baslik": "Kırıkkale'de sıkı denetim: 2027'ye yollarda giren şoförlerden emniyet kemeri çağrısı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQVU94M05kcVE1VnlTd3hnNF9rOXRGM1psZ3JrTU5VZElucjYzSGZZTVR5VWJobW1yWmtCSVZhSDQwS05CYkdLOTJRSXRlcW82RGRIMHlzWUZjbkJiZkM0aTVkVmpuNXBMM3JCbDQ3dWpQYzBUS2c5ZUcwbERrNXh2WQ?oc=5",
+   "baslik": "Kırıkkaleli Polis Memurundan Matrix Tadında Roman",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE1idWhvdkZKNWJjazkyVldPNXVwOFNVc3EzSnZJZUZGQ3U4SWJud29FaUxpM2RtVzlsdHJKc3Zub0xsRUYwbGJfSkJxVTAyWUVKQlZVZUpmcGV0aFRtdUt1S3Z4VVc3YW14RTZndThEOC0zRkJP?oc=5",
+   "baslik": "Kırıkkale’de Her Haneye Bir Kur’an-ı Kerim",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9oWmJVelc2ZVRUMElIU1BQRjdPUVBtdkZQbVpPcS1kdkktWkJ2VTBXUU1yUko4a3NmdHFyZlZaMExaY1ZmRWUzQm50UFNsdnVYYzNDT284eG9sc21qYjVUa3d1RExKZ1ROQ3A2WThkdS15OGxSdmNMeVdNVQ?oc=5",
+   "baslik": "Kırıkkale’nin Sosyal Hizmetleri Mercek Altında",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://haberkale.com/haber/milletvekili-mustafa-kaplandan-2027-mesaji-51134",
+   "baslik": "MİLLETVEKİLİ MUSTAFA KAPLAN’DAN 2027 MESAJI:",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOY05ESlhIN0s1NjgtbXMxYVVDVHdSaUZtRHhyQ3NYUG1wck1WT0FwYW1UOFVTRUVtZ1Y1LUhsQzVWWDNLdGd6c3NyTmo1eW9xWl9mc1JDYU5zUVBGVDQ1UjVxWXNCcTBVWUtxY1JvNmowV0dVZDh1bDgwa1VkZmtzdEdB?oc=5",
+   "baslik": "Kırıkkale İl Özel İdaresinde 250 Kararla Geçen Yıl",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://haberkale.com/haber/vali-saribrahimden-2027-mesaji-51132",
+   "baslik": "VALİ SARIBRAHİM’DEN 2027 MESAJI:",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQMkMyUTMxWTd4dnlvbTY2dkxpMzQwNkduamYwbWlnakY4QVlMVVJWWWtaeVdYVGttOHJMTGF6RHdaTENlU2g5YmNadHpOcTc0X1ItVnN4UkJkQlFjb1pUZ0JZN19xV2hMMTlsdkRtMmZMWE95RU5hbEhNNFpfdERvdmZlNk9YNzVUdnVOS2lObDlaUnFXeUpwWDIzbW5WbWhOSDN4WTgyX3otbWJlLVFn?oc=5",
+   "baslik": "Ankara’da köy yolunda sanayi görüntüsü: Yakupabdal’da tamirci tepkisi!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPUU1rVFFYQmFnYjBoekExRkhXTG5Ba3NfOWpNZm8tVHN0LUk4Wk8zMkE4M2dEb01TYnh4b19jRFJiMUR5LUg2eWp5Ql84OEduTGdtYjNOMXA3b24xQUROMmtuZklDMXJyQ0FUUENBZ2hueGZzdDNZOVZkZExERWl1TnUtdHhHWlc3amh3ZEpCbm9PRmpsSXptUQ?oc=5",
+   "baslik": "Ankara Haberleri - Et piyasasında spekülasyon uyarısı - Yerel Haberler",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPVkVzNG1NbjhYZEZnYWVYLVk2VkswX1lqNmdlUVVueWxNbklXbEkwV1JRZUtVREJKWURTd0RtTzZudFN6MmFWYnJXVkZUWjV6Z0RnUmtkNnJmSDJjZ3lQamNyR3hkbUE3WnhmLTlmUlN0OExJRFNCN3NwMFhzdzhENkR2aC1vb3BrLWZhaF9wV2JvRnc2ZS01ZGwyRU1aSXJPWnVZdmRn?oc=5",
+   "baslik": "Ankara'nın en ilginç 5 köyü: 2027'de keşfedilecek saklı rotalar",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE4xUDN6cHlzcDJRbDl6WHp5MFBMeTZGRHVPQXdhUHRScWg0cUtfeHVkUi1oQzJTbGMzZTdReUF4c01Qd2V0UlhadnpaX1BFUmZSRG5HUy1KekpqTTNBXzRQQ3k3QlVsZzVkYmI0TEdGYmYxZldO?oc=5",
+   "baslik": "Ankara'da yeni yıl coşkuyla karşılandı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2027-01-01T14:09+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/keskinsporda-hedef-kupa-baskan-samet-canatandan-yilbasi-sonrasi-icin-buyuk-proje-338318h.htm",
+   "baslik": "Keskinspor’da hedef kupa! Başkan Samet Canatan’dan yılbaşı sonrası için büyük proje müjdesi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/keskinspor-dan-kanatlara-genc-takviye-dogukan-ozdemir-ile-anlasma-saglandi/1107",
+   "baslik": "Keskinspor’dan Kanatlara Genç Takviye: Doğukan Özdemir ile Anlaşma Sağlandı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/baskan-onal-2026nin-son-gununde-esnafi-yalniz-birakmadi-186543h",
+   "baslik": "Başkan Önal, 2026’nın son gününde esnafı yalnız bırakmadı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/saglik-hizmetlerinde-yeni-donem-2027-hazirliklari-basladi-144691",
+   "baslik": "Sağlık hizmetlerinde yeni dönem! 2027 hazırlıkları başladı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkalede-yesilaydan-onemli-adim-ucretsiz-destek-hizmetleri-anlatildi-144690",
+   "baslik": "Kırıkkale’de Yeşilay’dan önemli adım! Ücretsiz destek hizmetleri anlatıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-ciftcilere-kritik-uyari-cks-basvurularinda-bugun-son-gun-338323h.htm",
+   "baslik": "Kırıkkale’de çiftçilere kritik uyarı: ÇKS başvurularında bugün son gün!",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQd0RMci1ST3lmdmFoTm53M0E1OXY1bGItLXJ5LTd2U05pQ0t6Y2swVlFuekxkMW9TTWNoQzVMdC12QjFvaEVlRDkxRlhoZGR0aWdvRHl1UFdaSmxyS0k3aGNCMnlOa1NLS3RoUHpWQU5va0xmSXQwQWFWNi1FaXhDM3h6bWpVc2Vy?oc=5",
+   "baslik": "Kırıkkaleli Çiftçiler Dikkat! ÇKS Başvurularında Son Gün",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-de-bugun-son-gun-ciftci-kobi-ve-ogrenciler-icin-uc-basvuru-kapaniyor/1108",
+   "baslik": "Kırıkkale'de Bugün Son Gün: Çiftçi, KOBİ ve Öğrenciler İçin Üç Başvuru Kapanıyor",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalenin-bekledigi-mujde-milletvekili-kaplandan-geldi-proje-tamam-sondaj-basladi-338310h.htm",
+   "baslik": "Kırıkkale’nin beklediği müjde Milletvekili kaplan'dan geldi: Proje tamam, sondaj başladı!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/bugun-hastaneye-gidecek-olanlar-dikkat-kirikkale-yuksek-ihtisas-hastanesi-31-aralik-338308h.htm",
+   "baslik": "Bugün hastaneye gidecek olanlar dikkat! Kırıkkale Yüksek İhtisas Hastanesi 31 Aralık listesi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-tso-yonetiminden-ankara-cikarmasi-hisarciklioglundan-kirikkaleye-tam-338307h.htm",
+   "baslik": "Kırıkkale TSO yönetiminden Ankara çıkarması! Hisarcıklıoğlu’ndan Kırıkkale’ye tam destek mesajı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-ahika-teknik-destek-son-basvuru-31-aralik-2026/",
+   "baslik": "Kırıkkale’de KOBİ ve kooperatiflere teknik destek için son gün: Başvurular 17.00’de sona eriyor",
+   "sonuc": "elendi",
+   "neden": "konu dışı",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5CZGVIRXhsdTl3ei1nSjhVekdoSU51TW1uWkt6djAyZkZEZ1ZmaVZoajNXYU9JS29HS1MtSU1xNk5TZGo4QlJXQWFITzFVMksyUG14Rzh4YzVnRkJONFFyT3lxTVBiUDV0MzJKNnNUY0R3U09nWWR1bmFiQ3dKRE0?oc=5",
+   "baslik": "Kırıkkale'ye KOP'tan proje desteği",
+   "sonuc": "elendi",
+   "neden": "metin yok, gerçek adres bulunamadı",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/2027-tuketici-hakem-heyeti-parasal-sinir-237-bin-tl/",
+   "baslik": "Tüketici hakem heyetlerinde 237 bin TL’nin altındaki başvurular için yeni dönem",
+   "sonuc": "onaya sunuldu",
+   "neden": "önemi sınırda",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-belediyesi-2026-asfalt-yol-altyapi-calismalari/",
+   "baslik": "Kırıkkale Belediyesi’nin 2026 bilançosu: 34 bin ton asfalt, 48 kilometreyi aşkın yol çalışması",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-meb-gastronomi-ascilik-yarismasi-son-basvuru-31-aralik-sivas/",
+   "baslik": "Kırıkkaleli genç aşçılar için son başvuru 31 Aralık: Bölge yarışması Sivas’ta",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNZ2V2d0VERkFPU1JEQUYxOThzbWNocHRTRFpVdUE0aDJSU1lrZjlzUU9sUjdoVVdvQThKd2dPWGdzMER3WGg0RHhRXzdWcTk4RUhHWFJDel9UdnR1U1Z6LXZYdmRwQk9zeWxjbl9ydjJZOVNWTk5wMkJ1b3VhRUdiLVJsb1hrb0RhSXBR?oc=5",
+   "baslik": "Kırıkkale’de işletmelere yıl sonu hatırlatması: 31 Aralık vergi takviminde son gün",
+   "sonuc": "elendi",
+   "neden": "konu dışı",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/saglik/yuksek-ihtisas-hastanesinde-aksam-mesaisi-iste-doktor-listesi-186518h",
+   "baslik": "Yüksek İhtisas Hastanesi’nde akşam mesaisi! İşte doktor listesi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/saglik-hizmetlerinde-kaynak-yonetimine-onemli-adim-186513h",
+   "baslik": "Sağlık hizmetlerinde kaynak yönetimine önemli adım!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-universite-aksehir-kis-senligi-31-aralik-2026/",
+   "baslik": "Kırıkkaleli üniversiteliler için Akşehir Kış Şenliği: Son başvuru 31 Aralık",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-yili-bu-rakamlarla-kapatiyor-31-aralik-2026-gram-ceyrek-ve-bilezik-338322h.htm",
+   "baslik": "Kırıkkale’de yılı bu rakamlarla kapatıyor! 31 Aralık 2026 gram, çeyrek ve bilezik fiyatları açıklandı…",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTFBWVjkzbmVEMFEweWNzQW5FVmVQb2ExWXg0RXROamt4bXZDSURNbmE2TnBkOXBoV0hMNU5OMDFobkdidnFxWFZOQ0lvbk5yZFVIRXo0d0VjY0h2R3lZaUpTVk9QU3RUeGRNWHVLcEhmRVFRemlqMHR0cWhxREg?oc=5",
+   "baslik": "Kırıkkale’de Alışverişin Yeni Adresi: Kale Gross",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/kutsal-yolculuk-basladi-umreciler-dualarla-ugurlandi-186542h",
+   "baslik": "Kutsal yolculuk başladı! Umreciler dualarla uğurlandı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9sdVEtb1JGWW9JaXBUREtMM0dJTnZ4SkNQNG1NMzJhVjY5ZzVoaTlja0hIVUFmdHdEaUhDVmtWWHpDSG83N1Z3emstZzlGeVN4cWg0SDJCZ3FXVjUyelpqallrMHdGbU1qRksyWVJDcGdvUUItNVdQbEUtMXhwQQ?oc=5",
+   "baslik": "Kırıkkale’de Emlak ve İstimlakta Yüzde 80 Başarı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/zabita-ekipleri-sahada-isletmeler-mercek-altinda-144689",
+   "baslik": "Zabıta ekipleri sahada! İşletmeler mercek altında",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kiracilar-ve-ev-sahipleri-dikkat-2027-elektrik-ve-dogalgaz-abonelik-ucretleri-dudak-338321h.htm",
+   "baslik": "Kiracılar ve ev sahipleri dikkat! 2027 elektrik ve doğalgaz abonelik ücretleri dudak uçuklattı!",
+   "sonuc": "elendi",
+   "neden": "kaynakta rakam yok",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1sdW1GT0I1ckd4WE91NWFiTXYwS1FBb0NpZnc2eVNDOU5YaDZ5QVJJNjhkQlJGUlAyLTZvT2hvTnNweDFxY0hMX05VSzRDdzg4MWJQMUVIWU1laGlsMVVWcTVKY0VBRW9mcFBFeV9JX1RrbmxXYnpEYw?oc=5",
+   "baslik": "Kırıkkale’de Şiirler Duygulara Tercüman Oldu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-31T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/keskin-de-su-kesintisi-ariza-tum-ilceyi-etkiliyor/1100",
+   "baslik": "Keskin'de Su Kesintisi: Arıza Tüm İlçeyi Etkiliyor",
+   "sonuc": "eklendi",
+   "neden": "",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/keskin-haberleri/keskin-belediyesinden-ilcede-yasayan-vatandaslara-kritik-uyari-186481h",
+   "baslik": "Keskin Belediyesinden ilçede yaşayan vatandaşlara kritik uyarı!",
+   "sonuc": "eklendi",
+   "neden": "",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/keskinde-muzik-nese-ve-dayanisma-bir-arada-144684",
+   "baslik": "Keskin’de müzik, neşe ve dayanışma bir arada!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-de-2026-bilancosu-34-bin-ton-asfalt-17-kilometre-altyapi-hatti/1102",
+   "baslik": "Kırıkkale'de 2026 Bilançosu: 34 Bin Ton Asfalt, 17 Kilometre Altyapı Hattı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQY1ZoUmhCYVFnNkQ4WWVZcHg1YlBQdHdyZ2VuMktNN0ROSXN1cjUyQ2puaW5hdUlTaDlkcnRwNkR3RzJVV0tyUGo3aklJc1VhOTNtSXhIQ0V2SjVzQ2pROG5OMzRnMVNBRGE1dFlPN0xwUjI4V1ZETjE4VEZhQlotdWtuUmJkaVJpLWliLVphV0ZhRUNYdFJEZ0dUeHl5WG8?oc=5",
+   "baslik": "Kırıkkale'de Bugün Elektrik Kesintisi! İki İlçede Kesinti Yaşanacak",
+   "sonuc": "elendi",
+   "neden": "gerçek adres ve ayrıntı bulunamadı, kısa süreli kesinti",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-ye-25-saglik-kadrosu-ayrildi-listede-hemsire-yok/1094",
+   "baslik": "Kırıkkale'ye 25 Sağlık Kadrosu Ayrıldı, Listede Hemşire Yok",
+   "sonuc": "eklendi",
+   "neden": "",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-tarimina-dev-yatirim-iki-proje-icin-milyonluk-imza-atildi-338284h.htm",
+   "baslik": "Kırıkkale tarımına dev yatırım! İki proje için milyonluk imza atıldı",
+   "sonuc": "onaya sunuldu",
+   "neden": "günlük sınır",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-isletmeler-yil-sonu-vergi-takvimi-31-aralik-2026/",
+   "baslik": "Kırıkkale’de işletmelere yıl sonu hatırlatması: 31 Aralık vergi takviminde son gün",
+   "sonuc": "elendi",
+   "neden": "konu dışı: köylülerin çok azını ilgilendiriyor",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/tarimsal-danismanlik-destegi-483630-tl-8-ocak-2027/",
+   "baslik": "Tarım danışmanlığı desteğinde başvurular sürüyor: Son gün 8 Ocak",
+   "sonuc": "elendi",
+   "neden": "konu dışı: köylülerin çok azını ilgilendiriyor",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-tekvando-antrenor-hakem-vize-telafi-2027/",
+   "baslik": "Kırıkkaleli tekvando antrenörleri ve hakemleri için vize telafi başvuruları başladı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkaleli-ogrenciler-grrc-2027-robotik-yarismasi-basvurulari/",
+   "baslik": "Kırıkkaleli öğrenciler için robotik yarışması fırsatı: GRRC 2027 başvuruları açık",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kpss-2026-3-kirikkale-saglik-bakanligi-25-kontenjan/",
+   "baslik": "Sağlık Bakanlığı alımında Kırıkkale’ye 25 sözleşmeli personel kontenjanı",
+   "sonuc": "eklendi",
+   "neden": "",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://haberkale.com/haber/ahikanin-2027-yili-yatirim-ve-projeleri-masaya-yatirildi-51122",
+   "baslik": "AHİKA’NIN 2027 YILI YATIRIM VE PROJELERİ MASAYA YATIRILDI!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-saglik-personeline-kritik-egitim-keyy-sistemiyle-uygulama-birligi-338275h.htm",
+   "baslik": "Kırıkkale’de sağlık personeline kritik eğitim! KEYY sistemiyle uygulama birliği geliyor",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOemw0SlFIVHRVQ29oaU9JdTc2NHgxVmg4dUpsUFNJY3hjaHgySmNXNGdrbFEwc1N0NEp3TUo5WGZzalFzTk5OZmw1ZHdEbTVxbXY2TGtHYnoyOE12MkU2Vjl4TEkxeGNsQ3IybjBxVDhaY1ZEeDNsSjk3TTJ1bEVDYnN0T3pKbzZFRXFaeUxVcGNDTkU?oc=5",
+   "baslik": "Bahçelievler Mh. (Hasandede) Elektrik Kesintisi – Merkez, Kırıkkale",
+   "sonuc": "elendi",
+   "neden": "gerçek adres ve ayrıntı bulunamadı, kısa süreli kesinti",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-2027-ulusal-staj-programi-basvuru-11-ocak/",
+   "baslik": "Kırıkkaleli üniversiteliler dikkat: Ulusal Staj Programı için son gün 11 Ocak",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/baskan-onaldan-2027-mesaji-kirikkale-icin-yeni-hedeflere-vurgu-186501h",
+   "baslik": "Başkan Önal’dan 2027 mesajı! Kırıkkale için yeni hedeflere vurgu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/siyaset/mustafa-kaplandan-kirikkaleye-yil-sonu-mesaji-2027de-de-kapinizdayiz-186500h",
+   "baslik": "Mustafa Kaplan’dan Kırıkkale’ye yıl sonu mesajı: “2027’de de kapınızdayız”",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkaleden-dunyaya-uzanan-basari-nasa-etkinliginde-dikkat-cektiler-144685",
+   "baslik": "Kırıkkale’den dünyaya uzanan başarı! NASA etkinliğinde dikkat çektiler",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBEd1J3S3dzbWgxLWpBMno2R0Vpc1lqQnlpWFBlZDRQeWZTT2JNaXBvXy13Um9yWDhzcktrX1F1Y284Q1FEbHBlWnJTTG8wNFBJU3QzY3psQ1pmWkpaZ1lMelppeXowUlNMdk9xWWdQRkZld21aVkE?oc=5",
+   "baslik": "Kırıkkale’de Atasayar Ailesinin Acı Günü",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/kirikkalede-yilin-bitmesine-bir-gun-kala-10-aci-haber-186499h",
+   "baslik": "Kırıkkale’de yılın bitmesine bir gün kala 10 acı haber!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkalede-o-belediye-4-personel-alacak",
+   "baslik": "Kırıkkale’de o belediye 4 personel alacak",
+   "sonuc": "elendi",
+   "neden": "konu dışı: köylülerin çok azını ilgilendiriyor",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/mekki-varoldan-2027-mesaji-kirikkale-sevdamiz-daim-olsun-186498h",
+   "baslik": "Mekki Varol’dan 2027 mesajı: Kırıkkale sevdamız daim olsun!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-kadin-cnc-operatorleri-isbasi-yapti-338292h.htm",
+   "baslik": "Kırıkkale’de kadın CNC operatörleri işbaşı yaptı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNMDFmR013VEFCS3NNdWhqU0lBMWRlMDlBNk5uQUo3aFRnSndsM0w0Y1pwenpXTHJrb3JaWkIyb3dIcjM5M05iMi1Yck9hV0M5TkxxNy11bUxYeDg0QWkwTWcxYkNvM24yYTkycWJGMlFweUd0VWdZUkJRbjR5cjRqVmVpQkQ?oc=5",
+   "baslik": "Kırıkkaleli Çocuklar NASA Etkinliğinde Gururlandırdı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/ahmet-onal-dan-yeni-yil-mesaji-asamayacagimiz-hicbir-engel-yoktur/1103",
+   "baslik": "Ahmet Önal'dan Yeni Yıl Mesajı: \"Aşamayacağımız Hiçbir Engel Yoktur\"",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/teknoloji/kirikkalenin-gururu-oldular-nasa-etkinliginde-buyuk-basari-186496h",
+   "baslik": "Kırıkkale’nin gururu oldular! NASA etkinliğinde büyük başarı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-30T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/keskinspor-kanat-oyuncusu-oguzhan-baykal-i-transfer-etti/1086",
+   "baslik": "Keskinspor, Kanat Oyuncusu Oğuzhan Baykal'ı Transfer Etti",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/keskinspordan-dikkat-ceken-transfer-oguzhan-baykal-kadroya-katildi-144667",
+   "baslik": "Keskinspor’dan dikkat çeken transfer! Oğuzhan Baykal kadroya katıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-deneyap-final-sergisi-2026/",
+   "baslik": "Kırıkkale’de DENEYAP öğrencileri projelerini jüriye sundu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/12-koy-arsivlendi-sirada-33-koy-daha-var-kirikkale-tanitim-dernegi-hacibaliye-338262h.htm",
+   "baslik": "12 köy arşivlendi, sırada 33 köy daha var! Kırıkkale Tanıtım Derneği Hacıbali’ye gidiyor",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/delice-haberleri/delicede-cocuklarin-yuzunu-guldurecek-proje-186439h",
+   "baslik": "Delice’de çocukların yüzünü güldürecek proje!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-yuksek-ihtisas-hastanesi-29-aralik-2026-sali-doktor-listesi-aciklandi-338259h.htm",
+   "baslik": "Kırıkkale Yüksek İhtisas Hastanesi 29 Aralık 2026 Salı doktor listesi açıklandı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkaleden-uluslararasi-sahneye-final-okullari-ogrencileri-bm-masasinda-338256h.htm",
+   "baslik": "Kırıkkale’den uluslararası sahneye! Final Okulları öğrencileri BM masasında",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-de-okul-guvenligi-icin-kurumlar-ayni-masada/1085",
+   "baslik": "Kırıkkale'de Okul Güvenliği İçin Kurumlar Aynı Masada",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kku-ocak-2027-dus-lisansustu-basvuru-takvimi/",
+   "baslik": "KKÜ’de ocak ayı başvuru takvimi: DUS ve lisansüstü eğitim",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/iskur-genclik-programi-kirikkale-2027-gunluk-1790-tl/",
+   "baslik": "Kırıkkaleli öğrencileri de ilgilendiriyor: İŞKUR günlük ödemesi 1.790 TL’ye çıkıyor",
+   "sonuc": "onaya sunuldu",
+   "neden": "tek kaynak, önemi sınırda",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9YR0x0NndWRlFpaW1tQjRXazVoNWJLQy1XMGl1WnJ6cDBESXhCSmFJVFpjLUgwUXl0QzlqNkd5YUlBWEdxYkc4NFBSMW1GNFlYVE10TF9oUnd1NjFnVHhheGhQVVM2RjRNajBnaEk0eFRMNkxnVzFjYw?oc=5",
+   "baslik": "Kırıkkale’de Okul Güvenliği Masaya Yatırıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-cks-basvurularinda-son-gunler-338244h.htm",
+   "baslik": "Kırıkkale'de ÇKS başvurularında son günler!",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-yuksek-ihtisas-hastanesinde-bu-aksam-hangi-bolum-acik-iste-saatler-ve-338241h.htm",
+   "baslik": "Kırıkkale Yüksek İhtisas Hastanesi’nde bu akşam hangi bölüm açık? İşte saatler ve bölümler",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQMmlpZ0NBaHBQblhaa0lhbnhaanE4eDAzV052N0otYnBTQklNMGhmNU5IbXpFM2NUeDFVc0lrYjZGMlQ2UlpaYTVLY0haaXZ1S0xWVDhQWDFnRUY1Q25Xei02ajdIM1hCVlNDaVR4MHBJSjVJdkpWdFpQblFPRGFBdWRB?oc=5",
+   "baslik": "Kırıkkale’de kar yağışı bekleniyor! Hem de bu akşam!",
+   "sonuc": "elendi",
+   "neden": "süresi geçti (dün akşam)",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkaleli-sairlerden-ornek-davranis-siirler-bu-kez-vefa-icin-seslendirildi-144677",
+   "baslik": "Kırıkkaleli şairlerden örnek davranış! Şiirler bu kez vefa için seslendirildi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkaleli-sehit-yusuf-alsancakin-emanetine-vefa-bakan-goktasin-selamlarini-iletti-338267h.htm",
+   "baslik": "Kırıkkaleli Şehit Yusuf Alsancak’ın emanetine vefa! Bakan Göktaş’ın selamlarını iletti",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/cevre-icin-tonlarca-atik-toplandi-18-bin-756-kamyonluk-hafriyat-mesaisi-186454h",
+   "baslik": "Çevre için tonlarca atık toplandı! 18 bin 756 kamyonluk hafriyat mesaisi!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/kirikkalede-yilbasinda-hava-nasil-olacak-iste-son-tahminler-186452h",
+   "baslik": "Kırıkkale’de yılbaşında hava nasıl olacak? İşte son tahminler!",
+   "sonuc": "elendi",
+   "neden": "olağan mevsim soğuğu, don uyarısı sitede var",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkalede-yeni-yilin-ilk-sabahi-camide-bulusacaklar",
+   "baslik": "Kırıkkale’de yeni yılın ilk sabahı camide buluşacaklar",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNN3RWUkRiWDg0cG5ZSlBBLUpLS2RfWC03TXNxRDVSZTk5MDZGMlc3dVZBbG1MMUhNZ2pldEViRmxVSnllaWw0cVZoQ3RvQXJtX0RxWUdZODA2NVZaNTFWdDNfcFlkUkxWTENIbDZNSjdPNGlLblNibWJKc0REWHlUWDFrTQ?oc=5",
+   "baslik": "Kırıkkale’nin Türkülerle Yoğrulan Sesi: Suat Koçyiğit",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/dondurucu-soguklar-geliyor-termometreler-sifirin-altina-dusecek-186450h",
+   "baslik": "Dondurucu soğuklar geliyor! Termometreler sıfırın altına düşecek",
+   "sonuc": "elendi",
+   "neden": "olağan mevsim soğuğu, don uyarısı sitede var",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/bir-dernek-lokalinden-daha-fazlasi/",
+   "baslik": "Bir Dernek Lokalinden Daha Fazlası",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/tanir-ailesinin-mutlu-gunu/",
+   "baslik": "Tanır Ailesinin Mutlu Günü",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkalede-gece-sicakliklari-sifirin-altina-dusecek",
+   "baslik": "Kırıkkale’de gece sıcaklıkları sıfırın altına düşecek!",
+   "sonuc": "elendi",
+   "neden": "olağan mevsim soğuğu, don uyarısı sitede var",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-biyosidal-mesul-mudur-sertifika-yenileme-2027/",
+   "baslik": "Kırıkkale’de biyosidal ürünler mesul müdürlerine sertifika yenileme duyurusu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/delicede-cocuklar-icin-yeni-yatirim-aktivite-merkezinde-calismalar-basladi-144673",
+   "baslik": "Delice’de çocuklar için yeni yatırım! Aktivite merkezinde çalışmalar başladı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNQjU0NG0zd3p3T3lreXpBUkRfZW5RZFN2blhwUjRia2pxVElneHhjLVhYcGs0cVhCWnV6Rk9wTnBpQjN3bnhJbV9wTUVBZmMzNWppOU9WcjF2NG9UbGdJc3gwVS1IYlBTeWp0LUZpQS1yN2VpRW9PeER6Wi1wUnlGQlNGaw?oc=5",
+   "baslik": "Kırıkkaleli Öğrenciler Çanakkale’den Başarıyla Döndü",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-29T14:09+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/keskin-39-hanede-dogalgaz-donusumu-ihalesi-18-ocak/",
+   "baslik": "Keskin’de 39 hanenin doğalgaz dönüşümü için ihale 18 Ocak’ta",
+   "sonuc": "onaya sunuldu",
+   "neden": "tek kaynak",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-anlamli-vefa-sehitler-icin-300-fidan-toprakla-bulustu-338220h.htm",
+   "baslik": "Kırıkkale’de anlamlı vefa! Şehitler için 300 fidan toprakla buluştu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/keskinspordan-flas-transfer-oguzhan-baykal-yeniden-keskinsporda-338230h.htm",
+   "baslik": "Keskinspor’dan flaş transfer: Oğuzhan Baykal yeniden Keskinspor’da",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/spor/gelecegin-teknoloji-ureticileri-projelerini-sergiledi-186401h",
+   "baslik": "Geleceğin teknoloji üreticileri projelerini sergiledi!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalenin-sokaklarinda-buyudu-tum-ulkeye-sifa-oldu-osman-durmusun-unutulmayan-338240h.htm",
+   "baslik": "Kırıkkale'nin sokaklarında büyüdü, tüm ülkeye şifa oldu: Osman Durmuş’un unutulmayan sağlık dosyası",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/ciftciler-dikkat-tarimsal-destekler-icin-son-3-gun-144661",
+   "baslik": "Çiftçiler dikkat! Tarımsal destekler için son 3 gün",
+   "sonuc": "eklendi",
+   "neden": "",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/sulakyurt-haberleri/sulakyurtta-hizmet-ve-projeler-masaya-yatirildi-186393h",
+   "baslik": "Sulakyurt’ta hizmet ve projeler masaya yatırıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/egitim/kirikkalede-okul-guvenligi-icin-kritik-toplanti-186391h",
+   "baslik": "Kırıkkale’de okul güvenliği için kritik toplantı!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-okul-guvenligi-masaya-yatirildi-il-egitim-guvenligi-yurutme-kurulu-338233h.htm",
+   "baslik": "Kırıkkale’de okul güvenliği masaya yatırıldı: İl Eğitim Güvenliği Yürütme Kurulu toplandı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-deneyap-final-heyecani-genclerin-projeleri-juri-karsisinda-338229h.htm",
+   "baslik": "Kırıkkale’de DENEYAP final heyecanı: Gençlerin projeleri jüri karşısında",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5veUNfby1UUnF1OExYMVJ2R083NUNMMjlsajhvUU5zY3lqdHpwTGFaNHJTa0RQZW1lZkhqYlpGM0lJMTY1eWRHeThNY3R4a1kzcHdBMlNmWU44S2Fka05zdEVNLUtsUlIwU0M1R1djQ3RBTUlpaXkw?oc=5",
+   "baslik": "Kırıkkale’de ÇKS Başvuruları İçin Son 3 Gün",
+   "sonuc": "elendi",
+   "neden": "aynı haber eklendi",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/ciftciler-icin-sure-daraliyor-bu-tarihi-kacirmayin-186379h",
+   "baslik": "Çiftçiler için süre daralıyor! Bu tarihi kaçırmayın",
+   "sonuc": "eklendi",
+   "neden": "",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-ye-18-temizlik-gorevlisi-aliminda-bugun-son-gun/1077",
+   "baslik": "Kırıkkale'ye 18 Temizlik Görevlisi Alımında Bugün Son Gün",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNMjFwcXVLTFNQYndYSDIzZmItUlBfUkN3eEJBMGQ4bEE0Z1paRHdrZFBxbWNuTmNVdjg2eFpXYkhlLXc2RkRIeTdnUVhKRWxrQUVNVVhSSmdvM0pVNTVtZ3FBYWdIZnNCQXl1R0xnOXZpT3RucjU5cHU5OHF1MllHcmNMR19yZ2c?oc=5",
+   "baslik": "Kırıkkale’de ÇKS başvuruları için hafta sonu mesaisi",
+   "sonuc": "elendi",
+   "neden": "aynı haber eklendi",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMinAFBVV95cUxONm9YRVhldlA3ZUJlblQ3RF9LcW53VDg3RUstZDR4T0g1NllHUXBQVEJtSXVobzZDaEhORDBOYTZnb1dGaGhHUl9ZMDh0U1ZoN29kdXRNdUVORzhLV2l3WWIwVWJ0NkFkMTNFdkN5Ukhqd2V6QVBBZkE5VEx5WlVUbWl6VHZpNnpXZTdmR1pyU1hSZndqXzRMckxTRno?oc=5",
+   "baslik": "Kırıkkale’ye 18 sürekli işçi alınacak: Başvurular 28 Aralık’ta sona eriyor",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNcVVGN25Gdk1UVWthZmd4T3dVZlJaZDNwbTVTcko5cWU3ZWNGQm9UZy1KYVVzRlpaRmRTZTNBWURBcHdNRmdwdlJRSzRfWW9FMkxrRmgxM2h4a0E4UGRuOEQyMjloazZoYjhUckNRUEExTndWZktoM1Eyb294NnZsc2ZR?oc=5",
+   "baslik": "Kırıkkale’de 500 Yıllık Türkmen Mirası: Halitli Köyü",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkalede-genc-yetenekler-kesfedilecek-yeni-proje-hayata-gecirildi-144650",
+   "baslik": "Kırıkkale’de genç yetenekler keşfedilecek! Yeni proje hayata geçirildi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNeHBUc0ZFNnNUd3VqZEtWam9nbnFwMWlwWDdiSmdHSjhzb0FRaXdHaWhUUjRVUXVMQWVDTF9wRlhjSnJuZHhESFZublhEM3BNdUVMajVLT21HRTVaTm5UcEVJZ2ppWm5GY3ExVjFFNEdlUFFnMHNYZ0U1LUNFWEI3eQ?oc=5",
+   "baslik": "Türk PDR Derneği Kırıkkale’de Yeni Başkanını Atadı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkalede-bu-cadde-yeni-gorunume-kavusuyor-144664",
+   "baslik": "Kırıkkale’de bu cadde yeni görünüme kavuşuyor!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiekFVX3lxTE95LUJNdUw2S1Q0Uk1rWF9KYWNPaHdCTWw3Nm1wcWFFdWJCNWRvMU1RMnhMV2Fxd1FRbHctWFlIRkIwdWpYanhHWGFrMUQxZ3Iwb3lVb2lNUmpTZ2xvOEQwbnYwWnpSLVh0c1B2c1g3Nmg2WmZmMjNqZEZn?oc=5",
+   "baslik": "Kırıkkaleli Sporcular Ankara’da Kürsüye Çıktı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/turkiye-ozbekistan-zirvesine-kirikkale-damgasi-kritik-masada-dr-hasan-kaya-da-vardi-338238h.htm",
+   "baslik": "Türkiye-Özbekistan zirvesine Kırıkkale damgası: Kritik masada Dr. Hasan Kaya da vardı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-il-milli-egitim-mebipati-veli-rehberi/",
+   "baslik": "Kırıkkale’de öğrenci ve velilere MEBİPati dijital eğitim rehberi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/ankara-kirikkalede-test-edilen-milli-hizli-tren-belgelendirme/",
+   "baslik": "Ankara–Kırıkkale hattında da test edilen milli hızlı trende yeni aşama",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/kirikkale-baglarbasi-lefkose-caddesi-refuj-yenilemesi/",
+   "baslik": "Bağlarbaşı’nda Lefkoşe Caddesi’nin orta refüjünde yenileme çalışması",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-itfaiye-2026da-4-bin-45-olaya-kostu-en-fazla-mudahale-arazi-yanginlarina-338234h.htm",
+   "baslik": "Kırıkkale itfaiyesi verileri paylaştı! 2026’da 36 kişi öldü",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/altin-haftaya-sert-dususle-basladi-kirikkalede-gram-ve-ceyrek-altin-kac-tl-oldu-144659",
+   "baslik": "Altın haftaya sert düşüşle başladı! Kırıkkale’de gram ve çeyrek altın kaç TL oldu?",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/ayyildiz-yardim-dernegi-2027-yol-haritasini-belirledi-186387h",
+   "baslik": "Ayyıldız Yardım Derneği 2027 yol haritasını belirledi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-28T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-gokyuzunden-kartpostallik-manzaralar-cesnigir-koprusu-ve-kapulukaya-338160h.htm",
+   "baslik": "Kırıkkale’de gökyüzünden kartpostallık manzaralar: Çeşnigir Köprüsü ve Kapulukaya Baraj Gölü büyüledi!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.haberkenti.com/kirikkalede-kizilirmak-vadisi-ve-kapulukaya-baraj-golu-kis-manzarasi",
+   "baslik": "Kırıkkale’de Kızılırmak vadisi ve Kapulukaya Baraj Gölü kış manzarası",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.msn.com/tr-tr/video/populer/k%C4%B1r%C4%B1kkalede-k%C4%B1z%C4%B1l%C4%B1rmak-vadileri-k%C4%B1%C5%9F-renkleriyle-g%C3%B6rsel-%C5%9F%C3%B6len-sundu/vi-AA2kjI6b",
+   "baslik": "Kırıkkale'de Kızılırmak vadileri kış renkleriyle görsel şölen sundu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/haber71in-yillardir-suren-takibi-sonuc-verdi-himmet-dede-turbesi-yapiliyor/",
+   "baslik": "Haber71’in Yıllardır Süren Takibi Sonuç Verdi ”Himmet Dede Türbesi” Yapılıyor",
+   "sonuc": "onaya sunuldu",
+   "neden": "tek kaynak",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/keskinsporda-yardimci-hoca-olarak-batuhan-sahin-ile-anlasti/",
+   "baslik": "Keskinspor’da Yardımcı Hoca Olarak Batuhan Şahin İle Anlaştı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-19-yuzyildan-kalma-himmet-dede-turbesi-yok-oluyor-vatandaslardan-338156h.htm",
+   "baslik": "Kırıkkale’de 19. yüzyıldan kalma Himmet Dede Türbesi yok oluyor: Vatandaşlardan yetkililere çağrı!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/keskin-ve-baliseyh-e-yeni-sut-toplama-merkezi/1055",
+   "baslik": "Keskin ve Balışeyh'e Yeni Süt Toplama Merkezi",
+   "sonuc": "onaya sunuldu",
+   "neden": "tek kaynak",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/keskinsporda-teknik-direktor-degisimi-kuddusi-cakirin-yerine-rahmi-cagatay-ersoy-338144h.htm",
+   "baslik": "Keskinspor’da teknik direktör değişimi: Kuddusi Çakır’ın yerine Rahmi Çağatay Ersoy geldi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/keskinsporda-cagatay-ersoy-donemi-144633",
+   "baslik": "Keskinspor’da Çağatay Ersoy dönemi!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMibkFVX3lxTE41d2UxNF9NcXBsNlV4UVdTRF9SQmFITnhQYTA3eUlxVG9TWUlsOEhsdTFIcDkzTlFmbGJHWDUyOEtqUEx0SUpBSVItZmFFcUdIN1M5aGxfSGVrYVRZZGVDWWNwcGVhYUdhb05yckRB?oc=5",
+   "baslik": "Keskinspor’un Yeni Hocası Belli Oldu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/hastaneye-gidecekler-bu-listeye-mutlaka-bakin-yuksek-ihtisasta-hangi-doktorlar-var-338153h.htm",
+   "baslik": "Hastaneye gidecekler bu listeye mutlaka bakın! Yüksek İhtisas'ta hangi doktorlar var?",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5iMjU1bFVtTE5fa1NqM0RXRlVoaEZGeXVpLVpwZzZCSU9vZVFCa3NiMllGVTQxbDNjdk83cXdTYjRxWnl0YTh0aVlDUldhekNicUlIdFBCTUpvMVVpTmJjNnNaNndBNnZid3A3QkdibWdGbUM3THo3Yw?oc=5",
+   "baslik": "Atakan Ağırman’dan Kırıkkale’ye Drone Projesi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/calilioz-de-alparslan-turkes-bulvari-na-250-ton-sicak-asfalt/1057",
+   "baslik": "Çalılıöz'de Alparslan Türkeş Bulvarı'na 250 Ton Sıcak Asfalt",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMidEFVX3lxTE9oUG1scU16SWw1eWZWbDVmUk5LS0drN0lnUVhYdEx1U0pyZlJWZmlpSVVhbXlmdGptOVhKXzNCbEN4ZFd1X3JyWnBJU0VyU1pyQ05VV1VBZmo3Z3NPUF9SZ1BVLTd1SzVuMUdBNko4M2ZqRFUz?oc=5",
+   "baslik": "Kırıkkale’de Okullar Sporla Daha da Güzel",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-yesilay-cinarlarindan-sessiz-tehlike-uyarisi-bagimlilik-iradenin-338140h.htm",
+   "baslik": "Kırıkkale Yeşilay Çınarlarından \"Sessiz Tehlike\" Uyarısı: \"Bağımlılık İradenin Kaybedildiği Çizgide Başlar\"",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkaleli-ilkokul-ogrencilerinden-ornek-proje-atiklar-egitim-materyaline-donusuyor-338142h.htm",
+   "baslik": "Kırıkkaleli ilkokul öğrencilerinden örnek proje: Atıklar eğitim materyaline dönüşüyor!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-esnaf-turu-milletvekili-mustafa-kaplan-sokaga-indi-vatandasi-dinledi-338162h.htm",
+   "baslik": "Kırıkkale’de esnaf turu: Milletvekili Mustafa Kaplan sokağa indi vatandaşı dinledi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMibEFVX3lxTE4zcW9selF1aGsySjJucU1GaDZQS09xdm5tQ2doSktqR3lmV0U3OWlzczJoZXBxX1dPWEtvaV9CZDhfQlJLb0lBVVlaV29DOUVNdW16UHhCdl9QLUJqM0hGSlU2ZHVUQ2YxZHhpRQ?oc=5",
+   "baslik": "Bir Zamanlar Kırıkkale Sanatçıları",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-firmasindan-dev-yatirim-turkiyenin-en-buyuk-50-kurulusu-arasindaydi-338161h.htm",
+   "baslik": "Kırıkkale firmasından dev yatırım: Türkiye’nin en büyük 50 kuruluşu arasındaydı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkaleye-yagmur-geliyor-2",
+   "baslik": "Kırıkkale'ye yağmur geliyor",
+   "sonuc": "elendi",
+   "neden": "sıradan hava tahmini",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1PM0V4NU1JNWdYRVowVnZrb1J2dm9iYmRkT0hyd3ozQkhXTmpUc3NVM2duc3Job01qYmhnc0NIUHpDazFIRmx4Zmo1RTR2c3laYXlPanlhLVBlcExoRDFRTFRFaW5uUnU4MVVQSkRvX0xUcklwNVJpYzJ5cjI?oc=5",
+   "baslik": "Kırıkkale’nin Kültür ve Sanat Çınarı:Ahmet Erdal",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/asayis/kirikkaleye-aci-haber-emekli-polis-memuru-kalbine-yenik-dustu-186240h",
+   "baslik": "Kırıkkale’ye acı haber! Emekli polis memuru kalbine yenik düştü",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/deasin-istihbaratcilari-kirikkalede-yakalandi-polis-safak-vakti-baskin-yapti-338158h.htm",
+   "baslik": "DEAŞ'in istihbaratçıları Kırıkkale'de yakalandı: Polis şafak vakti baskın yaptı!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkaletv.com.tr/ah-yahsihan-vah-yahsihan/spor/",
+   "baslik": "Ah Yahşihan! Vah Yahşihan!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kultur-sanat/bozkirin-tezenesi-neset-ertas-kirikkalede-turkulerle-anildi-186237h",
+   "baslik": "Bozkırın Tezenesi Neşet Ertaş, Kırıkkale’de türkülerle anıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/spor/genclerin-tiyatro-performansi-izleyicilerden-tam-not-aldi-186236h",
+   "baslik": "Gençlerin tiyatro performansı izleyicilerden tam not aldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkalenin-dunyaca-unlu-ressamina-100-yilinda-buyuk-vefa-144637",
+   "baslik": "Kırıkkale’nin dünyaca ünlü ressamına 100. yılında büyük vefa!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-25T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/keskin-haberleri/keskinsporda-yeni-donem-teknik-direktor-belli-oldu-186193h",
+   "baslik": "Keskinspor’da yeni dönem! Teknik direktör belli oldu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/keskin-haberleri/keskinsporda-ayrilik-kuddusi-cakir-donemi-sona-erdi-186191h",
+   "baslik": "Keskinspor’da ayrılık! Kuddusi Çakır dönemi sona erdi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/keskin-ilcesinde-osmanlica-kursu/",
+   "baslik": "Keskin İlçesinde Osmanlıca Kursu",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/yahsihan-yenisehirde-mahkemeden-satilik-arsa-fiyati-ve-ihale-tarihleri-belli-oldu-338131h.htm",
+   "baslik": "Yahşihan Yenişehir’de mahkemeden satılık arsa: Fiyatı ve ihale tarihleri belli oldu!",
+   "sonuc": "elendi",
+   "neden": "konu dışı",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/hastaneye-gidenler-bu-haberi-kacirmasin-kirikkale-yih-bashekimi-hakan-varol-il-338130h.htm",
+   "baslik": "Hastaneye gidenler bu haberi kaçırmasın! Kırıkkale YİH Başhekimi Hakan Varol İl Gazetesi’ne müjdeleri sıraladı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOUE5KdlhQcHBNMmdCVWFZWGNMUy10c1Q3ZVBteVJQTkZnNHdoa3h0b2VGeldrdEhGeWg4Mm0tT2VfUkREckNVS1ZkbVZBWlZHSDJuWWUxeEQ0dXBrcnRjekl0NEtNR05TRjFhQjNsYkhuOHBNV1NhRUFUSGh2TW1Kc1drRWhpQXotM2JV?oc=5",
+   "baslik": "Kırıkkale’de ÇEDES Projesi İçin Yeni Etkinlikler Planlandı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkaleye-9-yeni-hekim-mujdesi-vekil-mustafa-kaplan-hastaneler-ve-branslari-tek-338118h.htm",
+   "baslik": "Kırıkkale’ye 9 yeni hekim müjdesi: Vekil Mustafa Kaplan, hastaneler ve branşları tek tek açıkladı!",
+   "sonuc": "elendi",
+   "neden": "siyasi açıklama",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkalede-hastaneden-yeni-doktor-mujdesi-144623",
+   "baslik": "Kırıkkale’de hastaneden yeni doktor müjdesi!",
+   "sonuc": "onaya sunuldu",
+   "neden": "tek kaynak",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-tarim-mudurlugunden-ciftcilere-kritik-uyari-cks-basvurularinda-son-gun-31-338110h.htm",
+   "baslik": "Kırıkkale Tarım Müdürlüğü’nden çiftçilere kritik uyarı: ÇKS başvurularında son gün 31 Aralık!",
+   "sonuc": "elendi",
+   "neden": "sitede var (19 Kasım duyurusu, aynı son gün)",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkaleli-ciftciler-dikkat-cks-basvurularinda-son-gun-31-aralik/1050",
+   "baslik": "Kırıkkaleli Çiftçiler Dikkat: ÇKS Başvurularında Son Gün 31 Aralık",
+   "sonuc": "elendi",
+   "neden": "sitede var (19 Kasım duyurusu, aynı son gün)",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/mesai-sonrasi-hastaneye-gidecekler-dikkat-iste-23-aralik-aksam-poliklinikleri-338104h.htm",
+   "baslik": "Mesai sonrası hastaneye gidecekler dikkat! İşte 23 Aralık akşam poliklinikleri",
+   "sonuc": "elendi",
+   "neden": "günü geçmiş",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/afet-ve-acil-durumlar-icin-onemli-adim-186194h",
+   "baslik": "Afet ve acil durumlar için önemli adım!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkalede-atik-plastikler-egitim-materyallerine-donusturuluyor-teknolojiyle-egitime-katki-sagliyorlar",
+   "baslik": "Kırıkkale'de atık plastikler eğitim materyallerine dönüştürülüyor: Teknolojiyle eğitime katkı sağlıyorlar",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-24T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/icisleri-bakanligi-destekli-proje-keskinde-osmanlica-kursu-basliyor-338099h.htm",
+   "baslik": "İçişleri Bakanlığı destekli proje: Keskin’de Osmanlıca kursu başlıyor",
+   "sonuc": "onaya sunuldu",
+   "neden": "önemi sınırda",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/keskin-haberleri/keskinde-gecmis-ile-gelecek-arasinda-kopru-kuruluyor-186132h",
+   "baslik": "Keskin’de geçmiş ile gelecek arasında köprü kuruluyor!",
+   "sonuc": "onaya sunuldu",
+   "neden": "önemi sınırda",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.haber71.net/atakul-ailesinin-aci-gunu-uc-gun-arayla-ikinci-aci/",
+   "baslik": "Atakul Ailesinin Acı Günü Üç Gün Arayla İkinci Acı",
+   "sonuc": "elendi",
+   "neden": "vefat",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/keskinde-saadet-partisi-ilce-kongresi-yapildi-nafi-kalkan-yeniden-secildi-338080h.htm",
+   "baslik": "Keskin'de Saadet Partisi ilçe kongresi yapıldı: Nafi Kalkan yeniden seçildi",
+   "sonuc": "elendi",
+   "neden": "parti siyaseti",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/kirikkale-belediyesinden-vatandaslara-don-uyarisi",
+   "baslik": "Kırıkkale Belediyesi’nden vatandaşlara don uyarısı!",
+   "sonuc": "elendi",
+   "neden": "sitede var",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/toki-nin-arsa-satisinda-son-gun-yarin-kirikkale-den-iki-tasinmaz-listede/1041",
+   "baslik": "TOKİ'nin Arsa Satışında Son Gün Yarın: Kırıkkale'den İki Taşınmaz Listede",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-ye-cuma-gunu-kuvvetli-yagmur-geliyor-koski-den-don-uyarisi/1034",
+   "baslik": "Kırıkkale'ye Cuma Günü Kuvvetli Yağmur Geliyor, KOSKİ'den Don Uyarısı",
+   "sonuc": "onaya sunuldu",
+   "neden": "önemi sınırda",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkale-belediyesinden-2026da-dev-sosyal-destek-aileler-ve-ogrenciler-kimsesiz-338095h.htm",
+   "baslik": "Kırıkkale Belediyesi’nden 2026’da dev sosyal destek: Aileler ve öğrenciler kimsesiz değil!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-iskurdan-yeni-isbirligi-yasam-hastanesi-4-personel-alacak-338088h.htm",
+   "baslik": "Kırıkkale’de İŞKUR'dan yeni işbirliği: Yaşam Hastanesi 4 personel alacak",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-ureticinin-emegine-guvence-tarim-sigortalarinda-tarsim-is-birligi-338078h.htm",
+   "baslik": "Kırıkkale’de üreticinin emeğine güvence: Tarım sigortalarında TARSİM iş birliği güçleniyor!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kadinlara-saglikli-yasam-icin-onemli-egitim-144609",
+   "baslik": "Kadınlara sağlıklı yaşam için önemli eğitim!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-yuksek-ihtisas-ta-bu-aksam-uc-poliklinik-acik-23-aralik-doktor-listesi/1049",
+   "baslik": "Kırıkkale Yüksek İhtisas'ta Bu Akşam Üç Poliklinik Açık: 23 Aralık Doktor Listesi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/36-bin-521-tl-ile-gecim-olmaz-bozdagdan-asgari-ucrete-sert-tepki",
+   "baslik": "“36 bin 521 TL ile geçim olmaz!” Bozdağ’dan asgari ücrete sert tepki",
+   "sonuc": "elendi",
+   "neden": "parti siyaseti",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-is-tulumuyla-basladi-ankarada-vekil-oldu-iste-abdurrahman-unlunun-338108h.htm",
+   "baslik": "Kırıkkale’de iş tulumuyla başladı, Ankara’da vekil oldu: İşte Abdurrahman Ünlü’nün mücadele dolu yolculuğu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://mansetgazetesi.net/43-ilin-gecis-noktasinda-sis-manzarasi-sehir-kayboldu-zirveler-belirdi",
+   "baslik": "43 ilin geçiş noktasında sis manzarası: Şehir kayboldu, zirveler belirdi",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/egitim/genclerin-gelecegi-icin-guc-birligi-186135h",
+   "baslik": "Gençlerin geleceği için güç birliği!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalede-hava-bir-anda-degisecek-sis-ve-eksi-derecelerin-ardindan-o-gune-dikkat-338100h.htm",
+   "baslik": "Kırıkkale’de hava bir anda değişecek! Sis ve eksi derecelerin ardından o güne dikkat!",
+   "sonuc": "elendi",
+   "neden": "onaya sunulan yağmur haberiyle aynı konu",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/spor/genclerin-kiyasiya-mucadelesi-hiz-kesmiyor-186134h",
+   "baslik": "Gençlerin kıyasıya mücadelesi hız kesmiyor!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/kirikkalede-yeni-is-firsati-imzalar-atildi-186133h",
+   "baslik": "Kırıkkale’de yeni iş fırsatı! İmzalar atıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/kirikkalenin-talepleri-bakam-bayraktara-iletildi-milletvekili-kaplandan-onemli-338098h.htm",
+   "baslik": "Kırıkkale'nin talepleri Bakam Bayraktar'a iletildi: Milletvekili Kaplan'dan önemli görüşme",
+   "sonuc": "elendi",
+   "neden": "parti siyaseti",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.ilgazetesi.com.tr/krallarin-ressamina-yakisir-anma-rahmi-pehlivanli-icin-sanat-galerisi-aciliyor-338097h.htm",
+   "baslik": "Kralların ressamına yakışır anma: Rahmi Pehlivanlı için sanat galerisi açılıyor",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/tehlike-olusturan-yapilar-tek-tek-yikiliyor-186130h",
+   "baslik": "Tehlike oluşturan yapılar tek tek yıkılıyor!",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.yenigungazetesi.com.tr/kirikkale-haber/kirikkaleliler-dikkat-yere-cop-atmanin-cezasi-11-bin-104-tl-oldu-186129h",
+   "baslik": "Kırıkkaleliler dikkat! Yere çöp atmanın cezası 11 bin 104 TL oldu",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kku-de-ogrencilere-avrupa-daki-egitim-ve-kariyer-firsatlari-anlatildi/1046",
+   "baslik": "KKÜ'de Öğrencilere Avrupa'daki Eğitim ve Kariyer Fırsatları Anlatıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://www.gazetekale.com/kirikkalede-trafigi-rahatlatacak-hamle-calismalar-basladi-144617",
+   "baslik": "Kırıkkale’de trafiği rahatlatacak hamle! Çalışmalar başladı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  },
+  {
+   "link": "https://kirikkalehaber.com.tr/kirikkale-de-2026-da-78-metruk-yapi-yikildi/1044",
+   "baslik": "Kırıkkale'de 2026'da 78 Metruk Yapı Yıkıldı",
+   "sonuc": "elendi",
+   "neden": "haber değeri düşük",
+   "tarih": "2026-12-23T14:08+03:00"
+  }
+ ]
+}
