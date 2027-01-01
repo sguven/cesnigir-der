@@ -1533,6 +1533,8 @@ html.yazi-c .leaflet-container{zoom:.7692}
       radial-gradient(farthest-side at 50% 100%,rgba(35,26,20,.28),rgba(35,26,20,0)) bottom/100% 14px no-repeat scroll,var(--white)}
 }
 @media (max-width:1180px) and (max-height:760px){ .nav a{min-height:52px} }
+/* Menü açıkken arkadaki sayfa kaymaz: parmak hareketi menü listesini kaydırır (app.js setMenu) */
+@media (max-width:1180px) and (pointer:coarse){ html.menu-acik{overflow:hidden} }
 /* fotoğraf sayfasında "‹ Önceki / Sonraki ›" düğmeleri tek satır */
 .f-gez .btn{white-space:nowrap}
 /* ---------- Menü: "Diğer" (Esnaf Rehberi, Gezilecek Yerler, Tarihimiz) ---------- */
@@ -1637,6 +1639,9 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .alt-sek:active{background:var(--bordo-soft)}
   /* çubuğun altında içerik kalmasın; radyonun küçük düğmesi ve "Yukarı" çubuğun üstüne çıkar */
   .alt-var body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  /* açılır menü sabit çubuğun üstünde biter: çubuğun altına uzayınca son başlıklar (Tarihimiz) görünmüyor, liste de oraya kaymıyordu.
+     82px başlık, 65px çubuk; çentikli telefonda ikisine de güvenli alan eklenir */
+  .alt-var .nav{max-height:calc(100vh - 147px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:calc(100dvh - 147px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
   .alt-var .radyo-pill{bottom:calc(76px + env(safe-area-inset-bottom))}
   .alt-var .to-top{bottom:calc(76px + env(safe-area-inset-bottom))}
   .alt-var body.radyo-acik .to-top{bottom:calc(128px + env(safe-area-inset-bottom))}

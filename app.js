@@ -3252,7 +3252,7 @@
 
   function setMenu(open) {
     var b = $('menuBtn');
-    $('nav').classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); headerPhoto();
+    $('nav').classList.toggle('open', open); document.documentElement.classList.toggle('menu-acik', open); b.setAttribute('aria-expanded', String(open)); headerPhoto();
     b.querySelector('use').setAttribute('href', open ? '#i-x' : '#i-menu'); b.querySelector('span').textContent = open ? 'Kapat' : 'Menü';
   }
   function closeMenu() { if ($('nav').classList.contains('open')) setMenu(false); }
