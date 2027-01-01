@@ -1566,7 +1566,7 @@ html.yazi-c .leaflet-container{zoom:.7692}
   .ana>*{order:10}
   .ana-grid,.ana-grid>.container{display:contents}
   .ana>.hero{order:1}
-  .ana>.welcome{order:2}
+  .ana>.welcome,.ana>.rmz-yer{order:2}
   .ana .ana-haber{order:3;padding:26px max(18px,env(safe-area-inset-right)) 8px max(18px,env(safe-area-inset-left))}
   .ana>.ana-kisa{order:4;background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-bottom:14px;margin-top:22px}
   .ana-kisa .quick{border-bottom:0}

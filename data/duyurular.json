@@ -1,5 +1,17 @@
 [
   {
+    "tur": "Duyuru",
+    "tarih": "2027-02-03",
+    "zamanli": true,
+    "yayin_saat": "09:00",
+    "baslik": "Ramazan Köşesi açıldı",
+    "metin": "Ramazan'a 5 gün kaldı. Sitemizde Ramazan boyunca açık kalacak bir köşe hazırladık.\n\nRamazan Köşesi'nde neler var?\n• 🌙 İmsakiye: 29 günün bütün vakitleri.\n• ⏳ Sayaç: İftara ve sahurun bitmesine ne kadar kaldığını gösterir.\n• 📍 Şehirler: Keskin, Kırıkkale, Ankara, İstanbul ve İzmir. Seçtiğiniz şehir telefonunuzda hatırlanır.\n• 📖 Günün sözü: Her gün bir ayet ya da hadis.\n• 🍲 Günün tavsiyesi: Sağlık Bakanlığı'nın beslenme önerileri.\n\nİlk oruç 8 Şubat Pazartesi. Vakitler Diyanet İşleri Başkanlığı'ndan alınmıştır.\n\nKöyümüzdeki eski Ramazanlardan bir hatıranız varsa Sizden Gelenler bölümünde yazın, hep birlikte okuyalım.\n\nHayırlı Ramazanlar.",
+    "foto": "images/haber/ramazan-kosesi-duyuru.jpg",
+    "foto_aciklama": "Ramazan Köşesi: imsakiye, iftar sayacı ve günün sözü",
+    "dugme_link": "#/ramazan",
+    "dugme_yazi": "Ramazan Köşesi'ne gidin"
+  },
+  {
     "tur": "Haber",
     "tarih": "2026-12-31",
     "baslik": "Kırıkkale Valisi Sarıibrahim'den 2027 yeni yıl mesajı",

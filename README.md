@@ -182,6 +182,15 @@ Paneldeki her duyurunun altındaki düğme yazı + kısa bağlantıyı panoya ko
 ikisinden yalnız biri kalır. Hazır vefat ilanında yazı ve bağlantı yoktur, yalnız ilanın fotoğrafı paylaşılır: telefonda doğrudan paylaşım ekranı açılır, kaydedip gruba ekleme yedek yoldur. Kod: `yonetim/duzen.js` (`fbPaylas`).
 Genel "Facebook'ta paylaş" düğmesi kaldırıldı; duyuru, etkinlik, ilan, esnaf ve yazıların altında yalnız WhatsApp düğmesi vardır.
 
+## Ramazan Köşesi (Ramazan 2027)
+
+3 Şubat 2027'de (Ramazan'dan 5 gün önce) kendiliğinden açılır, 8 Mart gece yarısı kapanır: `#/ramazan` sayfası (sayaç, 5 şehrin imsakiyesi, günün sözü ve
+tavsiyesi), ana sayfada iftar şeridi, tepede hilal süsü. Kod `ramazan.js` (yalnız bu günlerde iner; tarihler `app.js` `RMZ`), içerik `data/ramazan-2027.json`.
+Önceden bakmak: `https://cesnigirder.org/?ramazan=2027-02-20T17:30#/ramazan` (sayfa o andaymış gibi davranır).
+
+Her sabah 08.40 dolayında günün gönderisi ve hikâyesi Instagram'a kendiliğinden gider: **Ramazan Instagram** iş akışı, `araclar/ramazan-ig.js`.
+3 Şubat'ta tanıtım gönderisi gider. Görselleri denemek: `node araclar/ramazan-ig.js ciz hepsi /tmp/ramazan`.
+
 ## Sürüm eki
 
 Sayfalardaki `site.css?v=…`, `app.js?v=…` gibi ekler, yeni sürüm yayınlanınca telefonda eski dosyanın kalmamasını sağlar.
