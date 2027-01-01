@@ -159,7 +159,9 @@
   // Düzenleme modunda kaydın hangi listede kaçıncı olduğunu işaretler (düzenle / sil düğmeleri için)
   // Duyurular dosyadaki sırayla (en son eklenen en üstte) gösterilir; "sabit": "Evet" olanlar (panelde "En üstte sabit dursun mu?") her zaman en üstte kalır
   function duyuruSirali() {
-    var d = data.duyurular || [];
+    // panel_tarih: zamanlı duyuru bu güne kadar yönetim panelinin listelerinde de görünmez (Serhat, 1 Ocak 2027: Ramazan duyurusu panele şubatta gelsin).
+    // Yalnız listeden çıkarılır; data.duyurular'dan silinmez, çünkü panel kayıtları dosyadaki sırasıyla düzenler.
+    var d = (data.duyurular || []).filter(function (p) { return !(C.normIso(p.panel_tarih) > C.trBugun()); });
     var sabit = function (p) { return p.sabit === 'Evet' || p.sabit === true; };
     var l = d.filter(function (p) { return !sabit(p); });
     // zamanlı duyuru (önceden girilip ileri tarihe kurulan) kendisinden yeni tarihli son kaydın hemen altına girer: yayın günü en üsttedir, sonra yeni kayıtlar geldikçe iner.
