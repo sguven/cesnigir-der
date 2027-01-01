@@ -1,0 +1,45 @@
+# Panelde "Instagram'da paylaş"a basılınca duyuruyu birkaç dakika içinde Instagram'a gönderir (araclar/instagram-panel.js).
+# Panel yalnız data/instagram-panel.json'a istek yazar. Paylaşım Windsor'un doğrudan adresinden yapılır; yapay zekâ çalışmaz.
+# Gerekli gizli anahtar: Settings > Secrets and variables > Actions > WINDSOR_API_KEY. Kapatmak: bu dosyayı silin.
+name: Instagram (panelden)
+
+on:
+  push:
+    branches: [main]
+    paths: [data/instagram-panel.json]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-panel
+  cancel-in-progress: false
+
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 50
+
+      - name: Bekleyen istek var mı?
+        id: kontrol
+        run: echo "n=$(node araclar/instagram-panel.js bekleyen)" >> "$GITHUB_OUTPUT"
+
+      - name: Görsel aracını kur
+        if: steps.kontrol.outputs.n != '0'
+        run: |
+          npm install --no-save --silent playwright@1.48.2
+          npx playwright install --with-deps chromium > /dev/null
+
+      - name: Paylaş
+        if: steps.kontrol.outputs.n != '0'
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+        run: |
+          git config user.name "Instagram (panelden)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node araclar/instagram-panel.js paylas

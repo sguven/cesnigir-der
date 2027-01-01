@@ -1,0 +1,347 @@
+{
+ "_aciklama": "Ramazan 1448 (2027). Ramazan Köşesi (ramazan.js) ve günlük Instagram paylaşımı (araclar/ramazan-ig.js) bu dosyayı okur. Vakitler: namazvakitleri.diyanet.gov.tr yıllık tabloları, 1 Ocak 2027'de alındı. Hadisler: Diyanet, Hadislerle İslâm (hadislerleislam.diyanet.gov.tr), kelimesi kelimesine. Ayetler: Diyanet İşleri meali. Tavsiyeler: Sağlık Bakanlığı'nın Ramazan ve bayram beslenme önerilerinden kısaltıldı (saglik.gov.tr).",
+ "ilk": "2027-02-08",
+ "kadir": "2027-03-05",
+ "bayram": "2027-03-09",
+ "sira": [
+  "imsak",
+  "gunes",
+  "ogle",
+  "ikindi",
+  "aksam",
+  "yatsi"
+ ],
+ "sehirler": {
+  "Keskin": [
+   ["06:16","07:40","13:05","15:53","18:19","19:39"],
+   ["06:15","07:39","13:05","15:54","18:21","19:40"],
+   ["06:14","07:38","13:05","15:55","18:22","19:41"],
+   ["06:13","07:37","13:05","15:56","18:23","19:42"],
+   ["06:11","07:35","13:05","15:57","18:24","19:43"],
+   ["06:10","07:34","13:05","15:58","18:25","19:44"],
+   ["06:09","07:33","13:05","15:59","18:27","19:45"],
+   ["06:08","07:32","13:05","16:00","18:28","19:46"],
+   ["06:07","07:30","13:05","16:01","18:29","19:47"],
+   ["06:06","07:29","13:05","16:01","18:30","19:48"],
+   ["06:05","07:28","13:05","16:02","18:31","19:49"],
+   ["06:03","07:27","13:04","16:03","18:32","19:50"],
+   ["06:02","07:25","13:04","16:04","18:33","19:51"],
+   ["06:01","07:24","13:04","16:05","18:35","19:52"],
+   ["06:00","07:23","13:04","16:06","18:36","19:53"],
+   ["05:58","07:21","13:04","16:06","18:37","19:54"],
+   ["05:57","07:20","13:04","16:07","18:38","19:56"],
+   ["05:56","07:18","13:04","16:08","18:39","19:57"],
+   ["05:54","07:17","13:04","16:09","18:40","19:58"],
+   ["05:53","07:16","13:03","16:09","18:41","19:59"],
+   ["05:52","07:14","13:03","16:10","18:42","20:00"],
+   ["05:50","07:13","13:03","16:11","18:44","20:01"],
+   ["05:49","07:11","13:03","16:12","18:45","20:02"],
+   ["05:47","07:10","13:03","16:12","18:46","20:03"],
+   ["05:46","07:08","13:02","16:13","18:47","20:04"],
+   ["05:44","07:07","13:02","16:14","18:48","20:05"],
+   ["05:43","07:05","13:02","16:14","18:49","20:06"],
+   ["05:41","07:04","13:02","16:15","18:50","20:07"],
+   ["05:40","07:02","13:02","16:16","18:51","20:08"]
+  ],
+  "Kırıkkale": [
+   ["06:16","07:41","13:05","15:53","18:20","19:39"],
+   ["06:15","07:40","13:05","15:54","18:21","19:40"],
+   ["06:14","07:38","13:05","15:55","18:22","19:41"],
+   ["06:13","07:37","13:05","15:56","18:23","19:42"],
+   ["06:12","07:36","13:05","15:57","18:24","19:43"],
+   ["06:11","07:35","13:05","15:58","18:26","19:44"],
+   ["06:10","07:34","13:05","15:59","18:27","19:45"],
+   ["06:09","07:32","13:05","16:00","18:28","19:46"],
+   ["06:07","07:31","13:05","16:01","18:29","19:47"],
+   ["06:06","07:30","13:05","16:02","18:30","19:49"],
+   ["06:05","07:29","13:05","16:02","18:31","19:50"],
+   ["06:04","07:27","13:05","16:03","18:32","19:51"],
+   ["06:03","07:26","13:05","16:04","18:34","19:52"],
+   ["06:01","07:25","13:05","16:05","18:35","19:53"],
+   ["06:00","07:23","13:05","16:06","18:36","19:54"],
+   ["05:59","07:22","13:04","16:07","18:37","19:55"],
+   ["05:57","07:20","13:04","16:07","18:38","19:56"],
+   ["05:56","07:19","13:04","16:08","18:39","19:57"],
+   ["05:55","07:18","13:04","16:09","18:40","19:58"],
+   ["05:53","07:16","13:04","16:10","18:42","19:59"],
+   ["05:52","07:15","13:04","16:10","18:43","20:00"],
+   ["05:50","07:13","13:03","16:11","18:44","20:01"],
+   ["05:49","07:12","13:03","16:12","18:45","20:02"],
+   ["05:47","07:10","13:03","16:13","18:46","20:03"],
+   ["05:46","07:09","13:03","16:13","18:47","20:04"],
+   ["05:44","07:07","13:03","16:14","18:48","20:06"],
+   ["05:43","07:06","13:02","16:15","18:49","20:07"],
+   ["05:41","07:04","13:02","16:15","18:50","20:08"],
+   ["05:40","07:03","13:02","16:16","18:51","20:09"]
+  ],
+  "Ankara": [
+   ["06:19","07:43","13:08","15:56","18:22","19:42"],
+   ["06:18","07:42","13:08","15:57","18:23","19:43"],
+   ["06:17","07:41","13:08","15:58","18:24","19:44"],
+   ["06:16","07:40","13:08","15:59","18:26","19:45"],
+   ["06:15","07:39","13:08","16:00","18:27","19:46"],
+   ["06:14","07:38","13:08","16:00","18:28","19:47"],
+   ["06:12","07:36","13:08","16:01","18:29","19:48"],
+   ["06:11","07:35","13:08","16:02","18:30","19:49"],
+   ["06:10","07:34","13:08","16:03","18:31","19:50"],
+   ["06:09","07:33","13:08","16:04","18:33","19:51"],
+   ["06:08","07:31","13:08","16:05","18:34","19:52"],
+   ["06:07","07:30","13:07","16:06","18:35","19:53"],
+   ["06:05","07:29","13:07","16:07","18:36","19:54"],
+   ["06:04","07:27","13:07","16:07","18:37","19:55"],
+   ["06:03","07:26","13:07","16:08","18:38","19:56"],
+   ["06:01","07:25","13:07","16:09","18:40","19:58"],
+   ["06:00","07:23","13:07","16:10","18:41","19:59"],
+   ["05:59","07:22","13:07","16:11","18:42","20:00"],
+   ["05:57","07:20","13:07","16:11","18:43","20:01"],
+   ["05:56","07:19","13:06","16:12","18:44","20:02"],
+   ["05:54","07:17","13:06","16:13","18:45","20:03"],
+   ["05:53","07:16","13:06","16:14","18:46","20:04"],
+   ["05:52","07:14","13:06","16:14","18:47","20:05"],
+   ["05:50","07:13","13:06","16:15","18:49","20:06"],
+   ["05:49","07:11","13:05","16:16","18:50","20:07"],
+   ["05:47","07:10","13:05","16:16","18:51","20:08"],
+   ["05:45","07:08","13:05","16:17","18:52","20:09"],
+   ["05:44","07:07","13:05","16:18","18:53","20:10"],
+   ["05:42","07:05","13:05","16:18","18:54","20:11"]
+  ],
+  "İstanbul": [
+   ["06:35","08:01","13:23","16:09","18:36","19:57"],
+   ["06:34","08:00","13:23","16:10","18:37","19:58"],
+   ["06:33","07:59","13:23","16:11","18:38","19:59"],
+   ["06:32","07:57","13:23","16:12","18:39","20:00"],
+   ["06:30","07:56","13:23","16:13","18:40","20:01"],
+   ["06:29","07:55","13:23","16:14","18:42","20:02"],
+   ["06:28","07:54","13:23","16:15","18:43","20:03"],
+   ["06:27","07:52","13:23","16:16","18:44","20:04"],
+   ["06:26","07:51","13:23","16:17","18:45","20:05"],
+   ["06:25","07:50","13:23","16:18","18:47","20:06"],
+   ["06:23","07:48","13:23","16:19","18:48","20:08"],
+   ["06:22","07:47","13:23","16:19","18:49","20:09"],
+   ["06:21","07:46","13:23","16:20","18:50","20:10"],
+   ["06:19","07:44","13:23","16:21","18:51","20:11"],
+   ["06:18","07:43","13:23","16:22","18:53","20:12"],
+   ["06:17","07:41","13:23","16:23","18:54","20:13"],
+   ["06:15","07:40","13:22","16:24","18:55","20:14"],
+   ["06:14","07:38","13:22","16:25","18:56","20:15"],
+   ["06:12","07:37","13:22","16:25","18:57","20:16"],
+   ["06:11","07:35","13:22","16:26","18:59","20:18"],
+   ["06:09","07:34","13:22","16:27","19:00","20:19"],
+   ["06:08","07:32","13:22","16:28","19:01","20:20"],
+   ["06:06","07:31","13:21","16:29","19:02","20:21"],
+   ["06:05","07:29","13:21","16:29","19:03","20:22"],
+   ["06:03","07:28","13:21","16:30","19:04","20:23"],
+   ["06:02","07:26","13:21","16:31","19:05","20:24"],
+   ["06:00","07:24","13:21","16:32","19:07","20:25"],
+   ["05:59","07:23","13:20","16:32","19:08","20:27"],
+   ["05:57","07:21","13:20","16:33","19:09","20:28"]
+  ],
+  "İzmir": [
+   ["06:41","08:04","13:31","16:22","18:48","20:05"],
+   ["06:40","08:03","13:31","16:22","18:49","20:06"],
+   ["06:39","08:02","13:31","16:23","18:50","20:07"],
+   ["06:38","08:00","13:31","16:24","18:51","20:08"],
+   ["06:37","07:59","13:31","16:25","18:52","20:09"],
+   ["06:36","07:58","13:31","16:26","18:53","20:10"],
+   ["06:35","07:57","13:31","16:27","18:54","20:11"],
+   ["06:34","07:56","13:31","16:28","18:55","20:12"],
+   ["06:33","07:55","13:31","16:28","18:57","20:13"],
+   ["06:32","07:53","13:30","16:29","18:58","20:14"],
+   ["06:30","07:52","13:30","16:30","18:59","20:15"],
+   ["06:29","07:51","13:30","16:31","19:00","20:16"],
+   ["06:28","07:50","13:30","16:32","19:01","20:17"],
+   ["06:27","07:48","13:30","16:32","19:02","20:18"],
+   ["06:26","07:47","13:30","16:33","19:03","20:19"],
+   ["06:24","07:46","13:30","16:34","19:04","20:20"],
+   ["06:23","07:44","13:30","16:35","19:05","20:21"],
+   ["06:22","07:43","13:30","16:35","19:06","20:22"],
+   ["06:21","07:42","13:29","16:36","19:07","20:23"],
+   ["06:19","07:40","13:29","16:37","19:08","20:24"],
+   ["06:18","07:39","13:29","16:38","19:09","20:25"],
+   ["06:16","07:37","13:29","16:38","19:10","20:26"],
+   ["06:15","07:36","13:29","16:39","19:11","20:27"],
+   ["06:14","07:35","13:29","16:40","19:12","20:28"],
+   ["06:12","07:33","13:28","16:40","19:14","20:29"],
+   ["06:11","07:32","13:28","16:41","19:15","20:30"],
+   ["06:09","07:30","13:28","16:41","19:16","20:31"],
+   ["06:08","07:29","13:28","16:42","19:17","20:32"],
+   ["06:06","07:27","13:27","16:43","19:18","20:33"]
+  ]
+ },
+ "gunler": [
+  {
+   "soz": "Mübarek Ramazan ayı size geldi. Yüce Allah bu ayda size oruç tutmayı farz kıldı.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Nesâî, Sıyâm, 5",
+   "tavsiye": "İftara çorba ya da peynir, zeytin gibi hafif yiyeceklerle başlayın; ana yemeğe 10–15 dakika sonra geçin."
+  },
+  {
+   "soz": "Sahura kalkın. Çünkü sahurda bereket vardır.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Müslim, Sıyâm, 45",
+   "tavsiye": "Sahuru atlamayın. Sahura kalkmamak ya da yalnız su içmek aç kalınan süreyi uzatır."
+  },
+  {
+   "soz": "Ramazan ayı, ki onda Kuran, insanlara yol gösterici ve doğruyu yanlıştan ayırıcı belgeler olarak indirildi.",
+   "tur": "Ayet meali",
+   "kaynak": "Bakara, 185",
+   "tavsiye": "İftarla sahur arasında en az 2 litre su için."
+  },
+  {
+   "soz": "Bir oruçluya iftar veren, o kişinin sevabı kadar sevap elde eder. Oruçlunun sevabından da hiçbir şey eksilmez.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Tirmizî, Savm, 82",
+   "tavsiye": "Yemeği hızlı yemeyin; yavaş yavaş ve iyice çiğneyin."
+  },
+  {
+   "soz": "Kim inanarak ve karşılığını Allah’tan bekleyerek Ramazan orucunu tutarsa geçmiş günahları bağışlanır.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Buhârî, Îmân, 28",
+   "tavsiye": "Sahurda süt, yoğurt, peynir, yumurta ve tam tahıllı ekmekle hafif bir kahvaltı yapabilirsiniz."
+  },
+  {
+   "soz": "Kullarım sana Beni sorarlarsa, bilsinler ki Ben, şüphesiz onlara yakınım. Benden isteyenin, dua ettiğinde duasını kabul ederim.",
+   "tur": "Ayet meali",
+   "kaynak": "Bakara, 186",
+   "tavsiye": "İftarda tek seferde çok yemek yerine, aralıklarla küçük porsiyonlar yiyin."
+  },
+  {
+   "soz": "Dua ibadetin özüdür.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Tirmizî, Deavât, 1",
+   "tavsiye": "Canınız tatlı isterse şerbetli tatlı yerine sütlaç, güllaç gibi sütlü tatlıları seçin."
+  },
+  {
+   "soz": "Yalanı ve yalana göre hareket etmeyi terk etmeyenin yemeyi içmeyi bırakmasına Allah’ın ihtiyacı yoktur!",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Buhârî, Savm, 8",
+   "tavsiye": "Gün içinde çok acıkıyorsanız sahurda kuru fasulye, nohut, mercimek ya da bulgur pilavı yiyin."
+  },
+  {
+   "soz": "Müjdeleyin nefret ettirmeyin; kolaylaştırın zorlaştırmayın.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Müslim, Cihâd ve siyer, 6",
+   "tavsiye": "İftardan 1–2 saat sonra yapılan kısa bir yürüyüş sindirime yardımcı olur."
+  },
+  {
+   "soz": "Sabır ve namazla yardım dileyin. Allah, muhakkak ki sabredenlerle beraberdir.",
+   "tur": "Ayet meali",
+   "kaynak": "Bakara, 153",
+   "tavsiye": "Sahurda çok yağlı, tuzlu ve ağır yemeklerden, hamur işlerinden uzak durun."
+  },
+  {
+   "soz": "Gerçekten, güçlükle beraber bir kolaylık vardır.",
+   "tur": "Ayet meali",
+   "kaynak": "İnşirah, 6",
+   "tavsiye": "Susamasanız bile iftarla sahur arasında sık sık su için."
+  },
+  {
+   "soz": "Aranızda selâmı yayın.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Müslim, Îmân, 93",
+   "tavsiye": "Yemekleri kızartmak yerine ızgara, haşlama ya da fırında pişirin."
+  },
+  {
+   "soz": "Küçüğümüze merhamet etmeyen ve büyüğümüzün saygınlığını kabul etmeyen bizden değildir.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Tirmizî, Birr, 15",
+   "tavsiye": "Beyaz ekmek ve pirinç pilavı yerine kepekli ekmek ve bulgur pilavı yiyin."
+  },
+  {
+   "soz": "Güçlü kimse, insanları güreşte yenen değil, bilakis öfke anında kendisine hâkim olandır.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Müslim, Birr, 107",
+   "tavsiye": "Ayran, sade soda ve taze sıkılmış meyve suyu da sıvı ihtiyacını karşılamaya yardım eder."
+  },
+  {
+   "soz": "Sizin en hayırlınız, Kur’an’ı öğrenen ve öğretendir.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Tirmizî, Fedâilü’l-Kur’ân, 15",
+   "tavsiye": "İftarda ve sahurda dişlerinizi mutlaka fırçalayın."
+  },
+  {
+   "soz": "Bir Müslüman bir ağaç diker de onun meyvesinden bir insan yahut hayvan yerse muhakkak o yenilen şey, ağacı diken kimse için bir sadaka olur.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Buhârî, Edeb, 27",
+   "tavsiye": "Kabızlığı önlemek için bol sıvı alın; sebze, kuru baklagil ve kepekli tahıl yiyin."
+  },
+  {
+   "soz": "Dikkat edin, kalbler ancak Allah'ı anmakla huzura kavuşur.",
+   "tur": "Ayet meali",
+   "kaynak": "Ra'd, 28",
+   "tavsiye": "Ara öğünde meyve, hoşaf, ceviz, fındık ya da badem yiyebilirsiniz."
+  },
+  {
+   "soz": "İnsanlara teşekkür etmeyen, Allah’a da şükretmez.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Tirmizî, Birr, 35",
+   "tavsiye": "Portakal, mandalina, elma gibi kış meyvelerini sofranızdan eksik etmeyin."
+  },
+  {
+   "soz": "Onlar bollukta ve darlıkta sarfederler, öfkelerini yenerler, insanların kusurlarını affederler. Allah iyilik yapanları sever.",
+   "tur": "Ayet meali",
+   "kaynak": "Âl-i İmrân, 134",
+   "tavsiye": "Kafeinli içecekler yerine süt, ayran, ıhlamur ya da kuşburnu çayı için."
+  },
+  {
+   "soz": "Rabbin hoşnutluğu anne babanın hoşnutluğuna bağlıdır.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Tirmizî, Birr, 3",
+   "tavsiye": "Sahurda çorba, zeytinyağlı yemek, yoğurt ve salata da iyi bir seçimdir."
+  },
+  {
+   "soz": "Kadir gecesini Ramazan ayının son on gününde arayın!",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Muvatta’, İ’tikâf, 6",
+   "tavsiye": "Kavrulmuş, kızartılmış ve tütsülenmiş yemeklerden uzak durun."
+  },
+  {
+   "soz": "Yoksula verilen sadaka bir, akrabaya verilen ise hem sadaka hem de sıla-i rahim olmak üzere iki sadaka sayılır.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Nesâî, Zekât, 82",
+   "tavsiye": "İftar sofrasını ölçülü kurun; sofralarda bir kişiye yetenin 2–3 katı yemek bulunabiliyor."
+  },
+  {
+   "soz": "Allah katında amellerin en sevimlisi az da olsa devamlı olanıdır.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Ebû Dâvûd, Tatavvu’, 27",
+   "tavsiye": "Beyin doyduğunu 15–20 dakika sonra anlar. Bu yüzden yavaş yiyin."
+  },
+  {
+   "soz": "Sevdiğiniz şeylerden sarfetmedikçe iyiliğe erişemezsiniz. Her ne sarfederseniz, şüphesiz Allah onu bilir.",
+   "tur": "Ayet meali",
+   "kaynak": "Âl-i İmrân, 92",
+   "tavsiye": "Et, yumurta ve benzeri hayvansal yiyecekleri iyi pişirmeden yemeyin."
+  },
+  {
+   "soz": "Sizin en hayırlınız, ailesine karşı en hayırlı olanınızdır.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Tirmizî, Menâkıb, 63",
+   "tavsiye": "Turşu ve şalgam suyu çok tuzludur; yüksek tansiyonunuz varsa dikkat edin."
+  },
+  {
+   "soz": "Kadir gecesi bin aydan hayırlıdır.",
+   "tur": "Ayet meali",
+   "kaynak": "Kadir, 3",
+   "tavsiye": "Kek, poğaça, kurabiye gibi hamur işlerinden ve şekerli yiyeceklerden uzak durun."
+  },
+  {
+   "soz": "Yarım hurmayla bile olsa kendinizi ateşten koruyun. Bunu da bulamayan güzel bir sözle (kendisini ateşten korusun.)",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Buhârî, Rikâk, 49",
+   "tavsiye": "Yoğurt, kefir, ayran, tarhana ve boza bağışıklık sistemini güçlendirmeye yardım eder."
+  },
+  {
+   "soz": "Sizden biri, kendisi için istediğini (Müslüman) kardeşi için de istemedikçe (gerçek anlamda) iman etmiş olamaz.",
+   "tur": "Hadis-i şerif",
+   "kaynak": "Buhârî, Îmân, 7",
+   "tavsiye": "Sigara ve diğer tütün ürünlerini kullanmayın."
+  },
+  {
+   "soz": "Şüphesiz müminler birbiri ile kardeştirler; öyle ise dargın olan kardeşlerinizin arasını düzeltin.",
+   "tur": "Ayet meali",
+   "kaynak": "Hucurât, 10",
+   "tavsiye": "Yarın bayram sabahına hafif bir kahvaltıyla başlayın, tatlı ikramlarında ölçüyü kaçırmayın."
+  }
+ ]
+}
