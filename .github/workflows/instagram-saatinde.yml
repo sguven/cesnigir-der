@@ -1,0 +1,46 @@
+# Cumartesi 12.00'deki "Bir kelimenin izinde" yazılarını sitede çıktıkları anda Instagram'a (akış + hikâye) gönderir
+# (araclar/instagram-panel.js saatinde-paylas). Yapay zekâ çalışmaz. Gizli anahtar: WINDSOR_API_KEY (Instagram (panelden) ile aynı).
+# Yalnız data/duyurular.json'da "ig_saatinde": true olan ve tarihi o gün olan kayıt paylaşılır; yoksa iş birkaç saniyede biter.
+# GitHub zamanlanmış işleri geç başlatabildiği için erken başlar, 12.00'yi kendisi bekler. Hiç çalışmazsa kayıt 19.40 görevine kalır.
+# Kapatmak: bu dosyayı silin.
+name: Instagram (saatinde)
+
+on:
+  schedule:
+    - cron: '7 6,7,8,9,10 * * 6'   # Türkiye saatiyle cumartesi 09.07'den 13.07'ye saat başı; ilk başlayan bekler, sonrakiler yedek
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-saatinde
+  cancel-in-progress: false
+
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 50
+
+      - name: Bugün paylaşım var mı?
+        id: kontrol
+        run: echo "is=$(node araclar/instagram-panel.js saatinde)" >> "$GITHUB_OUTPUT"
+
+      - name: Görsel aracını kur
+        if: steps.kontrol.outputs.is != ''
+        run: |
+          npm install --no-save --silent playwright@1.48.2
+          npx playwright install --with-deps chromium > /dev/null
+
+      - name: 12.00'yi bekle ve paylaş
+        if: steps.kontrol.outputs.is != ''
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+        run: |
+          git config user.name "Instagram (saatinde)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node araclar/instagram-panel.js saatinde-paylas
