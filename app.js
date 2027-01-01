@@ -47,6 +47,19 @@
   // Market ziyaretçiye kapalıyken (ortak.js MARKET_GOSTER) yalnız yönetim panelinde görünür; ilanlar orada yönetilmeye devam eder
   var MARKET = !!(C.MARKET_GOSTER || E);
   var main = document.getElementById('icerik');
+  /* Ramazan 2027 (Serhat, 1 Ocak 2027): Ramazan Köşesi (#/ramazan), ana sayfadaki iftar şeridi ve tepedeki hilal süsü 3 Şubat'ta
+     (Ramazan'dan 5 gün önce) kendiliğinden açılır, 8 Mart gece yarısı kapanır. Kod ramazan.js'te; yalnız bu günlerde iner.
+     Önceden bakmak: cesnigirder.org/?ramazan=2027-02-20T17:30 */
+  var RMZ = E ? null : (function () {
+    var m = /[?&]ramazan=(\d{4}-\d\d-\d\d)(?:T(\d\d):(\d\d))?/.exec(location.search), kay = m ? Date.parse(m[1] + 'T' + (m[2] || '12') + ':' + (m[3] || '00') + ':00+03:00') - Date.now() : 0;
+    var g = new Date(Date.now() + (kay || 0) + 3 * 36e5).toISOString().slice(0, 10);
+    return g >= '2027-02-03' && g <= '2027-03-08' ? { kay: kay || 0, on: !!m, load: load } : null;
+  })();
+  function ramazanAc() {
+    if (window.CD_RAMAZAN) { window.CD_RAMAZAN(RMZ); return; }
+    if ($('ramazanJs')) return;
+    var s = document.createElement('script'); s.id = 'ramazanJs'; s.src = B + 'ramazan.js?v=1'; s.onload = function () { window.CD_RAMAZAN(RMZ); }; document.head.appendChild(s);
+  }
   var pos = {}, curHash = location.hash, tapped = false, ilkAcilis = true;   // sayfaların kaydırma yeri (geri dönünce kaldığı yerden)
 
   function $(id) { return document.getElementById(id); }
@@ -599,7 +612,7 @@
     var h = '<section class="hero"><picture><source type="image/avif" srcset="' + B + 'images/kapak-800.avif?v=4 800w, ' + B + 'images/kapak-1200.avif?v=4 1200w, ' + B + 'images/kapak.avif?v=4 1926w" sizes="100vw"><source media="(max-width:900px)" srcset="' + B + 'images/kapak-800.jpg?v=4 800w, ' + B + 'images/kapak-1200.jpg?v=4 1200w" sizes="100vw"><img src="' + B + 'images/kapak.jpg?v=4" srcset="' + B + 'images/kapak-800.jpg?v=4 800w, ' + B + 'images/kapak-1200.jpg?v=4 1200w, ' + B + 'images/kapak.jpg?v=4 1926w" sizes="100vw" width="1926" height="817" fetchpriority="high" alt="Gün batımında Çeşnigir Köprüsü ve Türk bayrağı, üzerinde Çeşnigir-Der yazısı."></picture></section>' +
       '<div class="welcome"><div class="container welcome-in" style="padding:22px 18px"><div><h1>Köprüköy\'e hoş geldiniz</h1>' +
       '<p>Köyümüzden duyurular, vefat ve düğün haberleri, etkinlikler ve fotoğraflar.</p></div>' +
-      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + '</div>';
+      '<div class="welcome-side">' + (liveBox || (E ? '<div' + ed('dernek:canli') + '></div>' : '')) + radyoHtml() + '</div></div></div>' + (RMZ ? '<div class="rmz-yer" id="rmzSerit" style="min-height:122px"></div>' : '') + '<div id="ekleKart" class="ekle-yer" hidden></div>' + '<div class="ana-kisa">' + quickLinks() + '</div>';
 
     h += '<section class="section ana-grid"><div class="container grid-main"><div class="ana-haber">' +
       '<div class="sec-head"' + ed('ekle:duyurular') + '><h2>Son Duyurular</h2><a href="#/duyurular">Tüm duyurular ›</a></div>' +
@@ -2794,6 +2807,7 @@
     var out = [], bugun = C.todayIso();
     function ekle(g, t, b, h, o) { o = o || {}; o.g = g; o.t = metin(t); o.b = metin(b); o.h = h; out.push(o); }
     ARA_SAYFA.forEach(function (s) { ekle('sayfa', s[0], '', s[1], { k: s[2] }); });
+    if (RMZ) ekle('sayfa', 'Ramazan Köşesi', '', '#/ramazan', { k: 'ramazan imsakiye iftar sahur imsak vakti oruç kadir gecesi' });
     if (MARKET) ekle('sayfa', 'Market', '', '#/pazar', { k: 'market ilan satılık bal yumurta pazar alışveriş' });
     duyuruSirali().forEach(function (p) {
       var ilan = p.ilan && typeof p.ilan === 'object' ? Object.keys(p.ilan).map(function (k) { return typeof p.ilan[k] === 'string' ? p.ilan[k] : ''; }).join(' ') : '';
@@ -3080,6 +3094,7 @@
     kahve: 'Oyun Odası · Genel sohbet · Çeşnigir-Der',
     okey: 'Oyun Odası: okey, 101, tavla, pişti, batak, king, briç · Çeşnigir-Der',
     arsiv: 'Arşiv · Çeşnigir-Der Yönetim',
+    ramazan: 'Ramazan Köşesi: 2027 imsakiye, Keskin ve Kırıkkale iftar vakti · Çeşnigir-Der',
     'telefona-ekle': 'Siteyi telefona ekle · Çeşnigir-Der',
     ara: 'Sitede Ara · Çeşnigir-Der'
   };
@@ -3118,6 +3133,8 @@
     // Dernek Arşivi: yalnız yönetim panelinde (içeriği yonetim/arsiv.js çizer; herkese açık sitede bu sayfa yok)
     else if (page === 'arsiv' && E) html = band('Dernek Arşivi', 'Kararlar, fişler ve resmî belgeler. Yalnız yöneticiler görür.') +
       '<section class="section ar-sec"><div class="container"><div id="arsivKutu"><p class="muted">Arşiv yükleniyor…</p></div></div></section>';
+    else if (page === 'ramazan' && RMZ) html = band('Ramazan Köşesi', 'Ramazan 2027 imsakiyesi, iftara kalan süre ve günün sözü') +
+      '<section class="section"><div class="container" id="rmzKutu"' + (RMZ.on ? ' data-on' : '') + '><p class="muted">Yükleniyor…</p></div></section>';
     else if (page === 'telefona-ekle') html = pageEkle();
     else if (page === 'ara') html = pageAra();
     else { page = ''; loadWeather(); html = pageHome(); }
@@ -3132,6 +3149,7 @@
     if (!E && page === 'tarihimiz' && !document.querySelector('script[src*="bade.js?"]')) {
       import('./bade.js?v=5').catch(function () { /* Animasyon yüklenemese de yazı okunabilir. */ });
     }
+    if (RMZ) ramazanAc();
     if (page === 'kahve') kahveAc();
     if (page === 'okey') okeyAc(+p[1] || 0);
     radyoSync();

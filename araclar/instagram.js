@@ -70,7 +70,8 @@ function panelTaze(p) { return !!p && p.durum !== 'hata' && (p.durum !== 'istend
 function panelEkle(s) {
   var o = (read('instagram-panel.json', null) || {}).istekler || {};
   PANEL = {};
-  Object.keys(o).forEach(function (id) { if (!s.paylasilan[id] && panelTaze(o[id])) s.paylasilan[id] = PANEL[id] = o[id].guncel || o[id].zaman; });
+  Object.keys(o).forEach(function (id) { if (/^ramazan-/.test(id)) return;   // günlük Ramazan paylaşımı (ramazan-ig.js): sıraya ve sınırlara karışmaz
+    if (!s.paylasilan[id] && panelTaze(o[id])) s.paylasilan[id] = PANEL[id] = o[id].guncel || o[id].zaman; });
   return s;
 }
 function bugun() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); }

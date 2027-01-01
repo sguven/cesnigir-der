@@ -124,6 +124,9 @@ async function calis() {
   if (kotu) process.exit(1);
 }
 
-if (process.argv[2] === 'bekleyen') console.log(bekleyenler().length);
+// Günlük Ramazan paylaşımı (araclar/ramazan-ig.js) aynı gönderme ve kayıt yolunu kullanır
+module.exports = { istekler: istekler, guncelle: guncelle, yaz: yaz, windsor: windsor, gorselHazir: gorselHazir, hata: hata, HAM: HAM, anahtarVar: !!ANAHTAR };
+if (require.main !== module) { /* başka betik yükledi: komut çalışmaz */ }
+else if (process.argv[2] === 'bekleyen') console.log(bekleyenler().length);
 else if (process.argv[2] === 'paylas') calis().catch(function (e) { console.error(e); process.exit(1); });
 else console.log('Kullanım: node araclar/instagram-panel.js bekleyen | paylas');

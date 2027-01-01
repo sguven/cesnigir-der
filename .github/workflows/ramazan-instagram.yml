@@ -1,0 +1,46 @@
+# Ramazan 2027: her sabah günün imsak/iftar vakti, sözü ve tavsiyesi Instagram'da akışa ve hikâyeye gider (araclar/ramazan-ig.js).
+# 3 Şubat'ta "Ramazan Köşesi açıldı" tanıtımı. Yapay zekâ çalışmaz. Gizli anahtar: WINDSOR_API_KEY (Instagram (panelden) ile aynı).
+# Kapatmak: bu dosyayı silin. Ramazan bitince (9 Mart 2027) dosya silinebilir.
+name: Ramazan Instagram
+
+on:
+  schedule:
+    # Türkiye saatiyle 08.40; 10.40'taki ikinci çalışma ilki hiç çalışmadıysa ya da hata aldıysa dener (aynı gün iki kez paylaşılmaz)
+    - cron: '40 5,7 3,8-28 2 *'
+    - cron: '40 5,7 1-8 3 *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: instagram-panel
+  cancel-in-progress: false
+
+jobs:
+  paylas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 50
+
+      - name: Bugün paylaşım var mı?
+        id: kontrol
+        run: echo "is=$(node araclar/ramazan-ig.js bugun)" >> "$GITHUB_OUTPUT"
+
+      - name: Görsel aracını kur
+        if: steps.kontrol.outputs.is != ''
+        run: |
+          npm install --no-save --silent playwright@1.48.2
+          npx playwright install --with-deps chromium > /dev/null
+
+      - name: Paylaş
+        if: steps.kontrol.outputs.is != ''
+        env:
+          WINDSOR_API_KEY: ${{ secrets.WINDSOR_API_KEY }}
+        run: |
+          git config user.name "Ramazan Instagram"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node araclar/ramazan-ig.js paylas
