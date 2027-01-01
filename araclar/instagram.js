@@ -701,6 +701,13 @@ var SORUMLULUK_IG = {
   i: 'ℹ️ İlan, sahibine aittir; derneğimiz alım satımda taraf değildir.',
   r: 'ℹ️ Bilgiler işletme sahibine aittir; derneğimiz alışverişte taraf değildir.'
 };
+var KELIME = /^Bir kelimenin izinde/;
+var DETAY_KELIME = 'Daha fazla ayrıntı ve kaynaklar sitemizde 👉 cesnigirder.org (profildeki linkte)';
+function paragrafKisalt(t, n) {
+  var pp = String(t || '').trim().split(/\n\s*\n/);
+  while (pp.length > 1 && pp.join('\n\n').length > n) pp.pop();
+  return pp.join('\n\n').slice(0, n);
+}
 function metin(k) {
   var m = metinGovde(k);
   return [m, DAVET[k.key], SORUMLULUK_IG[k.key]].filter(Boolean).join('\n\n');
@@ -748,6 +755,12 @@ function metinGovde(k) {
     a.push(x.tur === 'Vefat' ? 'BAŞIMIZ SAĞ OLSUN' : x.tur === 'Toplantı' ? 'TOPLANTI DUYURUSU' + (x.ilan.konu ? ': ' + x.ilan.konu : '') : 'MEVLİD-İ ŞERİF DAVETİ');
     a.push(String(x.metin || '').replace(/^• /gm, ''));
     a.push(DETAY);
+  } else if (KELIME.test(x.baslik || '')) {
+    // haftalık kelime yazısı (Serhat, 2 Ocak 2027): açıklamada yazının tamamı durur, kaynak listesi durmaz, sonda siteye yönlendirir.
+    // Metin sığmıyorsa kayda "ig_metin" yazılır; o da yoksa sonu, paragraf bütün kalacak şekilde kısalır.
+    a.push(x.baslik);
+    a.push(paragrafKisalt(x.ig_metin || x.metin, 1950));
+    a.push(DETAY_KELIME);
   } else {
     a.push((tur ? tur + ': ' : '') + x.baslik);
     if (x.metin) a.push(kisalt(x.metin, 520));
