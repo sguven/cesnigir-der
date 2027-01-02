@@ -159,9 +159,9 @@
   // Düzenleme modunda kaydın hangi listede kaçıncı olduğunu işaretler (düzenle / sil düğmeleri için)
   // Duyurular dosyadaki sırayla (en son eklenen en üstte) gösterilir; "sabit": "Evet" olanlar (panelde "En üstte sabit dursun mu?") her zaman en üstte kalır
   function duyuruSirali() {
-    // panel_tarih: zamanlı duyuru bu güne kadar yönetim panelinin listelerinde de görünmez (Serhat, 1 Ocak 2027: Ramazan duyurusu panele şubatta gelsin).
+    // Günü gelmemiş (zamanlı) duyuru panelde bu listeye karışmaz, İçerik > Zamanlı sekmesinde durur (pageZamanli; Serhat, 2 Ocak 2027).
     // Yalnız listeden çıkarılır; data.duyurular'dan silinmez, çünkü panel kayıtları dosyadaki sırasıyla düzenler.
-    var d = (data.duyurular || []).filter(function (p) { return !(C.normIso(p.panel_tarih) > C.trBugun()); });
+    var d = (data.duyurular || []).filter(function (p) { return !C.ileriTarihli(p); });
     var sabit = function (p) { return p.sabit === 'Evet' || p.sabit === true; };
     var l = d.filter(function (p) { return !sabit(p); });
     // zamanlı duyuru (önceden girilip ileri tarihe kurulan) kendisinden yeni tarihli son kaydın hemen altına girer: yayın günü en üsttedir, sonra yeni kayıtlar geldikçe iner.
@@ -188,8 +188,7 @@
       '<div class="news-img' + (src || kisa ? '' : ' noimg') + '">' + (src ? '<img ' + kMini(src, kisa ? '(max-width:640px) 120px, 220px' : '(max-width:640px) 100vw, 220px') + ' alt="" loading="lazy">' : '<img class="ph" src="' + B + 'images/logo-160.png" alt="">') + '</div>';
     return '<a class="news' + (isTarih(p) ? ' tarih' : '') + '" href="#/duyuru/' + esc(pid(p)) + '" data-yc="duyuru:' + esc(pid(p)) + '"' + ek('duyurular', data.duyurular.indexOf(p)) + '>' + gorsel +
       '<div class="news-body"><div class="news-meta">' + (p.tur ? '<span class="' + C.badgeClass(p.tur) + '">' + esc(p.tur) + '</span>' : '') +
-      (E && C.ileriTarihli(p) ? '<span class="badge" style="background:#FFF1C2;color:#6A4B16">Zamanlı · bu tarihte yayına girer</span>' : '') +
-      dateSpan(p) + '</div>' +
+      (E && C.ileriTarihli(p) ? '<span class="badge" style="background:#FFF1C2;color:#6A4B16">Yayın: ' + esc(C.longDate(p.tarih, true)) + (p.yayin_saat ? ', saat ' + esc(p.yayin_saat) : '') + '</span>' : dateSpan(p)) + '</div>' +
       '<h3>' + esc(p.baslik) + '</h3>' + (p.metin ? '<p>' + esc(excerpt(p.metin, 150)) + '</p>' : '') +
       '<span class="read">Devamını oku ›</span></div></a>';
   }
@@ -675,6 +674,17 @@
     return '<nav class="ic-bolum container" aria-label="Sayfa bölümleri">' + items.map(function (item) {
       return '<a href="#' + item[0] + '" data-git="' + item[0] + '">' + esc(item[1]) + '</a>';
     }).join('') + '</nav>';
+  }
+  // Yönetim paneli, İçerik > Zamanlı: ileri tarihe kurulmuş, henüz yayına girmemiş duyurular; ilk çıkacak olan en üstte.
+  // panel_tarih: duyuru bu güne kadar burada da görünmez (Serhat, 1 Ocak 2027: Ramazan duyurusu panele şubatta gelsin).
+  function pageZamanli() {
+    var an = function (p) { return C.normIso(p.tarih) + ' ' + (p.yayin_saat || ''); };
+    var l = data.duyurular.filter(function (p) { return C.ileriTarihli(p) && !(C.normIso(p.panel_tarih) > C.trBugun()); })
+      .sort(function (a, b) { return an(a) < an(b) ? -1 : an(a) > an(b) ? 1 : 0; });
+    return band('Zamanlı Duyurular') + '<section class="section"><div class="container">' +
+      (l.length ? '<p class="muted">Bu duyurular sitede henüz görünmüyor. Günü ve saati gelince kendiliğinden yayına girer, Duyurular listesine geçer.</p>' +
+        '<div class="news-list">' + l.map(function (p) { return newsCard(p, false); }).join('') + '</div>' :
+        '<div class="box empty"><b>Bekleyen duyuru yok</b>Tarihi ileri bir gün seçilen duyurular burada bekler.</div>') + '</div></section>';
   }
   function pageNews() {
     var all = duyuruSirali();
@@ -3113,7 +3123,7 @@
     var pnl = E && E.sayfa ? E.sayfa(page, p) : null;
     if (pnl) { page = pnl.page; html = pnl.html; }
     else if (page === 'duyuru') html = pageArticle(decodeURIComponent(p.slice(1).join('/')));
-    else if (page === 'duyurular') html = pageNews();
+    else if (page === 'duyurular') html = E && p[1] === 'zamanli' ? pageZamanli() : pageNews();
     else if (page === 'etkinlikler') html = pageEvents();
     else if (page === 'etkinlik') html = pageEvent(decodeURIComponent(p.slice(1).join('/')));
     else if (page === 'fotograflar') html = pagePhotos(p[1]);

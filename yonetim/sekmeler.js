@@ -24,7 +24,7 @@
   var S = [
     ['masa', 'Masa', [['', 'Özet'], ['bildirim', 'Bildirim'], ['ziyaretci', 'Ziyaretçi']]],
     ['gelen', 'Gelen', [['onay', 'Onay'], ['mesajlar', 'Mesajlar']]],
-    ['icerik', 'İçerik', [['duyurular', 'Duyurular'], ['etkinlikler', 'Takvim'], ['fotograflar', 'Fotoğraflar'], ['fotograflar/video', 'Videolar'], ['rehber', 'Esnaf'], ['meydan', 'Sizden Gelenler']]
+    ['icerik', 'İçerik', [['duyurular', 'Duyurular'], ['duyurular/zamanli', 'Zamanlı'], ['etkinlikler', 'Takvim'], ['fotograflar', 'Fotoğraflar'], ['fotograflar/video', 'Videolar'], ['rehber', 'Esnaf'], ['meydan', 'Sizden Gelenler']]
       .concat(C.MARKET_GOSTER ? [['pazar', 'Market']] : [])],
     ['uyeler', 'Üyeler', [['uye', 'Üye listesi'], ['uye/duyuru', 'Duyurular'], ['uye/aidat', 'Aidat'], ['uye/oylama', 'Oylama'], ['uye/rehber', 'Köy rehberi']]],
     ['oyun', 'Oyun<i> Odası</i>', [['oyun', 'Oyna'], ['oyun/sohbet', 'Sohbet'], ['oyun/masalar', 'Masalar'], ['oyun/oynayanlar', 'Oynayanlar']]],   // telefonda yalnız "Oyun" yazar
