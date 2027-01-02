@@ -1552,15 +1552,15 @@
       busy(false);
       closeSheet(true);
       // ayrıntı sayfasındaysak (başlık ya da tarih değişince adresi de değişir) yeni adrese geç
-      var page = curPage();
+      var page = curPage(), zam = col === 'duyurular' && C.ileriTarihli(saved), liste = c.list + (zam ? '/zamanli' : '');   // ileri tarihli duyuru Zamanlı sekmesinde durur
       if (page === c.page) {
         var id = col === 'duyurular' ? site.pid(saved) : col === 'etkinlikler' ? site.eid(saved) : col === 'rehber' ? site.rid(saved) : site.iid(saved);
         var to = '#/' + c.page + '/' + encodeURIComponent(id);
         if (location.hash !== to) location.hash = to; else rerender();
-      } else if (!orig && location.hash.indexOf('#/' + c.list) !== 0) location.hash = '#/' + c.list;   // başka sekmeden eklendi: eklenen kayıt kendi listesinde görünsün
+      } else if (col === 'duyurular' ? (!orig || page === 'duyurular') && location.hash !== '#/' + liste : !orig && location.hash.indexOf('#/' + c.list) !== 0) location.hash = '#/' + liste;   // başka sekmeden eklendi: eklenen kayıt kendi listesinde görünsün
       else rerender();
       flash(col, at);
-      toast(orig ? 'Değişiklik kaydedildi' : 'Yayınlandı', 'Herkes 1-2 dakika içinde görecek.');
+      toast(orig ? 'Değişiklik kaydedildi' : zam ? 'Zamanlandı' : 'Yayınlandı', zam ? 'Günü gelince kendiliğinden yayına girer.' : 'Herkes 1-2 dakika içinde görecek.');
       if (form.ig && col === 'duyurular') igSonra(saved);
     }).catch(function (e) {
       busy(false);
@@ -2357,7 +2357,7 @@
     var h = $('bilYonetim'); if (!h) return;
     if (!bilV) h.innerHTML = '<div class="ed-m-pend"><p class="muted" style="margin:0">Bildirim bilgileri yükleniyor…</p></div>';
     var duy = fetch('../' + 'data/duyurular.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
-      .then(function (l) { bilDuy = C.arr(l).filter(function (x) { return x && x.baslik && !(C.normIso(x.panel_tarih) > C.trBugun()); }).slice(0, 8); }).catch(function () { bilDuy = []; });
+      .then(function (l) { bilDuy = C.arr(l).filter(function (x) { return x && x.baslik && !C.ileriTarihli(x); }).slice(0, 8); }).catch(function () { bilDuy = []; });
     Promise.all([bilIstek({ islem: 'panel' }), bilBenim(), duy]).then(function (r) {
       bilV = r[0]; bilEp = r[1];
       var h2 = $('bilYonetim'); if (!h2) return;
