@@ -41,7 +41,8 @@
     },
     "d-2027-01-02-bir-kelimenin-izinde-zorlu": {
       "zaman": "2027-01-02T09:01:52.000Z",
-      "durum": "istendi"
+      "durum": "paylasiliyor",
+      "guncel": "2027-01-02T09:06:04.606Z"
     }
   }
 }
