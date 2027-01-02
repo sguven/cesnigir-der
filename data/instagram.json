@@ -205,20 +205,6 @@
   },
   "gunluk": [
     {
-      "zaman": "2026-12-07T06:41:06.211Z",
-      "slot": "08:40",
-      "slot_turu": "sabah",
-      "aday": 62,
-      "elenen": 62,
-      "elenme_nedenleri": {
-        "haber 48 saatten eski": 1,
-        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 61
-      },
-      "ilk3": [],
-      "secilen": null,
-      "neden": "sabah slotuna uygun kayıt yok"
-    },
-    {
       "zaman": "2026-12-07T12:40:47.948Z",
       "slot": "15:40",
       "slot_turu": "normal",
@@ -1893,6 +1879,21 @@
       "secilen": "d-2027-01-01-koyumuzun-metruk-tas-binasi",
       "puan": -7.1,
       "neden": "taban +20, tazelik +15, denge -11, ust_uste -20, saat -8, performans -3.1"
+    },
+    {
+      "zaman": "2027-01-02T06:41:31.929Z",
+      "slot": "09:40",
+      "slot_turu": "sabah",
+      "aday": 96,
+      "elenen": 96,
+      "elenme_nedenleri": {
+        "köyle ilgili değil: akışa girmez, yalnız hikâye adayı": 2,
+        "sabah slotu yalnız özel gün, Tarih notu, son 24 saatteki panel duyurusu ve Keskin/Köprüköy acil haberi içindir": 94
+      },
+      "araliklar": {},
+      "ilk3": [],
+      "secilen": null,
+      "neden": "sabah slotuna uygun kayıt yok"
     }
   ],
   "yalniz_hikaye": {
